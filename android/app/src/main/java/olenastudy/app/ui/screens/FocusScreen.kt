@@ -12,6 +12,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import olenastudy.app.focus.FocusSound
 import olenastudy.app.focus.FocusSounds
+import olenastudy.app.focus.soundEffectsEnabled
+import olenastudy.app.data.settings.AppPreferences
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -135,7 +138,10 @@ private fun LoadedFocusScreen(controller: FocusController, snapshot: FocusSnapsh
 
     // Android 13 pede permissão para mostrar o aviso de fim de fase. Pedimos ao iniciar o Pomodoro.
     val context = LocalContext.current
-    val sounds = remember { FocusSounds(context) }
+    // Efeitos sonoros: respeita a preferência das Configurações, lida a cada toque.
+    val soundPrefs by remember { AppPreferences(context.applicationContext).snapshot }.collectAsStateWithLifecycle(null)
+    val soundsEnabled by rememberUpdatedState(soundEffectsEnabled(soundPrefs))
+    val sounds = remember { FocusSounds(context) { soundsEnabled } }
     DisposableEffect(Unit) { onDispose { sounds.release() } }
     // Mordida: toca quando o tomate avança um estágio com o Pomodoro de foco correndo, como no site.
     val stage =
