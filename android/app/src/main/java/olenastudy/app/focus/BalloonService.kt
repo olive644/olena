@@ -20,7 +20,12 @@ import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.FrameLayout
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableLongStateOf
@@ -63,8 +68,14 @@ private const val CHANNEL_ID = "focus_balloon"
 private const val NOTIFICATION_ID = 2002
 private const val ACTION_TOGGLE = "olenastudy.app.focus.BALLOON_TOGGLE"
 private const val PREFS = "focus_balloon_position"
-private const val BALLOON_WIDTH_DP = 96
-private const val BALLOON_HEIGHT_DP = 91
+// Relógio (mesma proporção 454:430 do dial do Foco) e a folga do fundo coral ao redor. A janela inteira
+// mede relógio + 2 x folga: é esse tamanho que o arrasto e os limites da tela usam.
+private const val BALLOON_DIAL_WIDTH_DP = 96
+private const val BALLOON_DIAL_HEIGHT_DP = 91
+private const val BALLOON_PAD_DP = 6
+private const val BALLOON_WIDTH_DP = BALLOON_DIAL_WIDTH_DP + 2 * BALLOON_PAD_DP
+private const val BALLOON_HEIGHT_DP = BALLOON_DIAL_HEIGHT_DP + 2 * BALLOON_PAD_DP
+private val BalloonBackground = Color(0xFFF9B4A7)
 private const val FOCUS_URL = "https://olenastudy.com.br/foco"
 
 /** O mesmo link que abre o Foco pelo navegador: MainActivity já o trata, sem rota nova. */
@@ -72,11 +83,20 @@ internal fun openFocusIntent(context: Context): Intent =
     Intent(Intent.ACTION_VIEW, Uri.parse(FOCUS_URL)).setPackage(context.packageName)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
-/** Só o tomate e o contador, do mesmo componente do Foco. Sem nenhum controle. */
+/**
+ * Só o tomate e o contador, do mesmo componente do Foco. Sem nenhum controle.
+ *
+ * Fica numa pílula coral (#f9b4a7, o fundo do mini Pomodoro da web) para os dígitos escuros (#292432)
+ * terem contraste sobre qualquer app, claro ou escuro. Arte estática por estágio e tema fixo: o balão
+ * não roda o Rive nem acompanha o tema do app, por desempenho (é uma janela de sistema sempre viva).
+ */
 @Composable
 internal fun BalloonContent(snapshot: FocusSnapshot, nowMs: Long) {
-    Box(Modifier.size(BALLOON_WIDTH_DP.dp, BALLOON_HEIGHT_DP.dp)) {
-        PomodoroDial(snapshot, nowMs, maxDialWidth = BALLOON_WIDTH_DP.dp, animated = false, darkDigits = false)
+    Box(
+        Modifier.size(BALLOON_WIDTH_DP.dp, BALLOON_HEIGHT_DP.dp).clip(RoundedCornerShape(18.dp)).background(BalloonBackground)
+            .padding(BALLOON_PAD_DP.dp),
+    ) {
+        PomodoroDial(snapshot, nowMs, maxDialWidth = BALLOON_DIAL_WIDTH_DP.dp, animated = false, darkDigits = false)
     }
 }
 

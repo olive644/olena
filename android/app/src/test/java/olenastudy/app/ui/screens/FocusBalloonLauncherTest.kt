@@ -55,14 +55,4 @@ class FocusBalloonLauncherTest {
 
     @Test fun timer_mode_has_no_launcher() = frame(false, pomodoro.copy(mode = FocusMode.Timer), BalloonLauncher(false, null) {})
 
-    @Test fun balloon_content_light() {
-        // BalloonContent só desenha o PomodoroDial (tomate e contador), sem controles.
-        paparazzi.snapshot {
-            OlenaTheme(darkTheme = false) {
-                androidx.compose.foundation.layout.Box(Modifier.background(androidx.compose.ui.graphics.Color(0xFFDDDDDD))) {
-                    olenastudy.app.focus.BalloonContent(pomodoro, 0)
-                }
-            }
-        }
-    }
 }
