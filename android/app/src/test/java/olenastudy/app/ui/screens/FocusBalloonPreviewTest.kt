@@ -26,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
+import com.android.resources.ScreenOrientation
 import app.cash.paparazzi.Paparazzi
 import olenastudy.app.R
 import olenastudy.app.ui.OlenaTheme
@@ -43,7 +44,7 @@ import org.junit.Test
  * Para renderizar: recordPaparazziDebug --tests "*FocusBalloonPreviewTest*".
  */
 class FocusBalloonPreviewTest {
-    @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(softButtons = false, screenHeight = 560))
+    @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(softButtons = false, screenHeight = 680, orientation = ScreenOrientation.LANDSCAPE))
 
     private val tomatoStages = listOf(R.drawable.art_tomato_0, R.drawable.art_tomato_4, R.drawable.art_tomato_7)
     private val clocks = listOf("25:00", "12:30", "01:30")
