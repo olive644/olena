@@ -170,7 +170,8 @@ internal fun FocusFloatingWindow(
                     )
                     FloatingToggle(true, onClose)
                 }
-                PomodoroDial(snapshot, nowMs, maxDialWidth = dialWidth, animated = !LocalReduceMotion.current)
+                // O .pomodoro-mini da web força dígitos escuros (#292432) nos dois temas sobre o fundo coral.
+                PomodoroDial(snapshot, nowMs, maxDialWidth = dialWidth, animated = !LocalReduceMotion.current, darkDigits = false)
                 Spacer(Modifier.height(4.dp))
                 FocusControls(snapshot, nowMs, actions)
             }

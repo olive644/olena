@@ -399,6 +399,7 @@ internal fun PomodoroDial(
     modifier: Modifier = Modifier,
     maxDialWidth: androidx.compose.ui.unit.Dp = 250.dp,
     animated: Boolean = true,
+    darkDigits: Boolean = OlenaTheme.colors.isDark,
 ) {
     val pomodoro = snapshot.pomodoro
     val fraction = pomodoro.remainingAt(nowMs).toDouble() / (pomodoro.durationMinutes * 60_000.0)
@@ -418,6 +419,7 @@ internal fun PomodoroDial(
                     formatClock(pomodoro.remainingAt(nowMs)),
                     digitHeight = dialWidth * (if (pomodoro.durationMinutes >= 60) .105f else .14f),
                     modifier = Modifier.padding(end = dialWidth * .134f),
+                    darkDigits = darkDigits,
                 )
             }
         }
