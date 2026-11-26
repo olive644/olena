@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.StateRestorationTester
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -112,6 +112,10 @@ class FocusFloatingWindowTest {
 
     /** Rotação/recriação: a janela aberta continua aberta na mesma posição (ajuste A1 da revisão). */
     @Test fun open_window_and_its_position_survive_state_restoration() {
+        // MainActivity already sets content; the rule must own this test composition.
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            compose.activity.findViewById<android.view.ViewGroup>(android.R.id.content).removeAllViews()
+        }
         val tester = StateRestorationTester(compose)
         tester.setContent {
             OlenaTheme(darkTheme = false) {
