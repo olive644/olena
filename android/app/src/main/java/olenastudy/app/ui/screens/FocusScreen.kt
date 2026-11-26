@@ -153,7 +153,7 @@ private fun LoadedFocusScreen(controller: FocusController, snapshot: FocusSnapsh
     }
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val isTimer = snapshot.mode == FocusMode.Timer
-    FocusContent(
+    FocusWithFloatingWindow(
         snapshot = snapshot,
         nowMs = now,
         actions = FocusActions(
