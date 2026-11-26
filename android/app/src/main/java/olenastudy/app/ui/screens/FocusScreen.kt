@@ -228,15 +228,7 @@ fun FocusContent(snapshot: FocusSnapshot, nowMs: Long, actions: FocusActions, an
             Spacer(Modifier.width(44.dp))
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 if (isTimer) {
-                    val dark = colors.isDark
-                    val rose =
-                        when {
-                            flower.wilted && !dark -> R.drawable.art_rose_wilted
-                            flower.wilted -> R.drawable.art_rose_wilted_dark
-                            flower.progress >= 0.5 -> if (dark) R.drawable.art_rose_bloom_dark else R.drawable.art_rose_bloom
-                            else -> if (dark) R.drawable.art_rose_sleeping_dark else R.drawable.art_rose_sleeping
-                        }
-                    Image(painterResource(rose), null, Modifier.height(220.dp))
+                    FocusRose(flower.progress, flower.wilted, Modifier.height(220.dp), animated = motion)
                 } else {
                     val fraction = pomodoro.remainingAt(now).toDouble() / (pomodoro.durationMinutes * 60_000.0)
                     val stage = if (pomodoro.phase == FocusPhase.Focus) Pomodoro.tomatoStage(fraction) else 0

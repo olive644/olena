@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="focus_rose_wilted">Rosa de foco murcha</string>
+    <string name="focus_rose_growing">Rosa de foco crescendo</string>
     <string name="app_name">OlenaStudy</string>
 
     <!-- Navegação principal (mesmos nomes da barra móvel do site) -->
