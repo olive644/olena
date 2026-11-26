@@ -15,10 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.lifecycleScope
 import olenastudy.app.data.agenda.AgendaRepository
 import olenastudy.app.data.agenda.TaskRepository
-import olenastudy.app.focus.FocusController
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
 import olenastudy.app.data.ReadState
@@ -53,7 +51,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val settings = ThemeSettings(applicationContext)
         val preferences = AppPreferences(applicationContext)
-        val focusController = FocusController(applicationContext, lifecycleScope)
+        // Mesmo controlador do serviço do balão e da notificação: uma só sessão por processo.
+        val focusController = olenaApp.focusController
         val agendaRepository = AgendaRepository(applicationContext)
         val taskRepository = TaskRepository(applicationContext)
         setContent {
