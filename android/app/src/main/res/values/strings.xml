@@ -2,14 +2,6 @@
 <resources>
     <string name="focus_rose_wilted">Rosa de foco murcha</string>
     <string name="focus_rose_growing">Rosa de foco crescendo</string>
-    <string name="focus_floating_open">Abrir janela flutuante</string>
-    <string name="focus_floating_collapse">Recolher janela flutuante</string>
-    <string name="focus_floating_title">Pomodoro flutuante</string>
-    <string name="focus_floating_drag">Arrastar janela do Pomodoro</string>
-    <string name="focus_move_left">Mover para a esquerda</string>
-    <string name="focus_move_right">Mover para a direita</string>
-    <string name="focus_move_up">Mover para cima</string>
-    <string name="focus_move_down">Mover para baixo</string>
     <string name="app_name">OlenaStudy</string>
 
     <!-- Navegação principal (mesmos nomes da barra móvel do site) -->
@@ -59,6 +51,11 @@
     <string name="focus_balloon_notification_text">Toque para voltar ao app.</string>
     <string name="focus_balloon_paused">Pausado: %1$s restantes</string>
     <string name="focus_balloon_description">Balão do Pomodoro. Toque para abrir o Foco.</string>
+    <string name="focus_balloon_enable">Ativar balão do Pomodoro</string>
+    <string name="focus_balloon_disable">Desativar balão do Pomodoro</string>
+    <string name="focus_balloon_denied">Sem a permissão de sobreposição o balão não pode aparecer. Toque de novo para tentar outra vez.</string>
+    <string name="focus_balloon_revoked">A permissão de sobreposição foi retirada, então o balão foi desligado.</string>
+    <string name="focus_balloon_unsupported">Este aparelho não oferece a tela de permissão de sobreposição, então o balão não está disponível.</string>
     <!-- Agenda -->
     <string name="agenda_today">Hoje</string>
     <string name="agenda_empty">Nada marcado para este dia.</string>

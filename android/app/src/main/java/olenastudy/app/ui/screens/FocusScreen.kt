@@ -153,7 +153,8 @@ private fun LoadedFocusScreen(controller: FocusController, snapshot: FocusSnapsh
     }
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val isTimer = snapshot.mode == FocusMode.Timer
-    FocusWithFloatingWindow(
+    val balloon = rememberBalloonLauncher()
+    FocusContent(
         snapshot = snapshot,
         nowMs = now,
         actions = FocusActions(
@@ -179,6 +180,7 @@ private fun LoadedFocusScreen(controller: FocusController, snapshot: FocusSnapsh
             onPomodoroFinish = controller::finishPomodoro,
             onFocusMinutes = controller::setFocusMinutes,
         ),
+        balloon = balloon,
     )
 }
 
@@ -189,8 +191,7 @@ fun FocusContent(
     nowMs: Long,
     actions: FocusActions,
     animateEntrance: Boolean = true,
-    onToggleFloating: (() -> Unit)? = null,
-    floatingOpen: Boolean = false,
+    balloon: BalloonLauncher? = null,
 ) {
     val pomodoro = snapshot.pomodoro
     val stopwatch = snapshot.stopwatch
@@ -285,8 +286,11 @@ fun FocusContent(
         }
 
         FocusControls(snapshot, now, actions)
-        if (!isTimer && onToggleFloating != null) {
-            FloatingToggle(floatingOpen, onToggleFloating)
+        if (!isTimer && balloon != null) {
+            BalloonToggle(balloon.on, balloon.onToggle)
+            balloon.message?.let { message ->
+                Text(stringResource(message), style = MaterialTheme.typography.bodyMedium, color = colors.muted, textAlign = TextAlign.Center)
+            }
         }
         }
         Box(Modifier.align(Alignment.TopStart).offset(y = 96.dp)) {
