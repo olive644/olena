@@ -2,6 +2,14 @@
 <resources>
     <string name="focus_rose_wilted">Rosa de foco murcha</string>
     <string name="focus_rose_growing">Rosa de foco crescendo</string>
+    <string name="focus_floating_open">Abrir janela flutuante</string>
+    <string name="focus_floating_collapse">Recolher janela flutuante</string>
+    <string name="focus_floating_title">Pomodoro flutuante</string>
+    <string name="focus_floating_drag">Arrastar janela do Pomodoro</string>
+    <string name="focus_move_left">Mover para a esquerda</string>
+    <string name="focus_move_right">Mover para a direita</string>
+    <string name="focus_move_up">Mover para cima</string>
+    <string name="focus_move_down">Mover para baixo</string>
     <string name="app_name">OlenaStudy</string>
 
     <!-- Navegação principal (mesmos nomes da barra móvel do site) -->

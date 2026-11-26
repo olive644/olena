@@ -184,7 +184,14 @@ private fun LoadedFocusScreen(controller: FocusController, snapshot: FocusSnapsh
 
 /** Conteúdo do Foco, sem estado: recebe o retrato do relógio e a hora, e devolve ações. */
 @Composable
-fun FocusContent(snapshot: FocusSnapshot, nowMs: Long, actions: FocusActions, animateEntrance: Boolean = true) {
+fun FocusContent(
+    snapshot: FocusSnapshot,
+    nowMs: Long,
+    actions: FocusActions,
+    animateEntrance: Boolean = true,
+    onToggleFloating: (() -> Unit)? = null,
+    floatingOpen: Boolean = false,
+) {
     val pomodoro = snapshot.pomodoro
     val stopwatch = snapshot.stopwatch
     val now = nowMs
@@ -193,7 +200,6 @@ fun FocusContent(snapshot: FocusSnapshot, nowMs: Long, actions: FocusActions, an
     val isTimer = snapshot.mode == FocusMode.Timer
     val elapsedMs = stopwatch.elapsedAt(now)
     val flower = FocusFlower.state(snapshot.records, now, ZoneId.systemDefault(), if (isTimer && stopwatch.running) elapsedMs / 60000.0 else 0.0)
-    val modeElapsedMs = if (isTimer) elapsedMs else pomodoro.durationMinutes * 60_000L - pomodoro.remainingAt(now)
     val locked = !canChangeFocusMode(pomodoro, stopwatch, now)
     var direction by remember { mutableIntStateOf(1) }
     val entrance = remember { Animatable(1f) }
@@ -237,20 +243,7 @@ fun FocusContent(snapshot: FocusSnapshot, nowMs: Long, actions: FocusActions, an
                 if (isTimer) {
                     FocusRose(flower.progress, flower.wilted, Modifier.width(roseWidth(LocalConfiguration.current.screenWidthDp).dp), animated = motion)
                 } else {
-                    val fraction = pomodoro.remainingAt(now).toDouble() / (pomodoro.durationMinutes * 60_000.0)
-                    val stage = if (pomodoro.phase == FocusPhase.Focus) Pomodoro.tomatoStage(fraction) else 0
-                    // Como no site: o relógio fica sobre a minhoca colada no tomate.
-                    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    val dialWidth = minOf(250.dp, maxWidth)
-                    var animatedWorm by remember { mutableStateOf(false) }
-                    Box(Modifier.width(dialWidth).aspectRatio(454f / 430f), contentAlignment = Alignment.Center) {
-                        FocusTomato(stage, TomatoStages[stage], Modifier.fillMaxSize(), animated = motion, onReady = { animatedWorm = it })
-                        Box(Modifier.align(Alignment.Center).offset(y = dialWidth * .076f).width(dialWidth * .84f).aspectRatio(320f / 120f), contentAlignment = Alignment.Center) {
-                            if (!animatedWorm) Image(painterResource(R.drawable.art_pomodoro_worm), null, Modifier.fillMaxSize())
-                            PaperDigits(formatClock(pomodoro.remainingAt(now)), digitHeight = dialWidth * (if (pomodoro.durationMinutes >= 60) .105f else .14f), modifier = Modifier.padding(end = dialWidth * .134f))
-                        }
-                    }
-                    }
+                    PomodoroDial(snapshot, now, animated = motion)
                 }
             }
             Spacer(Modifier.width(44.dp))
@@ -291,26 +284,9 @@ fun FocusContent(snapshot: FocusSnapshot, nowMs: Long, actions: FocusActions, an
             PomodoroWeek(snapshot, now)
         }
 
-        val running = if (isTimer) stopwatch.running else pomodoro.running
-        val label = if (running) R.string.focus_pause else if (modeElapsedMs > 0) R.string.focus_resume else R.string.focus_start
-        Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            PaperButton(
-                text = stringResource(label), onClick = actions.onPrimary, modifier = Modifier.weight(1.2f), horizontalPadding = 8.dp,
-                leading = { PlayGlyph(paused = if (isTimer) stopwatch.running else pomodoro.running) },
-            )
-            PaperButton(
-                text = "", onClick = if (isTimer) actions.onStopwatchReset else actions.onRestartPhase,
-                modifier = Modifier.width(44.dp), horizontalPadding = 8.dp,
-                leading = {
-                    Image(painterResource(R.drawable.art_focus_reset), stringResource(R.string.focus_restart), Modifier.size(28.dp))
-                },
-            )
-            PaperButton(
-                text = stringResource(if (isTimer) R.string.focus_finish else R.string.focus_finish_pomodoro),
-                onClick = if (isTimer) actions.onStopwatchFinish else actions.onPomodoroFinish,
-                modifier = Modifier.weight(if (isTimer) 1f else 1.45f), horizontalPadding = 8.dp,
-                style = if (isTimer) PaperButtonStyle.Quiet else PaperButtonStyle.Primary, enabled = modeElapsedMs >= 1000,
-            )
+        FocusControls(snapshot, now, actions)
+        if (!isTimer && onToggleFloating != null) {
+            FloatingToggle(floatingOpen, onToggleFloating)
         }
         }
         Box(Modifier.align(Alignment.TopStart).offset(y = 96.dp)) {
@@ -412,5 +388,68 @@ private fun PomodoroWeek(snapshot: FocusSnapshot, nowMs: Long) {
                     stringResource(R.string.focus_summary_no_long_break)
                 }
         Text(summary, style = MaterialTheme.typography.bodyMedium, color = colors.text, textAlign = TextAlign.Center)
+    }
+}
+
+/** Relógio do Pomodoro: tomate, minhoca e dígitos. Só projeta o retrato recebido, sem contador, sessão nem sons. */
+@Composable
+internal fun PomodoroDial(
+    snapshot: FocusSnapshot,
+    nowMs: Long,
+    modifier: Modifier = Modifier,
+    maxDialWidth: androidx.compose.ui.unit.Dp = 250.dp,
+    animated: Boolean = true,
+) {
+    val pomodoro = snapshot.pomodoro
+    val fraction = pomodoro.remainingAt(nowMs).toDouble() / (pomodoro.durationMinutes * 60_000.0)
+    val stage = if (pomodoro.phase == FocusPhase.Focus) Pomodoro.tomatoStage(fraction) else 0
+    // Como no site: o relógio fica sobre a minhoca colada no tomate.
+    BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val dialWidth = minOf(maxDialWidth, maxWidth)
+        var animatedWorm by remember { mutableStateOf(false) }
+        Box(Modifier.width(dialWidth).aspectRatio(454f / 430f), contentAlignment = Alignment.Center) {
+            FocusTomato(stage, TomatoStages[stage], Modifier.fillMaxSize(), animated = animated, onReady = { animatedWorm = it })
+            Box(
+                Modifier.align(Alignment.Center).offset(y = dialWidth * .076f).width(dialWidth * .84f).aspectRatio(320f / 120f),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (!animatedWorm) Image(painterResource(R.drawable.art_pomodoro_worm), null, Modifier.fillMaxSize())
+                PaperDigits(
+                    formatClock(pomodoro.remainingAt(nowMs)),
+                    digitHeight = dialWidth * (if (pomodoro.durationMinutes >= 60) .105f else .14f),
+                    modifier = Modifier.padding(end = dialWidth * .134f),
+                )
+            }
+        }
+    }
+}
+
+/** Começar/pausar, reiniciar e encerrar. Usado pela tela e pela janela flutuante com a mesma instância de [FocusActions]. */
+@Composable
+internal fun FocusControls(snapshot: FocusSnapshot, nowMs: Long, actions: FocusActions) {
+    val isTimer = snapshot.mode == FocusMode.Timer
+    val stopwatch = snapshot.stopwatch
+    val pomodoro = snapshot.pomodoro
+    val modeElapsedMs = if (isTimer) stopwatch.elapsedAt(nowMs) else pomodoro.durationMinutes * 60_000L - pomodoro.remainingAt(nowMs)
+    val running = if (isTimer) stopwatch.running else pomodoro.running
+    val label = if (running) R.string.focus_pause else if (modeElapsedMs > 0) R.string.focus_resume else R.string.focus_start
+    Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        PaperButton(
+            text = stringResource(label), onClick = actions.onPrimary, modifier = Modifier.weight(1.2f), horizontalPadding = 8.dp,
+            leading = { PlayGlyph(paused = running) },
+        )
+        PaperButton(
+            text = "", onClick = if (isTimer) actions.onStopwatchReset else actions.onRestartPhase,
+            modifier = Modifier.width(44.dp), horizontalPadding = 8.dp,
+            leading = {
+                Image(painterResource(R.drawable.art_focus_reset), stringResource(R.string.focus_restart), Modifier.size(28.dp))
+            },
+        )
+        PaperButton(
+            text = stringResource(if (isTimer) R.string.focus_finish else R.string.focus_finish_pomodoro),
+            onClick = if (isTimer) actions.onStopwatchFinish else actions.onPomodoroFinish,
+            modifier = Modifier.weight(if (isTimer) 1f else 1.45f), horizontalPadding = 8.dp,
+            style = if (isTimer) PaperButtonStyle.Quiet else PaperButtonStyle.Primary, enabled = modeElapsedMs >= 1000,
+        )
     }
 }
