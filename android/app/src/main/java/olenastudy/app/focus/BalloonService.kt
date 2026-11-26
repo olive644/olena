@@ -14,6 +14,8 @@ import android.graphics.PixelFormat
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
+import android.view.View
 import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
@@ -38,11 +40,14 @@ import androidx.core.app.ServiceCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.findViewTreeSavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -64,6 +69,7 @@ import olenastudy.app.ui.OlenaTheme
 import olenastudy.app.ui.screens.PomodoroDial
 import olenastudy.app.ui.screens.formatClock
 
+private const val TAG = "OlenaBalloon"
 private const val CHANNEL_ID = "focus_balloon"
 private const val NOTIFICATION_ID = 2002
 private const val ACTION_TOGGLE = "olenastudy.app.focus.BALLOON_TOGGLE"
@@ -121,6 +127,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     private val overlaySnapshot = mutableStateOf<FocusSnapshot?>(null)
     private val overlayNow = mutableLongStateOf(0L)
     private var lastNotificationKey: Any? = null
+    private var lastDiag: String? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -138,12 +145,27 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         // Tem de chamar startForeground logo (limite de poucos segundos após startForegroundService).
         val snapshot = currentSnapshot()
         val now = System.currentTimeMillis()
-        enterForeground(buildNotification(this, snapshot, now))
+        Log.i(TAG, "onStartCommand: snapshot=${snapshot != null} observing=$observing")
+        try {
+            enterForeground(buildNotification(this, snapshot, now))
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "startForeground falhou: ${e.javaClass.name}: ${e.message}", e)
+            throw e
+        }
         lastNotificationKey = notificationKey(snapshot, now)
         if (!observing) {
             observing = true
             lifecycleRegistry.currentState = Lifecycle.State.RESUMED
-            scope.launch { observe() }
+            scope.launch {
+                try {
+                    observe()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.e(TAG, "observe falhou: ${e.javaClass.name}: ${e.message}", e)
+                    throw e
+                }
+            }
         }
         return START_NOT_STICKY
     }
@@ -178,7 +200,13 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                     permissionCheckedAt = now
                     if (enabled && !canDraw) app.balloon.onPermissionLost()
                 }
-                val run = BalloonPolicy.runService(enabled, canDraw, BalloonPolicy.sessionActive(snapshot, now))
+                val active = BalloonPolicy.sessionActive(snapshot, now)
+                val run = BalloonPolicy.runService(enabled, canDraw, active)
+                val diag = "enabled=$enabled canDraw=$canDraw active=$active appVisible=$appVisible"
+                if (diag != lastDiag) {
+                    lastDiag = diag
+                    Log.i(TAG, "estado: $diag run=$run")
+                }
                 if (!run || snapshot == null) {
                     finish()
                     return@collectLatest
@@ -266,11 +294,33 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
             contentDescription = getString(R.string.focus_balloon_description)
             setOnClickListener { openFocus() }
         }
+        // DIAGNÓSTICO: só logs (sem dados do usuário), para achar por que o balão não aparece.
+        // Dono do Compose na janela: o ComposeView tem as tags, mas a raiz (host) é quem o Compose consulta.
+        Log.i(TAG, "showOverlay: canDraw=${Settings.canDrawOverlays(this)} sdk=${Build.VERSION.SDK_INT} x=${params.x} y=${params.y}")
+        Log.i(
+            TAG,
+            "owners na raiz: lifecycle=${host.findViewTreeLifecycleOwner() != null} savedState=${host.findViewTreeSavedStateRegistryOwner() != null}; " +
+                "no ComposeView: lifecycle=${(host.getChildAt(0)).findViewTreeLifecycleOwner() != null}",
+        )
+        host.addOnAttachStateChangeListener(
+            object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                    Log.i(TAG, "overlay anexado à janela: ${v.width}x${v.height}")
+                }
+
+                override fun onViewDetachedFromWindow(v: View) {
+                    Log.i(TAG, "overlay removido da janela")
+                }
+            },
+        )
         try {
             windowManager.addView(host, params)
             overlay = host
             layout = params
-        } catch (_: RuntimeException) {
+            Log.i(TAG, "addView ok")
+        } catch (e: RuntimeException) {
+            // Antes isto virava "permissão revogada" em silêncio. O tipo real da falha vai para o log.
+            Log.w(TAG, "addView falhou: ${e.javaClass.name}: ${e.message}; canDraw=${Settings.canDrawOverlays(this)}", e)
             // Permissão retirada no meio do caminho ou janela recusada: some sem derrubar o app.
             olenaApp.balloon.onPermissionLost()
         }
@@ -356,7 +406,8 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         fun start(context: Context): Boolean = try {
             androidx.core.content.ContextCompat.startForegroundService(context, Intent(context, BalloonService::class.java))
             true
-        } catch (_: RuntimeException) {
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "startForegroundService falhou: ${e.javaClass.name}: ${e.message}", e)
             false
         }
     }
