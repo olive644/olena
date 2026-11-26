@@ -132,8 +132,19 @@ class FocusControllerReadTest {
         val next = (controller.state.value as ReadState.Ready).value
         assertEquals(FocusPhase.ShortBreak, next.pomodoro.phase)
         assertFalse(next.pomodoro.running)
-        assertEquals(saved.records + FocusRecord(now, 25, "pomodoro"), next.records)
+        assertEquals(saved.records + FocusRecord(now - 1, 25, "pomodoro"), next.records)
         assertEquals(listOf(next), store.writes)
+    }
+
+    @Test fun aPhaseThatExpiredWhileClosedIsRecordedAtItsDeadlineNotAtReopenTime() = runBlocking {
+        val deadline = now - 9 * 3_600_000L
+        val expired = saved.copy(pomodoro = Pomodoro.initial().copy(running = true, deadlineMs = deadline))
+        val controller = FocusController(Store { expired }, this, { now }, {})
+        yield()
+        val next = (controller.state.value as ReadState.Ready).value
+        assertEquals(saved.records + FocusRecord(deadline, 25, "pomodoro"), next.records)
+        assertEquals(FocusPhase.ShortBreak, next.pomodoro.phase)
+        assertFalse(next.pomodoro.running)
     }
 
     @Test fun pausedPomodoroCannotSwitchModeOrWriteAnotherSnapshot() = runBlocking {

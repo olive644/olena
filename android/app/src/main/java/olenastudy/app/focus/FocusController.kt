@@ -108,7 +108,9 @@ class FocusController internal constructor(
     /** Chamado pela tela quando o prazo vence com o app aberto, e na abertura se já venceu. */
     fun onExpired() {
         val s = loaded() ?: return
-        if (s.pomodoro.isExpiredAt(clock())) advance(s, recordFocus = true)
+        // A sessão acabou no prazo, não na hora em que o app reabriu: o registro leva o prazo, como a web
+        // (completedAt = deadline) e como catchUpPomodoro, para cair no dia certo da semana e da flor.
+        if (s.pomodoro.isExpiredAt(clock())) advance(s, recordFocus = true, completedAtMs = s.pomodoro.deadlineMs)
     }
 
     /** Tela ativa: a próxima fase começa sozinha. A recuperação após fechar continua pausada. */
@@ -170,13 +172,13 @@ class FocusController internal constructor(
         commit(s.copy(config = config, pomodoro = state))
     }
 
-    private fun advance(s: FocusSnapshot, recordFocus: Boolean) {
+    private fun advance(s: FocusSnapshot, recordFocus: Boolean, completedAtMs: Long? = null) {
         val now = clock()
         val state = s.pomodoro
         val doneMs = state.durationMinutes * 60_000L - state.remainingAt(now)
         val records =
             if (recordFocus && state.phase == FocusPhase.Focus && doneMs >= 1000) {
-                s.records + FocusRecord(now, Stopwatch.recordedMinutes(doneMs), "pomodoro")
+                s.records + FocusRecord(completedAtMs ?: now, Stopwatch.recordedMinutes(doneMs), "pomodoro")
             } else {
                 s.records
             }
