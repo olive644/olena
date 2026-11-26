@@ -1,0 +1,96 @@
+package olenastudy.app.focus
+
+import olenastudy.app.data.focus.FocusMode
+import olenastudy.app.data.focus.FocusSnapshot
+import olenastudy.app.domain.focus.Pomodoro
+import olenastudy.app.domain.focus.PomodoroConfig
+import olenastudy.app.domain.focus.StopwatchState
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class BalloonPolicyTest {
+    private val now = 1_000_000L
+    private fun snapshot(mode: FocusMode = FocusMode.Pomodoro, pomodoro: olenastudy.app.domain.focus.PomodoroState = Pomodoro.initial()) =
+        FocusSnapshot(pomodoro, PomodoroConfig(), mode, StopwatchState(), emptyList())
+
+    @Test fun idle_untouched_pomodoro_has_no_balloon() {
+        assertFalse(BalloonPolicy.sessionActive(snapshot(), now))
+        assertFalse(BalloonPolicy.sessionActive(null, now))
+    }
+
+    @Test fun running_pomodoro_before_the_deadline_is_active() {
+        val running = Pomodoro.start(Pomodoro.initial(), now)
+        assertTrue(BalloonPolicy.sessionActive(snapshot(pomodoro = running), now + 1_000))
+    }
+
+    @Test fun paused_with_progress_is_active_but_paused_untouched_is_not() {
+        val paused = Pomodoro.pause(Pomodoro.start(Pomodoro.initial(), now), now + 60_000)
+        assertTrue(BalloonPolicy.sessionActive(snapshot(pomodoro = paused), now + 120_000))
+        assertFalse(BalloonPolicy.sessionActive(snapshot(pomodoro = Pomodoro.restartPhase(paused)), now + 120_000))
+    }
+
+    @Test fun expired_running_pomodoro_is_not_active_so_the_balloon_goes_away() {
+        val running = Pomodoro.start(Pomodoro.initial(), now)
+        val deadline = running.deadlineMs!!
+        assertTrue(BalloonPolicy.sessionActive(snapshot(pomodoro = running), deadline - 1))
+        assertFalse(BalloonPolicy.sessionActive(snapshot(pomodoro = running), deadline))
+    }
+
+    @Test fun stopwatch_mode_never_has_a_balloon() {
+        val running = Pomodoro.start(Pomodoro.initial(), now)
+        assertFalse(BalloonPolicy.sessionActive(snapshot(FocusMode.Timer, running), now + 1_000))
+    }
+
+    @Test fun service_needs_all_three_and_overlay_only_with_the_app_in_the_background() {
+        assertTrue(BalloonPolicy.runService(true, true, true))
+        assertFalse(BalloonPolicy.runService(false, true, true))
+        assertFalse(BalloonPolicy.runService(true, false, true))
+        assertFalse(BalloonPolicy.runService(true, true, false))
+        assertTrue(BalloonPolicy.showOverlay(true, appVisible = false))
+        assertFalse(BalloonPolicy.showOverlay(true, appVisible = true))
+        assertFalse(BalloonPolicy.showOverlay(false, appVisible = false))
+    }
+
+    @Test fun clamp_keeps_the_balloon_fully_on_screen() {
+        assertEquals(0 to 0, BalloonPolicy.clamp(-50, -9, 100, 100, 400, 800))
+        assertEquals(300 to 700, BalloonPolicy.clamp(999, 999, 100, 100, 400, 800))
+        assertEquals(120 to 340, BalloonPolicy.clamp(120, 340, 100, 100, 400, 800))
+        assertEquals(0 to 0, BalloonPolicy.clamp(50, 50, 500, 500, 400, 400))
+    }
+
+    @Test fun fraction_survives_rotation() {
+        val fx = BalloonPolicy.toFraction(300, 100, 400)
+        val fy = BalloonPolicy.toFraction(350, 100, 800)
+        assertEquals(1f, fx, 0f)
+        assertEquals(.5f, fy, .001f)
+        // Girou: tela 800 x 400.
+        assertEquals(700, BalloonPolicy.fromFraction(fx, 100, 800))
+        assertEquals(150, BalloonPolicy.fromFraction(fy, 100, 400))
+        assertEquals(0f, BalloonPolicy.toFraction(10, 500, 400), 0f)
+    }
+
+    @Test fun permission_flow_grant_deny_revoke() {
+        val off = BalloonState()
+        // Com permissão liga na hora.
+        assertEquals(BalloonState(true, BalloonStatus.On), off.requestEnable(canDraw = true))
+        // Sem permissão: espera a tela do sistema; nada liga.
+        val waiting = off.requestEnable(canDraw = false)
+        assertEquals(BalloonState(false, BalloonStatus.AwaitingPermission), waiting)
+        // Concedida no retorno: liga sem reiniciar.
+        assertEquals(BalloonState(true, BalloonStatus.On), waiting.permissionResult(canDraw = true))
+        // Negada: fica desligado com mensagem, sem pedir de novo.
+        val denied = waiting.permissionResult(canDraw = false)
+        assertEquals(BalloonState(false, BalloonStatus.Denied), denied)
+        assertEquals(denied, denied.permissionResult(canDraw = false))
+        // Retorno sem ter pedido (ex.: app voltou do segundo plano) não liga nada.
+        assertEquals(off, off.permissionResult(canDraw = true))
+        // Revogada depois: desliga e avisa.
+        val on = BalloonState(true, BalloonStatus.On)
+        assertEquals(on, on.refresh(canDraw = true))
+        assertEquals(BalloonState(false, BalloonStatus.Revoked), on.refresh(canDraw = false))
+        assertEquals(off, on.disable())
+        assertEquals(BalloonState(false, BalloonStatus.Unsupported), waiting.unsupported())
+    }
+}

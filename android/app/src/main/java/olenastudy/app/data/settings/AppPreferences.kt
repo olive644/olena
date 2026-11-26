@@ -20,6 +20,9 @@ object SettingFlags {
     val Vibration = Flag("vibration", true)
     val Notebook3d = Flag("notebook_3d", false)
 
+    // Foco: balão do Pomodoro sobre outros apps. Só deste aparelho e desligado até a pessoa ligar (pede permissão).
+    val FocusBalloon = Flag("focus_balloon", false)
+
     // Cadernos: escrita e toque
     val SmartAdjust = Flag("notebook_smart_adjust", true)
     val ShapeHold = Flag("notebook_shape_hold", true)

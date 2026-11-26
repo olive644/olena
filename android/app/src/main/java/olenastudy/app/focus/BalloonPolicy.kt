@@ -1,0 +1,70 @@
+package olenastudy.app.focus
+
+import kotlin.math.roundToInt
+import olenastudy.app.data.focus.FocusMode
+import olenastudy.app.data.focus.FocusSnapshot
+
+/** Regras puras do balão do Pomodoro: quando ele existe, quando aparece e onde pode ficar. */
+object BalloonPolicy {
+    /**
+     * Há uma sessão para mostrar: Pomodoro correndo antes do prazo, ou pausado com tempo já gasto.
+     * Vencido (ainda marcado como correndo) não conta: quem registra o fim é o controlador (regra T6)
+     * quando o app abre, e o alarme existente avisa o usuário.
+     */
+    fun sessionActive(snapshot: FocusSnapshot?, nowMs: Long): Boolean {
+        val s = snapshot ?: return false
+        if (s.mode != FocusMode.Pomodoro) return false
+        val p = s.pomodoro
+        if (p.running) return !p.isExpiredAt(nowMs)
+        return p.remainingMs < p.durationMinutes * 60_000L
+    }
+
+    /** O serviço (e a notificação) existem enquanto ligado, com permissão e com sessão ativa. */
+    fun runService(enabled: Boolean, canDrawOverlays: Boolean, sessionActive: Boolean): Boolean =
+        enabled && canDrawOverlays && sessionActive
+
+    /** O balão só aparece sobre outros apps: com o Olena à frente a própria tela já mostra o tomate. */
+    fun showOverlay(runService: Boolean, appVisible: Boolean): Boolean = runService && !appVisible
+
+    /** Mantém o balão inteiro dentro da tela, mesmo depois de girar o aparelho. */
+    fun clamp(x: Int, y: Int, viewWidth: Int, viewHeight: Int, screenWidth: Int, screenHeight: Int): Pair<Int, Int> =
+        x.coerceIn(0, (screenWidth - viewWidth).coerceAtLeast(0)) to y.coerceIn(0, (screenHeight - viewHeight).coerceAtLeast(0))
+
+    /** Posição guardada como fração do espaço livre, para valer em qualquer orientação. */
+    fun toFraction(value: Int, viewSize: Int, screenSize: Int): Float {
+        val free = (screenSize - viewSize).coerceAtLeast(0)
+        return if (free == 0) 0f else (value.toFloat() / free).coerceIn(0f, 1f)
+    }
+
+    fun fromFraction(fraction: Float, viewSize: Int, screenSize: Int): Int =
+        ((screenSize - viewSize).coerceAtLeast(0) * fraction.coerceIn(0f, 1f)).roundToInt()
+}
+
+/** Situação do balão para a tela: o que está ligado e por que, se algo falhou. */
+enum class BalloonStatus { Off, On, AwaitingPermission, Denied, Revoked, Unsupported }
+
+/** Preferência (persistida) + situação (só em memória, para a mensagem da tela). */
+data class BalloonState(val enabled: Boolean = false, val status: BalloonStatus = BalloonStatus.Off) {
+    /** Toque para ligar: com permissão liga; sem ela, espera o retorno da tela do sistema. Ligado: não muda. */
+    fun requestEnable(canDraw: Boolean): BalloonState = when {
+        enabled -> this
+        canDraw -> BalloonState(true, BalloonStatus.On)
+        else -> BalloonState(false, BalloonStatus.AwaitingPermission)
+    }
+
+    /** Volta da tela de permissão. Só vale se estávamos esperando; negar não repete o pedido. */
+    fun permissionResult(canDraw: Boolean): BalloonState = when {
+        status != BalloonStatus.AwaitingPermission -> this
+        canDraw -> BalloonState(true, BalloonStatus.On)
+        else -> BalloonState(false, BalloonStatus.Denied)
+    }
+
+    /** Conferência periódica: permissão revogada desliga o balão e avisa. */
+    fun refresh(canDraw: Boolean): BalloonState =
+        if (enabled && !canDraw) BalloonState(false, BalloonStatus.Revoked) else this
+
+    fun disable(): BalloonState = BalloonState(false, BalloonStatus.Off)
+
+    /** O aparelho não tem a tela de permissão (ex.: aparelho Go): sem permissão, sem balão. */
+    fun unsupported(): BalloonState = BalloonState(false, BalloonStatus.Unsupported)
+}

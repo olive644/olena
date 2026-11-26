@@ -1,0 +1,125 @@
+package olenastudy.app.focus
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import olenastudy.app.data.focus.FocusMode
+import olenastudy.app.data.focus.FocusSnapshot
+import olenastudy.app.domain.focus.Pomodoro
+import olenastudy.app.domain.focus.PomodoroConfig
+import olenastudy.app.domain.focus.StopwatchState
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** O coordenador só observa o controlador único e decide quando iniciar o serviço; não cria sessão. */
+class BalloonCoordinatorTest {
+    private val job = Job()
+    private val scope = CoroutineScope(job + Dispatchers.Unconfined)
+    private val now = 1_000_000L
+
+    private class Store(var enabled: Boolean) : BalloonFlagStore {
+        var saves = mutableListOf<Boolean>()
+        override suspend fun load() = enabled
+        override suspend fun save(enabled: Boolean) { this.enabled = enabled; saves += enabled }
+    }
+
+    private val snapshot = MutableStateFlow<FocusSnapshot?>(FocusSnapshot(Pomodoro.initial(), PomodoroConfig(), FocusMode.Pomodoro, StopwatchState(), emptyList()))
+    private val visible = MutableStateFlow(true)
+    private var canDraw = true
+    private var starts = 0
+
+    private fun coordinator(store: Store) = BalloonCoordinator(scope, store, { canDraw }, { snapshot.map { it } }, visible, { now }, { starts++; true })
+
+    private fun running() = snapshot.value!!.copy(pomodoro = Pomodoro.start(Pomodoro.initial(), now))
+
+    @After fun tearDown() = job.cancel()
+
+    @Test fun nothing_starts_while_the_balloon_is_off() {
+        val c = coordinator(Store(false)).also { it.start() }
+        snapshot.value = running()
+        assertEquals(0, starts)
+        assertFalse(c.state.value.enabled)
+    }
+
+    @Test fun enabled_with_permission_starts_the_service_once_when_the_pomodoro_runs() {
+        val store = Store(true)
+        coordinator(store).start()
+        assertEquals(0, starts)
+        snapshot.value = running()
+        assertEquals(1, starts)
+        // Novas emissões da mesma sessão não iniciam outro serviço.
+        snapshot.value = running().copy(records = emptyList())
+        assertEquals(1, starts)
+    }
+
+    @Test fun session_ending_allows_a_new_start_next_time() {
+        coordinator(Store(true)).start()
+        snapshot.value = running()
+        snapshot.value = FocusSnapshot(Pomodoro.initial(), PomodoroConfig(), FocusMode.Pomodoro, StopwatchState(), emptyList())
+        snapshot.value = running()
+        assertEquals(2, starts)
+    }
+
+    @Test fun permission_revoked_while_closed_turns_the_flag_off_and_reports_it() {
+        val store = Store(true)
+        canDraw = false
+        val c = coordinator(store).also { it.start() }
+        assertEquals(BalloonState(false, BalloonStatus.Revoked), c.state.value)
+        assertEquals(listOf(false), store.saves)
+        snapshot.value = running()
+        assertEquals(0, starts)
+    }
+
+    @Test fun enabling_without_permission_waits_then_grant_turns_it_on_and_persists() {
+        val store = Store(false)
+        canDraw = false
+        val c = coordinator(store).also { it.start() }
+        assertTrue(c.requestEnable())
+        assertEquals(BalloonStatus.AwaitingPermission, c.state.value.status)
+        canDraw = true
+        c.onPermissionResult()
+        assertEquals(BalloonState(true, BalloonStatus.On), c.state.value)
+        assertEquals(listOf(true), store.saves)
+        snapshot.value = running()
+        assertEquals(1, starts)
+    }
+
+    @Test fun denied_does_not_enable_and_does_not_ask_again_by_itself() {
+        val store = Store(false)
+        canDraw = false
+        val c = coordinator(store).also { it.start() }
+        c.requestEnable()
+        c.onPermissionResult()
+        assertEquals(BalloonState(false, BalloonStatus.Denied), c.state.value)
+        assertTrue(store.saves.isEmpty())
+        visible.value = false
+        visible.value = true
+        assertEquals(BalloonStatus.Denied, c.state.value.status)
+        c.dismissMessage()
+        assertEquals(BalloonState(), c.state.value)
+    }
+
+    @Test fun revoking_later_turns_it_off_when_the_app_returns() {
+        val store = Store(true)
+        val c = coordinator(store).also { it.start() }
+        assertEquals(BalloonStatus.On, c.state.value.status)
+        canDraw = false
+        visible.value = false
+        visible.value = true
+        assertEquals(BalloonState(false, BalloonStatus.Revoked), c.state.value)
+        assertEquals(listOf(false), store.saves)
+    }
+
+    @Test fun disable_turns_off_and_persists() {
+        val store = Store(true)
+        val c = coordinator(store).also { it.start() }
+        c.requestDisable()
+        assertEquals(BalloonState(), c.state.value)
+        assertEquals(listOf(false), store.saves)
+    }
+}
