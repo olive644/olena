@@ -26,6 +26,20 @@ object BalloonPolicy {
     /** O balão só aparece sobre outros apps: com o Olena à frente a própria tela já mostra o tomate. */
     fun showOverlay(runService: Boolean, appVisible: Boolean): Boolean = runService && !appVisible
 
+    /**
+     * Quando o laço do serviço volta a olhar. Com o balão escondido (app à frente) ou o Pomodoro pausado nada
+     * muda na tela: 1 s basta. Com o contador visível e correndo, acorda só na virada do próximo segundo
+     * mostrado (o relógio arredonda para cima), com uma folga curta, em vez de a cada 250 ms.
+     */
+    fun nextTickDelayMs(overlayShown: Boolean, running: Boolean, remainingMs: Long): Long {
+        if (!overlayShown || !running) return 1_000
+        val untilNextSecond = remainingMs % 1_000
+        return ((if (untilNextSecond == 0L) 1_000 else untilNextSecond) + 20).coerceAtMost(1_000)
+    }
+
+    /** Consulta de canDrawOverlays: mais espaçada quando o balão não está na tela. */
+    fun permissionCheckEveryMs(overlayShown: Boolean): Long = if (overlayShown) 2_000 else 5_000
+
     /** Mantém o balão inteiro dentro da tela, mesmo depois de girar o aparelho. */
     fun clamp(x: Int, y: Int, viewWidth: Int, viewHeight: Int, screenWidth: Int, screenHeight: Int): Pair<Int, Int> =
         x.coerceIn(0, (screenWidth - viewWidth).coerceAtLeast(0)) to y.coerceIn(0, (screenHeight - viewHeight).coerceAtLeast(0))

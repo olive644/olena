@@ -53,6 +53,29 @@ class BalloonPolicyTest {
         assertFalse(BalloonPolicy.showOverlay(false, appVisible = false))
     }
 
+    @Test fun loop_sleeps_at_least_one_second_when_nothing_is_on_screen() {
+        // Overlay escondido (app à frente) ou Pomodoro pausado: sem repintar, 1 s.
+        assertEquals(1_000L, BalloonPolicy.nextTickDelayMs(overlayShown = false, running = true, remainingMs = 600_500))
+        assertEquals(1_000L, BalloonPolicy.nextTickDelayMs(overlayShown = true, running = false, remainingMs = 600_500))
+    }
+
+    @Test fun visible_counter_wakes_only_at_the_next_displayed_second() {
+        // Faltam 12,3 s: o relógio (arredonda para cima) muda em 300 ms.
+        assertEquals(320L, BalloonPolicy.nextTickDelayMs(true, true, 12_300))
+        // Exatamente em segundo cheio: o próximo valor só em 1 s, nunca menos que isso por volta.
+        assertEquals(1_000L, BalloonPolicy.nextTickDelayMs(true, true, 12_000))
+        // Nunca passa de 1 s, nunca é zero ou negativo.
+        for (r in listOf(1L, 999L, 1_000L, 1_001L, 600_999L)) {
+            val d = BalloonPolicy.nextTickDelayMs(true, true, r)
+            assertTrue("remaining=$r delay=$d", d in 21L..1_000L)
+        }
+    }
+
+    @Test fun permission_check_is_spaced_out_and_slower_when_hidden() {
+        assertEquals(2_000L, BalloonPolicy.permissionCheckEveryMs(overlayShown = true))
+        assertEquals(5_000L, BalloonPolicy.permissionCheckEveryMs(overlayShown = false))
+    }
+
     @Test fun clamp_keeps_the_balloon_fully_on_screen() {
         assertEquals(0 to 0, BalloonPolicy.clamp(-50, -9, 100, 100, 400, 800))
         assertEquals(300 to 700, BalloonPolicy.clamp(999, 999, 100, 100, 400, 800))

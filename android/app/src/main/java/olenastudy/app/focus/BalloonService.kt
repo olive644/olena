@@ -169,10 +169,11 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         }.collectLatest { (snapshot, appVisible, enabled) ->
             var permissionCheckedAt = 0L
             var canDraw = true
+            var overlayShown = false
             while (scope.isActive && !finished) {
                 val now = System.currentTimeMillis()
-                // A revogação some do sistema sem aviso: conferir ~1 vez por segundo basta.
-                if (now - permissionCheckedAt >= 1_000) {
+                // A revogação some do sistema sem aviso, e voltar ao app já confere de novo: não precisa ser a cada volta.
+                if (now - permissionCheckedAt >= BalloonPolicy.permissionCheckEveryMs(overlayShown)) {
                     canDraw = Settings.canDrawOverlays(this)
                     permissionCheckedAt = now
                     if (enabled && !canDraw) app.balloon.onPermissionLost()
@@ -183,14 +184,15 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                     return@collectLatest
                 }
                 refreshNotification(snapshot, now)
-                if (BalloonPolicy.showOverlay(run, appVisible)) {
+                overlayShown = BalloonPolicy.showOverlay(run, appVisible)
+                if (overlayShown) {
                     overlaySnapshot.value = snapshot
                     overlayNow.longValue = now
                     showOverlay()
                 } else {
                     hideOverlay()
                 }
-                delay(250)
+                delay(BalloonPolicy.nextTickDelayMs(overlayShown, snapshot.pomodoro.running, snapshot.pomodoro.remainingAt(now)))
             }
         }
     }
