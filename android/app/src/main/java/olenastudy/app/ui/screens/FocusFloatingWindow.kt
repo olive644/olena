@@ -68,8 +68,9 @@ internal fun FloatingToggle(open: Boolean, onToggle: () -> Unit) {
  * Foco com a janela flutuante interna. Substitui a chamada de FocusContent: o retrato, o relógio e as
  * ações são os mesmos para a tela e para a janela, então há uma só sessão e um só conjunto de sons.
  *
- * A janela só existe no Pomodoro e fecha ao sair do Foco ou trocar de modo, como a janela do site fecha
- * quando a tela é desmontada. A posição fica guardada (rotação) e vale ao reabrir.
+ * A janela só existe no Pomodoro e fecha ao trocar de modo. O estado aberto/fechado e a posição são
+ * salvos (rememberSaveable): em rotação ou recriação da atividade a janela continua aberta no mesmo
+ * lugar relativo. Se a navegação descartar o estado salvo ao sair do Foco, ela volta fechada.
  */
 @Composable
 fun FocusWithFloatingWindow(
@@ -80,7 +81,7 @@ fun FocusWithFloatingWindow(
     initiallyOpen: Boolean = false,
 ) {
     val available = snapshot.mode == FocusMode.Pomodoro
-    var open by remember { mutableStateOf(initiallyOpen) }
+    var open by rememberSaveable { mutableStateOf(initiallyOpen) }
     var x by rememberSaveable { mutableFloatStateOf(1f) }
     var y by rememberSaveable { mutableFloatStateOf(0f) }
     LaunchedEffect(available) { if (!available) open = false }

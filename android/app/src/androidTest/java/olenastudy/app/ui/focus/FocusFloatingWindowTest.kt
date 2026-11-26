@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.StateRestorationTester
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -107,5 +108,30 @@ class FocusFloatingWindowTest {
         handle.performTouchInput { swipe(center, center.copy(x = center.x + 5000f, y = center.y - 5000f), 200) }
         compose.waitForIdle()
         assertInside()
+    }
+
+    /** Rotação/recriação: a janela aberta continua aberta na mesma posição (ajuste A1 da revisão). */
+    @Test fun open_window_and_its_position_survive_state_restoration() {
+        val tester = StateRestorationTester(compose)
+        tester.setContent {
+            OlenaTheme(darkTheme = false) {
+                Box(Modifier.fillMaxSize().background(OlenaTheme.colors.page)) {
+                    FocusWithFloatingWindow(snapshot.value, clock, FocusActions(), animateEntrance = false)
+                }
+            }
+        }
+        compose.onAllNodesWithText("Começar").assertCountEquals(1)
+        compose.onNodeWithContentDescription("Abrir janela flutuante").performClick()
+        compose.waitForIdle()
+        val handle = compose.onNodeWithContentDescription("Arrastar janela do Pomodoro")
+        handle.performTouchInput { swipe(center, center.copy(x = center.x - 300f, y = center.y + 200f), 200) }
+        compose.waitForIdle()
+        val before = handle.getUnclippedBoundsInRoot()
+        tester.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        compose.onAllNodesWithText("Começar").assertCountEquals(2)
+        val after = handle.getUnclippedBoundsInRoot()
+        assertEquals(before.left.value, after.left.value, 1f)
+        assertEquals(before.top.value, after.top.value, 1f)
     }
 }
