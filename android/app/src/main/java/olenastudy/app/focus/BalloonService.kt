@@ -1,0 +1,391 @@
+package olenastudy.app.focus
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import android.content.res.Configuration
+import android.graphics.PixelFormat
+import android.net.Uri
+import android.os.Build
+import android.os.IBinder
+import android.provider.Settings
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.ViewConfiguration
+import android.view.WindowManager
+import android.widget.FrameLayout
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.SavedStateRegistry
+import androidx.savedstate.SavedStateRegistryController
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import olenastudy.app.R
+import olenastudy.app.data.ReadState
+import olenastudy.app.data.focus.FocusSnapshot
+import olenastudy.app.domain.focus.FocusPhase
+import olenastudy.app.olenaApp
+import olenastudy.app.ui.OlenaTheme
+import olenastudy.app.ui.screens.PomodoroDial
+import olenastudy.app.ui.screens.formatClock
+
+private const val CHANNEL_ID = "focus_balloon"
+private const val NOTIFICATION_ID = 2002
+private const val ACTION_TOGGLE = "olenastudy.app.focus.BALLOON_TOGGLE"
+private const val PREFS = "focus_balloon_position"
+private const val BALLOON_WIDTH_DP = 96
+private const val BALLOON_HEIGHT_DP = 91
+private const val FOCUS_URL = "https://olenastudy.com.br/foco"
+
+/** O mesmo link que abre o Foco pelo navegador: MainActivity já o trata, sem rota nova. */
+internal fun openFocusIntent(context: Context): Intent =
+    Intent(Intent.ACTION_VIEW, Uri.parse(FOCUS_URL)).setPackage(context.packageName)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+/** Só o tomate e o contador, do mesmo componente do Foco. Sem nenhum controle. */
+@Composable
+internal fun BalloonContent(snapshot: FocusSnapshot, nowMs: Long) {
+    Box(Modifier.size(BALLOON_WIDTH_DP.dp, BALLOON_HEIGHT_DP.dp)) {
+        PomodoroDial(snapshot, nowMs, maxDialWidth = BALLOON_WIDTH_DP.dp, animated = false, darkDigits = false)
+    }
+}
+
+/**
+ * Balão do Pomodoro sobre outros apps, em serviço de primeiro plano (tipo specialUse: nenhum tipo
+ * padrão serve a um cronômetro mostrado em balão). NÃO tem contador, sessão, histórico, alarme nem sons
+ * próprios: lê o FocusController único do app e se desfaz quando a sessão deixa de existir.
+ */
+class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
+    private val lifecycleRegistry = LifecycleRegistry(this)
+    private val savedStateController = SavedStateRegistryController.create(this)
+    override val lifecycle: Lifecycle get() = lifecycleRegistry
+    override val savedStateRegistry: SavedStateRegistry get() = savedStateController.savedStateRegistry
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private lateinit var windowManager: WindowManager
+    private lateinit var positionStore: SharedPreferences
+    private var observing = false
+    private var finished = false
+    private var overlay: FrameLayout? = null
+    private var layout: WindowManager.LayoutParams? = null
+    private val overlaySnapshot = mutableStateOf<FocusSnapshot?>(null)
+    private val overlayNow = mutableLongStateOf(0L)
+    private var lastNotificationKey: Any? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        savedStateController.performAttach()
+        savedStateController.performRestore(null)
+        lifecycleRegistry.currentState = Lifecycle.State.CREATED
+        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        positionStore = getSharedPreferences(PREFS, MODE_PRIVATE)
+        ensureChannel(this)
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Tem de chamar startForeground logo (limite de poucos segundos após startForegroundService).
+        val snapshot = currentSnapshot()
+        val now = System.currentTimeMillis()
+        enterForeground(buildNotification(this, snapshot, now))
+        lastNotificationKey = notificationKey(snapshot, now)
+        if (!observing) {
+            observing = true
+            lifecycleRegistry.currentState = Lifecycle.State.RESUMED
+            scope.launch { observe() }
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun currentSnapshot(): FocusSnapshot? = (olenaApp.focusController.state.value as? ReadState.Ready)?.value
+
+    private fun enterForeground(notification: Notification) {
+        if (Build.VERSION.SDK_INT >= 34) {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(NOTIFICATION_ID, notification)
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun observe() {
+        val app = olenaApp
+        val visible = app.foregroundTracker.visible
+            // Ao girar a tela a atividade para e volta em instantes: não piscar o balão.
+            .transformLatest { shown -> if (!shown) delay(300); emit(shown) }
+        combine(app.focusController.state.map { (it as? ReadState.Ready)?.value }, visible, app.balloon.state) { snapshot, shown, balloon ->
+            Triple(snapshot, shown, balloon.enabled)
+        }.collectLatest { (snapshot, appVisible, enabled) ->
+            var permissionCheckedAt = 0L
+            var canDraw = true
+            while (scope.isActive && !finished) {
+                val now = System.currentTimeMillis()
+                // A revogação some do sistema sem aviso: conferir ~1 vez por segundo basta.
+                if (now - permissionCheckedAt >= 1_000) {
+                    canDraw = Settings.canDrawOverlays(this)
+                    permissionCheckedAt = now
+                    if (enabled && !canDraw) app.balloon.onPermissionLost()
+                }
+                val run = BalloonPolicy.runService(enabled, canDraw, BalloonPolicy.sessionActive(snapshot, now))
+                if (!run || snapshot == null) {
+                    finish()
+                    return@collectLatest
+                }
+                refreshNotification(snapshot, now)
+                if (BalloonPolicy.showOverlay(run, appVisible)) {
+                    overlaySnapshot.value = snapshot
+                    overlayNow.longValue = now
+                    showOverlay()
+                } else {
+                    hideOverlay()
+                }
+                delay(250)
+            }
+        }
+    }
+
+    private fun notificationKey(snapshot: FocusSnapshot?, now: Long): Any? =
+        snapshot?.pomodoro?.let { Triple(it.running, it.phase, if (it.running) it.deadlineMs else it.remainingAt(now)) }
+
+    private fun refreshNotification(snapshot: FocusSnapshot, now: Long) {
+        val key = notificationKey(snapshot, now)
+        if (key == lastNotificationKey) return
+        lastNotificationKey = key
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification(this, snapshot, now))
+    }
+
+    private fun finish() {
+        finished = true
+        hideOverlay()
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    // ---- Janela do balão ----
+
+    private fun screenSize(): Pair<Int, Int> = resources.displayMetrics.let { it.widthPixels to it.heightPixels }
+
+    private fun balloonSize(): Pair<Int, Int> {
+        val density = resources.displayMetrics.density
+        return (BALLOON_WIDTH_DP * density).toInt() to (BALLOON_HEIGHT_DP * density).toInt()
+    }
+
+    private fun applyPosition(params: WindowManager.LayoutParams) {
+        val (w, h) = balloonSize()
+        val (sw, sh) = screenSize()
+        params.x = BalloonPolicy.fromFraction(positionStore.getFloat("x", 1f), w, sw)
+        params.y = BalloonPolicy.fromFraction(positionStore.getFloat("y", .25f), h, sh)
+    }
+
+    private fun savePosition(params: WindowManager.LayoutParams) {
+        val (w, h) = balloonSize()
+        val (sw, sh) = screenSize()
+        positionStore.edit()
+            .putFloat("x", BalloonPolicy.toFraction(params.x, w, sw))
+            .putFloat("y", BalloonPolicy.toFraction(params.y, h, sh))
+            .apply()
+    }
+
+    private fun showOverlay() {
+        if (overlay != null) return
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            applyPosition(this)
+        }
+        val host = DraggableFrame(this, params).apply {
+            val compose = ComposeView(context).apply {
+                setViewTreeLifecycleOwner(this@BalloonService)
+                setViewTreeSavedStateRegistryOwner(this@BalloonService)
+                setContent {
+                    val snapshot = overlaySnapshot.value
+                    if (snapshot != null) {
+                        OlenaTheme(darkTheme = false, reduceMotion = true) { BalloonContent(snapshot, overlayNow.longValue) }
+                    }
+                }
+            }
+            addView(compose)
+            contentDescription = getString(R.string.focus_balloon_description)
+            setOnClickListener { openFocus() }
+        }
+        try {
+            windowManager.addView(host, params)
+            overlay = host
+            layout = params
+        } catch (_: RuntimeException) {
+            // Permissão retirada no meio do caminho ou janela recusada: some sem derrubar o app.
+            olenaApp.balloon.onPermissionLost()
+        }
+    }
+
+    private fun hideOverlay() {
+        val view = overlay ?: return
+        overlay = null
+        layout = null
+        try {
+            windowManager.removeViewImmediate(view)
+        } catch (_: IllegalArgumentException) {
+            // Já removida pelo sistema.
+        }
+    }
+
+    private fun openFocus() {
+        try {
+            startActivity(openFocusIntent(this))
+        } catch (_: RuntimeException) {
+            // O sistema recusou abrir a tela: o balão continua e a notificação também leva ao app.
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val view = overlay ?: return
+        val params = layout ?: return
+        applyPosition(params)
+        try {
+            windowManager.updateViewLayout(view, params)
+        } catch (_: IllegalArgumentException) {
+        }
+    }
+
+    override fun onDestroy() {
+        hideOverlay()
+        scope.cancel()
+        lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
+        super.onDestroy()
+    }
+
+    /** Recebe os toques do balão por coordenadas de tela: arrasta ou, sem mover, abre o Foco. */
+    private inner class DraggableFrame(context: Context, private val params: WindowManager.LayoutParams) : FrameLayout(context) {
+        private val drag = BalloonDrag(ViewConfiguration.get(context).scaledTouchSlop)
+
+        init {
+            isClickable = true
+        }
+
+        override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = true
+
+        override fun onTouchEvent(event: MotionEvent): Boolean {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> drag.down(event.rawX, event.rawY, params.x, params.y)
+                MotionEvent.ACTION_MOVE -> {
+                    val (sw, sh) = screenSize()
+                    val result = drag.move(event.rawX, event.rawY, width, height, sw, sh)
+                    if (result is BalloonDrag.Result.Moved) {
+                        params.x = result.x
+                        params.y = result.y
+                        try {
+                            windowManager.updateViewLayout(this, params)
+                        } catch (_: IllegalArgumentException) {
+                        }
+                    }
+                }
+                MotionEvent.ACTION_UP -> when (drag.up()) {
+                    BalloonDrag.Result.Tap -> performClick()
+                    BalloonDrag.Result.DragEnd -> savePosition(params)
+                    else -> Unit
+                }
+                MotionEvent.ACTION_CANCEL -> if (drag.cancel() == BalloonDrag.Result.DragEnd) savePosition(params)
+            }
+            return true
+        }
+
+        override fun performClick(): Boolean = super.performClick()
+    }
+
+    companion object {
+        /** Chamado com o app à frente. Falhas do sistema (ex.: serviço não permitido) voltam como false. */
+        fun start(context: Context): Boolean = try {
+            androidx.core.content.ContextCompat.startForegroundService(context, Intent(context, BalloonService::class.java))
+            true
+        } catch (_: RuntimeException) {
+            false
+        }
+    }
+}
+
+private fun ensureChannel(context: Context) {
+    val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.focus_balloon_channel_name), NotificationManager.IMPORTANCE_LOW)
+    context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+}
+
+private fun buildNotification(context: Context, snapshot: FocusSnapshot?, nowMs: Long): Notification {
+    val open = PendingIntent.getActivity(context, 0, openFocusIntent(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+        .setSmallIcon(R.drawable.ic_stat_focus)
+        .setContentIntent(open)
+        .setOngoing(true)
+        .setOnlyAlertOnce(true)
+        .setSilent(true)
+        .setCategory(NotificationCompat.CATEGORY_STATUS)
+        .setPriority(NotificationCompat.PRIORITY_LOW)
+    val pomodoro = snapshot?.pomodoro
+    if (pomodoro == null) {
+        return builder.setContentTitle(context.getString(R.string.focus_mode_pomodoro)).setContentText(context.getString(R.string.focus_balloon_notification_text)).build()
+    }
+    val phase = when (pomodoro.phase) {
+        FocusPhase.Focus -> R.string.focus_phase_focus
+        FocusPhase.ShortBreak -> R.string.focus_phase_short_break
+        FocusPhase.LongBreak -> R.string.focus_phase_long_break
+    }
+    builder.setContentTitle(context.getString(phase))
+    if (pomodoro.running && pomodoro.deadlineMs != null) {
+        // O sistema desenha a contagem regressiva sozinho: a notificação não precisa ser reatualizada a cada segundo.
+        builder.setContentText(context.getString(R.string.focus_balloon_notification_text))
+            .setUsesChronometer(true).setChronometerCountDown(true).setShowWhen(true).setWhen(pomodoro.deadlineMs)
+    } else {
+        builder.setContentText(context.getString(R.string.focus_balloon_paused, formatClock(pomodoro.remainingAt(nowMs))))
+            .setShowWhen(false)
+    }
+    val toggle = PendingIntent.getBroadcast(
+        context, 1,
+        Intent(context, BalloonActionReceiver::class.java).setAction(ACTION_TOGGLE),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+    builder.addAction(0, context.getString(if (pomodoro.running) R.string.focus_pause else R.string.focus_resume), toggle)
+    return builder.build()
+}
+
+/** Botão Pausar/Continuar da notificação: age no MESMO controlador, então a tela e o balão acompanham. */
+class BalloonActionReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != ACTION_TOGGLE) return
+        context.olenaApp.focusController.togglePomodoro()
+    }
+}

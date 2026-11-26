@@ -33,7 +33,10 @@ class BalloonCoordinatorTest {
     private var canDraw = true
     private var starts = 0
 
-    private fun coordinator(store: Store) = BalloonCoordinator(scope, store, { canDraw }, { snapshot.map { it } }, visible, { now }, { starts++; true })
+    private var snapshotSubscriptions = 0
+
+    private fun coordinator(store: Store) =
+        BalloonCoordinator(scope, store, { canDraw }, { snapshotSubscriptions++; snapshot.map { it } }, visible, { now }, { starts++; true })
 
     private fun running() = snapshot.value!!.copy(pomodoro = Pomodoro.start(Pomodoro.initial(), now))
 
@@ -113,6 +116,18 @@ class BalloonCoordinatorTest {
         visible.value = true
         assertEquals(BalloonState(false, BalloonStatus.Revoked), c.state.value)
         assertEquals(listOf(false), store.saves)
+    }
+
+    @Test fun app_in_background_never_touches_the_controller_and_returning_restarts_the_service() {
+        visible.value = false
+        coordinator(Store(true)).start()
+        snapshot.value = running()
+        // Processo acordado só pelo alarme: nem observa o controlador nem tenta iniciar serviço.
+        assertEquals(0, snapshotSubscriptions)
+        assertEquals(0, starts)
+        visible.value = true
+        assertEquals(1, snapshotSubscriptions)
+        assertEquals(1, starts)
     }
 
     @Test fun disable_turns_off_and_persists() {

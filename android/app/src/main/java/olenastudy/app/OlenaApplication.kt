@@ -4,10 +4,17 @@ import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.os.Bundle
+import android.provider.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.map
+import olenastudy.app.data.ReadState
+import olenastudy.app.data.settings.AppPreferences
+import olenastudy.app.focus.BalloonCoordinator
+import olenastudy.app.focus.BalloonService
 import olenastudy.app.focus.FocusController
+import olenastudy.app.focus.PreferencesBalloonFlagStore
 import olenastudy.app.focus.ForegroundTracker
 
 /**
@@ -22,8 +29,22 @@ class OlenaApplication : Application() {
 
     val focusController: FocusController by lazy { FocusController(this, appScope) }
 
+    /** Balão do Pomodoro: só observa o controlador acima (criado sob demanda, só se o balão estiver ligado). */
+    val balloon: BalloonCoordinator by lazy {
+        BalloonCoordinator(
+            scope = appScope,
+            store = PreferencesBalloonFlagStore(AppPreferences(this)),
+            canDrawOverlays = { Settings.canDrawOverlays(this) },
+            snapshots = { focusController.state.map { (it as? ReadState.Ready)?.value } },
+            appVisible = foregroundTracker.visible,
+            clock = System::currentTimeMillis,
+            startService = { BalloonService.start(this) },
+        )
+    }
+
     override fun onCreate() {
         super.onCreate()
+        balloon.start()
         registerActivityLifecycleCallbacks(
             object : ActivityLifecycleCallbacks {
                 override fun onActivityStarted(activity: Activity) = foregroundTracker.onActivityStarted()

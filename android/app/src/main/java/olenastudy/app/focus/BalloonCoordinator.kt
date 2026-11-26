@@ -6,7 +6,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -57,8 +60,16 @@ class BalloonCoordinator(
             launch { appVisible.collect { if (it) update(_state.value.refresh(canDrawOverlays())) } }
             launch {
                 var requested = false
-                _state.map { it.enabled }.distinctUntilChanged()
-                    .flatMapLatest { if (it) snapshots() else emptyFlow() }
+                // Só com o app à frente: é quando o Android permite iniciar o serviço, e um processo acordado só
+                // pelo alarme (app fechado) nem chega a criar o controlador, preservando o aviso de fim de fase.
+                combine(_state.map { it.enabled }.distinctUntilChanged(), appVisible) { enabled, visible -> enabled && visible }
+                    .distinctUntilChanged()
+                    .flatMapLatest { active ->
+                        if (!active) emptyFlow() else flow {
+                            requested = false
+                            emitAll(snapshots())
+                        }
+                    }
                     .collect { snapshot ->
                         val run = BalloonPolicy.runService(_state.value.enabled, canDrawOverlays(), BalloonPolicy.sessionActive(snapshot, clock()))
                         if (!run) requested = false

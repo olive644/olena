@@ -4,6 +4,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Alarme exato do fim do foco. Sem a permissão especial o app cai no alarme aproximado. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Balão do Pomodoro sobre outros apps. Só é pedida ao ligar o balão no Foco (tela de permissão do sistema). -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <application
         android:name=".OlenaApplication"
@@ -43,6 +47,18 @@
         <receiver
             android:name=".focus.FocusAlarmReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".focus.BalloonActionReceiver"
+            android:exported="false" />
+        <!-- Nenhum tipo padrão serve a um cronômetro mostrado em balão; specialUse exige a declaração no Play Console. -->
+        <service
+            android:name=".focus.BalloonService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Pomodoro timer bubble drawn over other apps, turned on by the user" />
+        </service>
         <receiver
             android:name=".widget.AgendaWidgetReceiver"
             android:exported="true">

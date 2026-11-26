@@ -55,6 +55,10 @@
     <string name="focus_notification_focus_done_text">Hora da pausa. Toque para voltar ao app.</string>
     <string name="focus_notification_break_done_title">Pausa terminou</string>
     <string name="focus_notification_break_done_text">Vamos voltar ao foco?</string>
+    <string name="focus_balloon_channel_name">Pomodoro em andamento</string>
+    <string name="focus_balloon_notification_text">Toque para voltar ao app.</string>
+    <string name="focus_balloon_paused">Pausado: %1$s restantes</string>
+    <string name="focus_balloon_description">Balão do Pomodoro. Toque para abrir o Foco.</string>
     <!-- Agenda -->
     <string name="agenda_today">Hoje</string>
     <string name="agenda_empty">Nada marcado para este dia.</string>
