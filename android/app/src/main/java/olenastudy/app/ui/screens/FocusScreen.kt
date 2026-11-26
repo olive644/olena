@@ -8,6 +8,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import olenastudy.app.focus.FocusSound
 import olenastudy.app.focus.FocusSounds
@@ -228,7 +229,7 @@ fun FocusContent(snapshot: FocusSnapshot, nowMs: Long, actions: FocusActions, an
             Spacer(Modifier.width(44.dp))
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 if (isTimer) {
-                    FocusRose(flower.progress, flower.wilted, Modifier.height(220.dp), animated = motion)
+                    FocusRose(flower.progress, flower.wilted, Modifier.width(roseWidth(LocalConfiguration.current.screenWidthDp).dp), animated = motion)
                 } else {
                     val fraction = pomodoro.remainingAt(now).toDouble() / (pomodoro.durationMinutes * 60_000.0)
                     val stage = if (pomodoro.phase == FocusPhase.Focus) Pomodoro.tomatoStage(fraction) else 0

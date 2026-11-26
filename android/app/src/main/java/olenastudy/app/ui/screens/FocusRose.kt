@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -20,6 +24,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import olenastudy.app.R
 import olenastudy.app.ui.LocalReduceMotion
+
+// Medidas da web conferidas por Jairo: 193 px em 360 e 220 px em 411.
+internal fun roseWidth(viewportDp: Int): Float = if (viewportDp <= 640) minOf(220f, viewportDp * .536f) else 310f
 
 internal fun roseGrowth(progress: Double): Float = .85f + progress.coerceIn(0.0, 1.0).toFloat() * .15f
 
@@ -52,16 +59,18 @@ private val plant = listOf(
 internal fun FocusRose(progress: Double, wilted: Boolean, modifier: Modifier = Modifier, animated: Boolean = true) {
     val motion = animated && !LocalReduceMotion.current
     val growth by animateFloatAsState(roseGrowth(progress), tween(if (motion) 700 else 0, easing = CubicBezierEasing(.2f, .8f, .2f, 1f)), label = "rose-growth")
-    val wilt by animateFloatAsState(if (wilted) 1f else 0f, tween(if (motion) 400 else 0), label = "rose-wilt")
+    val rotation by animateFloatAsState(if (wilted) 9f else 0f, tween(if (motion) 700 else 0, easing = CubicBezierEasing(.2f, .8f, .2f, 1f)), label = "rose-rotation")
+    val wilt by animateFloatAsState(if (wilted) 1f else 0f, tween(if (motion) 400 else 0, easing = CubicBezierEasing(.25f, .1f, .25f, 1f)), label = "rose-wilt")
     val description = stringResource(if (wilted) R.string.focus_rose_wilted else R.string.focus_rose_growing)
     Canvas(modifier.aspectRatio(300f / 330f).semantics { contentDescription = description }) {
         withTransform({ scale(size.width / 300f, size.height / 330f, Offset.Zero) }) {
+            val drawRose: DrawScope.() -> Unit = {
             drawPath(domeBack, Color(0xFF9CE0DE).copy(alpha = .18f))
             drawPath(shadow, Color(0xFF292432).copy(alpha = .15f))
             withTransform({
                 translate(25f, 35f)
-                val pivot = Offset(125f + 6.4f * wilt, 214f)
-                rotate(9f * wilt, pivot)
+                val pivot = Offset(125f + if (wilted) 6.4f else 0f, 214f)
+                rotate(rotation, pivot)
                 scale(growth, growth, pivot)
             }) {
                 plant.forEach { (path, color) ->
@@ -79,6 +88,14 @@ internal fun FocusRose(progress: Double, wilted: Boolean, modifier: Modifier = M
             drawPath(baseDepth, Color(0xFF5C2D18))
             drawPath(base, Color(0xFFB86D35))
             drawPath(baseFold, Color(0xFFE4A35F))
+            }
+            // CSS drop-shadow usa a silhueta composta, inclusive a transpar?ncia do vidro.
+            drawContext.canvas.saveLayer(Rect(0f, 0f, 300f, 342f), Paint().apply {
+                colorFilter = ColorFilter.tint(Color(0xFF292432).copy(alpha = .12f))
+            })
+            withTransform({ translate(0f, 12f) }) { drawRose() }
+            drawContext.canvas.restore()
+            drawRose()
         }
     }
 }
