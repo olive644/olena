@@ -2263,3 +2263,7 @@ Redação com a Olena: capacidade essay de /api/helena (helena-essay.ts, essay-o
 ## Fonte dos streaks da conta, 27/11/2026
 
 AccountProfileStreaks projeta workspace, dias Pomodoro legados e fuso de três leituras autenticadas do mesmo uid. valuesFor exige uid atual e relógio; English exige atividades aceitas pelo motor curricular. Integração futura via AccountSnapshot/Runtime, sem unir o FocusStore global à conta. Ver docs/ANDROID_ACCOUNT_STREAK_AUDIT.md para API, isolamento, prova JVM e limites.
+
+## Callback curricular English, 27/11/2026
+
+Usar EnglishStreakAcceptance::accepted no parâmetro englishAccepted de AccountProfileStreaks.parse. O helper mantém ledger vazio, como o Perfil web; não filtra futuro, pois isso pertence ao relógio do adaptador. Corpus diferencial reproduzível por scripts/generate-english-streak-fixtures.mjs, sem instalação/rede. API, fronteira ISO/colação e prova em docs/ANDROID_ENGLISH_STREAK_ACCEPTANCE.md. Integração nas telas/conta ainda separada.

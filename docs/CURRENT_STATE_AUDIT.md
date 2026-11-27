@@ -6341,3 +6341,7 @@ Ajuste explícito posterior do proprietário: removidos selector de sublinhado e
 ## Auditoria dos streaks da conta Android, 27/11/2026
 
 Ponte ainda ausente: Perfil calcula pelos registros globais do aparelho, sem uid/fuso da conta. Adaptador puro AccountProfileStreaks e 12 regressões entregues, sem wiring ou rede. English permanece pendente quando falta validação curricular. Contratos, fontes, diferença no corte do Cronômetro e limites em docs/ANDROID_ACCOUNT_STREAK_AUDIT.md. Não declarar paridade integral.
+
+## Validador English dos streaks, 27/11/2026
+
+EnglishStreakAcceptance implementa a aceitação curricular sem portar UI/questões, para o callback do adaptador. Quinze testes novos aprovados por Kotlin/JUnit isolados: 12 diferenciais contra o TypeScript real (241 atividades), metadados e integração temporal/isolamento. Sem Gradle/ADB/rede ou wiring. Datas não canônicas/colação arbitrária e aparelho não comprovados. Prova e limites em docs/ANDROID_ENGLISH_STREAK_ACCEPTANCE.md. A rosa 0/60 permanece intacta.

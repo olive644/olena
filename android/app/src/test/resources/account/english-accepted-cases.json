@@ -1,0 +1,3970 @@
+{
+  "description": "Synthetic differential examples, not user progress. Oracle: actual englishProgress(activities).accepted with empty ledger.",
+  "sourceSha256": {
+    "language-progress": "05ffbfb412f51863c174098bbca09b985d5184ea55a834802f874757cc672aa5",
+    "english-a1": "37e01afdaaed1c860bbdef84976fbfa0d7a04d65ec0f8fb3abbe663f4f6c81b6",
+    "english-difficulty": "85e473438f2be6496850b06639f255a6744eac187a648f8e274014fea256876e",
+    "english-part-order": "3eb0752c6f3d0648eed0181ee62f4c3025047cc8e31fb3ed9543c16300246e5d",
+    "english-areas": "dade8fb23a7813b61c7637d383c8e3e56c3b8c1dcf6fb3b4e743accfd1543263",
+    "english-levels": "41e0150c135aa4d7de283d27a7f5ccc59be8d7bc355fb876e81f07ade3e4e609"
+  },
+  "bankSizes": [120, 176, 176, 176, 176, 120, 100, 100],
+  "legacyA1Units": [
+    0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 2, 0, 0, 0, 1, 1, 1, 0, 1, 0, 2, 4, 4, 1, 1, 1, 5, 5, 5
+  ],
+  "cases": [
+    {
+      "name": "validation-and-precedence",
+      "activities": [
+        {
+          "id": "english:arcade:00000",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:00.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00001",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:01.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 1,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00002",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:02.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": null,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00003",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:03.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": "4",
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00004",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:04.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "math",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00005",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:05.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": null,
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00006",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:06.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0],
+            "level": "z9"
+          }
+        },
+        {
+          "id": "english:arcade:00007",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:07.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0],
+            "level": null
+          }
+        },
+        {
+          "id": "english:arcade:00008",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:08.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": -1,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00009",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:09.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 8,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00010",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:10.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": "0",
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00011",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:11.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0.5,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00012",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:12.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "preview",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00013",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:13.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00014",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:14.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5, 6],
+            "correctQuestions": []
+          }
+        },
+        {
+          "id": "english:arcade:00015",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:15.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0, 0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00016",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:16.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": ["0"],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00017",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:17.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0.5],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00018",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:18.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [-1],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00019",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:19.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [24],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00020",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:20.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [1]
+          }
+        },
+        {
+          "id": "english:arcade:00021",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:21.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0, 0]
+          }
+        },
+        {
+          "id": "english:arcade:00022",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:22.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": ["0"]
+          }
+        },
+        {
+          "id": "english:arcade:00023",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:23.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": null
+          }
+        },
+        {
+          "id": "english:arcade:00024",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:24.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00025",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:25.000Z",
+          "answers": "1",
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00026",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:26.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": "1"
+          }
+        },
+        {
+          "id": "english:arcade:00027",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:27.000Z",
+          "answers": 2,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00028",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:28.000Z",
+          "answers": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": 2
+          }
+        },
+        {
+          "id": "",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:29.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00030",
+          "islandId": "english:future",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:30.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00031",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "bad",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00032",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:32.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          },
+          "englishA1Attempt": null
+        },
+        {
+          "id": "english:arcade:00033",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:33.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          },
+          "englishA1Attempt": {}
+        },
+        {
+          "id": "english:arcade:00034",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:34.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          },
+          "englishA1Attempt": false
+        },
+        {
+          "id": "english:arcade:00035",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:35.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          },
+          "englishA1Attempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00036",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:36.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": null,
+          "languageAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00037",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:37.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {},
+          "languageAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        }
+      ],
+      "acceptedIndices": [0, 32, 35, 36]
+    },
+    {
+      "name": "legacy-preview-and-curriculum-two",
+      "activities": [
+        {
+          "id": "english:arcade:00000",
+          "islandId": "languages",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:00.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00001",
+          "islandId": "languages",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:01.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 2,
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00002",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:02.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 6,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00003",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:03.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [23],
+            "correctQuestions": [23]
+          }
+        },
+        {
+          "id": "english:arcade:00004",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:04.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [24],
+            "correctQuestions": [24]
+          }
+        }
+      ],
+      "acceptedIndices": [0, 1, 3]
+    },
+    {
+      "name": "mastery-twenty-unlocks-next-part",
+      "activities": [
+        {
+          "id": "english:arcade:00000",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:00.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00001",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:01.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00002",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:02.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00003",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:03.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00004",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:04.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00005",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:05.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00006",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:06.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        }
+      ],
+      "acceptedIndices": [1, 2, 3, 4, 5, 6]
+    },
+    {
+      "name": "mastery-one-hundred-and-unique-correct-answers",
+      "activities": [
+        {
+          "id": "english:arcade:00000",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:00.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00001",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:01.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00002",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:02.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00003",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:03.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00004",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:04.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [24, 25, 26, 27, 28, 29],
+            "correctQuestions": [24, 25, 26, 27, 28, 29]
+          }
+        },
+        {
+          "id": "english:arcade:00005",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:05.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [30, 31, 32, 33, 34, 35],
+            "correctQuestions": [30, 31, 32, 33, 34, 35]
+          }
+        },
+        {
+          "id": "english:arcade:00006",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:06.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [36, 37, 38, 39, 40, 41],
+            "correctQuestions": [36, 37, 38, 39, 40, 41]
+          }
+        },
+        {
+          "id": "english:arcade:00007",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:07.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [42, 43, 44, 45, 46, 47],
+            "correctQuestions": [42, 43, 44, 45, 46, 47]
+          }
+        },
+        {
+          "id": "english:arcade:00008",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:08.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [48, 49, 50, 51, 52, 53],
+            "correctQuestions": [48, 49, 50, 51, 52, 53]
+          }
+        },
+        {
+          "id": "english:arcade:00009",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:09.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [54, 55, 56, 57, 58, 59],
+            "correctQuestions": [54, 55, 56, 57, 58, 59]
+          }
+        },
+        {
+          "id": "english:arcade:00010",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:10.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [60, 61, 62, 63, 64, 65],
+            "correctQuestions": [60, 61, 62, 63, 64, 65]
+          }
+        },
+        {
+          "id": "english:arcade:00011",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:11.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [66, 67, 68, 69, 70, 71],
+            "correctQuestions": [66, 67, 68, 69, 70, 71]
+          }
+        },
+        {
+          "id": "english:arcade:00012",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:12.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [72, 73, 74, 75, 76, 77],
+            "correctQuestions": [72, 73, 74, 75, 76, 77]
+          }
+        },
+        {
+          "id": "english:arcade:00013",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:13.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [78, 79, 80, 81, 82, 83],
+            "correctQuestions": [78, 79, 80, 81, 82, 83]
+          }
+        },
+        {
+          "id": "english:arcade:00014",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:14.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [84, 85, 86, 87, 88, 89],
+            "correctQuestions": [84, 85, 86, 87, 88, 89]
+          }
+        },
+        {
+          "id": "english:arcade:00015",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:15.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [90, 91, 92, 93, 94, 95],
+            "correctQuestions": [90, 91, 92, 93, 94, 95]
+          }
+        },
+        {
+          "id": "english:arcade:00016",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:16.000Z",
+          "answers": 3,
+          "correct": 3,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [96, 97, 98],
+            "correctQuestions": [96, 97, 98]
+          }
+        },
+        {
+          "id": "english:arcade:00017",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:17.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00018",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:18.000Z",
+          "answers": 1,
+          "correct": 0,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [99],
+            "correctQuestions": []
+          }
+        },
+        {
+          "id": "english:arcade:00019",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:19.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00020",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:20.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [99],
+            "correctQuestions": [99]
+          }
+        },
+        {
+          "id": "english:arcade:00021",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:21.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00022",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:22.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        }
+      ],
+      "acceptedIndices": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 21, 22]
+    },
+    {
+      "name": "failed-final-and-four-correct-reviews",
+      "activities": [
+        {
+          "id": "english:arcade:00000",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:00.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00001",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:01.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00002",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:02.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00003",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:03.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00004",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:04.000Z",
+          "answers": 5,
+          "correct": 2,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1]
+          }
+        },
+        {
+          "id": "english:arcade:00005",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:05.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00006",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:06.000Z",
+          "answers": 3,
+          "correct": 3,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0, 1, 2],
+            "correctQuestions": [0, 1, 2]
+          }
+        },
+        {
+          "id": "english:arcade:00007",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:07.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00008",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:08.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [3],
+            "correctQuestions": [3]
+          }
+        },
+        {
+          "id": "english:arcade:00009",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:09.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00010",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:10.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        }
+      ],
+      "acceptedIndices": [0, 1, 2, 3, 4, 6, 8, 9, 10]
+    },
+    {
+      "name": "early-final-failure-flags-set-review-without-crediting-mastery",
+      "activities": [
+        {
+          "id": "english:arcade:00000",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:00.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00001",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:01.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00002",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:02.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00003",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:03.000Z",
+          "answers": 3,
+          "correct": 3,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [18, 19, 20],
+            "correctQuestions": [18, 19, 20]
+          },
+          "englishFinalFailure": true
+        },
+        {
+          "id": "english:arcade:00004",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:04.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00005",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:05.000Z",
+          "answers": 2,
+          "correct": 2,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [18, 19],
+            "correctQuestions": [18, 19]
+          },
+          "englishA1FinalFailure": true
+        },
+        {
+          "id": "english:arcade:00006",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:06.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00007",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:07.000Z",
+          "answers": 4,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21],
+            "correctQuestions": [18, 19, 20, 21]
+          }
+        },
+        {
+          "id": "english:arcade:00008",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:08.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00009",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:09.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        }
+      ],
+      "acceptedIndices": [0, 1, 2, 3, 5, 7, 8, 9]
+    },
+    {
+      "name": "expanded-parts-six-and-seven-and-bank-boundaries",
+      "activities": [
+        {
+          "id": "english:arcade:00000",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:00.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 6,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00001",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:01.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 7,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00002",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:02.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00003",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:03.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00004",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:04.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00005",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:05.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00006",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:06.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00007",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:07.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00008",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:08.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00009",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:09.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00010",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:10.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00011",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:11.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 1,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00012",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:12.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 2,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00013",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:13.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 2,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00014",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:14.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 2,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00015",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:15.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 2,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00016",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:16.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 2,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00017",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:17.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 3,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00018",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:18.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 3,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00019",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:19.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 3,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00020",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:20.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 3,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00021",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:21.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 3,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00022",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:22.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 6,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00023",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:23.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 6,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00024",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:24.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 6,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00025",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:25.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 6,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00026",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:26.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 6,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00027",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:27.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 4,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00028",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:28.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 4,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00029",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:29.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 4,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00030",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:30.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 4,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00031",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:31.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 4,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00032",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:32.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 7,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00033",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:33.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 7,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00034",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:34.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 7,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00035",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:35.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 7,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00036",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:36.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 7,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00037",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:37.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 5,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00038",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:38.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 5,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00039",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:39.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 5,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00040",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:40.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 5,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00041",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:41.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 5,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00042",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:42.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [119],
+            "correctQuestions": [119]
+          }
+        },
+        {
+          "id": "english:arcade:00043",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:43.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [120],
+            "correctQuestions": [120]
+          }
+        },
+        {
+          "id": "english:arcade:00044",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:44.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [175],
+            "correctQuestions": [175]
+          }
+        },
+        {
+          "id": "english:arcade:00045",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:45.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [176],
+            "correctQuestions": [176]
+          }
+        },
+        {
+          "id": "english:arcade:00046",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:46.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 2,
+            "mode": "practice",
+            "questions": [175],
+            "correctQuestions": [175]
+          }
+        },
+        {
+          "id": "english:arcade:00047",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:47.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 2,
+            "mode": "practice",
+            "questions": [176],
+            "correctQuestions": [176]
+          }
+        },
+        {
+          "id": "english:arcade:00048",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:48.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 3,
+            "mode": "practice",
+            "questions": [175],
+            "correctQuestions": [175]
+          }
+        },
+        {
+          "id": "english:arcade:00049",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:49.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 3,
+            "mode": "practice",
+            "questions": [176],
+            "correctQuestions": [176]
+          }
+        },
+        {
+          "id": "english:arcade:00050",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:50.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 4,
+            "mode": "practice",
+            "questions": [175],
+            "correctQuestions": [175]
+          }
+        },
+        {
+          "id": "english:arcade:00051",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:51.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 4,
+            "mode": "practice",
+            "questions": [176],
+            "correctQuestions": [176]
+          }
+        },
+        {
+          "id": "english:arcade:00052",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:52.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 5,
+            "mode": "practice",
+            "questions": [119],
+            "correctQuestions": [119]
+          }
+        },
+        {
+          "id": "english:arcade:00053",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:53.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 5,
+            "mode": "practice",
+            "questions": [120],
+            "correctQuestions": [120]
+          }
+        },
+        {
+          "id": "english:arcade:00054",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:54.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 6,
+            "mode": "practice",
+            "questions": [99],
+            "correctQuestions": [99]
+          }
+        },
+        {
+          "id": "english:arcade:00055",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:55.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 6,
+            "mode": "practice",
+            "questions": [100],
+            "correctQuestions": [100]
+          }
+        },
+        {
+          "id": "english:arcade:00056",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:56.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 7,
+            "mode": "practice",
+            "questions": [99],
+            "correctQuestions": [99]
+          }
+        },
+        {
+          "id": "english:arcade:00057",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:57.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 7,
+            "mode": "practice",
+            "questions": [100],
+            "correctQuestions": [100]
+          }
+        }
+      ],
+      "acceptedIndices": [
+        2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
+        27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 44, 46, 48, 50, 52, 54, 56
+      ]
+    },
+    {
+      "name": "legacy-levels-unlock-only-after-six-confirmations",
+      "activities": [
+        {
+          "id": "english:arcade:00000",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:00.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          },
+          "level": "a2"
+        },
+        {
+          "id": "english:arcade:00001",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:01.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00002",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:02.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00003",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:03.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00004",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:04.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00005",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:05.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00006",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:06.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00007",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:07.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00008",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:08.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00009",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:09.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00010",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:10.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 1,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00011",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:11.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 2,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00012",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:12.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 2,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00013",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:13.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 2,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00014",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:14.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 2,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00015",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:15.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 2,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00016",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:16.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 3,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00017",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:17.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 3,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00018",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:18.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 3,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00019",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:19.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 3,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00020",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:20.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 3,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00021",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:21.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 4,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00022",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:22.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 4,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00023",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:23.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 4,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00024",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:24.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 4,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00025",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:25.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 4,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00026",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:26.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 5,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00027",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:27.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 5,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00028",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:28.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 5,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00029",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:29.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 5,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00030",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:30.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 5,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00031",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:31.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 2,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          },
+          "level": "a2"
+        },
+        {
+          "id": "english:arcade:00032",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:32.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          },
+          "level": "c2"
+        }
+      ],
+      "acceptedIndices": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 31, 32
+      ]
+    },
+    {
+      "name": "a1-needs-six-units-in-addition-to-one-hundred",
+      "activities": [
+        {
+          "id": "english:arcade:00000",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:00.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00001",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:01.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00002",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:02.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00003",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:03.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00004",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:04.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [24, 25, 26, 27, 28, 29],
+            "correctQuestions": [24, 25, 26, 27, 28, 29]
+          }
+        },
+        {
+          "id": "english:arcade:00005",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:05.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [30, 31, 32, 33, 34, 35],
+            "correctQuestions": [30, 31, 32, 33, 34, 35]
+          }
+        },
+        {
+          "id": "english:arcade:00006",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:06.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [36, 37, 38, 39, 40, 41],
+            "correctQuestions": [36, 37, 38, 39, 40, 41]
+          }
+        },
+        {
+          "id": "english:arcade:00007",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:07.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [42, 43, 44, 45, 46, 47],
+            "correctQuestions": [42, 43, 44, 45, 46, 47]
+          }
+        },
+        {
+          "id": "english:arcade:00008",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:08.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [48, 49, 50, 51, 52, 53],
+            "correctQuestions": [48, 49, 50, 51, 52, 53]
+          }
+        },
+        {
+          "id": "english:arcade:00009",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:09.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [54, 55, 56, 57, 58, 59],
+            "correctQuestions": [54, 55, 56, 57, 58, 59]
+          }
+        },
+        {
+          "id": "english:arcade:00010",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:10.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [60, 61, 62, 63, 64, 65],
+            "correctQuestions": [60, 61, 62, 63, 64, 65]
+          }
+        },
+        {
+          "id": "english:arcade:00011",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:11.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [66, 67, 68, 69, 70, 71],
+            "correctQuestions": [66, 67, 68, 69, 70, 71]
+          }
+        },
+        {
+          "id": "english:arcade:00012",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:12.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [72, 73, 74, 75, 76, 77],
+            "correctQuestions": [72, 73, 74, 75, 76, 77]
+          }
+        },
+        {
+          "id": "english:arcade:00013",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:13.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [78, 79, 80, 81, 82, 83],
+            "correctQuestions": [78, 79, 80, 81, 82, 83]
+          }
+        },
+        {
+          "id": "english:arcade:00014",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:14.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [84, 85, 86, 87, 88, 89],
+            "correctQuestions": [84, 85, 86, 87, 88, 89]
+          }
+        },
+        {
+          "id": "english:arcade:00015",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:15.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [90, 91, 92, 93, 94, 95],
+            "correctQuestions": [90, 91, 92, 93, 94, 95]
+          }
+        },
+        {
+          "id": "english:arcade:00016",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:16.000Z",
+          "answers": 4,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [96, 97, 98, 99],
+            "correctQuestions": [96, 97, 98, 99]
+          }
+        },
+        {
+          "id": "english:arcade:00017",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:17.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00018",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:18.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [120, 121, 122, 123, 124, 125],
+            "correctQuestions": [120, 121, 122, 123, 124, 125]
+          }
+        },
+        {
+          "id": "english:arcade:00019",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:19.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [126, 127, 128, 129, 130, 131],
+            "correctQuestions": [126, 127, 128, 129, 130, 131]
+          }
+        },
+        {
+          "id": "english:arcade:00020",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:20.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [140, 141, 142, 143, 144, 145],
+            "correctQuestions": [140, 141, 142, 143, 144, 145]
+          }
+        },
+        {
+          "id": "english:arcade:00021",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:21.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [146, 147, 148, 149, 150, 151],
+            "correctQuestions": [146, 147, 148, 149, 150, 151]
+          }
+        },
+        {
+          "id": "english:arcade:00022",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:22.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [160, 161, 162, 163, 164, 165],
+            "correctQuestions": [160, 161, 162, 163, 164, 165]
+          }
+        },
+        {
+          "id": "english:arcade:00023",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:23.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [166, 167, 168, 169, 170, 171],
+            "correctQuestions": [166, 167, 168, 169, 170, 171]
+          }
+        },
+        {
+          "id": "english:arcade:00024",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:24.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [180, 181, 182, 183, 184, 185],
+            "correctQuestions": [180, 181, 182, 183, 184, 185]
+          }
+        },
+        {
+          "id": "english:arcade:00025",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:25.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [186, 187, 188, 189, 190, 191],
+            "correctQuestions": [186, 187, 188, 189, 190, 191]
+          }
+        },
+        {
+          "id": "english:arcade:00026",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:26.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [200, 201, 202, 203, 204, 205],
+            "correctQuestions": [200, 201, 202, 203, 204, 205]
+          }
+        },
+        {
+          "id": "english:arcade:00027",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:27.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [206, 207, 208, 209, 210, 211],
+            "correctQuestions": [206, 207, 208, 209, 210, 211]
+          }
+        },
+        {
+          "id": "english:arcade:00028",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:28.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [220, 221, 222, 223, 224, 225],
+            "correctQuestions": [220, 221, 222, 223, 224, 225]
+          }
+        },
+        {
+          "id": "english:arcade:00029",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:29.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [226, 227, 228, 229, 230, 231],
+            "correctQuestions": [226, 227, 228, 229, 230, 231]
+          }
+        },
+        {
+          "id": "english:arcade:00030",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:30.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00031",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:31.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [239],
+            "correctQuestions": [239]
+          }
+        },
+        {
+          "id": "english:arcade:00032",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:32.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [240],
+            "correctQuestions": [240]
+          }
+        },
+        {
+          "id": "english:arcade:00033",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:33.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 5,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00034",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:34.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 4,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        }
+      ],
+      "acceptedIndices": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25,
+        26, 27, 28, 29, 30, 31, 34
+      ]
+    },
+    {
+      "name": "duplicate-id-consumption-before-unlock-and-after-basic-validation",
+      "activities": [
+        {
+          "id": "same-valid",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:10.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "same-locked",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:09.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "same-invalid",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:08.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:00007",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:07.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00006",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:06.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00005",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:05.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00004",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:04.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00003",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:03.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "same-valid",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:02.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "same-locked",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:01.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "same-invalid",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:00.000Z",
+          "answers": 2,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        }
+      ],
+      "acceptedIndices": [8, 7, 6, 5, 4, 3, 2]
+    },
+    {
+      "name": "stable-sort-and-lexical-nonnumeric-id-order",
+      "activities": [
+        {
+          "id": "english:arcade:2",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:00.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:10",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:00.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:1",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:00.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        },
+        {
+          "id": "english:arcade:1",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:00.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [1],
+            "correctQuestions": [1]
+          }
+        }
+      ],
+      "acceptedIndices": [2, 1, 0]
+    },
+    {
+      "name": "future-is-accepted-here-and-filtered-only-by-streak-clock",
+      "activities": [
+        {
+          "id": "english:arcade:00000",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:00.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [0, 1, 2, 3, 4, 5],
+            "correctQuestions": [0, 1, 2, 3, 4, 5]
+          }
+        },
+        {
+          "id": "english:arcade:00001",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:01.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [6, 7, 8, 9, 10, 11],
+            "correctQuestions": [6, 7, 8, 9, 10, 11]
+          }
+        },
+        {
+          "id": "english:arcade:00002",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:02.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [12, 13, 14, 15, 16, 17],
+            "correctQuestions": [12, 13, 14, 15, 16, 17]
+          }
+        },
+        {
+          "id": "english:arcade:00003",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2026-11-26T00:00:03.000Z",
+          "answers": 6,
+          "correct": 6,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "practice",
+            "questions": [18, 19, 20, 21, 22, 23],
+            "correctQuestions": [18, 19, 20, 21, 22, 23]
+          }
+        },
+        {
+          "id": "english:arcade:00004",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2099-01-01T00:00:00.000Z",
+          "answers": 5,
+          "correct": 4,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 0,
+            "mode": "final",
+            "questions": [0, 1, 2, 3, 4],
+            "correctQuestions": [0, 1, 2, 3]
+          }
+        },
+        {
+          "id": "english:arcade:00005",
+          "islandId": "english",
+          "islandName": "English",
+          "completedAt": "2099-01-01T00:00:01.000Z",
+          "answers": 1,
+          "correct": 1,
+          "englishAttempt": {
+            "curriculum": 3,
+            "area": "english",
+            "part": 1,
+            "mode": "practice",
+            "questions": [0],
+            "correctQuestions": [0]
+          }
+        }
+      ],
+      "acceptedIndices": [0, 1, 2, 3, 4, 5]
+    }
+  ]
+}
