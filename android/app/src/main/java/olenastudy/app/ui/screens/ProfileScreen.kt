@@ -91,6 +91,7 @@ fun ProfileScreen(
 ) {
     val scroll = rememberScrollState()
     val context = LocalContext.current
+    val achievementCount = achievementTotal ?: remember(context) { olenastudy.app.data.achievements.AchievementTotals.total(context) }
     val arcanaTotal = remember(context) { ArcanaCatalog.load(context).size.takeIf { it > 0 } }
     val reduceMotion = LocalReduceMotion.current
     var avatarOpen by rememberSaveable { mutableStateOf(false) }
@@ -109,7 +110,7 @@ fun ProfileScreen(
             Column(Modifier.widthIn(max = 960.dp).fillMaxWidth()) {
                 CoverCard(look = look, info = info, streaks = streaks, onAvatar = { coverTab = false; avatarOpen = true }, onCover = { coverTab = true; avatarOpen = true }, onEdit = { editOpen = true }, onFriends = { friendsOpen = true }, onQr = { shareOpen = true }, onConnections = { connections = it })
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 36.dp)) {
-                    SectionHeader(title = stringResource(R.string.profile_achievements), titleWidth = 118.dp, arrowSize = 30.dp, arrowEnd = 6.dp, total = achievementTotal, onClick = { achievementsOpen = true })
+                    SectionHeader(title = stringResource(R.string.profile_achievements), titleWidth = 118.dp, arrowSize = 30.dp, arrowEnd = 6.dp, total = achievementCount, onClick = { achievementsOpen = true })
                     Row(Modifier.padding(top = 24.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         repeat(3) { AchievementSlot(Modifier.weight(1f).height(110.dp).profileAction { achievementsOpen = true }) }
                     }

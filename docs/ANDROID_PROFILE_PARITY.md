@@ -41,6 +41,23 @@ sem modificar preferências, registros ou progresso da pessoa.
 - Incremental solicitado para ícones sociais originais, cabeçalho móvel e colapso contínuo,
   medidas de texto e contadores com total do catálogo. Cabeçalho por limiar é provisório.
 
+## Cabeçalho e Arcano integrados, 27/11/2026
+
+- Ícones originais das redes em32dp com alvos44dp. Cabeçalho móvel fixo64dp, identidade
+  contínua por scroll168dp, limitado à rolagem disponível; movimento reduzido salta após50%.
+- Bio13,6sp e descrição do avatar pelo personagem. Não foi acrescentado logo ausente na web.
+- Totais reais:78 cartas e187 conquistas individuais (57 matemática,74 inglês,56 gerais).
+  O catálogo de59 famílias não é usado como total de conquistas. Numeradores de conta seguem desconhecidos.
+- Arcano recebe catálogo/textos/artes atuais, inspeção por toque/arrasto, giro, recentralizar,
+  significados e datas. Favoritas exigem coleção obtida e callback de persistência, sem concessão pela UI.
+- Testes de regras, catálogo, glifos e cabeçalho passaram;11 novas prévias de Arcano e quatro
+  existentes foram geradas, junto da matriz de perfil atualizada. Galeria móvel e inspeção
+  escura foram inspecionadas visualmente. APKs principal e de testes compilaram.
+- Teste nativo de giro/voltar preparado. O aparelho está desbloqueado, mas em uso em outro
+  app; validação integrada será feita com janela de teste combinada, sem interromper o uso.
+- Layout largo e galeria de conquistas ainda em entrega incremental. Vitrines precisam
+  compartilhar os contratos de coleção com as galerias. Integração autenticada continua ausente.
+
 ## Social integrado, 27/11/2026
 
 - `ConnectionsState` distingue falta de conta, carregamento, erro e lista recebida.
