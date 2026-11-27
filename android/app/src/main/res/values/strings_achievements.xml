@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos da galeria e da inspeção de Conquistas (os mesmos do site, public/locales/pt-BR.json, ids 2788 a 2864). -->
+<resources>
+    <string name="achievements_close_inspection">Fechar conquista</string>
+    <string name="achievements_back">Voltar às conquistas</string>
+    <string name="achievements_status_earned">Conquistada</string>
+    <string name="achievements_status_locked">Bloqueada</string>
+    <string name="achievements_date_missing">Data não registrada no histórico</string>
+    <string name="achievements_you_earned">Você conquistou este objetivo:</string>
+    <string name="achievements_to_earn">Para conquistar:</string>
+    <string name="achievements_tiers">Etapas da conquista</string>
+    <string name="achievements_step">Ver etapa %1$s</string>
+    <string name="achievements_progress">Progresso da conquista</string>
+    <string name="achievements_favorite_add">Destacar no perfil</string>
+    <string name="achievements_favorite_remove">Remover dos destaques</string>
+    <string name="achievements_too_many">Você pode destacar até três conquistas. Remova uma para escolher outra.</string>
+    <string name="achievements_choose_feature">Escolher conquista para destacar</string>
+    <string name="achievements_empty_slot">Destaque vazio %1$d</string>
+    <string name="achievements_remove_feature">Remover destaque: %1$s</string>
+    <string name="achievements_move_left">Mover destaque para a esquerda</string>
+    <string name="achievements_move_right">Mover destaque para a direita</string>
+    <string name="achievements_rarity_common">Comum</string>
+    <string name="achievements_rarity_uncommon">Incomum</string>
+    <string name="achievements_rarity_rare">Rara</string>
+    <string name="achievements_tabs_label">Categorias de conquistas</string>
+    <string name="achievements_no_collection">As conquistas que você já obteve ainda não são mostradas neste app. Por enquanto, todas aparecem como \"Bloqueada\" e nenhuma é concedida por aqui.</string>
+</resources>

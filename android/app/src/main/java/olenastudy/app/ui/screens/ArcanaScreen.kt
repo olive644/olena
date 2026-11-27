@@ -97,16 +97,18 @@ private fun ArcanaCategory.label(): Int =
  *
  * [collection] é o contrato de dados reais (cartas obtidas e favoritas). O padrão é [ArcanaCollection.Empty]: sem
  * fonte real todas as cartas ficam "Ainda não obtida" e a interface nunca concede nada. [onFavoritesChange] só deve
- * ser passado quando houver onde salvar as favoritas; sem ele os botões de destacar nem aparecem.
+ * ser passado quando houver onde salvar as favoritas; sem ele os botões de destacar nem aparecem. [initialSelected]
+ * abre direto a inspeção dessa carta (a vitrine do Perfil usa isso).
  */
 @Composable
 fun ArcanaScreen(
     onDismiss: () -> Unit,
     collection: ArcanaCollection = ArcanaCollection.Empty,
     onFavoritesChange: ((List<String>) -> Unit)? = null,
+    initialSelected: String? = null,
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        ArcanaContent(onDismiss, collection = collection, onFavoritesChange = onFavoritesChange)
+        ArcanaContent(onDismiss, collection = collection, onFavoritesChange = onFavoritesChange, initialSelected = initialSelected)
     }
 }
 
@@ -330,7 +332,6 @@ private fun Highlights(
     modifier: Modifier,
 ) {
     val colors = OlenaTheme.colors
-    val dark = colors.isDark
     Column(
         modifier
             .fillMaxWidth()
@@ -347,52 +348,7 @@ private fun Highlights(
             .padding(start = 6.dp, end = 6.dp, top = 12.dp, bottom = 16.dp),
     ) {
         Text(stringResource(R.string.profile_highlights), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 22.sp, color = colors.text)
-        Row(Modifier.padding(top = 8.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.7.dp)) {
-            repeat(ArcanaFavorites.MAX) { index ->
-                val card = favorites.getOrNull(index)?.let { id -> all.firstOrNull { it.id == id } }
-                Column(Modifier.weight(1f).height(154.3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (card == null) {
-                        val label = stringResource(R.string.arcana_choose_favorite)
-                        Image(
-                            painterResource(if (dark) R.drawable.art_arcana_slot_dark else R.drawable.art_arcana_slot), null,
-                            Modifier.padding(top = 4.dp).size(width = 70.dp, height = 120.3.dp).semantics { contentDescription = label },
-                        )
-                        Text(
-                            stringResource(R.string.arcana_favorite),
-                            fontFamily = ManropeFamily, fontWeight = FontWeight.Medium, fontSize = 11.52.sp, lineHeight = 15.sp, color = colors.text,
-                            modifier = Modifier.padding(top = 8.dp),
-                        )
-                    } else {
-                        val inspect = stringResource(R.string.arcana_inspect_card, card.name)
-                        val remove = stringResource(R.string.arcana_favorite_remove)
-                        val left = stringResource(R.string.arcana_move_left)
-                        val right = stringResource(R.string.arcana_move_right)
-                        val art = rememberArcanaArt(card, full = false)
-                        ArcanaCardView(
-                            card, art,
-                            Modifier
-                                .padding(top = 4.dp)
-                                .widthIn(max = 70.dp)
-                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { onInspect(card.id) }
-                                .semantics {
-                                    contentDescription = inspect
-                                    val actions = mutableListOf<CustomAccessibilityAction>()
-                                    if (onMove != null && index > 0) actions += CustomAccessibilityAction(left) { onMove(card.id, index - 1); true }
-                                    if (onMove != null && index < ArcanaFavorites.MAX - 1) actions += CustomAccessibilityAction(right) { onMove(card.id, index + 1); true }
-                                    if (onRemove != null) actions += CustomAccessibilityAction(remove) { onRemove(card.id); true }
-                                    customActions = actions
-                                },
-                            thumbnail = true,
-                            describe = false,
-                        )
-                        Text(
-                            card.name, fontFamily = ManropeFamily, fontWeight = FontWeight.Medium, fontSize = 11.52.sp, lineHeight = 15.sp, color = colors.text,
-                            textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(top = 8.dp),
-                        )
-                    }
-                }
-            }
-        }
+        ArcanaHighlightSlots(all, favorites, onInspect, onRemove, onMove, Modifier.padding(top = 8.dp))
     }
 }
 

@@ -49,6 +49,13 @@ private fun DrawScope.drawLayers(glyph: ParsedGlyph, colors: GlyphColors) {
     }
 }
 
+/** Um dígito de papel com o canto superior esquerdo em ([x], [y]) e altura [heightPx]; a largura segue 66 x 98. */
+internal fun DrawScope.drawPaperDigit(ch: Char, x: Float, y: Float, heightPx: Float, colors: GlyphColors) {
+    val glyph = digits[ch] ?: return
+    val scale = heightPx / 98f
+    withTransform({ translate(x, y); scale(scale, scale, Offset.Zero) }) { drawLayers(glyph, colors) }
+}
+
 /** Corrida de dígitos de papel (`PaperDigits`), centrada em [centerX], com o topo em [topY]. */
 internal fun DrawScope.drawPaperDigits(text: String, centerX: Float, topY: Float, heightPx: Float, colors: GlyphColors) {
     val chars = text.filter { digits.containsKey(it) }
@@ -56,10 +63,8 @@ internal fun DrawScope.drawPaperDigits(text: String, centerX: Float, topY: Float
     val width = paperDigitWidth(heightPx)
     val gap = heightPx * .025f
     var x = centerX - (chars.length * width + (chars.length - 1) * gap) / 2f
-    val scale = heightPx / 98f
     for (ch in chars) {
-        val glyph = digits.getValue(ch)
-        withTransform({ translate(x, topY); scale(scale, scale, Offset.Zero) }) { drawLayers(glyph, colors) }
+        drawPaperDigit(ch, x, topY, heightPx, colors)
         x += width + gap
     }
 }
