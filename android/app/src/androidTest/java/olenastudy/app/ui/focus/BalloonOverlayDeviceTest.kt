@@ -133,12 +133,12 @@ class BalloonOverlayDeviceTest {
 
     private fun screen(): Rect = context.resources.displayMetrics.let { Rect(0, 0, it.widthPixels, it.heightPixels) }
 
-    @Test fun balloon_is_only_tomato_and_counter_at_96x91dp() {
+    @Test fun balloon_is_only_tomato_and_counter_at_90x85dp() {
         val node = showBalloon()
         val density = context.resources.displayMetrics.density
         val rect = bounds(node)
-        assertEquals("largura em dp", 96f, rect.width() / density, 1.5f)
-        assertEquals("altura em dp", 91f, rect.height() / density, 1.5f)
+        assertEquals("largura em dp", 90f, rect.width() / density, 1.5f)
+        assertEquals("altura em dp", 85f, rect.height() / density, 1.5f)
         assertTrue("área de toque >= 48dp", rect.width() >= 48 * density && rect.height() >= 48 * density)
         // Sem controles dentro do balão: nenhum descendente clicável (só o próprio balão abre o Foco).
         fun clickableDescendants(n: AccessibilityNodeInfo): Int =

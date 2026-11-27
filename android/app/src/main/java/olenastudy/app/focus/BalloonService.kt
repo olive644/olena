@@ -67,11 +67,12 @@ import olenastudy.app.ui.screens.PomodoroDial
 private const val NOTIFICATION_ID = 2002
 private const val PREFS = "focus_balloon_position"
 // O balão é o próprio dial do Foco, solto: a janela mede exatamente o dial (proporção 454:430 do dial do
-// Foco, 96 x 91 dp), sem cartão nem folga. É esse tamanho que o arrasto e os limites da tela usam, e a área
-// de toque passa dos 48 dp mínimos. 96 dp é a largura do tomate da prévia que o proprietário aprovou (os dígitos
-// ficam com ~13 dp); 80 x 76 dp deixava os dígitos em ~11 dp. Pode mudar se o proprietário escolher no aparelho.
-private const val BALLOON_WIDTH_DP = 96
-private const val BALLOON_HEIGHT_DP = 91
+// Foco, 90 x 85 dp), sem cartão nem folga. É esse tamanho que o arrasto e os limites da tela usam, e a área
+// de toque passa dos 48 dp mínimos. 90 dp é uma redução de ~6% sobre os 96 x 91 dp anteriores, a pedido do proprietário
+// ("diminuir só um pouco"); os dígitos ficam com ~12,6 dp (a 80 x 76 dp ficavam em ~11 dp). O proprietário escolheu o
+// desenho (tomate + minhoca, números sem placa), não um tamanho exato: pode mudar.
+private const val BALLOON_WIDTH_DP = 90
+private const val BALLOON_HEIGHT_DP = 85
 // Alvo X de dispensar: janela 72 dp, ícone art_close de 36 dp (o X original do app, sem placa nem fundo), acima da
 // barra de gestos. O acerto vale numa folga de 16 dp em volta (área de acerto bem acima de 48 dp).
 private const val DISMISS_SIZE_DP = 72
