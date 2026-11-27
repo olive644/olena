@@ -9,6 +9,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import olenastudy.app.focus.FocusSound
 import olenastudy.app.focus.biteKey
@@ -467,23 +468,39 @@ internal fun FocusControls(snapshot: FocusSnapshot, nowMs: Long, actions: FocusA
     val modeElapsedMs = if (isTimer) stopwatch.elapsedAt(nowMs) else pomodoro.durationMinutes * 60_000L - pomodoro.remainingAt(nowMs)
     val running = if (isTimer) stopwatch.running else pomodoro.running
     val label = if (running) R.string.focus_pause else if (modeElapsedMs > 0) R.string.focus_resume else R.string.focus_start
-    Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        PaperButton(
-            text = stringResource(label), onClick = actions.onPrimary, modifier = Modifier.weight(1.2f), horizontalPadding = 8.dp,
-            leading = { PlayGlyph(paused = running) },
-        )
-        PaperButton(
-            text = "", onClick = if (isTimer) actions.onStopwatchReset else actions.onRestartPhase,
-            modifier = Modifier.width(44.dp), horizontalPadding = 8.dp,
-            leading = {
-                Image(painterResource(R.drawable.art_focus_reset), stringResource(R.string.focus_restart), Modifier.size(28.dp))
-            },
-        )
-        PaperButton(
-            text = stringResource(if (isTimer) R.string.focus_finish else R.string.focus_finish_pomodoro),
-            onClick = if (isTimer) actions.onStopwatchFinish else actions.onPomodoroFinish,
-            modifier = Modifier.weight(if (isTimer) 1f else 1.45f), horizontalPadding = 8.dp,
-            style = if (isTimer) PaperButtonStyle.Quiet else PaperButtonStyle.Primary, enabled = modeElapsedMs >= 1000,
-        )
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // O site põe a ação secundária em linha inteira até 420px de viewport (380dp úteis).
+        val separateFinish = isTimer && (maxWidth <= 380.dp || LocalDensity.current.fontScale > 1.2f)
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                PaperButton(
+                    text = stringResource(label), onClick = actions.onPrimary, modifier = Modifier.weight(1.2f), horizontalPadding = 8.dp,
+                    leading = { PlayGlyph(paused = running) },
+                )
+                PaperButton(
+                    text = "", onClick = if (isTimer) actions.onStopwatchReset else actions.onRestartPhase,
+                    modifier = Modifier.width(44.dp), horizontalPadding = 8.dp,
+                    leading = {
+                        Image(painterResource(R.drawable.art_focus_reset), stringResource(R.string.focus_restart), Modifier.size(28.dp))
+                    },
+                )
+                if (!separateFinish) {
+                    FocusFinishButton(isTimer, modeElapsedMs, actions, Modifier.weight(if (isTimer) 1f else 1.45f))
+                }
+            }
+            if (separateFinish) {
+                FocusFinishButton(isTimer, modeElapsedMs, actions, Modifier.fillMaxWidth())
+            }
+        }
     }
+}
+
+@Composable
+private fun FocusFinishButton(isTimer: Boolean, elapsedMs: Long, actions: FocusActions, modifier: Modifier) {
+    PaperButton(
+        text = stringResource(R.string.focus_finish_pomodoro),
+        onClick = if (isTimer) actions.onStopwatchFinish else actions.onPomodoroFinish,
+        modifier = modifier, horizontalPadding = 8.dp,
+        style = if (isTimer) PaperButtonStyle.Quiet else PaperButtonStyle.Primary, enabled = elapsedMs >= 1000,
+    )
 }

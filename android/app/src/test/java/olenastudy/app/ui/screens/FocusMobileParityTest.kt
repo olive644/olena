@@ -12,6 +12,7 @@ import com.android.resources.Density
 import olenastudy.app.data.focus.FocusMode
 import olenastudy.app.data.focus.FocusSnapshot
 import olenastudy.app.domain.focus.Pomodoro
+import olenastudy.app.domain.focus.FocusRecord
 import olenastudy.app.domain.focus.PomodoroConfig
 import olenastudy.app.domain.focus.StopwatchState
 import olenastudy.app.ui.OlenaTheme
@@ -62,6 +63,15 @@ abstract class FocusMobileParity(private val width: Int, private val dark: Boole
         frame("initial", snapshot)
         frame("middle", snapshot.copy(pomodoro = initial.copy(running = true, deadlineMs = now + 750_000, remainingMs = 750_000)))
     }
+
+    @Test fun stopwatch_finish_remains_visible() {
+        val initial = FocusSnapshot(Pomodoro.initial(), PomodoroConfig(), FocusMode.Timer, StopwatchState(), emptyList())
+        frame("stopped", initial)
+        frame("running", initial.copy(stopwatch = StopwatchState(running = true, startedAtMs = now, accumulatedMs = 30_000)))
+        frame("paused", initial.copy(stopwatch = StopwatchState(accumulatedMs = 30_000)))
+        frame("progress", initial.copy(stopwatch = StopwatchState(accumulatedMs = 60_000), records = listOf(FocusRecord(now - 60_000, 45, "timer"))))
+    }
+
 }
 
 class FocusMobile360LightTest : FocusMobileParity(360, false)
