@@ -76,7 +76,7 @@ class ProfileVisualParityTest(private val width: Int, private val dark: Boolean)
     @Test fun compact_identity() {
         paparazzi.snapshot {
             OlenaTheme(darkTheme = dark, reduceMotion = true) {
-                CompactProfileHeader(info, look, {})
+                CompactProfileHeader(info, look, {}, showIdentity = width <= 600)
             }
         }
     }
