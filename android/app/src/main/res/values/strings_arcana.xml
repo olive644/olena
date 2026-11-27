@@ -26,4 +26,14 @@
     <string name="arcana_source">Fonte: A. E. Waite, The Pictorial Key to the Tarot (1910), via tarot-api. Tradução para o português do Brasil.</string>
     <string name="arcana_text_unavailable">Texto indisponível no momento.</string>
     <string name="arcana_no_collection">As cartas que você já obteve ainda não são mostradas neste app. Por enquanto, todas aparecem como \"Ainda não obtida\" e nenhuma é concedida por aqui.</string>
+    <string name="arcana_share">Compartilhar carta</string>
+    <string name="arcana_share_locked">Compartilhar carta, Ainda não obtida</string>
+    <string name="arcana_share_preview">Prévia da carta para compartilhar</string>
+    <string name="arcana_share_preparing">Preparando imagem…</string>
+    <string name="arcana_share_back">Voltar à carta</string>
+    <string name="share_prepare_error">Não foi possível preparar a imagem. Tente novamente.</string>
+    <string name="share_failed">Não foi possível compartilhar a imagem.</string>
+    <string name="share_save_failed">Não foi possível salvar a imagem.</string>
+    <string name="share_send">Compartilhar</string>
+    <string name="share_save">Salvar imagem</string>
 </resources>

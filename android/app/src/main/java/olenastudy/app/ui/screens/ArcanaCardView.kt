@@ -44,17 +44,19 @@ private val CardYellow = Color(0xFFFACC15)
 private val CardPurple = Color(0xFF6D28D9)
 private val CardInk = Color(0xFF17151C)
 
+/** Decodifica a arte ink da carta (pode rodar fora da tela principal): miniatura de 360 x 540 ou completa de 900 x 1350. */
+internal fun loadArcanaArt(context: android.content.Context, card: ArcanaCard, full: Boolean): ImageBitmap? =
+    try {
+        context.assets.open(ArcanaCatalog.inkPath(card, full)).use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
+    } catch (_: Exception) {
+        null
+    }
+
 /** Arte ink da carta como bitmap: a miniatura de 360 x 540 na galeria, a completa de 900 x 1350 na inspeção. */
 @Composable
 internal fun rememberArcanaArt(card: ArcanaCard, full: Boolean): ImageBitmap? {
     val context = LocalContext.current
-    return remember(card.id, full) {
-        try {
-            context.assets.open(ArcanaCatalog.inkPath(card, full)).use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
-        } catch (_: Exception) {
-            null
-        }
-    }
+    return remember(card.id, full) { loadArcanaArt(context, card, full) }
 }
 
 /**
@@ -86,15 +88,16 @@ internal fun ArcanaCardView(
                 colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(.3f) })
             }
             drawContext.canvas.saveLayer(Rect(-8.dp.toPx(), -8.dp.toPx(), size.width + 8.dp.toPx(), size.height + 12.dp.toPx()), layer)
-            drawCard(card, art, thumbnail, back)
+            drawArcanaCard(card, art, thumbnail, back)
             drawContext.canvas.restore()
         } else {
-            drawCard(card, art, thumbnail, back)
+            drawArcanaCard(card, art, thumbnail, back)
         }
     }
 }
 
-private fun DrawScope.drawCard(card: ArcanaCard, art: ImageBitmap?, thumbnail: Boolean, back: Boolean) {
+/** A carta inteira no tamanho do [DrawScope]; usada pelo [ArcanaCardView] e pelo PNG de compartilhar. */
+internal fun DrawScope.drawArcanaCard(card: ArcanaCard, art: ImageBitmap?, thumbnail: Boolean = false, back: Boolean = false) {
     val d = 1.dp.toPx()
     val w = size.width
     val h = size.height

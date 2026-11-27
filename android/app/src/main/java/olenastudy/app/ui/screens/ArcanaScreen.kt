@@ -100,7 +100,8 @@ private fun ArcanaCategory.label(): Int =
  * [collection] é o contrato de dados reais (cartas obtidas e favoritas). O padrão é [ArcanaCollection.Empty]: sem
  * fonte real todas as cartas ficam "Ainda não obtida" e a interface nunca concede nada. [onFavoritesChange] só deve
  * ser passado quando houver onde salvar as favoritas; sem ele os botões de destacar nem aparecem. [initialSelected]
- * abre direto a inspeção dessa carta (a vitrine do Perfil usa isso).
+ * abre direto a inspeção dessa carta (a vitrine do Perfil usa isso). [ownerName] é o nome que sai no PNG de compartilhar
+ * (vazio omite a linha, como o site sem nome).
  */
 @Composable
 fun ArcanaScreen(
@@ -108,9 +109,10 @@ fun ArcanaScreen(
     collection: ArcanaCollection = ArcanaCollection.Empty,
     onFavoritesChange: ((List<String>) -> Unit)? = null,
     initialSelected: String? = null,
+    ownerName: String = "",
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        ArcanaContent(onDismiss, collection = collection, onFavoritesChange = onFavoritesChange, initialSelected = initialSelected)
+        ArcanaContent(onDismiss, collection = collection, onFavoritesChange = onFavoritesChange, initialSelected = initialSelected, ownerName = ownerName)
     }
 }
 
@@ -126,6 +128,7 @@ fun ArcanaContent(
     collection: ArcanaCollection = ArcanaCollection.Empty,
     onFavoritesChange: ((List<String>) -> Unit)? = null,
     initialSelected: String? = null,
+    ownerName: String = "",
 ) {
     val colors = OlenaTheme.colors
     val dark = colors.isDark
@@ -134,6 +137,7 @@ fun ArcanaContent(
     val cues = rememberCuePlayer()
     var categoryKey by rememberSaveable { mutableStateOf(ArcanaCategory.All.key) }
     var selectedId by rememberSaveable { mutableStateOf(initialSelected) }
+    var sharing by rememberSaveable { mutableStateOf(false) }
     var notice by rememberSaveable { mutableStateOf<String?>(null) }
     val category = ArcanaCategory.entries.first { it.key == categoryKey }
     val selected = all.firstOrNull { it.id == selectedId }
@@ -209,6 +213,7 @@ fun ArcanaContent(
                                     .size(44.dp)
                                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
                                         selectedId = null
+                                        sharing = false
                                         notice = null
                                     }
                                     .semantics { contentDescription = back },
@@ -252,14 +257,29 @@ fun ArcanaContent(
                         Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 17.dp, end = 17.dp, top = 18.dp, bottom = 24.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        FavoriteBar(
-                            owned = collection.owns(selected.id),
-                            favorite = selected.id in favorites,
-                            enabled = onFavoritesChange != null,
-                            onToggle = { toggle(selected.id) },
-                        )
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                            ShareButton(owned = collection.owns(selected.id), onClick = { sharing = true })
+                            FavoriteBar(
+                                owned = collection.owns(selected.id),
+                                favorite = selected.id in favorites,
+                                enabled = onFavoritesChange != null,
+                                onToggle = { toggle(selected.id) },
+                            )
+                        }
                         notice?.let { Text(it, fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.muted) }
                         ArcanaInspection(selected, collection.owns(selected.id), collection.earnedAtMs(selected.id))
+                    }
+                    if (sharing) {
+                        val fileName = ShareImages.arcanaFileName(selected.id)
+                        ShareImageDialog(
+                            title = stringResource(R.string.profile_arcana),
+                            previewDescription = stringResource(R.string.arcana_share_preview),
+                            preparingText = stringResource(R.string.arcana_share_preparing),
+                            backLabel = stringResource(R.string.arcana_share_back),
+                            fileName = fileName,
+                            onBack = { sharing = false },
+                            render = { ShareImages.arcana(context, selected, loadArcanaArt(context, selected, full = true), ownerName, collection.earnedAtMs(selected.id)) },
+                        )
                     }
                 } else {
                     val visible = ArcanaCatalog.filter(all, category)
@@ -320,7 +340,7 @@ private fun FavoriteBar(owned: Boolean, favorite: Boolean, enabled: Boolean, onT
     if (!enabled) return
     val colors = OlenaTheme.colors
     val label = stringResource(if (favorite) R.string.arcana_favorite_remove else R.string.arcana_favorite_add)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+    run {
         Box(
             Modifier
                 .size(44.dp)
@@ -470,5 +490,22 @@ private fun CardTile(
         } else {
             Text(notOwned, fontFamily = ManropeFamily, fontSize = 11.2.sp, lineHeight = 15.sp, color = colors.muted, textAlign = TextAlign.Center)
         }
+    }
+}
+
+/** Botão de compartilhar a carta. Sem a carta obtida fica desligado e a descrição diz "Ainda não obtida", como no site. */
+@Composable
+private fun ShareButton(owned: Boolean, onClick: () -> Unit) {
+    val colors = OlenaTheme.colors
+    val label = stringResource(if (owned) R.string.arcana_share else R.string.arcana_share_locked)
+    Box(
+        Modifier
+            .size(44.dp)
+            .alpha(if (owned) 1f else .4f)
+            .clickable(enabled = owned, interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(painterResource(if (colors.isDark) R.drawable.art_friends_share_dark else R.drawable.art_friends_share_light), null, Modifier.size(26.dp))
     }
 }

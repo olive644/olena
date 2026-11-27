@@ -24,17 +24,19 @@ import olenastudy.app.ui.components.drawPaperDigit
 
 private val NumberColors = GlyphColors(face = Color(0xFF292432), depth = Color(0xFF17131D), fold = Color(0xFF51465D), edge = Color(0xFF211B29))
 
+/** Decodifica a arte da conquista (pode rodar fora da tela principal): miniatura de 256 px ou completa de 512 px. */
+internal fun loadAchievementArt(context: android.content.Context, entry: AchievementEntry, full: Boolean): ImageBitmap? =
+    try {
+        context.assets.open((if (full) "ach-art/" else "ach-art-thumb/") + entry.tab + "/" + entry.art + ".webp").use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
+    } catch (_: Exception) {
+        null
+    }
+
 /** Arte da conquista: miniatura de 256 px na galeria ou a completa de 512 px na inspeção. */
 @Composable
 internal fun rememberAchievementArt(entry: AchievementEntry, full: Boolean): ImageBitmap? {
     val context = LocalContext.current
-    return remember(entry.id, full) {
-        try {
-            context.assets.open((if (full) "ach-art/" else "ach-art-thumb/") + entry.tab + "/" + entry.art + ".webp").use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
-        } catch (_: Exception) {
-            null
-        }
-    }
+    return remember(entry.id, full) { loadAchievementArt(context, entry, full) }
 }
 
 /**
@@ -51,15 +53,16 @@ internal fun AchievementArtView(entry: AchievementEntry, art: ImageBitmap?, modi
                 colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
             }
             drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), layer)
-            drawPlate(entry, art)
+            drawAchievementPlate(entry, art)
             drawContext.canvas.restore()
         } else {
-            drawPlate(entry, art)
+            drawAchievementPlate(entry, art)
         }
     }
 }
 
-private fun DrawScope.drawPlate(entry: AchievementEntry, art: ImageBitmap?) {
+/** A placa de 160 x 160 e o número no tamanho do [DrawScope]; usada pelo [AchievementArtView] e pelo PNG de compartilhar. */
+internal fun DrawScope.drawAchievementPlate(entry: AchievementEntry, art: ImageBitmap?) {
     val unit = size.width / 160f
     if (art != null) {
         // Cabe inteira e centrada (preserveAspectRatio meet); as placas são quadradas.

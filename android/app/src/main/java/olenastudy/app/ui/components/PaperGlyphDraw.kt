@@ -106,3 +106,14 @@ internal fun DrawScope.drawPaperText(text: String, centerX: Float, topY: Float, 
         x += wordGapPx
     }
 }
+
+/**
+ * Palavra de letras de papel como a marca do card de compartilhar (`paperBrandImage` do site): cada letra num quadro
+ * de 66 x 98 com o canto superior esquerdo em ([x], [y]) e avanço de 66, tudo multiplicado por [scale].
+ */
+internal fun DrawScope.drawPaperWord(text: String, x: Float, y: Float, scale: Float, colors: GlyphColors) {
+    text.forEachIndexed { index, ch ->
+        val glyph = letters[ch] ?: return@forEachIndexed
+        withTransform({ translate(x + index * 66f * scale, y); scale(scale, scale, Offset.Zero) }) { drawLayers(glyph, colors) }
+    }
+}

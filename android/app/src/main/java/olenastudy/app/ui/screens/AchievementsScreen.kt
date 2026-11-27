@@ -88,7 +88,8 @@ internal fun achievementTitle(entry: AchievementEntry): String =
  * [collection] é o contrato de dados reais (obtidas, progresso e favoritas). O padrão é [AchievementCollection.Empty]:
  * sem fonte real tudo fica "Bloqueada" com progresso zero e a interface nunca concede nada. [onFavoritesChange] só deve
  * ser passado quando houver onde salvar; sem ele os botões de destacar nem aparecem. [initialSelected] abre direto a
- * inspeção dessa conquista (a vitrine do Perfil usa isso).
+ * inspeção dessa conquista (a vitrine do Perfil usa isso). [ownerName] é o nome que sai no card de compartilhar (vazio
+ * omite a linha, como o site sem nome).
  */
 @Composable
 fun AchievementsScreen(
@@ -96,9 +97,10 @@ fun AchievementsScreen(
     collection: AchievementCollection = AchievementCollection.Empty,
     onFavoritesChange: ((List<String>) -> Unit)? = null,
     initialSelected: String? = null,
+    ownerName: String = "",
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        AchievementsContent(onDismiss, collection = collection, onFavoritesChange = onFavoritesChange, initialSelected = initialSelected)
+        AchievementsContent(onDismiss, collection = collection, onFavoritesChange = onFavoritesChange, initialSelected = initialSelected, ownerName = ownerName)
     }
 }
 
@@ -110,6 +112,7 @@ fun AchievementsContent(
     collection: AchievementCollection = AchievementCollection.Empty,
     onFavoritesChange: ((List<String>) -> Unit)? = null,
     initialSelected: String? = null,
+    ownerName: String = "",
 ) {
     val colors = OlenaTheme.colors
     val dark = colors.isDark
@@ -119,6 +122,7 @@ fun AchievementsContent(
     var lastCueId by remember { mutableStateOf("") }
     var tabKey by rememberSaveable { mutableStateOf(initialSelected?.let { id -> catalog.firstOrNull { it.id == id }?.tab } ?: AchievementTab.Math.key) }
     var selectedId by rememberSaveable { mutableStateOf(initialSelected) }
+    var sharing by rememberSaveable { mutableStateOf(false) }
     var notice by rememberSaveable { mutableStateOf<String?>(null) }
     val tab = AchievementTab.entries.first { it.key == tabKey }
     val selected = catalog.firstOrNull { it.id == selectedId }
@@ -173,6 +177,7 @@ fun AchievementsContent(
                         Modifier.size(44.dp)
                             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
                                 selectedId = null
+                                sharing = false
                                 notice = null
                             }
                             .semantics { contentDescription = back },
@@ -201,9 +206,21 @@ fun AchievementsContent(
                     canFavorite = onFavoritesChange != null,
                     notice = notice,
                     onToggleFavorite = { toggle(selected.id) },
+                    onShare = { sharing = true },
                     onSelect = { choose(it.id) },
                     modifier = Modifier.weight(1f),
                 )
+                if (sharing && collection.owns(selected.id)) {
+                    ShareImageDialog(
+                        title = stringResource(R.string.profile_achievements),
+                        previewDescription = stringResource(R.string.achievements_share_preview),
+                        preparingText = stringResource(R.string.achievements_share_preparing),
+                        backLabel = stringResource(R.string.achievements_share_back),
+                        fileName = ShareImages.achievementFileName(selected.id),
+                        onBack = { sharing = false },
+                        render = { ShareImages.achievement(context, selected, loadAchievementArt(context, selected, full = true), ownerName, collection.earnedAtMs(selected.id)) },
+                    )
+                }
             } else {
                 val visible = AchievementFamilies.visible(catalog, earned, tab.key)
                 LazyColumn(state = listState, modifier = Modifier.weight(1f)) {
@@ -485,6 +502,7 @@ private fun AchievementInspection(
     canFavorite: Boolean,
     notice: String?,
     onToggleFavorite: () -> Unit,
+    onShare: () -> Unit,
     onSelect: (AchievementEntry) -> Unit,
     modifier: Modifier,
 ) {
@@ -502,9 +520,20 @@ private fun AchievementInspection(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        if (canFavorite) {
+        if (canFavorite || owned) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                Box(
+                if (owned) {
+                    val shareLabel = stringResource(R.string.achievements_share)
+                    Box(
+                        Modifier.size(44.dp)
+                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onShare)
+                            .semantics { contentDescription = shareLabel },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Image(painterResource(if (dark) R.drawable.art_friends_share_dark else R.drawable.art_friends_share_light), null, Modifier.size(26.dp))
+                    }
+                }
+                if (canFavorite) Box(
                     Modifier.size(44.dp)
                         .alpha(if (owned) 1f else .4f)
                         .clickable(enabled = owned, interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onToggleFavorite)

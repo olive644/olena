@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fundo do card de compartilhar do tema (public/achievement-badges/cards/*.svg), 1080 x 1350. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="1080dp"
+    android:height="1350dp"
+    android:viewportWidth="1080"
+    android:viewportHeight="1350">
+    <path android:fillColor="#FFF9EF" android:pathData="M0 0H1080V1350H0Z" />
+    <path android:fillColor="#147D89" android:pathData="M0 0h1080v108L0 200Z" />
+    <path android:fillColor="#10505F" android:pathData="m0 200 1080-92v14L0 216Z" />
+    <path android:fillColor="#FACC15" android:fillAlpha="0.45" android:pathData="M0 0h130L0 130Zm1080 0v80l-80-80Z" />
+    <path android:fillColor="#10505F" android:fillAlpha="0.16" android:pathData="M0 216h18v1116h1044l18 18H0Z" />
+    <path android:fillColor="#7433E0" android:pathData="m1080 1254-96 96h96Z" />
+    <group>
+        <path android:strokeColor="#147D89" android:strokeWidth="7" android:strokeAlpha="0.2" android:strokeLineJoin="bevel" android:pathData="M50 405h135v90H110l-30 28 7-28H50Zm850 135h130v85h-75l-30 28 7-28h-32Z" />
+        <path android:strokeColor="#147D89" android:strokeWidth="7" android:strokeAlpha="0.2" android:strokeLineJoin="bevel" android:pathData="m62 685 55-18 55 18v90l-55-18-55 18Zm55-18v90" />
+    </group>
+    <group>
+        <path android:fillColor="#FACC15" android:pathData="m115 330 22 22-22 22-22-22Zm810 365 30 30-30 30-30-30ZM125 780l13 13-13 13-13-13ZM930 265l14 14-14 14-14-14Z" />
+    </group>
+    <path android:fillColor="#147D89" android:fillAlpha="0.09" android:pathData="m90 1100 40-40h820l40 40-40 32H130Z" />
+</vector>

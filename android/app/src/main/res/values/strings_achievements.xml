@@ -24,4 +24,9 @@
     <string name="achievements_rarity_rare">Rara</string>
     <string name="achievements_tabs_label">Categorias de conquistas</string>
     <string name="achievements_no_collection">As conquistas que você já obteve ainda não são mostradas neste app. Por enquanto, todas aparecem como \"Bloqueada\" e nenhuma é concedida por aqui.</string>
+    <string name="achievements_share">Compartilhar conquista</string>
+    <string name="achievements_share_preview">Card da conquista para compartilhar</string>
+    <string name="achievements_share_preparing">Preparando card…</string>
+    <string name="achievements_share_back">Voltar à conquista</string>
+    <string name="achievements_share_reached">Eu alcancei a conquista</string>
 </resources>
