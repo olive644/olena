@@ -2259,3 +2259,7 @@ Redação com a Olena: capacidade essay de /api/helena (helena-essay.ts, essay-o
 - Configuração de build: olena.firebase.apiKey/projectId/databaseUrl no gradle.properties do usuário. Nunca incluir valores no repositório. Modelo de ameaça e limitações em Shared/olenastudy-conta-android.md.
 - Validação local: gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest; :app:testDebugUnitTest com filtros da camada alterada; :app:verifyPaparazziDebug com filtros de ProfileVisualParityTest/ProfileWideCoverTest/ArcanaParity/AchievementsParity.
 - Prova física de coleções: olenastudy.app.ui.collections.CollectionsDeviceTest, fixtures só em memória. O pacote de instrumentação debug é olenastudy.app.debug.test. Escolher espaços de destaque pelo testTag exato, nunca pela ordem dos nós de acessibilidade.
+
+## Fonte dos streaks da conta, 27/11/2026
+
+AccountProfileStreaks projeta workspace, dias Pomodoro legados e fuso de três leituras autenticadas do mesmo uid. valuesFor exige uid atual e relógio; English exige atividades aceitas pelo motor curricular. Integração futura via AccountSnapshot/Runtime, sem unir o FocusStore global à conta. Ver docs/ANDROID_ACCOUNT_STREAK_AUDIT.md para API, isolamento, prova JVM e limites.

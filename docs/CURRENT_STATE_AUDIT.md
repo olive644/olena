@@ -6337,3 +6337,7 @@ Ajuste explícito posterior do proprietário: removidos selector de sublinhado e
 - Implementada no Credential Manager, com nonce por pedido e troca de credencial pela sessão Firebase existente. Configuração pública fora do repositório; modelo de ameaça em docs/ANDROID_ACCOUNT_AUTH.md.
 - Compilação, 34 testes JVM e 4 testes no Samsung aprovados. APK instalado com -r, sem apagar dados. Rodapé fixo e cartão social claro do lote a7269ace também integrados.
 - O projeto Firebase não tinha aplicativos Android registrados na consulta. Cadastro do pacote debug e da assinatura depende de aprovação do proprietário; login Google real ainda não foi exercitado. Identidade/cosméticos e edição/favoritos da conta permanecem em andamento. Não declarar paridade integral.
+
+## Auditoria dos streaks da conta Android, 27/11/2026
+
+Ponte ainda ausente: Perfil calcula pelos registros globais do aparelho, sem uid/fuso da conta. Adaptador puro AccountProfileStreaks e 12 regressões entregues, sem wiring ou rede. English permanece pendente quando falta validação curricular. Contratos, fontes, diferença no corte do Cronômetro e limites em docs/ANDROID_ACCOUNT_STREAK_AUDIT.md. Não declarar paridade integral.
