@@ -160,6 +160,12 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Instância que já tinha sido mandada parar (finish) e foi reaproveitada por um novo início antes de ser
+        // destruída: volta a observar em vez de ficar viva sem balão (serviço "zumbi": notificação sem janela).
+        if (finished) {
+            finished = false
+            observing = false
+        }
         // Tem de chamar startForeground logo (limite de poucos segundos após startForegroundService).
         val snapshot = currentSnapshot()
         val now = System.currentTimeMillis()
