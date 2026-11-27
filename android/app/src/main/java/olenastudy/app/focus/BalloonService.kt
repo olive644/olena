@@ -383,12 +383,17 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     private fun isOverDismiss(rawX: Float, rawY: Float): Boolean {
         val view = dismissTarget ?: return false
         val params = dismissLayout ?: return false
-        val where = IntArray(2)
-        view.getLocationOnScreen(where)
-        val width = if (view.width > 0) view.width else params.width
-        val height = if (view.height > 0) view.height else params.height
-        val slack = (DISMISS_SLACK_DP * resources.displayMetrics.density).toInt()
-        return BalloonDismiss.hit(rawX, rawY, where[0], where[1], where[0] + width, where[1] + height, slack)
+        val density = resources.displayMetrics.density
+        val slack = (DISMISS_SLACK_DP * density).toInt()
+        val (sw, sh) = screenSize()
+        // Base: geometria (nunca (0,0)). Com a view anexada e medida, vale a posição real (considera barras do sistema).
+        var rect = BalloonDismiss.targetRect(sw, sh, params.width, (DISMISS_BOTTOM_MARGIN_DP * density).toInt())
+        if (view.isAttachedToWindow && view.width > 0 && view.height > 0) {
+            val where = IntArray(2)
+            view.getLocationOnScreen(where)
+            rect = BalloonDismiss.PxRect(where[0], where[1], where[0] + view.width, where[1] + view.height)
+        }
+        return BalloonDismiss.hit(rawX, rawY, rect.left, rect.top, rect.right, rect.bottom, slack)
     }
 
     /** Realce leve do X quando o dedo está sobre ele (sem animação com "Reduzir movimento"). */

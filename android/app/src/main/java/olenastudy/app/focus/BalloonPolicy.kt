@@ -104,4 +104,17 @@ object BalloonDismiss {
     /** O dedo está sobre o alvo (retângulo em pixels de tela) ou na folga ao redor dele. */
     fun hit(x: Float, y: Float, left: Int, top: Int, right: Int, bottom: Int, slack: Int): Boolean =
         x >= left - slack && x <= right + slack && y >= top - slack && y <= bottom + slack
+
+    /** Retângulo do alvo em pixels de tela: embaixo, centrado, [sizePx] de lado, a [bottomMarginPx] da borda de baixo. */
+    data class PxRect(val left: Int, val top: Int, val right: Int, val bottom: Int)
+
+    /**
+     * O X fica com gravity BOTTOM e CENTER_HORIZONTAL, então a conta não depende de a janela já ter sido medida ou
+     * anexada (logo após addView a posição lida da view ainda é 0,0 e jogaria o alvo para o canto superior esquerdo).
+     */
+    fun targetRect(screenWidth: Int, screenHeight: Int, sizePx: Int, bottomMarginPx: Int): PxRect {
+        val left = (screenWidth - sizePx) / 2
+        val top = screenHeight - bottomMarginPx - sizePx
+        return PxRect(left, top, left + sizePx, top + sizePx)
+    }
 }

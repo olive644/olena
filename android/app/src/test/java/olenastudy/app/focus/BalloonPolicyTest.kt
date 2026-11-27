@@ -99,6 +99,18 @@ class BalloonPolicyTest {
         assertEquals(0, BalloonPolicy.tomatoStage(snapshot(pomodoro = breakState), 0))
     }
 
+    @Test fun dismiss_target_rect_is_bottom_center_and_never_the_top_left_corner() {
+        // Tela 1080 x 2340, alvo 198 px (72 dp a 2,75), margem 198 px: centrado e a 198 px da borda de baixo.
+        val rect = BalloonDismiss.targetRect(1080, 2340, 198, 198)
+        assertEquals(BalloonDismiss.PxRect(441, 1944, 639, 2142), rect)
+        // Um arremesso rápido para o canto superior esquerdo logo no início NÃO acerta o alvo.
+        assertFalse(BalloonDismiss.hit(10f, 10f, rect.left, rect.top, rect.right, rect.bottom, 44))
+        assertTrue(BalloonDismiss.hit(540f, 2043f, rect.left, rect.top, rect.right, rect.bottom, 44))
+        // Em paisagem o alvo acompanha a nova tela.
+        val landscape = BalloonDismiss.targetRect(2340, 1080, 198, 198)
+        assertEquals(BalloonDismiss.PxRect(1071, 684, 1269, 882), landscape)
+    }
+
     @Test fun clamp_keeps_the_balloon_fully_on_screen() {
         assertEquals(0 to 0, BalloonPolicy.clamp(-50, -9, 100, 100, 400, 800))
         assertEquals(300 to 700, BalloonPolicy.clamp(999, 999, 100, 100, 400, 800))
