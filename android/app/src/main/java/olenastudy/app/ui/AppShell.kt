@@ -172,7 +172,9 @@ fun AppShell(
                     composable(destination.route) {
                         when (destination) {
                             AppDestination.Profile ->
-                                ProfileScreen(themeMode = themeMode, onThemeModeChange = onThemeModeChange, look = look, onLookChange = onLookChange, info = info, onInfoChange = onInfoChange, onOpenSettings = { navController.navigate(AppDestination.SETTINGS_ROUTE) { launchSingleTop = true } })
+                                ReadStateContent(focusState, focusController::retryRead, "Carregando perfil") { snapshot ->
+                                    ProfileScreen(themeMode = themeMode, onThemeModeChange = onThemeModeChange, look = look, onLookChange = onLookChange, info = info, onInfoChange = onInfoChange, streaks = olenastudy.app.ui.screens.rememberProfileStreaks(snapshot.records), onOpenSettings = { navController.navigate(AppDestination.SETTINGS_ROUTE) { launchSingleTop = true } })
+                                }
                             AppDestination.Today -> {
                                 val read = rememberReadState(remember(agendaRepository, taskRepository) { agendaData(agendaRepository, taskRepository) })
                                 ReadStateContent(focusState, focusController::retryRead, stringResource(R.string.loading_space)) { focusSnapshot ->

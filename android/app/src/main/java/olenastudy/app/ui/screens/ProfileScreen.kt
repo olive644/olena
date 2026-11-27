@@ -66,6 +66,7 @@ fun ProfileScreen(
     onThemeModeChange: (olenastudy.app.data.settings.ThemeMode) -> Unit = {},
     info: ProfileInfo = ProfileInfo(),
     onInfoChange: (ProfileInfo) -> Unit = {},
+    streaks: List<olenastudy.app.domain.profile.ProfileStreak> = emptyList(),
     onOpenSettings: () -> Unit = {},
 ) {
     val colors = OlenaTheme.colors
@@ -78,7 +79,7 @@ fun ProfileScreen(
     var shareOpen by rememberSaveable { mutableStateOf(false) }
     var connections by rememberSaveable { mutableStateOf<ConnectionKind?>(null) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        CoverCard(look = look, info = info, onAvatar = { coverTab = false; avatarOpen = true }, onCover = { coverTab = true; avatarOpen = true }, onEdit = { editOpen = true }, onSettings = onOpenSettings, onFriends = { friendsOpen = true }, onQr = { shareOpen = true }, onConnections = { connections = it })
+        CoverCard(look = look, info = info, streaks = streaks, onAvatar = { coverTab = false; avatarOpen = true }, onCover = { coverTab = true; avatarOpen = true }, onEdit = { editOpen = true }, onSettings = onOpenSettings, onFriends = { friendsOpen = true }, onQr = { shareOpen = true }, onConnections = { connections = it })
         Column(Modifier.padding(top = 36.dp)) {
             SectionHeader(title = stringResource(R.string.profile_achievements), titleWidth = 118.dp, count = R.drawable.art_profile_count_a, countDark = R.drawable.art_profile_count_a_dark, countSize = 64.dp to 22.dp, arrowSize = 30.dp, arrowEnd = 6.dp, onClick = { achievementsOpen = true })
             Row(Modifier.padding(top = 24.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -135,6 +136,7 @@ fun ProfileScreen(
 private fun CoverCard(
     look: ProfileLook,
     info: ProfileInfo,
+    streaks: List<olenastudy.app.domain.profile.ProfileStreak>,
     onAvatar: () -> Unit,
     onCover: () -> Unit,
     onEdit: () -> Unit,
@@ -225,6 +227,7 @@ private fun CoverCard(
                 CountChip(Modifier.size(width = 114.dp, height = 44.dp), R.drawable.ic_profile_followers, stringResource(R.string.profile_followers)) { onConnections(ConnectionKind.Followers) }
                 CountChip(Modifier.size(width = 104.dp, height = 44.dp), R.drawable.ic_profile_following, stringResource(R.string.profile_following)) { onConnections(ConnectionKind.Following) }
             }
+            ProfileStreakBadges(streaks)
         }
     }
 }
