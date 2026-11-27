@@ -33,3 +33,24 @@ class ForegroundTrackerTest {
         assertTrue(tracker.visible.value)
     }
 }
+
+class ForegroundTrackerResumedTest {
+    @Test fun resumed_is_stricter_than_visible() {
+        val tracker = ForegroundTracker()
+        tracker.onActivityStarted()
+        assertTrue(tracker.visible.value)
+        assertFalse("iniciada, mas ainda não em primeiro plano", tracker.resumed.value)
+        tracker.onActivityResumed()
+        assertTrue(tracker.resumed.value)
+        tracker.onActivityPaused()
+        assertFalse(tracker.resumed.value)
+        assertTrue("ainda visível até parar", tracker.visible.value)
+    }
+
+    @Test fun stray_pause_never_goes_negative() {
+        val tracker = ForegroundTracker()
+        tracker.onActivityPaused()
+        tracker.onActivityResumed()
+        assertTrue(tracker.resumed.value)
+    }
+}

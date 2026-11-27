@@ -31,12 +31,12 @@ class BalloonCoordinatorTest {
     private val snapshot = MutableStateFlow<FocusSnapshot?>(FocusSnapshot(Pomodoro.initial(), PomodoroConfig(), FocusMode.Pomodoro, StopwatchState(), emptyList()))
     private val visible = MutableStateFlow(true)
     private var canDraw = true
-    private var starts = 0
+    @Volatile private var starts = 0
 
     private var snapshotSubscriptions = 0
 
     private fun coordinator(store: Store) =
-        BalloonCoordinator(scope, store, { canDraw }, { snapshotSubscriptions++; snapshot.map { it } }, visible, { now }, { starts++; true })
+        BalloonCoordinator(scope, store, { canDraw }, { snapshotSubscriptions++; snapshot.map { it } }, visible, { now }, { starts++; StartResult.Started })
 
     private fun running() = snapshot.value!!.copy(pomodoro = Pomodoro.start(Pomodoro.initial(), now))
 
@@ -171,6 +171,85 @@ class BalloonCoordinatorTest {
         assertTrue(d.overlayDismissed.value)
         d.requestDisable()
         assertFalse(d.overlayDismissed.value)
+    }
+
+    // ---- Início recusado: tentativas limitadas e falha observável ----
+
+    private val resumed = MutableStateFlow(true)
+    @Volatile private var alive = true
+    private val results = java.util.concurrent.ConcurrentLinkedQueue<StartResult>()
+
+    private fun retrying(store: Store, delays: List<Long> = listOf(1L, 1L, 1L), resumeWaitMs: Long = 50L) = BalloonCoordinator(
+        scope, store, { canDraw }, { snapshot.map { it } }, visible, { now },
+        { starts++; results.poll() ?: StartResult.Started },
+        appResumed = resumed, isServiceAlive = { alive }, retryDelaysMs = delays, aliveCheckDelayMs = 1, resumeWaitMs = resumeWaitMs,
+    )
+
+    private fun awaitUntil(timeoutMs: Long = 3_000, check: () -> Boolean) {
+        val end = System.currentTimeMillis() + timeoutMs
+        while (!check()) {
+            if (System.currentTimeMillis() > end) throw AssertionError("tempo esgotado esperando a condição")
+            Thread.sleep(5)
+        }
+    }
+
+    @Test fun a_refused_start_is_retried_and_then_succeeds_without_turning_the_balloon_off() {
+        results += listOf(StartResult.Failed("java.lang.IllegalStateException"), StartResult.Failed("java.lang.IllegalStateException"))
+        val c = retrying(Store(true)).also { it.start() }
+        snapshot.value = running()
+        awaitUntil { starts == 3 }
+        awaitUntil { c.startFailure.value == null }
+        assertTrue("segue ligado", c.state.value.enabled)
+        assertEquals(3, starts)
+    }
+
+    @Test fun a_start_that_always_fails_is_limited_then_turns_off_with_a_visible_failure() {
+        repeat(10) { results += StartResult.Failed("android.app.ForegroundServiceStartNotAllowedException") }
+        val store = Store(true)
+        val c = retrying(store).also { it.start() }
+        snapshot.value = running()
+        awaitUntil { c.state.value.status == BalloonStatus.Failed }
+        // 1 tentativa + 3 repetições, nunca um laço.
+        assertEquals(4, starts)
+        assertEquals("android.app.ForegroundServiceStartNotAllowedException", c.startFailure.value)
+        assertFalse(c.state.value.enabled)
+        assertEquals(listOf(false), store.saves)
+    }
+
+    @Test fun a_start_accepted_but_no_service_afterwards_is_treated_as_a_failure_and_retried() {
+        alive = false
+        val c = retrying(Store(true)).also { it.start() }
+        snapshot.value = running()
+        awaitUntil { c.state.value.status == BalloonStatus.Failed }
+        assertEquals(4, starts)
+        assertEquals("service-not-running", c.startFailure.value)
+    }
+
+    @Test fun retries_stop_when_the_app_leaves_the_foreground_and_resume_on_return() {
+        repeat(10) { results += StartResult.Failed("x") }
+        val c = retrying(Store(true), delays = listOf(40L, 40L, 40L)).also { it.start() }
+        snapshot.value = running()
+        awaitUntil { starts >= 1 }
+        visible.value = false
+        Thread.sleep(200)
+        assertTrue("não repete com o app em segundo plano", starts <= 2)
+        assertTrue("e não desliga por isso", c.state.value.enabled)
+        // Voltou ao app: nova sequência, já com sucesso.
+        results.clear()
+        val before = starts
+        visible.value = true
+        awaitUntil { starts > before }
+        awaitUntil { c.startFailure.value == null }
+    }
+
+    @Test fun the_start_waits_for_the_activity_to_be_resumed() {
+        resumed.value = false
+        retrying(Store(true), resumeWaitMs = 500L).also { it.start() }
+        snapshot.value = running()
+        Thread.sleep(40)
+        assertEquals("ainda não elegível: não pede o serviço", 0, starts)
+        resumed.value = true
+        awaitUntil { starts == 1 }
     }
 
     @Test fun disable_turns_off_and_persists() {

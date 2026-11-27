@@ -15,6 +15,7 @@ import android.graphics.PixelFormat
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
@@ -147,6 +148,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         savedStateController.performAttach()
         savedStateController.performRestore(null)
         lifecycleRegistry.currentState = Lifecycle.State.CREATED
+        alive = true
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         positionStore = getSharedPreferences(PREFS, MODE_PRIVATE)
         ensureBalloonChannel(this)
@@ -520,6 +522,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     }
 
     override fun onDestroy() {
+        alive = false
         hideOverlay()
         sounds?.release()
         sounds = null
@@ -652,12 +655,21 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     }
 
     companion object {
-        /** Chamado com o app à frente. Falhas do sistema (ex.: serviço não permitido) voltam como false. */
-        fun start(context: Context): Boolean = try {
+        /** O serviço existe agora (onCreate ate onDestroy): o coordenador confere isso depois de pedir o inicio. */
+        @Volatile
+        var alive: Boolean = false
+            private set
+
+        /**
+         * Chamado com o app à frente. A falha do sistema (ex.: serviço não permitido, app ainda não elegível) volta com o
+         * TIPO do erro, para o coordenador repetir de forma limitada e mostrar a falha; nada de dados do usuário.
+         */
+        fun start(context: Context): StartResult = try {
             androidx.core.content.ContextCompat.startForegroundService(context, Intent(context, BalloonService::class.java))
-            true
-        } catch (_: RuntimeException) {
-            false
+            StartResult.Started
+        } catch (e: RuntimeException) {
+            Log.w("OlenaBalloon", "startForegroundService falhou: ${e.javaClass.name}: ${e.message}")
+            StartResult.Failed(e.javaClass.name)
         }
     }
 }

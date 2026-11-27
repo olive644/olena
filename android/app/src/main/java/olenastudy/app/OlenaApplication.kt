@@ -43,6 +43,8 @@ class OlenaApplication : Application() {
             appVisible = foregroundTracker.visible,
             clock = System::currentTimeMillis,
             startService = { BalloonService.start(this) },
+            appResumed = foregroundTracker.resumed,
+            isServiceAlive = { BalloonService.alive },
         )
     }
 
@@ -54,8 +56,8 @@ class OlenaApplication : Application() {
                 override fun onActivityStarted(activity: Activity) = foregroundTracker.onActivityStarted()
                 override fun onActivityStopped(activity: Activity) = foregroundTracker.onActivityStopped()
                 override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
-                override fun onActivityResumed(activity: Activity) = Unit
-                override fun onActivityPaused(activity: Activity) = Unit
+                override fun onActivityResumed(activity: Activity) = foregroundTracker.onActivityResumed()
+                override fun onActivityPaused(activity: Activity) = foregroundTracker.onActivityPaused()
                 override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
                 override fun onActivityDestroyed(activity: Activity) = Unit
             },
