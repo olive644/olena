@@ -1,11 +1,12 @@
 package olenastudy.app.ui.screens
 
-import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,7 +16,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -28,31 +33,41 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import olenastudy.app.R
-import olenastudy.app.data.achievements.AchievementCatalog
-import olenastudy.app.data.achievements.AchievementTile
+import olenastudy.app.data.achievements.AchievementCollection
+import olenastudy.app.data.achievements.AchievementEntry
+import olenastudy.app.data.achievements.AchievementFamilies
+import olenastudy.app.data.achievements.AchievementFavorites
+import olenastudy.app.data.achievements.AchievementLayout
+import olenastudy.app.data.achievements.AchievementTotals
+import olenastudy.app.data.arcana.ArcanaDates
+import olenastudy.app.ui.LocalHighlightSelections
 import olenastudy.app.ui.ManropeFamily
 import olenastudy.app.ui.OlenaTheme
 import olenastudy.app.ui.components.paperDigitRes
 import olenastudy.app.ui.components.paperPanel
 
 private val SlotShape = RoundedCornerShape(topStart = 5.dp, topEnd = 13.dp, bottomEnd = 6.dp, bottomStart = 11.dp)
+private val YellowTab = Color(0xFFFACC15)
 
 private enum class AchievementTab(val key: String, val icon: Int, val label: Int) {
     Math("math", R.drawable.art_conq_tab_mathematics, R.string.achievements_tab_math),
@@ -60,99 +75,271 @@ private enum class AchievementTab(val key: String, val icon: Int, val label: Int
     General("general", R.drawable.art_conq_tab_general, R.string.achievements_tab_general),
 }
 
-/** Galeria de Conquistas: título de papel, destaques do perfil, três abas e a grade de cartões bloqueados do site. */
+/** Nome da conquista com o nível: material nas gerais ("· Bronze") e a meta nas demais, como `title()` do site. */
+internal fun achievementTitle(entry: AchievementEntry): String =
+    if (entry.tab == "general") entry.name + (entry.material?.let { " · $it" } ?: "") else entry.name + " " + entry.target
+
+/**
+ * Galeria de Conquistas: título de papel, destaques do perfil, três abas e a grade do site, com a inspeção de cada
+ * conquista (arte, estado, data, descrição, progresso e as etapas da família).
+ *
+ * [collection] é o contrato de dados reais (obtidas, progresso e favoritas). O padrão é [AchievementCollection.Empty]:
+ * sem fonte real tudo fica "Bloqueada" com progresso zero e a interface nunca concede nada. [onFavoritesChange] só deve
+ * ser passado quando houver onde salvar; sem ele os botões de destacar nem aparecem. [initialSelected] abre direto a
+ * inspeção dessa conquista (a vitrine do Perfil usa isso).
+ */
 @Composable
-fun AchievementsScreen(onDismiss: () -> Unit) {
+fun AchievementsScreen(
+    onDismiss: () -> Unit,
+    collection: AchievementCollection = AchievementCollection.Empty,
+    onFavoritesChange: ((List<String>) -> Unit)? = null,
+    initialSelected: String? = null,
+) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        AchievementsContent(onDismiss)
+        AchievementsContent(onDismiss, collection = collection, onFavoritesChange = onFavoritesChange, initialSelected = initialSelected)
     }
 }
 
 /** Conteúdo da galeria sem a janela, para o Paparazzi. */
 @Composable
-fun AchievementsContent(onDismiss: () -> Unit) {
+fun AchievementsContent(
+    onDismiss: () -> Unit,
+    listState: LazyListState = rememberLazyListState(),
+    collection: AchievementCollection = AchievementCollection.Empty,
+    onFavoritesChange: ((List<String>) -> Unit)? = null,
+    initialSelected: String? = null,
+) {
     val colors = OlenaTheme.colors
     val dark = colors.isDark
     val context = LocalContext.current
-    val all = remember { AchievementCatalog.load(context) }
-    var tabKey by rememberSaveable { mutableStateOf(AchievementTab.Math.key) }
+    val catalog = remember { AchievementTotals.load(context)?.achievements ?: emptyList() }
+    var tabKey by rememberSaveable { mutableStateOf(initialSelected?.let { id -> catalog.firstOrNull { it.id == id }?.tab } ?: AchievementTab.Math.key) }
+    var selectedId by rememberSaveable { mutableStateOf(initialSelected) }
+    var notice by rememberSaveable { mutableStateOf<String?>(null) }
     val tab = AchievementTab.entries.first { it.key == tabKey }
+    val selected = catalog.firstOrNull { it.id == selectedId }
+    val earned = collection.earnedIds
+    val favorites = collection.favorites(catalog)
     val line = if (dark) Color(0xFF35313E) else Color(0xFFE6DDC9)
-    Column(
-        Modifier.fillMaxSize().background(colors.surface).statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp),
-    ) {
-        Row(Modifier.fillMaxWidth().height(77.dp).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Image(painterResource(if (dark) R.drawable.art_conq_title_dark else R.drawable.art_conq_title), stringResource(R.string.profile_achievements), Modifier.size(width = 148.dp, height = 32.dp))
-            Box(Modifier.weight(1f))
-            Box(Modifier.size(44.dp).clickable(role = Role.Button, onClick = onDismiss).semantics { contentDescription = "Fechar" }, contentAlignment = Alignment.Center) {
-                Image(painterResource(R.drawable.art_close), null, Modifier.size(28.dp))
+    val tooMany = stringResource(R.string.achievements_too_many)
+    val back = stringResource(R.string.achievements_back)
+    val close = stringResource(R.string.achievements_close_inspection)
+
+    fun toggle(id: String) {
+        val save = onFavoritesChange ?: return
+        when (val result = AchievementFavorites.toggle(favorites, id, earned)) {
+            is AchievementFavorites.Change.Updated -> {
+                notice = null
+                save(result.favorites)
             }
+            AchievementFavorites.Change.NotEarned -> Unit
+            AchievementFavorites.Change.TooMany -> notice = tooMany
         }
-        Column(
-            Modifier
-                .padding(top = 12.dp)
-                .fillMaxWidth()
-                .paperPanel(
-                    fill = if (dark) Color(0xFF262230) else Color(0xFFFBF2E2),
-                    base = Color.Transparent,
-                    facetLight = line,
-                    facetDark = line,
-                    border = Color.Transparent,
-                    shape = RoundedCornerShape(0.dp),
-                    radius = 0.dp,
-                    facet = 24.dp,
-                    shift = 0.dp,
-                )
-                .padding(15.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(stringResource(R.string.profile_highlights), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = colors.text)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                repeat(3) {
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize().background(colors.surface).statusBarsPadding()) {
+        val grid = AchievementLayout.grid(maxWidth.value.toInt())
+        Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
+            Row(Modifier.fillMaxWidth().height(77.dp).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (selected != null) {
                     Box(
-                        Modifier
-                            .weight(1f)
-                            .height(80.dp)
-                            .paperPanel(
-                                fill = if (dark) Color(0xFF201D26) else Color.White,
-                                base = line,
-                                facetLight = Color.Transparent,
-                                facetDark = if (dark) Color(0xFF262230) else Color(0xFFEEE5D5),
-                                border = line,
-                                shape = SlotShape,
-                                radius = 13.dp,
-                                facet = 22.dp,
-                                shift = 3.dp,
-                            ),
+                        Modifier.size(44.dp)
+                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
+                                selectedId = null
+                                notice = null
+                            }
+                            .semantics { contentDescription = back },
                         contentAlignment = Alignment.Center,
-                    ) {
-                        Image(painterResource(if (dark) R.drawable.art_profile_plus_dark else R.drawable.art_profile_plus), null, Modifier.size(width = 26.dp, height = 30.dp))
+                    ) { Image(painterResource(R.drawable.art_arrow_prev), null, Modifier.size(28.dp)) }
+                } else {
+                    Image(
+                        painterResource(if (dark) R.drawable.art_conq_title_dark else R.drawable.art_conq_title),
+                        stringResource(R.string.profile_achievements), Modifier.size(width = 148.dp, height = 32.dp),
+                    )
+                }
+                Box(Modifier.weight(1f))
+                Box(
+                    Modifier.size(44.dp)
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onDismiss)
+                        .semantics { contentDescription = if (selected != null) close else "Fechar" },
+                    contentAlignment = Alignment.Center,
+                ) { Image(painterResource(R.drawable.art_close), null, Modifier.size(28.dp)) }
+            }
+            if (selected != null) {
+                AchievementInspection(
+                    entry = selected,
+                    catalog = catalog,
+                    collection = collection,
+                    favorite = selected.id in favorites,
+                    canFavorite = onFavoritesChange != null,
+                    notice = notice,
+                    onToggleFavorite = { toggle(selected.id) },
+                    onSelect = { selectedId = it.id },
+                    modifier = Modifier.weight(1f),
+                )
+            } else {
+                val visible = AchievementFamilies.visible(catalog, earned, tab.key)
+                LazyColumn(state = listState, modifier = Modifier.weight(1f)) {
+                    item {
+                        AchievementHighlightsPanel(
+                            catalog = catalog,
+                            favorites = favorites,
+                            earned = earned,
+                            line = line,
+                            onInspect = { selectedId = it },
+                            onFavoritesChange = onFavoritesChange,
+                            modifier = Modifier.padding(top = 12.dp),
+                        )
                     }
+                    item { Tabs(tab, line, Modifier.padding(top = 22.dp)) { tabKey = it.key } }
+                    item { Box(Modifier.padding(top = 12.dp).fillMaxWidth().height(2.dp).background(line)) }
+                    if (collection.earned.isEmpty()) {
+                        item {
+                            Text(
+                                stringResource(R.string.achievements_no_collection),
+                                fontFamily = ManropeFamily, fontSize = 12.sp, lineHeight = 18.sp, color = colors.muted,
+                                modifier = Modifier.padding(top = 16.dp),
+                            )
+                        }
+                    }
+                    notice?.let { message -> item { Text(message, fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.muted, modifier = Modifier.padding(top = 8.dp)) } }
+                    item { Box(Modifier.height(24.dp)) }
+                    items(visible.chunked(grid.columns), key = { row -> row.first().id }) { row ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(bottom = grid.rowGapDp.dp),
+                            horizontalArrangement = Arrangement.spacedBy(grid.columnGapDp.dp),
+                        ) {
+                            row.forEach { entry ->
+                                AchievementTileView(
+                                    entry = entry,
+                                    owned = collection.owns(entry.id),
+                                    counter = collection.counter(entry),
+                                    artMax = grid.artMaxDp.dp,
+                                    wide = grid.columns > 3,
+                                    onInspect = { selectedId = entry.id },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            repeat(grid.columns - row.size) { Box(Modifier.weight(1f)) }
+                        }
+                    }
+                    item { Box(Modifier.height(40.dp)) }
                 }
             }
         }
-        Row(Modifier.padding(top = 22.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            AchievementTab.entries.forEach { t ->
-                val selected = t == tab
-                val label = stringResource(t.label)
-                Column(
-                    Modifier
-                        .size(width = 64.dp, height = 65.dp)
-                        .semantics { this.selected = selected; contentDescription = label }
-                        .clickable(role = Role.Tab) { tabKey = t.key },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Image(painterResource(t.icon), null, Modifier.padding(top = 6.dp).size(48.dp))
-                    Box(Modifier.padding(top = 4.dp).size(width = 64.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(if (selected) Color(0xFFFACC15) else Color.Transparent))
-                }
-            }
-        }
-        Box(Modifier.padding(top = 12.dp).fillMaxWidth().height(2.dp).background(line))
-        Column(Modifier.padding(top = 24.dp, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(25.dp)) {
-            AchievementCatalog.byTab(all, tab.key).chunked(3).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    row.forEach { tile -> AchievementTileView(tile, Modifier.weight(1f)) }
-                    repeat(3 - row.size) { Box(Modifier.weight(1f)) }
+    }
+}
+
+/**
+ * Os três destaques de conquistas, reutilizáveis (a vitrine do Perfil e o painel da galeria). Mostra as favoritas
+ * efetivas de [collection]; sem coleção real os três espaços ficam vazios (com o "+"). Remover e mover só existem como
+ * ações de acessibilidade quando [onFavoritesChange] existe. Nunca concede nem simula conquistas.
+ */
+@Composable
+fun AchievementHighlightsRow(
+    collection: AchievementCollection,
+    onInspect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    onFavoritesChange: ((List<String>) -> Unit)? = null,
+) {
+    val context = LocalContext.current
+    val catalog = remember { AchievementTotals.load(context)?.achievements ?: emptyList() }
+    AchievementHighlightSlots(catalog, collection.favorites(catalog), collection.earnedIds, onInspect, onFavoritesChange, modifier)
+}
+
+@Composable
+private fun AchievementHighlightsPanel(
+    catalog: List<AchievementEntry>,
+    favorites: List<String>,
+    earned: Set<String>,
+    line: Color,
+    onInspect: (String) -> Unit,
+    onFavoritesChange: ((List<String>) -> Unit)?,
+    modifier: Modifier,
+) {
+    val colors = OlenaTheme.colors
+    val dark = colors.isDark
+    Column(
+        modifier
+            .fillMaxWidth()
+            .paperPanel(
+                fill = if (dark) Color(0xFF262230) else Color(0xFFFBF2E2),
+                base = Color.Transparent,
+                facetLight = line,
+                facetDark = line,
+                border = Color.Transparent,
+                shape = RoundedCornerShape(0.dp),
+                radius = 0.dp,
+                facet = 24.dp,
+                shift = 0.dp,
+            )
+            .padding(15.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(stringResource(R.string.profile_highlights), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = colors.text)
+        AchievementHighlightSlots(catalog, favorites, earned, onInspect, onFavoritesChange, Modifier)
+    }
+}
+
+@Composable
+private fun AchievementHighlightSlots(
+    catalog: List<AchievementEntry>,
+    favorites: List<String>,
+    earned: Set<String>,
+    onInspect: (String) -> Unit,
+    onFavoritesChange: ((List<String>) -> Unit)?,
+    modifier: Modifier,
+) {
+    val colors = OlenaTheme.colors
+    val dark = colors.isDark
+    val line = if (dark) Color(0xFF35313E) else Color(0xFFE6DDC9)
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        repeat(AchievementFavorites.MAX) { index ->
+            val entry = favorites.getOrNull(index)?.let { id -> catalog.firstOrNull { it.id == id } }
+            val slotLabel = if (entry != null) stringResource(R.string.achievements_remove_feature, achievementTitle(entry)) else stringResource(R.string.achievements_empty_slot, index + 1)
+            val left = stringResource(R.string.achievements_move_left)
+            val right = stringResource(R.string.achievements_move_right)
+            val remove = stringResource(R.string.achievements_favorite_remove)
+            Box(
+                Modifier
+                    .weight(1f)
+                    .height(80.dp)
+                    .paperPanel(
+                        fill = if (dark) Color(0xFF201D26) else Color.White,
+                        base = line,
+                        facetLight = Color.Transparent,
+                        facetDark = if (dark) Color(0xFF262230) else Color(0xFFEEE5D5),
+                        border = line,
+                        shape = SlotShape,
+                        radius = 13.dp,
+                        facet = 22.dp,
+                        shift = 3.dp,
+                    )
+                    .then(
+                        if (entry != null) {
+                            Modifier
+                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { onInspect(entry.id) }
+                                .semantics {
+                                    contentDescription = slotLabel
+                                    val actions = mutableListOf<CustomAccessibilityAction>()
+                                    if (onFavoritesChange != null) {
+                                        if (index > 0) actions += CustomAccessibilityAction(left) { onFavoritesChange(AchievementFavorites.place(favorites, entry.id, index - 1, earned)); true }
+                                        if (index < AchievementFavorites.MAX - 1) actions += CustomAccessibilityAction(right) { onFavoritesChange(AchievementFavorites.place(favorites, entry.id, index + 1, earned)); true }
+                                        actions += CustomAccessibilityAction(remove) { onFavoritesChange(AchievementFavorites.remove(favorites, entry.id)); true }
+                                    }
+                                    customActions = actions
+                                }
+                        } else {
+                            Modifier.semantics { contentDescription = slotLabel }
+                        },
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (entry != null) {
+                    val art = rememberAchievementArt(entry, full = false)
+                    AchievementArtView(entry, art, Modifier.size(64.dp))
+                } else {
+                    Image(painterResource(if (dark) R.drawable.art_profile_plus_dark else R.drawable.art_profile_plus), null, Modifier.size(width = 26.dp, height = 30.dp))
                 }
             }
         }
@@ -160,35 +347,220 @@ fun AchievementsContent(onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun AchievementTileView(tile: AchievementTile, modifier: Modifier) {
+private fun Tabs(selected: AchievementTab, line: Color, modifier: Modifier, onSelect: (AchievementTab) -> Unit) {
+    val highlights = LocalHighlightSelections.current
+    val tabsLabel = stringResource(R.string.achievements_tabs_label)
+    Row(modifier.semantics { contentDescription = tabsLabel }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        AchievementTab.entries.forEach { t ->
+            val on = t == selected
+            val label = stringResource(t.label)
+            Column(
+                Modifier
+                    .size(width = 64.dp, height = 65.dp)
+                    .semantics {
+                        this.selected = on
+                        contentDescription = label
+                    }
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Tab) { onSelect(t) },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                // Com "Destacar seleções" desligado não há barra amarela: a aba escolhida fica inteira e as outras esmaecem.
+                Image(painterResource(t.icon), null, Modifier.padding(top = 6.dp).size(48.dp).alpha(if (on || highlights) 1f else .55f))
+                Box(
+                    Modifier.padding(top = 4.dp).size(width = 64.dp, height = 4.dp).clip(RoundedCornerShape(2.dp))
+                        .background(if (on && highlights) YellowTab else Color.Transparent),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun rarityColor(rarity: String?): Color {
+    val dark = OlenaTheme.colors.isDark
+    return when (rarity) {
+        "uncommon" -> if (dark) Color(0xFFC4A4FF) else Color(0xFF6B2BC5)
+        "rare" -> if (dark) Color(0xFFFFE38A) else Color(0xFF805600)
+        else -> if (dark) Color(0xFF80DFE4) else Color(0xFF136B75)
+    }
+}
+
+@Composable
+private fun rarityName(rarity: String?): String =
+    stringResource(
+        when (rarity) {
+            "uncommon" -> R.string.achievements_rarity_uncommon
+            "rare" -> R.string.achievements_rarity_rare
+            else -> R.string.achievements_rarity_common
+        },
+    )
+
+/** Cartão da galeria: arte (cinza e esmaecida se bloqueada), nome, raridade ou material, ilha e o contador "n / meta". */
+@Composable
+private fun AchievementTileView(
+    entry: AchievementEntry,
+    owned: Boolean,
+    counter: Int,
+    artMax: Dp,
+    wide: Boolean,
+    onInspect: () -> Unit,
+    modifier: Modifier,
+) {
     val colors = OlenaTheme.colors
     val dark = colors.isDark
-    val context = LocalContext.current
-    val art = remember(tile.id, dark) { context.assets.open((if (dark) "ach_dark" else "ach") + "/${tile.id}.png").use { BitmapFactory.decodeStream(it) }?.asImageBitmap() }
-    val rarityColor =
-        when (tile.rarity) {
-            "uncommon" -> if (dark) Color(0xFFC4A4FF) else Color(0xFF6B2BC5)
-            "rare" -> if (dark) Color(0xFFFFE38A) else Color(0xFF805600)
-            else -> if (dark) Color(0xFF80DFE4) else Color(0xFF136B75)
-        }
+    val art = rememberAchievementArt(entry, full = false)
+    val state = stringResource(if (owned) R.string.achievements_status_earned else R.string.achievements_status_locked)
+    val description = achievementTitle(entry) + ". " + state
     Column(
-        modifier.semantics(mergeDescendants = true) { contentDescription = "${tile.name} ${tile.target}. Bloqueada" },
+        modifier
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onInspect)
+            .semantics(mergeDescendants = true) { contentDescription = description }
+            .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (art != null) Image(art, null, Modifier.padding(top = 8.dp).fillMaxWidth().height(114.dp))
+        AchievementArtView(entry, art, Modifier.widthIn(max = artMax).fillMaxWidth(), locked = !owned)
         Text(
-            tile.name,
-            fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = colors.text, textAlign = TextAlign.Center, maxLines = 2,
-            modifier = Modifier.padding(top = 6.dp).heightIn(min = 31.dp),
+            entry.name,
+            fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = if (wide) 13.6.sp else 12.sp, lineHeight = if (wide) 17.7.sp else 15.6.sp,
+            color = colors.text, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 150.dp).heightIn(min = 31.dp),
         )
-        Text(tile.rarityLabel, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.8.sp, color = rarityColor, modifier = Modifier.padding(top = 4.dp))
-        Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            tile.current.forEach { Image(painterResource(paperDigitRes(it - '0', dark)), null, Modifier.size(width = 8.dp, height = 13.dp)) }
-            Text(" / ", fontFamily = ManropeFamily, fontSize = 11.2.sp, color = colors.muted)
-            tile.target.forEach { Image(painterResource(paperDigitRes(it - '0', dark)), null, Modifier.size(width = 8.dp, height = 13.dp)) }
+        Text(
+            entry.material ?: rarityName(entry.rarity),
+            fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.8.sp, color = rarityColor(entry.rarity),
+        )
+        entry.courseTitle?.let {
+            Text(it, fontFamily = ManropeFamily, fontSize = 11.2.sp, color = colors.muted, textAlign = TextAlign.Center)
         }
-        if (tile.extra.isNotBlank()) {
-            Text(tile.extra, fontFamily = ManropeFamily, fontSize = 11.sp, color = colors.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp).width(110.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            counter.toString().forEach { Image(painterResource(paperDigitRes(it - '0', dark)), null, Modifier.size(width = 8.dp, height = 13.dp)) }
+            Text(" / ", fontFamily = ManropeFamily, fontSize = 11.2.sp, color = colors.muted)
+            entry.target.toString().forEach { Image(painterResource(paperDigitRes(it - '0', dark)), null, Modifier.size(width = 8.dp, height = 13.dp)) }
+        }
+    }
+}
+
+/**
+ * Inspeção de uma conquista, como o `achievement-inspection` do site: a arte grande, "Raridade · Conquistada/Bloqueada",
+ * a data (se obtida), o nome, a ilha, o texto "Para conquistar:" ou "Você conquistou este objetivo:", a descrição, o
+ * progresso real (se houver e ainda não obtida) e as etapas da família, cada uma com o nível.
+ */
+@Composable
+private fun AchievementInspection(
+    entry: AchievementEntry,
+    catalog: List<AchievementEntry>,
+    collection: AchievementCollection,
+    favorite: Boolean,
+    canFavorite: Boolean,
+    notice: String?,
+    onToggleFavorite: () -> Unit,
+    onSelect: (AchievementEntry) -> Unit,
+    modifier: Modifier,
+) {
+    val colors = OlenaTheme.colors
+    val dark = colors.isDark
+    val highlights = LocalHighlightSelections.current
+    val owned = collection.owns(entry.id)
+    val art = rememberAchievementArt(entry, full = true)
+    val tiers = AchievementFamilies.tiers(catalog, entry)
+    val progress = collection.progress[entry.id]
+    val earnedAt = collection.earnedAtMs(entry.id)
+    val favoriteLabel = stringResource(if (favorite) R.string.achievements_favorite_remove else R.string.achievements_favorite_add)
+    Column(
+        modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (canFavorite) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Box(
+                    Modifier.size(44.dp)
+                        .alpha(if (owned) 1f else .4f)
+                        .clickable(enabled = owned, interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onToggleFavorite)
+                        .semantics {
+                            contentDescription = favoriteLabel
+                            this.selected = favorite
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(painterResource(if (dark) R.drawable.art_profile_star_dark else R.drawable.art_profile_star), null, Modifier.size(28.dp).alpha(if (favorite) 1f else .6f))
+                }
+            }
+        }
+        AchievementArtView(entry, art, Modifier.fillMaxWidth(.65f).widthIn(max = 270.dp), locked = !owned)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(rarityName(entry.rarity), fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 13.6.sp, color = rarityColor(entry.rarity))
+            Text(" · " + stringResource(if (owned) R.string.achievements_status_earned else R.string.achievements_status_locked), fontFamily = ManropeFamily, fontSize = 13.6.sp, color = colors.muted)
+        }
+        if (owned) {
+            if (earnedAt == null) {
+                Text(stringResource(R.string.achievements_date_missing), fontFamily = ManropeFamily, fontSize = 13.sp, color = colors.muted)
+            } else {
+                val date = remember(earnedAt) { ArcanaDates.numeric(earnedAt) }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    date.forEach { ch ->
+                        if (ch in '0'..'9') Image(painterResource(paperDigitRes(ch - '0', dark)), null, Modifier.size(width = 12.dp, height = 18.dp))
+                        else Text(ch.toString(), fontFamily = ManropeFamily, fontSize = 14.sp, color = colors.text)
+                    }
+                }
+            }
+        }
+        Text(achievementTitle(entry), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = colors.text, textAlign = TextAlign.Center)
+        entry.courseTitle?.let { Text(it, fontFamily = ManropeFamily, fontSize = 13.sp, color = colors.muted, textAlign = TextAlign.Center) }
+        Text(
+            stringResource(if (owned) R.string.achievements_you_earned else R.string.achievements_to_earn),
+            fontFamily = ManropeFamily, fontSize = 13.sp, color = colors.muted, textAlign = TextAlign.Center,
+        )
+        Text(
+            entry.description.replace("{0}", entry.target.toString()),
+            fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 21.sp, color = colors.text, textAlign = TextAlign.Center,
+        )
+        if (!owned && progress != null) {
+            val label = stringResource(R.string.achievements_progress)
+            Box(
+                Modifier.widthIn(max = 280.dp).fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(if (dark) Color(0xFF35313E) else Color(0xFFE6DDC9))
+                    .semantics { contentDescription = "$label $progress/${entry.target}" },
+            ) {
+                Box(Modifier.fillMaxWidth((progress.toFloat() / entry.target).coerceIn(0f, 1f)).height(8.dp).background(YellowTab))
+            }
+            Text("$progress/${entry.target}", fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.muted)
+        }
+        notice?.let { Text(it, fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.muted, textAlign = TextAlign.Center) }
+        val tiersLabel = stringResource(R.string.achievements_tiers)
+        Row(
+            Modifier.fillMaxWidth().padding(top = 10.dp).semantics { contentDescription = tiersLabel },
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+        ) {
+            tiers.forEach { tier ->
+                val on = tier.id == entry.id
+                val got = collection.owns(tier.id)
+                val label = stringResource(R.string.achievements_step, tier.material ?: tier.target.toString())
+                // Sem "Destacar seleções" a etapa escolhida não ganha fundo amarelo: ela fica em negrito e
+                // as obtidas levam o traço verde-azulado de baixo, como no site.
+                val fill = if (on && highlights) YellowTab else if (dark) Color(0xFF262230) else Color(0xFFFBF2E2)
+                Column(
+                    Modifier
+                        .heightIn(min = 44.dp)
+                        .background(fill)
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { onSelect(tier) }
+                        .semantics {
+                            contentDescription = label
+                            this.selected = on
+                        }
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    if (tier.material != null) {
+                        Text(tier.material, fontFamily = ManropeFamily, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Medium, fontSize = 14.sp, color = if (on && highlights) Color(0xFF292432) else colors.text)
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(1.dp), verticalAlignment = Alignment.CenterVertically) {
+                            tier.target.toString().forEach { Image(painterResource(paperDigitRes(it - '0', dark && !(on && highlights))), null, Modifier.size(width = 9.dp, height = 14.dp).alpha(if (on || highlights) 1f else .75f)) }
+                        }
+                    }
+                    Box(Modifier.padding(top = 3.dp).size(width = 20.dp, height = 3.dp).background(if (got) Color(0xFF138A91) else Color.Transparent))
+                }
+            }
         }
     }
 }
