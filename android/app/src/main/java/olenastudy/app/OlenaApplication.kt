@@ -36,6 +36,11 @@ class OlenaApplication : Application() {
 
     val focusController: FocusController by lazy { FocusController(this, appScope) }
 
+    /** Conta (login, amigos, XP, cartas): uma só por processo, para o isolamento por uid valer em todas as telas. */
+    val account: olenastudy.app.data.account.AccountRuntime by lazy {
+        olenastudy.app.data.account.AccountRuntime(olenastudy.app.data.account.AccountServices(this), appScope)
+    }
+
     internal val timerNotifications by lazy {
         TimerNotificationCoordinator(
             scope = appScope,

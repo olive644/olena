@@ -29,18 +29,26 @@ sealed interface ConnectionsState {
     /** A consulta falhou (rede, tempo esgotado ou resposta inválida). Não é lista vazia. */
     data object Failed : ConnectionsState
 
+    /** A conta existe, mas ainda não tem nome de usuário (@): o servidor recusa amigos até definir (409 na web). */
+    data object NeedsHandle : ConnectionsState
+
+    /** Esta versão do app não tem conta configurada (sem as chaves do Firebase no build): não há como entrar. */
+    data object Unavailable : ConnectionsState
+
     /** Resposta real do servidor. [hasMore] diz se há mais páginas ("Ver mais"). */
     data class Loaded(val people: List<SocialPerson>, val hasMore: Boolean = false) : ConnectionsState
 }
 
 /** O que a tela desenha para cada estado. Separado para poder ser testado sem Compose. */
-enum class ConnectionsView { SignedOut, Loading, Failed, Empty, People }
+enum class ConnectionsView { SignedOut, Loading, Failed, NeedsHandle, Unavailable, Empty, People }
 
 fun ConnectionsState.view(): ConnectionsView =
     when (this) {
         ConnectionsState.SignedOut -> ConnectionsView.SignedOut
         ConnectionsState.Loading -> ConnectionsView.Loading
         ConnectionsState.Failed -> ConnectionsView.Failed
+        ConnectionsState.NeedsHandle -> ConnectionsView.NeedsHandle
+        ConnectionsState.Unavailable -> ConnectionsView.Unavailable
         is ConnectionsState.Loaded ->
             when {
                 people.isEmpty() -> ConnectionsView.Empty

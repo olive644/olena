@@ -96,9 +96,10 @@ class SocialFeedTest {
     @Test fun `falhas de rede nunca viram lista vazia`() {
         fun state(failure: AccountFailure) = AccountResult.Err(failure).let { it as AccountResult<SocialConnectionsPage> }.toConnectionsState()
         assertEquals(ConnectionsState.SignedOut, state(AccountFailure.NotSignedIn))
-        assertEquals(ConnectionsState.SignedOut, state(AccountFailure.NotConfigured))
+        assertEquals(ConnectionsState.Unavailable, state(AccountFailure.NotConfigured))
+        assertEquals(ConnectionsState.NeedsHandle, state(AccountFailure.NeedsHandle))
         assertEquals(ConnectionsState.SignedOut, state(AccountFailure.SessionExpired))
-        for (failure in listOf(AccountFailure.Offline, AccountFailure.Timeout, AccountFailure.Server, AccountFailure.InvalidResponse, AccountFailure.RateLimited, AccountFailure.AccountChanged, AccountFailure.NeedsHandle)) {
+        for (failure in listOf(AccountFailure.Offline, AccountFailure.Timeout, AccountFailure.Server, AccountFailure.InvalidResponse, AccountFailure.RateLimited, AccountFailure.AccountChanged)) {
             assertEquals(failure.name, ConnectionsState.Failed, state(failure))
         }
     }

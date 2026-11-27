@@ -103,12 +103,12 @@ import olenastudy.app.ui.components.paperPanel
 /** Medidas do site (px CSS = dp): .social-directory, .social-share-card e .secondary-button, 390 de largura. */
 private val DialogShape = RoundedCornerShape(topStart = 8.dp, topEnd = 28.dp, bottomEnd = 8.dp, bottomStart = 16.dp)
 private val ButtonShape = RoundedCornerShape(topStart = 5.dp, topEnd = 13.dp, bottomEnd = 6.dp, bottomStart = 11.dp)
-private val InputShape = RoundedCornerShape(topStart = 4.dp, topEnd = 14.dp, bottomEnd = 4.dp, bottomStart = 8.dp)
+internal val InputShape = RoundedCornerShape(topStart = 4.dp, topEnd = 14.dp, bottomEnd = 4.dp, bottomStart = 8.dp)
 private val CardShape = RoundedCornerShape(topStart = 5.dp, topEnd = 26.dp, bottomEnd = 5.dp, bottomStart = 16.dp)
 private val Cream = Color(0xFFFFF9EF)
 private val CardInk = Color(0xFF292432)
 
-private class SocialPalette(val dark: Boolean) {
+internal class SocialPalette(val dark: Boolean) {
     val line = if (dark) Color(0xFF35313E) else Color(0xFFE6DDC9)
     val surface = if (dark) Color(0xFF262230) else Color.White
     val button = if (dark) Color(0xFF201D26) else Color.White
@@ -121,7 +121,7 @@ private class SocialPalette(val dark: Boolean) {
 }
 
 @Composable
-private fun palette() = SocialPalette(OlenaTheme.colors.isDark)
+internal fun palette() = SocialPalette(OlenaTheme.colors.isDark)
 
 /** Moldura dos diálogos sociais (`dialog.social-directory`): papel com base de 7 dp, título e X no topo. */
 @Composable
@@ -148,7 +148,7 @@ fun SocialDialogSurface(title: String, closeLabel: String, onClose: () -> Unit, 
 }
 
 @Composable
-private fun SocialDialog(title: String, closeLabel: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+internal fun SocialDialog(title: String, closeLabel: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         SocialDialogSurface(title, closeLabel, onDismiss, Modifier.padding(horizontal = 19.dp, vertical = 40.dp), content)
     }
@@ -171,7 +171,7 @@ private fun Modifier.plainClickable(enabled: Boolean = true, role: Role = Role.B
  * "Realçar seleções" ligado; desligado, quem usa marca a seleção no conteúdo (ver [ButtonLabel]) e em `selected`.
  */
 @Composable
-private fun SocialButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, selected: Boolean? = null, gap: Dp = 12.dp, content: @Composable RowScope.() -> Unit) {
+internal fun SocialButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, selected: Boolean? = null, gap: Dp = 12.dp, content: @Composable RowScope.() -> Unit) {
     val p = palette()
     val on = selected == true && LocalHighlightSelections.current
     Row(
@@ -198,14 +198,14 @@ private fun SocialButton(onClick: () -> Unit, modifier: Modifier = Modifier, ena
 }
 
 @Composable
-private fun ButtonLabel(text: String, marked: Boolean = false) {
+internal fun ButtonLabel(text: String, marked: Boolean = false) {
     // marked: indicação da seleção no próprio texto, para valer também sem o realce amarelo.
     Text(if (marked) "✓ $text" else text, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.16.sp, color = palette().text, maxLines = 1)
 }
 
 /** Caixa de aviso do diálogo: fundo suave e barra rosa de 4 dp à esquerda. */
 @Composable
-private fun SocialAlert(text: String) {
+internal fun SocialAlert(text: String) {
     val p = palette()
     // Aviso anunciado pelo leitor de tela ao aparecer, como o role="status"/"alert" do site.
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(p.soft).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
@@ -318,9 +318,14 @@ fun ConnectionsContent(
     state: ConnectionsState = ConnectionsState.SignedOut,
     onRetry: () -> Unit = {},
     onMore: () -> Unit = {},
-    onVisit: (SocialPerson) -> Unit = {},
+    /** Nulo = a linha não abre nada (o app ainda não tem tela de perfil de outras pessoas). */
+    onVisit: ((SocialPerson) -> Unit)? = null,
     onFollow: (SocialPerson) -> Unit = {},
     onRemoveFollower: (SocialPerson) -> Unit = {},
+    /** Quando há conta configurada mas nenhuma conectada, o aviso ganha o botão "Entrar na conta". */
+    onSignIn: (() -> Unit)? = null,
+    /** Aviso de uma ação que falhou (seguir, remover), mostrado acima da lista. */
+    notice: String? = null,
 ) {
     val p = palette()
     val listLabel = stringResource(R.string.social_list_label)
@@ -339,7 +344,15 @@ fun ConnectionsContent(
             }
         }
         when (state.view()) {
-            ConnectionsView.SignedOut -> SocialAlert(stringResource(R.string.social_lists_need_account))
+            ConnectionsView.SignedOut -> {
+                SocialAlert(stringResource(R.string.social_lists_need_account))
+                if (onSignIn != null) {
+                    Spacer(Modifier.height(12.dp))
+                    SocialButton(onClick = onSignIn) { ButtonLabel(stringResource(R.string.account_sign_in)) }
+                }
+            }
+            ConnectionsView.NeedsHandle -> SocialAlert(stringResource(R.string.social_needs_handle))
+            ConnectionsView.Unavailable -> SocialAlert(stringResource(R.string.account_unavailable))
             ConnectionsView.Loading -> HelenaLoading(stringResource(R.string.social_loading), Modifier.fillMaxWidth())
             ConnectionsView.Failed -> {
                 SocialAlert(stringResource(R.string.social_list_failed))
@@ -355,10 +368,11 @@ fun ConnectionsContent(
             ConnectionsView.People -> {
                 val loaded = state as ConnectionsState.Loaded
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (notice != null) SocialAlert(notice)
                     loaded.validPeople().forEach { person ->
                         key(person.username) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                PersonRow(person, { onVisit(person) }, Modifier.weight(1f))
+                                PersonRow(person, onVisit?.let { visit -> { visit(person) } }, Modifier.weight(1f))
                                 val action = connectionAction(kind == ConnectionKind.Followers, person)
                                 val label = stringResource(
                                     when (action) {
@@ -384,11 +398,13 @@ fun ConnectionsContent(
 
 /** Linha da pessoa (`Person` do site): avatar, nome, @ e "Segue você". Toda a linha abre o perfil. */
 @Composable
-private fun PersonRow(person: SocialPerson, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun PersonRow(person: SocialPerson, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
     val p = palette()
     val visit = stringResource(R.string.social_visit_person, person.username)
+    // Sem destino a linha é só informação (o app ainda não abre o perfil de outras pessoas): nada de botão que não faz nada.
+    val base = modifier.heightIn(min = 48.dp)
     Row(
-        modifier.heightIn(min = 48.dp).plainClickable(onClick = onClick).semantics(mergeDescendants = true) { contentDescription = visit },
+        if (onClick != null) base.plainClickable(onClick = onClick).semantics(mergeDescendants = true) { contentDescription = visit } else base.semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -415,13 +431,15 @@ fun ConnectionsDialog(
     onKind: (ConnectionKind) -> Unit = {},
     onRetry: () -> Unit = {},
     onMore: () -> Unit = {},
-    onVisit: (SocialPerson) -> Unit = {},
+    onVisit: ((SocialPerson) -> Unit)? = null,
     onFollow: (SocialPerson) -> Unit = {},
     onRemoveFollower: (SocialPerson) -> Unit = {},
+    onSignIn: (() -> Unit)? = null,
+    notice: String? = null,
 ) {
     var kind by rememberSaveable { mutableStateOf(initial) }
     SocialDialog(stringResource(R.string.social_title), stringResource(R.string.social_close), onDismiss) {
-        ConnectionsContent(kind, { kind = it; onKind(it) }, onBack, state, onRetry, onMore, onVisit, onFollow, onRemoveFollower)
+        ConnectionsContent(kind, { kind = it; onKind(it) }, onBack, state, onRetry, onMore, onVisit, onFollow, onRemoveFollower, onSignIn, notice)
     }
 }
 

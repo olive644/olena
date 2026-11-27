@@ -149,8 +149,5 @@ fun AccountResult<SocialConnectionsPage>.toConnectionsState(): ConnectionsState 
     when (this) {
         is AccountResult.Ok -> value.toState()
         is AccountResult.Err ->
-            when (failure) {
-                AccountFailure.NotSignedIn, AccountFailure.NotConfigured, AccountFailure.SessionExpired -> ConnectionsState.SignedOut
-                else -> ConnectionsState.Failed
-            }
+            connectionsStateFor(failure)
     }

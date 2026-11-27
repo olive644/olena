@@ -81,7 +81,7 @@ data class PublishedAchievements(val published: Boolean, val collection: Achieve
  * Tudo que o Perfil precisa da conta, cada seção com o próprio resultado: uma falha de rede no XP não esconde o
  * perfil, e nenhuma seção falha vira "vazio". Dados de outra conta nunca entram (`AccountChanged`).
  */
-class AccountSnapshot(
+data class AccountSnapshot(
     val uid: String,
     val profile: AccountResult<SocialProfileData>,
     val xp: AccountResult<XpSummary>,

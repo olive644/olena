@@ -8,7 +8,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import olenastudy.app.ui.screens.LocalAccountRuntime
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -53,6 +56,7 @@ class MainActivity : ComponentActivity() {
         val preferences = AppPreferences(applicationContext)
         // Mesmo controlador do serviço do balão e da notificação: uma só sessão por processo.
         val focusController = olenaApp.focusController
+        val account = olenaApp.account
         val agendaRepository = AgendaRepository(applicationContext)
         val taskRepository = TaskRepository(applicationContext)
         setContent {
@@ -74,20 +78,24 @@ class MainActivity : ComponentActivity() {
                 reduceMotion = appearance?.second?.flag(SettingFlags.ReduceMotion) ?: true,
                 highlightSelections = appearance?.second?.flag(SettingFlags.HighlightSelections) ?: false,
             ) {
-                ReadStateContent(startup.state, startup.retry, stringResource(R.string.loading_app)) { (profile, _) ->
-                    AppShell(
-                        focusController = focusController,
-                        agendaRepository = agendaRepository,
-                        taskRepository = taskRepository,
-                        themeMode = themeMode,
-                        onThemeModeChange = { mode -> scope.launch { settings.setThemeMode(mode) } },
-                        look = profile.look,
-                        onLookChange = { next -> scope.launch { settings.setLook(next) } },
-                        info = profile.info,
-                        onInfoChange = { next -> scope.launch { settings.setInfo(next) } },
-                        appLinkRequest = appLinkRequest,
-                        onAppLinkHandled = { id -> if (appLinkRequest?.id == id) appLinkRequest = null },
-                    )
+                // Conta: lê o cofre uma vez e fica disponível para o Perfil (XP, cartas, amigos) e a tela de entrada.
+                LaunchedEffect(Unit) { account.start() }
+                CompositionLocalProvider(LocalAccountRuntime provides account) {
+                    ReadStateContent(startup.state, startup.retry, stringResource(R.string.loading_app)) { (profile, _) ->
+                        AppShell(
+                            focusController = focusController,
+                            agendaRepository = agendaRepository,
+                            taskRepository = taskRepository,
+                            themeMode = themeMode,
+                            onThemeModeChange = { mode -> scope.launch { settings.setThemeMode(mode) } },
+                            look = profile.look,
+                            onLookChange = { next -> scope.launch { settings.setLook(next) } },
+                            info = profile.info,
+                            onInfoChange = { next -> scope.launch { settings.setInfo(next) } },
+                            appLinkRequest = appLinkRequest,
+                            onAppLinkHandled = { id -> if (appLinkRequest?.id == id) appLinkRequest = null },
+                        )
+                    }
                 }
             }
         }

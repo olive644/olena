@@ -25,6 +25,8 @@ class SocialConnectionsTest {
     fun `carregando e falha nao viram lista vazia`() {
         assertEquals(ConnectionsView.Loading, ConnectionsState.Loading.view())
         assertEquals(ConnectionsView.Failed, ConnectionsState.Failed.view())
+        assertEquals(ConnectionsView.NeedsHandle, ConnectionsState.NeedsHandle.view())
+        assertEquals(ConnectionsView.Unavailable, ConnectionsState.Unavailable.view())
     }
 
     @Test
