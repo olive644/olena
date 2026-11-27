@@ -20,7 +20,7 @@ data class HttpRequest(
     val timeoutMs: Int = 15_000,
 )
 
-data class HttpResponse(val status: Int, val body: String)
+data class HttpResponse(val status: Int, val body: String, val headers: Map<String, String> = emptyMap())
 
 /** Por que a requisição nem chegou a uma resposta HTTP. */
 enum class NetworkFailure { Offline, Timeout, Insecure, TooLarge, Other }
@@ -61,7 +61,9 @@ class UrlConnectionTransport(private val maxResponseBytes: Int = MAX_RESPONSE_BY
                 }
                 val status = connection.responseCode
                 val stream = if (status in 200..299) connection.inputStream else connection.errorStream
-                HttpResponse(status, stream?.use { readLimited(it, maxResponseBytes) } ?: "")
+                // Only the concurrency token is exposed, never cookies or authenticated URLs.
+                val headers = connection.getHeaderField("ETag")?.let { mapOf("ETag" to it) } ?: emptyMap()
+                HttpResponse(status, stream?.use { readLimited(it, maxResponseBytes) } ?: "", headers)
             } catch (failure: NetworkException) {
                 throw failure
             } catch (failure: SocketTimeoutException) {
