@@ -13,7 +13,7 @@ data class FocusRecord(
     val mode: String = "timer",
 )
 
-/** Estado da flor de foco, igual a `focusFlowerState` (src/domain/focus-flower.ts). */
+/** Estado diário da flor. Uma sessão de ontem não mantém viva a rosa zerada de hoje. */
 data class FlowerState(
     val minutesToday: Int,
     val hasHistory: Boolean,
@@ -23,7 +23,6 @@ data class FlowerState(
 
 object FocusFlower {
     const val FULL_BLOOM_MINUTES = 60
-    private const val DAY_MS = 86_400_000L
 
     fun state(records: List<FocusRecord>, nowMs: Long, zone: ZoneId, liveMinutes: Double = 0.0): FlowerState {
         fun dayOf(ms: Long) = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
@@ -35,7 +34,7 @@ object FocusFlower {
         return FlowerState(
             minutesToday = minutesToday,
             hasHistory = lastAt != null,
-            wilted = liveMinutes <= 0 && (lastAt == null || nowMs - lastAt >= DAY_MS),
+            wilted = minutesToday == 0 && live <= 0,
             progress = ((minutesToday + live) / FULL_BLOOM_MINUTES).coerceAtMost(1.0),
         )
     }

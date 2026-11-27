@@ -7,19 +7,17 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
 import olenastudy.app.R
 import olenastudy.app.data.ReadState
 import olenastudy.app.domain.focus.StopwatchState
 import olenastudy.app.olenaApp
 import olenastudy.app.ui.screens.formatStopwatch
+import olenastudy.app.ui.screens.focusRoseBitmap
 
 internal const val TIMER_CHANNEL_ID = "focus_stopwatch"
 internal const val ACTION_TIMER_TOGGLE = "olenastudy.app.TIMER_TOGGLE"
@@ -48,18 +46,8 @@ internal fun timerTogglePendingIntent(context: Context): PendingIntent = Pending
 internal fun timerChronometerBase(state: StopwatchState, nowMs: Long, uptimeMs: Long): Long =
     uptimeMs - state.elapsedAt(nowMs)
 
-internal fun timerNotificationArt(context: Context): Bitmap = Bitmap.createBitmap(168, 168, Bitmap.Config.ARGB_8888).also { bitmap ->
-    val dark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-    ContextCompat.getDrawable(context, if (dark) R.drawable.art_rose_bloom_dark else R.drawable.art_rose_bloom)?.apply {
-        val scale = minOf(168f / intrinsicWidth, 168f / intrinsicHeight)
-        val width = (intrinsicWidth * scale).toInt()
-        val height = (intrinsicHeight * scale).toInt()
-        val left = (168 - width) / 2
-        val top = (168 - height) / 2
-        setBounds(left, top, left + width, top + height)
-        draw(Canvas(bitmap))
-    }
-}
+internal fun timerNotificationArt(context: Context, wilted: Boolean = false): Bitmap =
+    focusRoseBitmap(context, 168, progress = if (wilted) 0.0 else 1.0, wilted = wilted)
 
 internal fun timerRemoteViews(
     context: Context,

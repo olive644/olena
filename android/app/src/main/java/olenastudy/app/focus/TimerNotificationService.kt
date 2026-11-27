@@ -18,6 +18,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import olenastudy.app.data.ReadState
 import olenastudy.app.domain.focus.StopwatchState
+import olenastudy.app.domain.focus.FocusFlower
+import olenastudy.app.data.focus.FocusSnapshot
+import java.time.ZoneId
 import olenastudy.app.olenaApp
 
 /** Mantém somente a notificação. Nunca cria janela, overlay ou outro contador. */
@@ -43,7 +46,11 @@ class TimerNotificationService : Service() {
         }
         val controller = olenaApp.focusController
         val snapshot = (controller.state.value as? ReadState.Ready)?.value
-        val art = timerNotificationArt(this)
+        fun artwork(snapshot: FocusSnapshot?) = timerNotificationArt(this, wilted = snapshot?.let {
+            val now = System.currentTimeMillis()
+            FocusFlower.state(it.records, now, ZoneId.systemDefault(), if (it.stopwatch.running) it.stopwatch.elapsedAt(now) / 60_000.0 else 0.0).wilted
+        } ?: true)
+        val art = artwork(snapshot)
         val notification = buildTimerNotification(this, snapshot?.stopwatch ?: StopwatchState(), System.currentTimeMillis(), art)
         ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0)
         if (!observing) {
@@ -58,7 +65,7 @@ class TimerNotificationService : Service() {
                         stopSelf()
                     } else {
                         getSystemService(NotificationManager::class.java).notify(
-                            NOTIFICATION_ID, buildTimerNotification(this@TimerNotificationService, current!!.stopwatch, System.currentTimeMillis(), art),
+                            NOTIFICATION_ID, buildTimerNotification(this@TimerNotificationService, current!!.stopwatch, System.currentTimeMillis(), artwork(current)),
                         )
                     }
                 }

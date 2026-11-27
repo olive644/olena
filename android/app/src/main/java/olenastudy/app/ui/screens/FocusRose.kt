@@ -1,5 +1,14 @@
 package olenastudy.app.ui.screens
 
+import android.content.Context
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import kotlin.math.ceil
+
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -63,6 +72,26 @@ internal fun FocusRose(progress: Double, wilted: Boolean, modifier: Modifier = M
     val wilt by animateFloatAsState(if (wilted) 1f else 0f, tween(if (motion) 400 else 0, easing = CubicBezierEasing(.25f, .1f, .25f, 1f)), label = "rose-wilt")
     val description = stringResource(if (wilted) R.string.focus_rose_wilted else R.string.focus_rose_growing)
     Canvas(modifier.aspectRatio(300f / 330f).semantics { contentDescription = description }) {
+        drawFocusRose(growth, rotation, wilt, wilted)
+    }
+}
+
+/** Mesma arte e transformação em tela e na notificação, sem depender de PNGs estáticos. */
+internal fun focusRoseBitmap(context: Context, widthPx: Int, progress: Double, wilted: Boolean): Bitmap {
+    val height = ceil(widthPx * 342f / 300f).toInt()
+    val bitmap = Bitmap.createBitmap(widthPx, height, Bitmap.Config.ARGB_8888)
+    CanvasDrawScope().draw(
+        Density(context.resources.displayMetrics.density),
+        LayoutDirection.Ltr,
+        androidx.compose.ui.graphics.Canvas(bitmap.asImageBitmap()),
+        Size(widthPx.toFloat(), widthPx * 330f / 300f),
+    ) {
+        drawFocusRose(roseGrowth(progress), if (wilted) 9f else 0f, if (wilted) 1f else 0f, wilted)
+    }
+    return bitmap
+}
+
+private fun DrawScope.drawFocusRose(growth: Float, rotation: Float, wilt: Float, wilted: Boolean) {
         withTransform({ scale(size.width / 300f, size.height / 330f, Offset.Zero) }) {
             val drawRose: DrawScope.() -> Unit = {
             drawPath(domeBack, Color(0xFF9CE0DE).copy(alpha = .18f))
@@ -97,5 +126,4 @@ internal fun FocusRose(progress: Double, wilted: Boolean, modifier: Modifier = M
             drawContext.canvas.restore()
             drawRose()
         }
-    }
 }

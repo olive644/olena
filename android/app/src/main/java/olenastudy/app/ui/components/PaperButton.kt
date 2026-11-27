@@ -69,7 +69,8 @@ fun PaperButton(
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val focused by source.collectIsFocusedAsState()
-    val focusColor = if (LocalHighlightSelections.current) colors.yellow else ink
+    val highlights = LocalHighlightSelections.current
+    val focusColor = colors.yellow
     val reduceMotion = LocalReduceMotion.current
     val press by animateFloatAsState(if (pressed && !reduceMotion && pressFeedback) 0.97f else 1f, tween(if (reduceMotion) 0 else 120), label = "button-press")
     Box(
@@ -77,7 +78,7 @@ fun PaperButton(
             .graphicsLayer {
                 scaleX = press
                 scaleY = press
-                alpha = if (enabled) 1f else 0.45f
+                alpha = if (!enabled) 0.45f else if (focused && !highlights) 0.85f else 1f
             }
             .defaultMinSize(minHeight = 48.dp)
             .clip(ButtonShape)
@@ -101,7 +102,7 @@ fun PaperButton(
                         close()
                     }
                 drawPath(cornerPath, edge)
-                if (focused) {
+                if (focused && highlights) {
                     val inset = 12.dp.toPx()
                     drawLine(focusColor, Offset(inset, size.height - 7.dp.toPx()), Offset(size.width - inset, size.height - 7.dp.toPx()), strokeWidth = 3.dp.toPx())
                 }

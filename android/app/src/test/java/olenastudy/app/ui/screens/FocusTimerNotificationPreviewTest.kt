@@ -39,7 +39,7 @@ abstract class FocusTimerNotificationPreviewBase(private val dark: Boolean) {
         for (running in listOf(true, false)) {
             val state = StopwatchState(running, if (running) now else null, 65_000)
             val holder = FrameLayout(context).apply { setBackgroundColor(if (dark) Color.parseColor("#2B2830") else Color.WHITE) }
-            val content = timerRemoteViews(context, state, now, timerNotificationArt(context), toggle = null).apply(context, holder)
+            val content = timerRemoteViews(context, state, now, timerNotificationArt(context, wilted = !running), toggle = null).apply(context, holder)
             content.findViewById<Chronometer>(R.id.balloon_chronometer).apply {
                 stop()
                 setOnChronometerTickListener { it.text = formatStopwatch(state.elapsedAt(now)) }

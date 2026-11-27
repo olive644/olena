@@ -2244,3 +2244,10 @@ Redação com a Olena: capacidade essay de /api/helena (helena-essay.ts, essay-o
 - focusNotificationBuilder centraliza favicon, abertura do Foco, sil?ncio e exibi??o imediata dos servi?os. Timer e Pomodoro t?m canais/ids distintos e usam o mesmo layout de controles.
 - NavigationTabs persiste a aba principal localmente. O destino inicial do NavHost deve continuar rememberSaveable para n?o quebrar retorno de telas internas ao recriar a atividade. BackHandler da raiz ? registrado depois do NavHost; ao retornar de fora, reabrir pelo lan?ador, n?o apenas pedir ActivityScenario.moveToState(RESUMED) com a tarefa fora de frente.
 - Provas focadas: FocusSwipeDeviceTest, TimerNotificationDeviceTest, TimerLiveNotificationDeviceTest, TabPersistenceDeviceTest, AppNavigationTest e AppLinks/AppLinkColdStart. O teste real exige sess?o zerada e restaura modo/tempo/registros, sem concluir estudo.
+
+## 27/11/2026: preferência global de realces e arte diária da rosa
+
+- LocalRippleConfiguration em OlenaTheme é null quando Realçar seleções está desligado, inclusive para Foundation e Material. Não corrigir cada seta isoladamente nem pintar sublinhado preto como fallback. PaperButton só desenha a linha com a opção ativa. A regra permanente também está em AGENTS.md.
+- FocusFlower usa o dia local para murchar a rosa em 0/60, sem tempo ao vivo; não usa mais 24 horas desde a última sessão.
+- FocusRose.kt possui drawFocusRose compartilhado por tela e bitmap da notificação. Não voltar aos PNGs legados de rosa: as variantes exportadas eram idênticas e não representavam o estado murcho.
+- Provas focadas: FocusFlowerTest, FocusRoseTest/360/411, GlobalHighlightsDeviceTest e FocusTimerNotificationPreview*. O teste de toque em área rolável deve avançar o relógio Compose para respeitar o atraso da indicação; não ampliar o comportamento do produto para contornar esse atraso do teste.
