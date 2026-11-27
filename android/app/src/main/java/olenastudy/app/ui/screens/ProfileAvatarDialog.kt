@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -128,16 +130,7 @@ fun ProfileAvatarDialog(current: ProfileLook, onDismiss: () -> Unit, onSave: (Pr
                 }
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(Dlg.line))
-            Box(Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(topStart = 4.dp, topEnd = 20.dp, bottomEnd = 4.dp, bottomStart = 12.dp)).background(Dlg.secondary).profileBackground(look.backgroundId, topDp = 64f)) {
-                Image(painterResource(coverArt(look.coverId)), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(64.dp))
-                Box(Modifier.align(Alignment.TopCenter).padding(top = 24.dp).size(64.dp)) {
-                    Image(
-                        painterResource(avatarArt(look.avatarId)), profileAvatarDescription(look.avatarId),
-                        Modifier.size(64.dp),
-                    )
-                    frameArt(look.frameId)?.let { Image(painterResource(it), null, Modifier.align(Alignment.Center).requiredSize(79.36.dp)) }
-                }
-            }
+            ProfileCosmeticPreview(look, LocalConfiguration.current.screenWidthDp <= 600)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Tab.entries.chunked(2).forEach { pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
@@ -181,6 +174,27 @@ private fun TabButton(label: String, selected: Boolean, modifier: Modifier, onCl
         contentAlignment = Alignment.Center,
     ) {
         Text(label + if (selected) " ✓" else "", fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = if (highlight) Color(0xFF17151C) else OlenaTheme.colors.text)
+    }
+}
+
+/** Medidas finais de profile-customization.css: desktop 154/100/94; mobile 96/64/64. */
+@Composable
+internal fun ProfileCosmeticPreview(look: ProfileLook, mobile: Boolean) {
+    val coverHeight = if (mobile) 64.dp else 100.dp
+    val avatarSize = if (mobile) 64.dp else 94.dp
+    Box(Modifier.fillMaxWidth().height(if (mobile) 96.dp else 154.dp)
+        .clip(RoundedCornerShape(4.dp, 20.dp, 4.dp, 12.dp))
+        .background(OlenaTheme.colors.surface).profileBackground(look.backgroundId, topDp = coverHeight.value)) {
+        Image(painterResource(coverArt(look.coverId)), null, contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxWidth().height(coverHeight))
+        Box(Modifier.align(Alignment.TopCenter).padding(top = if (mobile) 24.dp else 48.dp).size(avatarSize)) {
+            Image(painterResource(avatarArt(look.avatarId)), profileAvatarDescription(look.avatarId),
+                Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+            frameArt(look.frameId)?.let {
+                Image(painterResource(it), null, Modifier.align(Alignment.Center).requiredSize(avatarSize * 1.24f),
+                    contentScale = ContentScale.Fit)
+            }
+        }
     }
 }
 
@@ -248,7 +262,7 @@ private fun AvatarPicker(selectedId: String, onPick: (String) -> Unit) {
 private fun OptionGrid(kind: Kind, items: List<Cosmetic>, look: ProfileLook, earned: Set<String>, onPick: (String) -> Unit) {
     val highlights = LocalHighlightSelections.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items.chunked(2).forEach { row ->
+        items.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 row.forEach { item ->
                     val unlocked = ProfileCosmetics.unlocked(kind, item.id, earned)
@@ -278,12 +292,12 @@ private fun OptionGrid(kind: Kind, items: List<Cosmetic>, look: ProfileLook, ear
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Box(Modifier.fillMaxWidth().height(70.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.fillMaxWidth().height(if (kind == Kind.Frame) 86.dp else 70.dp), contentAlignment = Alignment.Center) {
                             when (kind) {
-                                Kind.Cover -> Image(painterResource(coverArt(item.id)), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(58.dp).clip(RoundedCornerShape(8.dp)))
+                                Kind.Cover -> Image(painterResource(coverArt(item.id)), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(3.dp, 10.dp, 3.dp, 10.dp)))
                                 Kind.Frame -> {
-                                    Image(painterResource(avatarArt(look.avatarId)), null, Modifier.size(56.dp))
-                                    frameArt(item.id)?.let { Image(painterResource(it), null, Modifier.size(70.dp)) }
+                                    Image(painterResource(avatarArt(look.avatarId)), null, Modifier.size(70.dp))
+                                    frameArt(item.id)?.let { Image(painterResource(it), null, Modifier.requiredSize(86.8.dp)) }
                                 }
                                 Kind.Background -> BackgroundSwatch(item.id)
                             }
@@ -297,7 +311,7 @@ private fun OptionGrid(kind: Kind, items: List<Cosmetic>, look: ProfileLook, ear
                         }
                     }
                 }
-                repeat(2 - row.size) { Box(Modifier.weight(1f)) }
+                repeat(3 - row.size) { Box(Modifier.weight(1f)) }
             }
         }
     }
@@ -305,9 +319,9 @@ private fun OptionGrid(kind: Kind, items: List<Cosmetic>, look: ProfileLook, ear
 
 /** Amostra de fundo: a arte do site quando existe; "Papel original", "Céu de papel" e "Caderno geométrico" são cores. */
 @Composable
-private fun BackgroundSwatch(id: String) {
-    val shape = RoundedCornerShape(8.dp)
-    Box(Modifier.size(width = 52.dp, height = 62.dp).clip(shape).background(Color(0xFFFFF9EF)).profileBackground(id).paperPanel(Color.Transparent, Color.Transparent, Color.Transparent, Color.Transparent, CreamLine, shape, 8.dp, 0.dp, 0.dp))
+internal fun BackgroundSwatch(id: String) {
+    val shape = RoundedCornerShape(4.dp, 12.dp, 4.dp, 12.dp)
+    Box(Modifier.fillMaxWidth().height(65.dp).clip(shape).background(OlenaTheme.colors.surface).profileBackground(id, repeatPattern = true).paperPanel(Color.Transparent, Color.Transparent, Color.Transparent, Color.Transparent, CreamLine, shape, 8.dp, 0.dp, 0.dp))
 }
 
 private val LookSaver =
