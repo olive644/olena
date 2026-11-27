@@ -32,6 +32,9 @@ class FocusMediaSoundDeviceTest {
         val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val preferences = runBlocking { AppPreferences(context).snapshot.first() }
         assumeTrue("A preferência de efeitos precisa estar ligada", soundEffectsEnabled(preferences))
+        // O servidor de áudio pode levar um instante para publicar o release do caso anterior.
+        val quietDeadline = SystemClock.uptimeMillis() + 300
+        while (audio.isMusicActive && SystemClock.uptimeMillis() < quietDeadline) SystemClock.sleep(10)
         assumeFalse("Outra mídia impediria identificar nosso efeito", audio.isMusicActive)
         val volume = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
         val ringer = audio.ringerMode
