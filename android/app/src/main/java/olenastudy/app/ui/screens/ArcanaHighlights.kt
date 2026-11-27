@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -25,6 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -89,13 +91,16 @@ internal fun ArcanaHighlightSlots(
             val card = favorites.getOrNull(index)?.let { id -> all.firstOrNull { it.id == id } }
             // O espaço sob o dedo sobe 5 dp, como o alvo de destaque do site.
             val targeted = drag?.target == index
+            val targetText = stringResource(R.string.arcana_slot_target)
             Column(
                 Modifier
                     .weight(1f)
                     .height(154.3.dp)
                     // A área do destino é medida antes do deslocamento, para não oscilar quando o espaço sobe.
                     .then(if (drag != null) Modifier.dropSlot(drag, index) else Modifier)
-                    .offset(y = if (targeted) (-5).dp else 0.dp),
+                    .offset(y = if (targeted) (-5).dp else 0.dp)
+                    .testTag("arcana-slot-$index")
+                    .semantics { if (targeted) stateDescription = targetText },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (card == null) {

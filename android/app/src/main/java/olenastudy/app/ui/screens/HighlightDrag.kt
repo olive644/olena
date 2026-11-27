@@ -119,9 +119,11 @@ internal fun Modifier.dragToHighlight(
                 state.ghostId = id
                 update()
             }
-            val onMove: (androidx.compose.ui.input.pointer.PointerInputChange, Offset) -> Unit = { change, delta ->
+            // A posição vem do próprio evento (relativa a este nó), e não da soma dos deslocamentos: a folga de toque
+            // consumida antes do início do arrasto não vira erro acumulado.
+            val onMove: (androidx.compose.ui.input.pointer.PointerInputChange, Offset) -> Unit = { change, _ ->
                 change.consume()
-                position += delta
+                position = origin + change.position
                 update()
             }
             val onEnd: () -> Unit = {

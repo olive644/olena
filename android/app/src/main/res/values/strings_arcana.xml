@@ -35,4 +35,5 @@
     <string name="share_failed">Não foi possível compartilhar a imagem.</string>
     <string name="arcana_remove_target">Solte aqui para remover dos destaques</string>
     <string name="arcana_stage_state">Virada %1$d°, inclinação %2$d°</string>
+    <string name="arcana_slot_target">Solte aqui para destacar</string>
 </resources>

@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
@@ -101,13 +102,18 @@ class CollectionsDeviceTest {
         val slot = compose.onAllNodesWithContentDescription(context.getString(R.string.arcana_choose_favorite))[0]
         val (sx, sy) = center(star.getUnclippedBoundsInRoot())
         val (tx, ty) = center(slot.getUnclippedBoundsInRoot())
+        val steps = 8
         star.performTouchInput {
             down(center)
             // Passos curtos passam do limite de toque e acompanham o dedo até o espaço.
-            val steps = 8
             repeat(steps) { moveBy(Offset((tx - sx) / steps, (ty - sy) / steps)) }
-            up()
         }
+        compose.waitForIdle()
+        // Com o dedo ainda na tela o espaço 1 já tem de se reconhecer como destino (prova a medição das áreas).
+        compose.onNodeWithTag("arcana-slot-0").assert(
+            androidx.compose.ui.test.SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, context.getString(R.string.arcana_slot_target)),
+        )
+        star.performTouchInput { up() }
         compose.waitForIdle()
         val result = saved
         assertTrue("nada foi salvo ao soltar sobre o espaco", result != null)
