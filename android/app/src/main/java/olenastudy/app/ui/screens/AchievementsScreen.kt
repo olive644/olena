@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -716,9 +718,11 @@ private fun AchievementInspection(
         }
         notice?.let { Text(it, fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.muted, textAlign = TextAlign.Center) }
         val tiersLabel = stringResource(R.string.achievements_tiers)
-        Row(
+        @OptIn(ExperimentalLayoutApi::class)
+        FlowRow(
             Modifier.fillMaxWidth().padding(top = 10.dp).semantics { contentDescription = tiersLabel },
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             tiers.forEach { tier ->
                 val on = tier.id == entry.id
@@ -741,7 +745,7 @@ private fun AchievementInspection(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     if (tier.material != null) {
-                        Text(tier.material, fontFamily = ManropeFamily, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Medium, fontSize = 14.sp, color = if (on && highlights) Color(0xFF292432) else colors.text)
+                        Text(tier.material, fontFamily = ManropeFamily, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Medium, fontSize = 14.sp, color = if (on && highlights) Color(0xFF292432) else colors.text, maxLines = 1)
                     } else {
                         Row(horizontalArrangement = Arrangement.spacedBy(1.dp), verticalAlignment = Alignment.CenterVertically) {
                             tier.target.toString().forEach { Image(painterResource(paperDigitRes(it - '0', dark && !(on && highlights))), null, Modifier.size(width = 9.dp, height = 14.dp).alpha(if (on || highlights) 1f else .75f)) }

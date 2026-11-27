@@ -1,6 +1,7 @@
 package olenastudy.app.ui.collections
 
 import android.graphics.Bitmap
+import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.DpRect
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -32,6 +34,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -43,6 +46,12 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class CollectionsDeviceTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Before fun keepScreenOn() {
+        compose.activity.runOnUiThread {
+            compose.activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
 
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private val arcana = ArcanaCollection(earned = mapOf("major-01" to 1_760_000_000_000L, "major-17" to null), storedFavorites = emptyList())
