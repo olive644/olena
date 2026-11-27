@@ -138,6 +138,8 @@ internal fun ArcanaInspection(
                         back = !angle.front,
                         describe = false,
                     )
+                    // Brilhos em volta da frente da carta (ArcanaRadiance): 4, 6, 8 ou 12 conforme a raridade.
+                    if (angle.front) CardGlints(rank = card.rarity, key = card.id, modifier = Modifier.matchParentSize())
                 }
                 Box(
                     Modifier.size(44.dp).clickable(

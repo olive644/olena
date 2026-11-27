@@ -135,6 +135,8 @@ fun ArcanaContent(
     val context = LocalContext.current
     val all = remember { ArcanaCatalog.load(context) }
     val cues = rememberCuePlayer()
+    // Fichas que já fizeram a entrada: rolar a lista de volta não repete a animação (`arcana-enter` roda uma vez).
+    val entered = remember { mutableSetOf<String>() }
     var categoryKey by rememberSaveable { mutableStateOf(ArcanaCategory.All.key) }
     var selectedId by rememberSaveable { mutableStateOf(initialSelected) }
     var sharing by rememberSaveable { mutableStateOf(false) }
@@ -314,6 +316,7 @@ fun ArcanaContent(
                                         favorite = card.id in favorites,
                                         showFavorite = onFavoritesChange != null,
                                         wide = grid.columns > 3,
+                                        entered = entered,
                                         tileMaxWidth = grid.tileMaxWidthDp,
                                         onInspect = {
                                             cues.play(Cue.CardReveal)
@@ -443,6 +446,7 @@ private fun CardTile(
     favorite: Boolean,
     showFavorite: Boolean,
     wide: Boolean,
+    entered: MutableSet<String>,
     tileMaxWidth: Int,
     onInspect: () -> Unit,
     onFavorite: () -> Unit,
@@ -452,7 +456,10 @@ private fun CardTile(
     val art = rememberArcanaArt(card, full = false)
     val inspect = stringResource(R.string.arcana_inspect_card, card.name)
     val notOwned = stringResource(R.string.arcana_not_owned)
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier.enterOnce(card.id, entered, Entrance.ARCANA_MS, Easings.EaseOut, Entrance::arcana),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Column(
             Modifier
                 .widthIn(max = tileMaxWidth.dp)

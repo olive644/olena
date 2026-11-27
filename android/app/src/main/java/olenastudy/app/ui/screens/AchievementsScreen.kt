@@ -1,5 +1,9 @@
 package olenastudy.app.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,7 +30,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -52,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import kotlinx.coroutines.launch
 import olenastudy.app.R
 import olenastudy.app.data.achievements.AchievementCollection
 import olenastudy.app.data.achievements.AchievementEntry
@@ -63,6 +72,7 @@ import olenastudy.app.data.arcana.ArcanaDates
 import olenastudy.app.sound.Cue
 import olenastudy.app.sound.rememberCuePlayer
 import olenastudy.app.ui.LocalHighlightSelections
+import olenastudy.app.ui.LocalReduceMotion
 import olenastudy.app.ui.ManropeFamily
 import olenastudy.app.ui.OlenaTheme
 import olenastudy.app.ui.components.paperDigitRes
@@ -119,6 +129,8 @@ fun AchievementsContent(
     val context = LocalContext.current
     val catalog = remember { AchievementTotals.load(context)?.achievements ?: emptyList() }
     val cues = rememberCuePlayer()
+    // Fichas que já fizeram a revelação: rolar a lista de volta não a repete.
+    val revealed = remember { mutableSetOf<String>() }
     var lastCueId by remember { mutableStateOf("") }
     var tabKey by rememberSaveable { mutableStateOf(initialSelected?.let { id -> catalog.firstOrNull { it.id == id }?.tab } ?: AchievementTab.Math.key) }
     var selectedId by rememberSaveable { mutableStateOf(initialSelected) }
@@ -260,6 +272,7 @@ fun AchievementsContent(
                                     counter = collection.counter(entry),
                                     artMax = grid.artMaxDp.dp,
                                     wide = grid.columns > 3,
+                                    revealed = revealed,
                                     onInspect = { choose(entry.id) },
                                     modifier = Modifier.weight(1f),
                                 )
@@ -451,6 +464,7 @@ private fun AchievementTileView(
     counter: Int,
     artMax: Dp,
     wide: Boolean,
+    revealed: MutableSet<String>,
     onInspect: () -> Unit,
     modifier: Modifier,
 ) {
@@ -461,6 +475,7 @@ private fun AchievementTileView(
     val description = achievementTitle(entry) + ". " + state
     Column(
         modifier
+            .enterOnce(entry.id, revealed, Entrance.ACHIEVEMENT_MS, Easings.Reveal, Entrance::achievement)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onInspect)
             .semantics(mergeDescendants = true) { contentDescription = description }
             .padding(vertical = 8.dp),
@@ -547,8 +562,41 @@ private fun AchievementInspection(
                 }
             }
         }
-        AchievementArtView(entry, art, Modifier.fillMaxWidth(.65f).widthIn(max = 270.dp), locked = !owned)
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // Troca de etapa (achievement-tier-in): a placa entra de lado, o brilho amarelo cresce e o texto sobe.
+        val reduce = LocalReduceMotion.current
+        var lastTarget by remember { mutableIntStateOf(entry.target) }
+        val fromDp = if (entry.target < lastTarget) -TierMotion.FROM_DP else TierMotion.FROM_DP
+        val artProgress = remember(entry.id) { Animatable(if (reduce) 1f else 0f) }
+        val glowProgress = remember(entry.id) { Animatable(if (reduce) 1f else 0f) }
+        val textProgress = remember(entry.id) { Animatable(if (reduce) 1f else 0f) }
+        LaunchedEffect(entry.id) {
+            lastTarget = entry.target
+            if (!reduce) {
+                launch { artProgress.animateTo(1f, tween(TierMotion.ART_MS, easing = LinearEasing)) }
+                launch { glowProgress.animateTo(1f, tween(TierMotion.GLOW_MS, easing = Easings.EaseOut)) }
+                launch { textProgress.animateTo(1f, tween(TierMotion.TEXT_MS, delayMillis = TierMotion.TEXT_DELAY_MS, easing = Easings.EaseOut)) }
+            }
+        }
+        Box(Modifier.fillMaxWidth(.65f).widthIn(max = 270.dp)) {
+            if (!reduce) {
+                val glow = TierMotion.glow(glowProgress.value)
+                Canvas(Modifier.matchParentSize()) {
+                    val inset = size.width * .08f
+                    val side = size.width - inset * 2f
+                    val radius = side * 1.4142f / 2f * .68f
+                    val center = Offset(size.width / 2f, size.height / 2f)
+                    androidx.compose.ui.graphics.drawscope.withTransform({ scale(glow.scale, glow.scale, center) }) {
+                        drawCircle(Brush.radialGradient(listOf(Color(0x66FACC15), Color.Transparent), center = center, radius = radius), radius = radius, center = center, alpha = glow.alpha)
+                    }
+                }
+            }
+            AchievementArtView(entry, art, Modifier.fillMaxWidth().motion(TierMotion.art(artProgress.value, fromDp)), locked = !owned)
+            if (owned) {
+                val rank = when (entry.rarity) { "rare" -> 3; "uncommon" -> 2; else -> 0 }
+                CardGlints(rank = rank, key = entry.id, modifier = Modifier.matchParentSize())
+            }
+        }
+        Row(Modifier.motion(TierMotion.text(textProgress.value)), verticalAlignment = Alignment.CenterVertically) {
             Text(rarityName(entry.rarity), fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 13.6.sp, color = rarityColor(entry.rarity))
             Text(" · " + stringResource(if (owned) R.string.achievements_status_earned else R.string.achievements_status_locked), fontFamily = ManropeFamily, fontSize = 13.6.sp, color = colors.muted)
         }

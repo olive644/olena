@@ -1,12 +1,24 @@
 package olenastudy.app.ui.screens
 
 import android.graphics.BitmapFactory
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -18,7 +30,11 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 import olenastudy.app.data.achievements.AchievementEntry
+import olenastudy.app.ui.LocalReduceMotion
 import olenastudy.app.ui.components.GlyphColors
 import olenastudy.app.ui.components.drawPaperDigit
 
@@ -42,22 +58,108 @@ internal fun rememberAchievementArt(entry: AchievementEntry, full: Boolean): Ima
 /**
  * `AchievementArt` do site: a placa de 160 x 160 com o número da meta desenhado em dígitos de papel por cima.
  * Gerais usam dígitos de 12 x 18 na altura 109; as demais, 14 x 21 na altura do catálogo (115 em matemática, a
- * altura da placa em inglês). [locked] é a conquista ainda não obtida: cinza e opacidade 0,36, como no site.
+ * altura da placa em inglês). [locked] é a conquista ainda não obtida: cinza e opacidade 0,36, como no site. Obtida e
+ * rara (ou geral com material) ganha o brilho `achievement-foil`, que só se move com o movimento permitido.
  */
 @Composable
 internal fun AchievementArtView(entry: AchievementEntry, art: ImageBitmap?, modifier: Modifier = Modifier, locked: Boolean = false) {
-    Canvas(modifier.aspectRatio(1f)) {
-        if (locked) {
-            val layer = Paint().apply {
-                alpha = .36f
-                colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+    val rare = !locked && entry.rarity == "rare"
+    Box(modifier.aspectRatio(1f)) {
+        Canvas(Modifier.fillMaxSize()) {
+            if (locked) {
+                val layer = Paint().apply {
+                    alpha = .36f
+                    colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+                }
+                drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), layer)
+                drawAchievementPlate(entry, art)
+                drawContext.canvas.restore()
+            } else {
+                // Brilho suave do selo raro (`drop-shadow(0 0 5px #facc1555)`): a própria placa em amarelo, um pouco maior.
+                if (rare && art != null) drawGlow(art)
+                drawAchievementPlate(entry, art)
             }
-            drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), layer)
-            drawAchievementPlate(entry, art)
-            drawContext.canvas.restore()
-        } else {
-            drawAchievementPlate(entry, art)
         }
+        if (!locked && art != null) {
+            val material = if (entry.tab == "general") Foil.material(entry.tier) else null
+            if (material != null || entry.rarity == "rare") FoilOverlay(art, material, Modifier.fillMaxSize())
+        }
+    }
+}
+
+private fun DrawScope.drawGlow(art: ImageBitmap) {
+    for ((grow, alpha) in listOf(.10f to .10f, .05f to .16f)) {
+        val side = size.width * (1f + grow)
+        val offset = (size.width - side) / 2f
+        drawImage(
+            image = art,
+            srcOffset = IntOffset.Zero,
+            srcSize = IntSize(art.width, art.height),
+            dstOffset = IntOffset(offset.toInt(), offset.toInt()),
+            dstSize = IntSize(side.toInt(), side.toInt()),
+            alpha = alpha,
+            colorFilter = ColorFilter.tint(Color(0xFFFACC15), BlendMode.SrcIn),
+            filterQuality = FilterQuality.Medium,
+        )
+    }
+}
+
+/**
+ * `achievement-foil`: uma faixa de luz inclinada (115°) que corre pela placa e só aparece onde a placa tem tinta, com
+ * mistura "screen". Raro: ciclo de 5 s indo e voltando; geral com material: o período e a força do material. Com
+ * "Reduzir movimento" a faixa fica parada no meio, como o CSS sem animação.
+ */
+@Composable
+private fun FoilOverlay(art: ImageBitmap, material: Foil.Material?, modifier: Modifier) {
+    val reduce = LocalReduceMotion.current
+    val period = material?.periodMs ?: Foil.RARE_PERIOD_MS
+    val transition = rememberInfiniteTransition(label = "foil")
+    val cycle by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(period, easing = LinearEasing)), label = "foil-cycle")
+    val (position, opacity) =
+        when {
+            reduce -> .5f to (material?.strength ?: .75f)
+            material != null -> Foil.materialPhase(cycle, material.strength)
+            else -> Foil.rare(cycle)
+        }
+    val stops: Array<Pair<Float, Color>> =
+        if (material != null) {
+            arrayOf(.32f to Color.Transparent, .46f to material.sheen, .50f to Color(0x99FFFFFF), .54f to material.sheen, .67f to Color.Transparent)
+        } else {
+            arrayOf(.25f to Color.Transparent, .36f to Color(0x44FACC15), .45f to Color(0xBBFFFFFF), .50f to Color(0xAA8CDEE4), .55f to Color(0x88D7BAFF), .66f to Color.Transparent)
+        }
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val boxWidth = w * 3f
+        val left = -(boxWidth - w) * position
+        // Linha do gradiente a 115° numa caixa de 300 % de largura (`background-size: 300% 100%`).
+        val angle = Math.toRadians(115.0)
+        val dx = sin(angle).toFloat()
+        val dy = -cos(angle).toFloat()
+        val half = (abs(boxWidth * dx) + abs(h * dy)) / 2f
+        val center = Offset(left + boxWidth / 2f, h / 2f)
+        val brush = Brush.linearGradient(
+            *stops,
+            start = Offset(center.x - dx * half, center.y - dy * half),
+            end = Offset(center.x + dx * half, center.y + dy * half),
+        )
+        val layer = Paint().apply {
+            blendMode = BlendMode.Screen
+            alpha = opacity
+        }
+        drawContext.canvas.saveLayer(Rect(0f, 0f, w, h), layer)
+        drawRect(brush, topLeft = Offset(left, 0f), size = Size(boxWidth, h))
+        // Só onde a placa tem tinta: a máscara é a própria arte.
+        drawImage(
+            image = art,
+            srcOffset = IntOffset.Zero,
+            srcSize = IntSize(art.width, art.height),
+            dstOffset = IntOffset.Zero,
+            dstSize = IntSize(w.toInt(), h.toInt()),
+            blendMode = BlendMode.DstIn,
+            filterQuality = FilterQuality.Medium,
+        )
+        drawContext.canvas.restore()
     }
 }
 
