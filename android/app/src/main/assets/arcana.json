@@ -6,7 +6,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "0",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Começo e curiosidade",
+    "characters": [
+      "Leo"
+    ],
+    "apiId": "ar00",
+    "art": "major-00"
   },
   {
     "id": "major-01",
@@ -15,7 +21,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "I",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Recursos e iniciativa",
+    "characters": [
+      "Olena"
+    ],
+    "apiId": "ar01",
+    "art": "mago-ink-v1"
   },
   {
     "id": "major-02",
@@ -24,7 +36,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "II",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Escuta e intuição",
+    "characters": [
+      "Olena"
+    ],
+    "apiId": "ar02",
+    "art": "priestess-ink-v1"
   },
   {
     "id": "major-03",
@@ -33,7 +51,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "III",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Cuidado e crescimento",
+    "characters": [
+      "Moguel"
+    ],
+    "apiId": "ar03",
+    "art": "major-03"
   },
   {
     "id": "major-04",
@@ -42,7 +66,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "IV",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Estrutura e responsabilidade",
+    "characters": [
+      "Ninho"
+    ],
+    "apiId": "ar04",
+    "art": "major-04"
   },
   {
     "id": "major-05",
@@ -51,7 +81,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "V",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Conhecimento compartilhado",
+    "characters": [
+      "Anonha"
+    ],
+    "apiId": "ar05",
+    "art": "major-05"
   },
   {
     "id": "major-06",
@@ -60,7 +96,14 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "VI",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Escolha e vínculo",
+    "characters": [
+      "Alice",
+      "Leo"
+    ],
+    "apiId": "ar06",
+    "art": "major-06-v4"
   },
   {
     "id": "major-07",
@@ -69,7 +112,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "VII",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Direção e determinação",
+    "characters": [
+      "Nicolas"
+    ],
+    "apiId": "ar07",
+    "art": "major-07"
   },
   {
     "id": "major-08",
@@ -78,7 +127,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "VIII",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Coragem e autocontrole",
+    "characters": [
+      "Andreyna"
+    ],
+    "apiId": "ar08",
+    "art": "major-08"
   },
   {
     "id": "major-09",
@@ -87,7 +142,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "IX",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Reflexão e orientação",
+    "characters": [
+      "Miau"
+    ],
+    "apiId": "ar09",
+    "art": "major-09"
   },
   {
     "id": "major-10",
@@ -96,7 +157,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "X",
-    "nameH": 30
+    "nameH": 30,
+    "meaning": "Ciclos e mudança",
+    "characters": [
+      "Erick"
+    ],
+    "apiId": "ar10",
+    "art": "major-10"
   },
   {
     "id": "major-11",
@@ -105,7 +172,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "XI",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Equilíbrio e consequência",
+    "characters": [
+      "Guilherme"
+    ],
+    "apiId": "ar11",
+    "art": "major-11"
   },
   {
     "id": "major-12",
@@ -114,7 +187,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "XII",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Pausa e perspectiva",
+    "characters": [
+      "Leo"
+    ],
+    "apiId": "ar12",
+    "art": "major-12"
   },
   {
     "id": "major-13",
@@ -123,7 +202,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "XIII",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Fim de ciclo e renovação",
+    "characters": [
+      "Luizao"
+    ],
+    "apiId": "ar13",
+    "art": "major-13"
   },
   {
     "id": "major-14",
@@ -132,7 +217,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "XIV",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Moderação e integração",
+    "characters": [
+      "Oliver"
+    ],
+    "apiId": "ar14",
+    "art": "major-14"
   },
   {
     "id": "major-15",
@@ -141,7 +232,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "XV",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Apego e autonomia",
+    "characters": [
+      "Erick"
+    ],
+    "apiId": "ar15",
+    "art": "major-15"
   },
   {
     "id": "major-16",
@@ -150,7 +247,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "XVI",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Ruptura e reconstrução",
+    "characters": [
+      "Nicolas"
+    ],
+    "apiId": "ar16",
+    "art": "major-16"
   },
   {
     "id": "major-17",
@@ -159,7 +262,13 @@
     "rarityLabel": "Lendária",
     "group": "major",
     "mark": "XVII",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Esperança e renovação",
+    "characters": [
+      "Oliver"
+    ],
+    "apiId": "ar17",
+    "art": "major-17"
   },
   {
     "id": "major-18",
@@ -168,7 +277,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "XVIII",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Mistério e imaginação",
+    "characters": [
+      "Olena"
+    ],
+    "apiId": "ar18",
+    "art": "major-18"
   },
   {
     "id": "major-19",
@@ -177,7 +292,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "XIX",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Clareza e alegria",
+    "characters": [
+      "Poliana"
+    ],
+    "apiId": "ar19",
+    "art": "major-19"
   },
   {
     "id": "major-20",
@@ -186,7 +307,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "XX",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Despertar e recomeço",
+    "characters": [
+      "Soso"
+    ],
+    "apiId": "ar20",
+    "art": "major-20-v3"
   },
   {
     "id": "major-21",
@@ -195,7 +322,13 @@
     "rarityLabel": "Épica",
     "group": "major",
     "mark": "XXI",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Integração e conclusão",
+    "characters": [
+      "Leo"
+    ],
+    "apiId": "ar21",
+    "art": "major-21"
   },
   {
     "id": "wands-01",
@@ -204,7 +337,13 @@
     "rarityLabel": "Comum",
     "group": "wands",
     "mark": "A",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Potencial",
+    "characters": [
+      "Nicolas"
+    ],
+    "apiId": "waac",
+    "art": "wands-01-anatomy-v2"
   },
   {
     "id": "wands-02",
@@ -213,7 +352,13 @@
     "rarityLabel": "Comum",
     "group": "wands",
     "mark": "2",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Equilíbrio",
+    "characters": [
+      "Andreyna"
+    ],
+    "apiId": "wa02",
+    "art": "wands-02"
   },
   {
     "id": "wands-03",
@@ -222,7 +367,13 @@
     "rarityLabel": "Comum",
     "group": "wands",
     "mark": "3",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Cooperação",
+    "characters": [
+      "Poliana"
+    ],
+    "apiId": "wa03",
+    "art": "wands-03"
   },
   {
     "id": "wands-04",
@@ -231,7 +382,13 @@
     "rarityLabel": "Comum",
     "group": "wands",
     "mark": "4",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Estabilidade",
+    "characters": [
+      "Ninho"
+    ],
+    "apiId": "wa04",
+    "art": "wands-04"
   },
   {
     "id": "wands-05",
@@ -240,7 +397,13 @@
     "rarityLabel": "Comum",
     "group": "wands",
     "mark": "5",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Desafio",
+    "characters": [
+      "Nicolas"
+    ],
+    "apiId": "wa05",
+    "art": "wands-05-count-v3"
   },
   {
     "id": "wands-06",
@@ -249,7 +412,13 @@
     "rarityLabel": "Comum",
     "group": "wands",
     "mark": "6",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Troca",
+    "characters": [
+      "Andreyna"
+    ],
+    "apiId": "wa06",
+    "art": "wands-06-count-v3"
   },
   {
     "id": "wands-07",
@@ -258,7 +427,13 @@
     "rarityLabel": "Comum",
     "group": "wands",
     "mark": "7",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Reflexão",
+    "characters": [
+      "Poliana"
+    ],
+    "apiId": "wa07",
+    "art": "wands-07"
   },
   {
     "id": "wands-08",
@@ -267,7 +442,13 @@
     "rarityLabel": "Comum",
     "group": "wands",
     "mark": "8",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Movimento",
+    "characters": [
+      "Ninho"
+    ],
+    "apiId": "wa08",
+    "art": "wands-08-count-v3"
   },
   {
     "id": "wands-09",
@@ -276,7 +457,13 @@
     "rarityLabel": "Comum",
     "group": "wands",
     "mark": "9",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Maturidade",
+    "characters": [
+      "Nicolas"
+    ],
+    "apiId": "wa09",
+    "art": "wands-09-count-v3"
   },
   {
     "id": "wands-10",
@@ -285,7 +472,13 @@
     "rarityLabel": "Comum",
     "group": "wands",
     "mark": "10",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Conclusão",
+    "characters": [
+      "Andreyna"
+    ],
+    "apiId": "wa10",
+    "art": "wands-10-count-v3"
   },
   {
     "id": "wands-11",
@@ -294,7 +487,13 @@
     "rarityLabel": "Comum",
     "group": "wands",
     "mark": "P",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Descoberta",
+    "characters": [
+      "Nicolas"
+    ],
+    "apiId": "wapa",
+    "art": "wands-11"
   },
   {
     "id": "wands-12",
@@ -303,7 +502,13 @@
     "rarityLabel": "Comum",
     "group": "wands",
     "mark": "C",
-    "nameH": 30
+    "nameH": 30,
+    "meaning": "Ação",
+    "characters": [
+      "Andreyna"
+    ],
+    "apiId": "wakn",
+    "art": "wands-12"
   },
   {
     "id": "wands-13",
@@ -312,7 +517,13 @@
     "rarityLabel": "Comum",
     "group": "wands",
     "mark": "Q",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Cuidado",
+    "characters": [
+      "Poliana"
+    ],
+    "apiId": "waqu",
+    "art": "wands-13"
   },
   {
     "id": "wands-14",
@@ -321,7 +532,13 @@
     "rarityLabel": "Comum",
     "group": "wands",
     "mark": "K",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Domínio",
+    "characters": [
+      "Ninho"
+    ],
+    "apiId": "waki",
+    "art": "wands-14"
   },
   {
     "id": "cups-01",
@@ -330,7 +547,13 @@
     "rarityLabel": "Comum",
     "group": "cups",
     "mark": "A",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Potencial",
+    "characters": [
+      "Alice"
+    ],
+    "apiId": "cuac",
+    "art": "cups-01"
   },
   {
     "id": "cups-02",
@@ -339,7 +562,13 @@
     "rarityLabel": "Comum",
     "group": "cups",
     "mark": "2",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Equilíbrio",
+    "characters": [
+      "Oliver"
+    ],
+    "apiId": "cu02",
+    "art": "cups-02"
   },
   {
     "id": "cups-03",
@@ -348,7 +577,13 @@
     "rarityLabel": "Comum",
     "group": "cups",
     "mark": "3",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Cooperação",
+    "characters": [
+      "Soso"
+    ],
+    "apiId": "cu03",
+    "art": "cups-03-anatomy-v2"
   },
   {
     "id": "cups-04",
@@ -357,7 +592,13 @@
     "rarityLabel": "Comum",
     "group": "cups",
     "mark": "4",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Estabilidade",
+    "characters": [
+      "Guilherme"
+    ],
+    "apiId": "cu04",
+    "art": "cups-04"
   },
   {
     "id": "cups-05",
@@ -366,7 +607,13 @@
     "rarityLabel": "Comum",
     "group": "cups",
     "mark": "5",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Desafio",
+    "characters": [
+      "Alice"
+    ],
+    "apiId": "cu05",
+    "art": "cups-05-anatomy-v2"
   },
   {
     "id": "cups-06",
@@ -375,7 +622,13 @@
     "rarityLabel": "Comum",
     "group": "cups",
     "mark": "6",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Troca",
+    "characters": [
+      "Oliver"
+    ],
+    "apiId": "cu06",
+    "art": "cups-06"
   },
   {
     "id": "cups-07",
@@ -384,7 +637,13 @@
     "rarityLabel": "Comum",
     "group": "cups",
     "mark": "7",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Reflexão",
+    "characters": [
+      "Soso"
+    ],
+    "apiId": "cu07",
+    "art": "cups-07-anatomy-v2"
   },
   {
     "id": "cups-08",
@@ -393,7 +652,13 @@
     "rarityLabel": "Comum",
     "group": "cups",
     "mark": "8",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Movimento",
+    "characters": [
+      "Guilherme"
+    ],
+    "apiId": "cu08",
+    "art": "cups-08"
   },
   {
     "id": "cups-09",
@@ -402,7 +667,13 @@
     "rarityLabel": "Comum",
     "group": "cups",
     "mark": "9",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Maturidade",
+    "characters": [
+      "Alice"
+    ],
+    "apiId": "cu09",
+    "art": "cups-09-detail-v2"
   },
   {
     "id": "cups-10",
@@ -411,7 +682,13 @@
     "rarityLabel": "Comum",
     "group": "cups",
     "mark": "10",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Conclusão",
+    "characters": [
+      "Oliver"
+    ],
+    "apiId": "cu10",
+    "art": "cups-10-style-v3"
   },
   {
     "id": "cups-11",
@@ -420,7 +697,13 @@
     "rarityLabel": "Comum",
     "group": "cups",
     "mark": "P",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Descoberta",
+    "characters": [
+      "Alice"
+    ],
+    "apiId": "cupa",
+    "art": "cups-11"
   },
   {
     "id": "cups-12",
@@ -429,7 +712,13 @@
     "rarityLabel": "Comum",
     "group": "cups",
     "mark": "C",
-    "nameH": 30
+    "nameH": 30,
+    "meaning": "Ação",
+    "characters": [
+      "Oliver"
+    ],
+    "apiId": "cukn",
+    "art": "cups-12"
   },
   {
     "id": "cups-13",
@@ -438,7 +727,13 @@
     "rarityLabel": "Comum",
     "group": "cups",
     "mark": "Q",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Cuidado",
+    "characters": [
+      "Soso"
+    ],
+    "apiId": "cuqu",
+    "art": "cups-13"
   },
   {
     "id": "cups-14",
@@ -447,7 +742,13 @@
     "rarityLabel": "Comum",
     "group": "cups",
     "mark": "K",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Domínio",
+    "characters": [
+      "Guilherme"
+    ],
+    "apiId": "cuki",
+    "art": "cups-14"
   },
   {
     "id": "swords-01",
@@ -456,7 +757,13 @@
     "rarityLabel": "Comum",
     "group": "swords",
     "mark": "A",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Potencial",
+    "characters": [
+      "Luizao"
+    ],
+    "apiId": "swac",
+    "art": "swords-01"
   },
   {
     "id": "swords-02",
@@ -465,7 +772,13 @@
     "rarityLabel": "Comum",
     "group": "swords",
     "mark": "2",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Equilíbrio",
+    "characters": [
+      "Nicolas"
+    ],
+    "apiId": "sw02",
+    "art": "swords-02"
   },
   {
     "id": "swords-03",
@@ -474,7 +787,13 @@
     "rarityLabel": "Comum",
     "group": "swords",
     "mark": "3",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Cooperação",
+    "characters": [
+      "Miau"
+    ],
+    "apiId": "sw03",
+    "art": "swords-03-style-v3"
   },
   {
     "id": "swords-04",
@@ -483,7 +802,13 @@
     "rarityLabel": "Comum",
     "group": "swords",
     "mark": "4",
-    "nameH": 30
+    "nameH": 30,
+    "meaning": "Estabilidade",
+    "characters": [
+      "Anonha"
+    ],
+    "apiId": "sw04",
+    "art": "swords-04"
   },
   {
     "id": "swords-05",
@@ -492,7 +817,13 @@
     "rarityLabel": "Comum",
     "group": "swords",
     "mark": "5",
-    "nameH": 30
+    "nameH": 30,
+    "meaning": "Desafio",
+    "characters": [
+      "Luizao"
+    ],
+    "apiId": "sw05",
+    "art": "swords-05"
   },
   {
     "id": "swords-06",
@@ -501,7 +832,13 @@
     "rarityLabel": "Comum",
     "group": "swords",
     "mark": "6",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Troca",
+    "characters": [
+      "Nicolas"
+    ],
+    "apiId": "sw06",
+    "art": "swords-06"
   },
   {
     "id": "swords-07",
@@ -510,7 +847,13 @@
     "rarityLabel": "Comum",
     "group": "swords",
     "mark": "7",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Reflexão",
+    "characters": [
+      "Miau"
+    ],
+    "apiId": "sw07",
+    "art": "swords-07-style-v3"
   },
   {
     "id": "swords-08",
@@ -519,7 +862,13 @@
     "rarityLabel": "Comum",
     "group": "swords",
     "mark": "8",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Movimento",
+    "characters": [
+      "Anonha"
+    ],
+    "apiId": "sw08",
+    "art": "swords-08-detail-v2"
   },
   {
     "id": "swords-09",
@@ -528,7 +877,13 @@
     "rarityLabel": "Comum",
     "group": "swords",
     "mark": "9",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Maturidade",
+    "characters": [
+      "Luizao"
+    ],
+    "apiId": "sw09",
+    "art": "swords-09"
   },
   {
     "id": "swords-10",
@@ -537,7 +892,13 @@
     "rarityLabel": "Comum",
     "group": "swords",
     "mark": "10",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Conclusão",
+    "characters": [
+      "Nicolas"
+    ],
+    "apiId": "sw10",
+    "art": "swords-10-detail-v2"
   },
   {
     "id": "swords-11",
@@ -546,7 +907,13 @@
     "rarityLabel": "Comum",
     "group": "swords",
     "mark": "P",
-    "nameH": 30
+    "nameH": 30,
+    "meaning": "Descoberta",
+    "characters": [
+      "Luizao"
+    ],
+    "apiId": "swpa",
+    "art": "swords-11"
   },
   {
     "id": "swords-12",
@@ -555,7 +922,13 @@
     "rarityLabel": "Comum",
     "group": "swords",
     "mark": "C",
-    "nameH": 30
+    "nameH": 30,
+    "meaning": "Ação",
+    "characters": [
+      "Nicolas"
+    ],
+    "apiId": "swkn",
+    "art": "swords-12"
   },
   {
     "id": "swords-13",
@@ -564,7 +937,13 @@
     "rarityLabel": "Comum",
     "group": "swords",
     "mark": "Q",
-    "nameH": 30
+    "nameH": 30,
+    "meaning": "Cuidado",
+    "characters": [
+      "Miau"
+    ],
+    "apiId": "swqu",
+    "art": "swords-13-style-v3"
   },
   {
     "id": "swords-14",
@@ -573,7 +952,13 @@
     "rarityLabel": "Comum",
     "group": "swords",
     "mark": "K",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Domínio",
+    "characters": [
+      "Anonha"
+    ],
+    "apiId": "swki",
+    "art": "swords-14"
   },
   {
     "id": "pentacles-01",
@@ -582,7 +967,13 @@
     "rarityLabel": "Comum",
     "group": "pentacles",
     "mark": "A",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Potencial",
+    "characters": [
+      "Leo"
+    ],
+    "apiId": "peac",
+    "art": "pentacles-01"
   },
   {
     "id": "pentacles-02",
@@ -591,7 +982,13 @@
     "rarityLabel": "Comum",
     "group": "pentacles",
     "mark": "2",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Equilíbrio",
+    "characters": [
+      "Guilherme"
+    ],
+    "apiId": "pe02",
+    "art": "pentacles-02"
   },
   {
     "id": "pentacles-03",
@@ -600,7 +997,13 @@
     "rarityLabel": "Comum",
     "group": "pentacles",
     "mark": "3",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Cooperação",
+    "characters": [
+      "Moguel"
+    ],
+    "apiId": "pe03",
+    "art": "pentacles-03"
   },
   {
     "id": "pentacles-04",
@@ -609,7 +1012,13 @@
     "rarityLabel": "Comum",
     "group": "pentacles",
     "mark": "4",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Estabilidade",
+    "characters": [
+      "Ninho"
+    ],
+    "apiId": "pe04",
+    "art": "pentacles-04"
   },
   {
     "id": "pentacles-05",
@@ -618,7 +1027,13 @@
     "rarityLabel": "Comum",
     "group": "pentacles",
     "mark": "5",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Desafio",
+    "characters": [
+      "Leo"
+    ],
+    "apiId": "pe05",
+    "art": "pentacles-05"
   },
   {
     "id": "pentacles-06",
@@ -627,7 +1042,13 @@
     "rarityLabel": "Comum",
     "group": "pentacles",
     "mark": "6",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Troca",
+    "characters": [
+      "Guilherme"
+    ],
+    "apiId": "pe06",
+    "art": "pentacles-06"
   },
   {
     "id": "pentacles-07",
@@ -636,7 +1057,13 @@
     "rarityLabel": "Comum",
     "group": "pentacles",
     "mark": "7",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Reflexão",
+    "characters": [
+      "Moguel"
+    ],
+    "apiId": "pe07",
+    "art": "pentacles-07"
   },
   {
     "id": "pentacles-08",
@@ -645,7 +1072,13 @@
     "rarityLabel": "Comum",
     "group": "pentacles",
     "mark": "8",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Movimento",
+    "characters": [
+      "Ninho"
+    ],
+    "apiId": "pe08",
+    "art": "pentacles-08"
   },
   {
     "id": "pentacles-09",
@@ -654,7 +1087,13 @@
     "rarityLabel": "Comum",
     "group": "pentacles",
     "mark": "9",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Maturidade",
+    "characters": [
+      "Leo"
+    ],
+    "apiId": "pe09",
+    "art": "pentacles-09"
   },
   {
     "id": "pentacles-10",
@@ -663,7 +1102,13 @@
     "rarityLabel": "Comum",
     "group": "pentacles",
     "mark": "10",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Conclusão",
+    "characters": [
+      "Guilherme"
+    ],
+    "apiId": "pe10",
+    "art": "pentacles-10-detail-v2"
   },
   {
     "id": "pentacles-11",
@@ -672,7 +1117,13 @@
     "rarityLabel": "Comum",
     "group": "pentacles",
     "mark": "P",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Descoberta",
+    "characters": [
+      "Leo"
+    ],
+    "apiId": "pepa",
+    "art": "pentacles-11"
   },
   {
     "id": "pentacles-12",
@@ -681,7 +1132,13 @@
     "rarityLabel": "Comum",
     "group": "pentacles",
     "mark": "C",
-    "nameH": 30
+    "nameH": 30,
+    "meaning": "Ação",
+    "characters": [
+      "Guilherme"
+    ],
+    "apiId": "pekn",
+    "art": "pentacles-12"
   },
   {
     "id": "pentacles-13",
@@ -690,7 +1147,13 @@
     "rarityLabel": "Comum",
     "group": "pentacles",
     "mark": "Q",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Cuidado",
+    "characters": [
+      "Moguel"
+    ],
+    "apiId": "pequ",
+    "art": "pentacles-13"
   },
   {
     "id": "pentacles-14",
@@ -699,6 +1162,12 @@
     "rarityLabel": "Comum",
     "group": "pentacles",
     "mark": "K",
-    "nameH": 15
+    "nameH": 15,
+    "meaning": "Domínio",
+    "characters": [
+      "Ninho"
+    ],
+    "apiId": "peki",
+    "art": "pentacles-14"
   }
 ]
