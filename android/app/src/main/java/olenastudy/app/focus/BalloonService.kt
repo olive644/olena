@@ -71,6 +71,9 @@ private const val BALLOON_WIDTH_DP = 96
 private const val BALLOON_HEIGHT_DP = 91
 private const val FOCUS_URL = "https://olenastudy.com.br/foco"
 
+/** O que o laço do serviço observa: sessão, app à frente, balão ligado e balão dispensado no X. */
+private data class LoopInput(val snapshot: FocusSnapshot?, val appVisible: Boolean, val enabled: Boolean, val dismissed: Boolean)
+
 /** O mesmo link que abre o Foco pelo navegador: MainActivity já o trata, sem rota nova. */
 internal fun openFocusIntent(context: Context): Intent =
     Intent(Intent.ACTION_VIEW, Uri.parse(FOCUS_URL)).setPackage(context.packageName)
@@ -153,9 +156,13 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         val visible = app.foregroundTracker.visible
             // Ao girar a tela a atividade para e volta em instantes: não piscar o balão.
             .transformLatest { shown -> if (!shown) delay(300); emit(shown) }
-        combine(app.focusController.state.map { (it as? ReadState.Ready)?.value }, visible, app.balloon.state) { snapshot, shown, balloon ->
-            Triple(snapshot, shown, balloon.enabled)
-        }.collectLatest { (snapshot, appVisible, enabled) ->
+        combine(
+            app.focusController.state.map { (it as? ReadState.Ready)?.value },
+            visible,
+            app.balloon.state,
+            app.balloon.overlayDismissed,
+        ) { snapshot, shown, balloon, dismissed -> LoopInput(snapshot, shown, balloon.enabled, dismissed) }
+            .collectLatest { (snapshot, appVisible, enabled, dismissed) ->
             var permissionCheckedAt = 0L
             var canDraw = true
             var overlayShown = false
@@ -174,7 +181,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                     return@collectLatest
                 }
                 refreshNotification(snapshot, now)
-                overlayShown = BalloonPolicy.showOverlay(run, appVisible)
+                overlayShown = BalloonPolicy.showOverlay(run, appVisible, dismissed)
                 if (overlayShown) {
                     overlaySnapshot.value = snapshot
                     overlayNow.longValue = now
@@ -199,6 +206,8 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
 
     private fun finish() {
         finished = true
+        // A próxima sessão volta a mostrar o balão, mesmo que esta tenha sido dispensada no X.
+        olenaApp.balloon.showOverlayAgain()
         hideOverlay()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()

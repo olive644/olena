@@ -46,6 +46,10 @@ class BalloonCoordinator(
 ) {
     private val _state = MutableStateFlow(BalloonState())
     val state: StateFlow<BalloonState> = _state.asStateFlow()
+    private val _overlayDismissed = MutableStateFlow(false)
+
+    /** Balão dispensado no X: a janela some, mas serviço e notificação continuam. Volta pelo launcher do Foco. */
+    val overlayDismissed: StateFlow<Boolean> = _overlayDismissed.asStateFlow()
     private var started = false
     private var persisted = false
 
@@ -97,6 +101,16 @@ class BalloonCoordinator(
     /** O serviço não conseguiu criar a janela com a permissão ainda concedida: desliga e avisa (não é revogação). */
     fun onOverlayFailed() = update(_state.value.overlayFailed())
 
+    /** A pessoa soltou o balão sobre o X: só a janela some (o serviço e a notificação seguem, sem nova permissão). */
+    fun dismissOverlay() {
+        if (_state.value.enabled) _overlayDismissed.value = true
+    }
+
+    /** Mostra o balão de novo (launcher do Foco, ou fim da sessão: a próxima sessão volta a mostrar). */
+    fun showOverlayAgain() {
+        _overlayDismissed.value = false
+    }
+
     /** O serviço notou a permissão revogada (ou o sistema recusou a janela). */
     fun onPermissionLost() = update(_state.value.refresh(false))
 
@@ -107,6 +121,7 @@ class BalloonCoordinator(
 
     private fun update(next: BalloonState) {
         _state.value = next
+        if (!next.enabled) _overlayDismissed.value = false
         if (persisted != next.enabled) {
             persisted = next.enabled
             scope.launch { store.save(next.enabled) }

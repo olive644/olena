@@ -64,14 +64,19 @@ internal fun rememberBalloonLauncher(): BalloonLauncher {
     val context = LocalContext.current
     val coordinator = remember { context.olenaApp.balloon }
     val state by coordinator.state.collectAsStateWithLifecycle()
+    val dismissed by coordinator.overlayDismissed.collectAsStateWithLifecycle()
     val permissionScreen = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         coordinator.onPermissionResult()
     }
     return BalloonLauncher(
-        on = state.enabled,
+        // Dispensado no X: serviço e notificação seguem ligados, mas o balão não está na tela. O botão aparece como
+        // desligado e tocar nele mostra o balão de novo, sem pedir a permissão (já concedida).
+        on = state.enabled && !dismissed,
         message = balloonMessage(state.status),
         onToggle = {
-            if (state.enabled) {
+            if (state.enabled && dismissed) {
+                coordinator.showOverlayAgain()
+            } else if (state.enabled) {
                 coordinator.requestDisable()
             } else if (coordinator.requestEnable()) {
                 try {

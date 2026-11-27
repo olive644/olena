@@ -23,8 +23,12 @@ object BalloonPolicy {
     fun runService(enabled: Boolean, canDrawOverlays: Boolean, sessionActive: Boolean): Boolean =
         enabled && canDrawOverlays && sessionActive
 
-    /** O balão só aparece sobre outros apps: com o Olena à frente a própria tela já mostra o tomate. */
-    fun showOverlay(runService: Boolean, appVisible: Boolean): Boolean = runService && !appVisible
+    /**
+     * O balão só aparece sobre outros apps: com o Olena à frente a própria tela já mostra o tomate. [dismissed] é
+     * a pessoa ter arrastado o balão até o X: some só a janela, o serviço, a notificação e a sessão continuam.
+     */
+    fun showOverlay(runService: Boolean, appVisible: Boolean, dismissed: Boolean = false): Boolean =
+        runService && !appVisible && !dismissed
 
     /**
      * Quando o laço do serviço volta a olhar. Com o balão escondido (app à frente) ou o Pomodoro pausado nada

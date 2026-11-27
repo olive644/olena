@@ -144,6 +144,35 @@ class BalloonCoordinatorTest {
         assertEquals(BalloonState(), c.state.value)
     }
 
+    @Test fun dismissing_the_overlay_keeps_the_service_flag_and_session_and_can_be_shown_again() {
+        val store = Store(true)
+        val c = coordinator(store).also { it.start() }
+        snapshot.value = running()
+        assertEquals(1, starts)
+        c.dismissOverlay()
+        assertTrue(c.overlayDismissed.value)
+        // Só a janela some: continua ligado, nada persistido e nenhum segundo serviço.
+        assertEquals(BalloonState(true, BalloonStatus.On), c.state.value)
+        assertTrue(store.saves.isEmpty())
+        assertEquals(1, starts)
+        c.showOverlayAgain()
+        assertFalse(c.overlayDismissed.value)
+        assertEquals(BalloonState(true, BalloonStatus.On), c.state.value)
+    }
+
+    @Test fun dismiss_is_ignored_when_the_balloon_is_off_and_cleared_when_it_is_turned_off() {
+        val store = Store(false)
+        val c = coordinator(store).also { it.start() }
+        c.dismissOverlay()
+        assertFalse(c.overlayDismissed.value)
+        val on = Store(true)
+        val d = coordinator(on).also { it.start() }
+        d.dismissOverlay()
+        assertTrue(d.overlayDismissed.value)
+        d.requestDisable()
+        assertFalse(d.overlayDismissed.value)
+    }
+
     @Test fun disable_turns_off_and_persists() {
         val store = Store(true)
         val c = coordinator(store).also { it.start() }

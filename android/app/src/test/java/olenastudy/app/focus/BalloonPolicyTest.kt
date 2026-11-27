@@ -51,6 +51,9 @@ class BalloonPolicyTest {
         assertTrue(BalloonPolicy.showOverlay(true, appVisible = false))
         assertFalse(BalloonPolicy.showOverlay(true, appVisible = true))
         assertFalse(BalloonPolicy.showOverlay(false, appVisible = false))
+        // Dispensado no X: a janela some mesmo com o serviço rodando e o app em segundo plano.
+        assertFalse(BalloonPolicy.showOverlay(true, appVisible = false, dismissed = true))
+        assertTrue(BalloonPolicy.showOverlay(true, appVisible = false, dismissed = false))
     }
 
     @Test fun loop_sleeps_at_least_one_second_when_nothing_is_on_screen() {
