@@ -3,6 +3,7 @@ package olenastudy.app.ui.screens
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.android.resources.Density
+import com.android.resources.ScreenOrientation
 import olenastudy.app.domain.profile.ProfileInfo
 import olenastudy.app.domain.profile.ProfileLook
 import olenastudy.app.ui.OlenaTheme
@@ -24,6 +25,7 @@ class ProfileWideCoverTest(private val width: Int, private val dark: Boolean) {
 
     @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(
         screenWidth = width * 2, screenHeight = 1200, density = Density.XHIGH, softButtons = false,
+        orientation = ScreenOrientation.LANDSCAPE,
     ))
 
     private fun frame(progress: Float) {

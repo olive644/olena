@@ -33,8 +33,5 @@
     <string name="arcana_share_back">Voltar à carta</string>
     <string name="share_prepare_error">Não foi possível preparar a imagem. Tente novamente.</string>
     <string name="share_failed">Não foi possível compartilhar a imagem.</string>
-    <string name="share_save_failed">Não foi possível salvar a imagem.</string>
-    <string name="share_send">Compartilhar</string>
-    <string name="share_save">Salvar imagem</string>
     <string name="arcana_remove_target">Solte aqui para remover dos destaques</string>
 </resources>

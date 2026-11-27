@@ -15,7 +15,7 @@ class CollectionMotionTest {
     }
 
     @Test
-    fun `as cores dos brilhos: lendaria alterna amarelo e creme`() {
+    fun `as cores dos brilhos lendaria alterna amarelo e creme`() {
         assertEquals(Color(0xFF85BD9C), Glints.color(0, 5))
         assertEquals(Color(0xFF85B6FF), Glints.color(1, 0))
         assertEquals(Color(0xFFB99AFF), Glints.color(2, 3))
@@ -69,7 +69,7 @@ class CollectionMotionTest {
     }
 
     @Test
-    fun `troca de etapa: entra de lado, passa de 1,06 e assenta`() {
+    fun `troca de etapa entra de lado passa de 1,06 e assenta`() {
         val start = TierMotion.art(0f, 36f)
         assertEquals(0f, start.alpha, 1e-4f)
         assertEquals(36f, start.translateXDp, 1e-4f)
@@ -113,7 +113,7 @@ class CollectionMotionTest {
     }
 
     @Test
-    fun `fase do material: parada ate 20 por cento, pico em 60 e volta`() {
+    fun `fase do material parada ate 20 por cento pico em 60 e volta`() {
         val strength = .55f
         assertEquals(0f, Foil.materialPhase(0f, strength).first, 1e-4f)
         assertEquals(strength * .3f, Foil.materialPhase(.1f, strength).second, 1e-4f)

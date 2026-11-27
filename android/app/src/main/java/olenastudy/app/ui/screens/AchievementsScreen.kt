@@ -1,5 +1,7 @@
 package olenastudy.app.ui.screens
 
+import androidx.compose.ui.graphics.drawscope.withTransform
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -664,7 +666,7 @@ private fun AchievementInspection(
                     val side = size.width - inset * 2f
                     val radius = side * 1.4142f / 2f * .68f
                     val center = Offset(size.width / 2f, size.height / 2f)
-                    androidx.compose.ui.graphics.drawscope.withTransform({ scale(glow.scale, glow.scale, center) }) {
+                    withTransform({ scale(glow.scale, glow.scale, center) }) {
                         drawCircle(Brush.radialGradient(listOf(Color(0x66FACC15), Color.Transparent), center = center, radius = radius), radius = radius, center = center, alpha = glow.alpha)
                     }
                 }

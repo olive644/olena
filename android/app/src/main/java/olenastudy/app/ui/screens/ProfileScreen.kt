@@ -88,6 +88,10 @@ fun ProfileScreen(
     streaks: List<ProfileStreak> = emptyList(),
     achievementTotal: Int? = null,
     onOpenSettings: () -> Unit = {},
+    arcanaCollection: olenastudy.app.data.arcana.ArcanaCollection = olenastudy.app.data.arcana.ArcanaCollection.Empty,
+    achievementCollection: olenastudy.app.data.achievements.AchievementCollection = olenastudy.app.data.achievements.AchievementCollection.Empty,
+    onArcanaFavoritesChange: ((List<String>) -> Unit)? = null,
+    onAchievementFavoritesChange: ((List<String>) -> Unit)? = null,
 ) {
     val scroll = rememberScrollState()
     val context = LocalContext.current
@@ -99,31 +103,30 @@ fun ProfileScreen(
     var editOpen by rememberSaveable { mutableStateOf(false) }
     var achievementsOpen by rememberSaveable { mutableStateOf(false) }
     var arcanaOpen by rememberSaveable { mutableStateOf(false) }
+    var selectedArcana by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedAchievement by rememberSaveable { mutableStateOf<String?>(null) }
     var friendsOpen by rememberSaveable { mutableStateOf(false) }
     var shareOpen by rememberSaveable { mutableStateOf(false) }
     var connections by rememberSaveable { mutableStateOf<ConnectionKind?>(null) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide = maxWidth > 600.dp
+        val profileWidth = maxWidth
+        val wide = profileWidth > 600.dp
         val progress = profileCollapseProgress(scroll.value, scroll.maxValue, with(LocalDensity.current) { (if (wide) 462.dp else 168.dp).toPx() }, reduceMotion)
         val opaqueToolbar = scroll.value > with(LocalDensity.current) { 32.dp.toPx() }
         Column(Modifier.fillMaxSize().verticalScroll(scroll), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.fillMaxWidth()) {
                 if (wide) {
                     // CSS: chrome sticky de 136/88px seguido do spacer original de 462px.
-                    Box(Modifier.height(((if (maxWidth <= 1050.dp) 136 else 88) + 462).dp))
+                    Box(Modifier.height(((if (profileWidth <= 1050.dp) 136 else 88) + 462).dp))
                 } else {
                     CoverCard(look = look, info = info, streaks = streaks, onAvatar = { coverTab = false; avatarOpen = true }, onCover = { coverTab = true; avatarOpen = true }, onEdit = { editOpen = true }, onFriends = { friendsOpen = true }, onQr = { shareOpen = true }, onConnections = { connections = it })
                 }
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp)) {
                     SectionHeader(title = stringResource(R.string.profile_achievements), titleWidth = 118.dp, arrowSize = 30.dp, arrowEnd = 6.dp, total = achievementCount, onClick = { achievementsOpen = true })
-                    Row(Modifier.padding(top = 24.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        repeat(3) { AchievementSlot(Modifier.weight(1f).height(110.dp).profileAction { achievementsOpen = true }) }
-                    }
+                    AchievementHighlightsRow(achievementCollection, onInspect = { selectedAchievement = it; achievementsOpen = true }, modifier = Modifier.padding(top = 24.dp), onFavoritesChange = onAchievementFavoritesChange, onChooseEmpty = { achievementsOpen = true })
                     Box(Modifier.height(54.dp))
                     SectionHeader(title = stringResource(R.string.profile_arcana), titleWidth = 71.dp, arrowSize = 32.dp, arrowEnd = 4.dp, total = arcanaTotal, onClick = { arcanaOpen = true })
-                    Row(Modifier.padding(top = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        repeat(3) { CardSlot(Modifier.weight(1f).profileAction { arcanaOpen = true }) }
-                    }
+                    ArcanaHighlightsRow(arcanaCollection, onInspect = { selectedArcana = it; arcanaOpen = true }, modifier = Modifier.padding(top = 16.dp), onFavoritesChange = onArcanaFavoritesChange, onChooseEmpty = { arcanaOpen = true })
                     Box(Modifier.height(130.dp))
                 }
             }
@@ -136,8 +139,8 @@ fun ProfileScreen(
         }
         CompactProfileHeader(info, look, onOpenSettings, progress = progress, opaque = opaqueToolbar && !wide, showIdentity = !wide)
     }
-    if (achievementsOpen) AchievementsScreen(onDismiss = { achievementsOpen = false })
-    if (arcanaOpen) ArcanaScreen(onDismiss = { arcanaOpen = false })
+    if (achievementsOpen) AchievementsScreen(onDismiss = { achievementsOpen = false; selectedAchievement = null }, collection = achievementCollection, onFavoritesChange = onAchievementFavoritesChange, initialSelected = selectedAchievement, ownerName = info.name)
+    if (arcanaOpen) ArcanaScreen(onDismiss = { arcanaOpen = false; selectedArcana = null }, collection = arcanaCollection, onFavoritesChange = onArcanaFavoritesChange, initialSelected = selectedArcana, ownerName = info.name)
     if (friendsOpen) FriendsDialog(onDismiss = { friendsOpen = false }, onOpenShare = { friendsOpen = false; shareOpen = true })
     connections?.let { kind ->
         ConnectionsDialog(initial = kind, onDismiss = { connections = null }, onBack = { connections = null; friendsOpen = true })
@@ -192,7 +195,8 @@ private fun CoverCard(
     val dark = colors.isDark
     val line = if (dark) Color(0xFF35313E) else Color(0xFFE6DDC9)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val wide = maxWidth > 600.dp
+        val profileWidth = maxWidth
+        val wide = profileWidth > 600.dp
         val coverHeight = if (wide) 260.dp else 168.dp
         val avatarSize = if (wide) 144.dp else 112.dp
         val portraitTop = if (wide) 174.dp else 116.dp
@@ -470,7 +474,8 @@ internal fun CompactProfileHeader(
             colors.surface, colors.line, Color.Transparent, Color.Transparent, colors.line,
             RoundedCornerShape(8.dp, 20.dp, 8.dp, 14.dp), 8.dp, 0.dp, 4.dp,
         ) else Modifier)) {
-        val endInset = if (maxWidth <= 899.dp) 8.dp else 16.dp
+        val profileWidth = maxWidth
+        val endInset = if (profileWidth <= 899.dp) 8.dp else 16.dp
         if (showIdentity && progress > 0f) {
             Row(Modifier.padding(start = 56.dp, end = 64.dp, top = 10.dp)
                 .graphicsLayer {
@@ -561,7 +566,8 @@ internal fun WideProfileCover(
     val reduced = LocalReduceMotion.current
     val shape = RoundedCornerShape(8.dp, 28.dp, 8.dp, 24.dp)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val g = wideProfileGeometry(maxWidth.value, collapse)
+        val profileWidth = maxWidth
+        val g = wideProfileGeometry(profileWidth.value, collapse)
         Box(Modifier.fillMaxWidth().height(g.coverHeight.dp)
             .paperPanel(colors.surface, colors.line, Color.Transparent, Color.Transparent, colors.line,
                 shape, 8.dp, 0.dp, 5.dp)) {
@@ -586,13 +592,13 @@ internal fun WideProfileCover(
                 if (g.secondaryAlpha > 0f) {
                     LevelBadge(Modifier.offset((g.avatarLeft + g.avatarSize - 39f).dp, (g.avatarTop + g.avatarSize - 37f).dp)
                         .graphicsLayer { alpha = g.secondaryAlpha })
-                    Box(Modifier.offset(x = maxWidth - 64.dp, y = 196.dp).size(44.dp)
+                    Box(Modifier.offset(x = profileWidth - 64.dp, y = 196.dp).size(44.dp)
                         .graphicsLayer { alpha = g.secondaryAlpha }.profileAction(onClick = onCover)
                         .semantics { contentDescription = "Escolher o header do perfil" }, contentAlignment = Alignment.Center) {
                         Image(painterResource(R.drawable.art_icon_pen), null, Modifier.size(22.dp))
                     }
                 }
-                Row(Modifier.offset(g.nameLeft.dp, g.nameTop.dp).width(maxWidth * if (maxWidth <= 1050.dp) 0.65f else 0.34f),
+                Row(Modifier.offset(g.nameLeft.dp, g.nameTop.dp).width(profileWidth * if (profileWidth <= 1050.dp) 0.65f else 0.34f),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text(info.name.ifBlank { stringResource(R.string.profile_title) }, fontFamily = ManropeFamily,
                         fontWeight = FontWeight.Bold, fontSize = (28f - 12f * collapse).sp, color = colors.text,
@@ -608,9 +614,9 @@ internal fun WideProfileCover(
                     info.pronouns.takeIf { it.isNotBlank() }).joinToString("  "), fontFamily = ManropeFamily,
                     fontSize = 12.8.sp, color = colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.offset(g.nameLeft.dp, g.handleTop.dp)
-                        .width(maxWidth * if (maxWidth <= 1050.dp) 0.65f else 0.36f))
+                        .width(profileWidth * if (profileWidth <= 1050.dp) 0.65f else 0.36f))
                 if (g.secondaryAlpha > 0f) {
-                    Column(Modifier.offset(32.dp, 395.dp).width(minOf(280.dp, maxWidth - 64.dp))
+                    Column(Modifier.offset(32.dp, 395.dp).width(minOf(280.dp, profileWidth - 64.dp))
                         .graphicsLayer { alpha = g.secondaryAlpha }) {
                         Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
                             contentDescription = "Nível e experiência ainda indisponíveis"
@@ -637,7 +643,7 @@ internal fun WideProfileCover(
                             Image(painterResource(if (colors.isDark) R.drawable.art_icon_qr_dark else R.drawable.art_icon_qr), null, Modifier.size(26.dp))
                         }
                     }
-                    FlowRow(Modifier.offset(32.dp, (496f - 16f * collapse).dp).width(maxWidth - 64.dp)
+                    FlowRow(Modifier.offset(32.dp, (496f - 16f * collapse).dp).width(profileWidth - 64.dp)
                         .graphicsLayer { alpha = g.secondaryAlpha }, horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         CountChip(Modifier.size(114.dp, 44.dp), R.drawable.ic_profile_followers, stringResource(R.string.profile_followers)) { onConnections(ConnectionKind.Followers) }
@@ -648,13 +654,13 @@ internal fun WideProfileCover(
                 if (info.bio.isNotBlank()) {
                     Text(info.bio, fontFamily = ManropeFamily, fontSize = (15f - 3f * collapse).sp,
                         lineHeight = ((15f - 3f * collapse) * 1.5f).sp, color = colors.muted,
-                        maxLines = if (maxWidth <= 1050.dp) 1 else 2, overflow = TextOverflow.Ellipsis,
+                        maxLines = if (profileWidth <= 1050.dp) 1 else 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.offset(g.bioLeft.dp, g.bioTop.dp).width(g.bioWidth.dp))
                 }
                 val links = info.socialLinks.mapNotNull { ProfileRules.recognizeSocialLink(it) }
                 if (links.isNotEmpty()) {
                     val networkWidth = (links.size * 44 + (links.size - 1) * 6).dp
-                    ProfileNetworks(info, Modifier.offset(maxWidth - g.networksRight.dp - networkWidth, g.networksTop.dp).width(networkWidth))
+                    ProfileNetworks(info, Modifier.offset(profileWidth - g.networksRight.dp - networkWidth, g.networksTop.dp).width(networkWidth))
                 }
             }
         }
