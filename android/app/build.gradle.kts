@@ -22,6 +22,13 @@ android {
         versionCode = 10
         versionName = "2.0.0-dev"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Projeto Firebase da conta (chaves públicas por definição, mas fora do repositório). Sem elas a conta
+        // fica "não configurada" e o app não faz nenhuma requisição de login. Ver docs/ACCOUNT_SYNC_SETUP.md.
+        // Passe por gradle.properties do usuário ou -P: olena.firebase.apiKey, olena.firebase.projectId, olena.firebase.databaseUrl.
+        fun accountProperty(name: String): String = providers.gradleProperty(name).getOrElse("").replace("\"", "").replace("\\", "")
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${accountProperty("olena.firebase.apiKey")}\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${accountProperty("olena.firebase.projectId")}\"")
+        buildConfigField("String", "FIREBASE_DATABASE_URL", "\"${accountProperty("olena.firebase.databaseUrl")}\"")
     }
 
     buildTypes {
@@ -39,6 +46,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

@@ -1,0 +1,118 @@
+package olenastudy.app.data.account
+
+import java.net.URLEncoder
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import olenastudy.app.data.auth.AccountConfig
+import olenastudy.app.data.auth.AccountFailure
+import olenastudy.app.data.auth.AccountResult
+import olenastudy.app.data.auth.AccountSessionManager
+import olenastudy.app.data.auth.AccountToken
+import olenastudy.app.data.auth.toAccountFailure
+import olenastudy.app.data.network.HttpRequest
+import olenastudy.app.data.network.HttpResponse
+import olenastudy.app.data.network.HttpTransport
+import olenastudy.app.data.network.NetworkException
+
+/** Ações de conexão aceitas pela rota. São as mesmas `SocialAction` que a web envia. */
+enum class ConnectionActionName(val wire: String) {
+    Follow("follow"),
+    Unfollow("unfollow"),
+    RemoveFollower("remove-follower"),
+}
+
+/**
+ * Cliente de /api/profile-social: o mesmo contrato da web (src/data/profile-social.ts, requestSocial), com
+ * Bearer do ID token e a origem aceita pelo servidor. Cada chamada usa o token da conta ativa e entrega
+ * `AccountChanged` se a conta mudar no meio. Leituras repetem uma vez numa falha de rede; ações nunca repetem
+ * (seguir ou bloquear duas vezes), como a web.
+ */
+class ProfileSocialApi(
+    private val config: AccountConfig,
+    private val transport: HttpTransport,
+    private val session: AccountSessionManager,
+) {
+    suspend fun feed(): AccountResult<SocialFeedData> = read("")
+
+    suspend fun connections(kind: String, owner: String, offset: Int = 0): AccountResult<SocialConnectionsPage> {
+        if (kind != "followers" && kind != "following") return AccountResult.Err(AccountFailure.InvalidResponse)
+        if (offset !in 0..MAX_OFFSET) return AccountResult.Err(AccountFailure.InvalidResponse)
+        return when (val result = read("username=${enc(owner)}&list=$kind&offset=$offset")) {
+            is AccountResult.Err -> result
+            is AccountResult.Ok -> {
+                val page = result.value.connections
+                // A resposta precisa ser da lista pedida, não de outra: senão é descartada.
+                if (page == null || page.kind != kind || page.owner != owner) AccountResult.Err(AccountFailure.InvalidResponse) else AccountResult.Ok(page)
+            }
+        }
+    }
+
+    /** Busca por nome ou @. O servidor aceita de 2 a 80 caracteres de letras, números, espaço e `._'-`. */
+    suspend fun search(query: String): AccountResult<List<SocialProfileData>> {
+        val text = query.trim()
+        if (!SEARCH.matches(text)) return AccountResult.Err(AccountFailure.InvalidResponse)
+        return when (val result = read("search=${enc(text)}")) {
+            is AccountResult.Err -> result
+            is AccountResult.Ok -> AccountResult.Ok(result.value.results ?: emptyList())
+        }
+    }
+
+    /** Seguir, deixar de seguir ou remover seguidor. Devolve o feed novo, como a rota. */
+    suspend fun act(action: ConnectionActionName, username: String): AccountResult<SocialFeedData> {
+        val body = buildJsonObject {
+            put("action", action.wire)
+            put("username", username)
+        }.toString()
+        return session.withToken { token -> send(token, "POST", "rewards=1", body, retry = false) }
+    }
+
+    private suspend fun read(query: String): AccountResult<SocialFeedData> =
+        session.withToken { token -> send(token, "GET", if (query.isEmpty()) "rewards=1" else "$query&rewards=1", null, retry = true) }
+
+    private suspend fun send(token: AccountToken, method: String, query: String, body: String?, retry: Boolean): AccountResult<SocialFeedData> {
+        if (!config.isComplete) return AccountResult.Err(AccountFailure.NotConfigured)
+        val request =
+            HttpRequest(
+                method = method,
+                url = "${config.apiBase.trimEnd('/')}/api/profile-social?$query",
+                headers = buildMap {
+                    put("Authorization", "Bearer ${token.idToken}")
+                    put("Origin", config.origin)
+                    put("Accept", "application/json")
+                    if (body != null) put("Content-Type", "application/json")
+                },
+                body = body,
+            )
+        val response: HttpResponse =
+            try {
+                try {
+                    transport.execute(request)
+                } catch (failure: NetworkException) {
+                    if (!retry) throw failure
+                    transport.execute(request)
+                }
+            } catch (failure: NetworkException) {
+                return AccountResult.Err(failure.toAccountFailure())
+            }
+        if (response.status !in 200..299) return AccountResult.Err(failureFor(response.status))
+        val feed = SocialFeedParser.parseFeed(response.body) ?: return AccountResult.Err(AccountFailure.InvalidResponse)
+        return AccountResult.Ok(feed)
+    }
+
+    internal fun failureFor(status: Int): AccountFailure =
+        when (status) {
+            401 -> AccountFailure.SessionExpired
+            403 -> AccountFailure.Forbidden
+            409 -> AccountFailure.NeedsHandle
+            429 -> AccountFailure.RateLimited
+            in 500..599 -> AccountFailure.Server
+            else -> AccountFailure.InvalidResponse
+        }
+
+    private fun enc(value: String) = URLEncoder.encode(value, "UTF-8")
+
+    private companion object {
+        const val MAX_OFFSET = 1000
+        val SEARCH = Regex("^[\\p{L}\\p{M}\\p{N} ._'-]{2,80}$")
+    }
+}
