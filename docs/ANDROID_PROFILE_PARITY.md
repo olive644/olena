@@ -27,6 +27,20 @@ sem modificar preferências, registros ou progresso da pessoa.
 - Social: seguidores, seguindo e distinção entre falta de conta e lista vazia.
 - Integração: validar conjunto e registrar limitações da conexão com a conta.
 
+## Visual integrado, primeiro lote, 27/11/2026
+
+- Fundo móvel inicia em168dp, prévia do seletor em64dp; avatar não é recortado em círculo.
+- Moldura original em124%, QR26dp, detalhes em fluxo responsivo, bio/redes após conexões.
+- Slots vazios abrem galerias e cartões usam proporção348/598 com limite móvel110dp.
+- Nível/XP/contagens desconhecidos são anunciados como indisponíveis, sem progresso fictício.
+- Seleção manual no seletor e ações de perfil respeitam a opção global de realces.
+- Matriz de24 prévias360/411/840dp claro/escuro gerada com sucesso, mais as7 prévias
+  existentes de HomeProfile. Inspecionados perfil móvel com moldura/fundo e seletor escuro.
+- Teste de personalização preparado para provar cancelar/confirmar sem alterar escolhas
+  reais. Validação nativa integrada ainda pendente, Samsung bloqueado.
+- Incremental solicitado para ícones sociais originais, cabeçalho móvel e colapso contínuo,
+  medidas de texto e contadores com total do catálogo. Cabeçalho por limiar é provisório.
+
 ## Social integrado, 27/11/2026
 
 - `ConnectionsState` distingue falta de conta, carregamento, erro e lista recebida.

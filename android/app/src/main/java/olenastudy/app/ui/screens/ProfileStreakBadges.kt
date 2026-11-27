@@ -3,7 +3,6 @@ package olenastudy.app.ui.screens
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,7 +65,7 @@ internal fun ProfileStreakBadges(streaks: List<ProfileStreak>) {
         Row(
             Modifier.heightIn(min = 44.dp)
                 .background(colors.soft, RoundedCornerShape(6.dp, 14.dp, 6.dp, 14.dp))
-                .clickable(role = Role.Button, onClick = { inspecting = !inspecting })
+                .profileAction(role = Role.Button, onClick = { inspecting = !inspecting })
                 .semantics { contentDescription = description; stateDescription = if (inspecting) "Expandido" else "Recolhido" }
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
