@@ -123,6 +123,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     private var artBitmap: Bitmap? = null
     private var dismissTarget: ImageView? = null
     private var dismissLayout: WindowManager.LayoutParams? = null
+    private val fadingTargets = mutableSetOf<ImageView>()
     private var overDismiss = false
     private var reduceMotionPreference = false
 
@@ -313,7 +314,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     }
 
     private fun hideOverlay() {
-        hideDismissTarget()
+        removeDismissTargetsNow()
         val view = overlay ?: return
         overlay = null
         layout = null
@@ -365,13 +366,45 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         }
     }
 
-    /** Remove SEMPRE a janela do X (soltar, cancelar, girar, esconder ou destruir). */
+    /**
+     * Tira o X ao soltar ou cancelar o gesto: some com fade-out suave e só depois remove a janela (sem fade com
+     * "Reduzir movimento"). Dá para começar outro arrasto enquanto o X anterior ainda some.
+     */
     private fun hideDismissTarget() {
         val view = dismissTarget ?: return
         dismissTarget = null
         dismissLayout = null
         overDismiss = false
         view.animate().cancel()
+        if (animationsOff() || !view.isAttachedToWindow) {
+            removeDismissView(view)
+            return
+        }
+        fadingTargets += view
+        // Se o fade for cancelado (girar, esconder, destruir), a remoção imediata abaixo já cuida da janela.
+        view.animate().alpha(0f).setDuration(DISMISS_FADE_MS).withEndAction {
+            fadingTargets -= view
+            removeDismissView(view)
+        }.start()
+    }
+
+    /** Remove SEMPRE e na hora a janela do X, inclusive as que ainda estão sumindo (girar, esconder ou destruir). */
+    private fun removeDismissTargetsNow() {
+        dismissTarget?.let { view ->
+            view.animate().cancel()
+            removeDismissView(view)
+        }
+        dismissTarget = null
+        dismissLayout = null
+        overDismiss = false
+        fadingTargets.toList().forEach { view ->
+            view.animate().cancel()
+            removeDismissView(view)
+        }
+        fadingTargets.clear()
+    }
+
+    private fun removeDismissView(view: ImageView) {
         try {
             windowManager.removeViewImmediate(view)
         } catch (_: IllegalArgumentException) {
@@ -422,7 +455,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         super.onConfigurationChanged(newConfig)
         // Girar no meio do arrasto cancela o gesto: o X sai da tela e nada é dispensado.
         (overlay as? DraggableFrame)?.cancelGesture()
-        hideDismissTarget()
+        removeDismissTargetsNow()
         val view = overlay ?: return
         val params = layout ?: return
         applyPosition(params)
@@ -452,7 +485,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         /** Gesto interrompido de fora (girar a tela, esconder o balão): sem dispensar e sem deixar o X na tela. */
         fun cancelGesture() {
             drag.cancel()
-            hideDismissTarget()
+            removeDismissTargetsNow()
         }
 
         override fun onTouchEvent(event: MotionEvent): Boolean {
