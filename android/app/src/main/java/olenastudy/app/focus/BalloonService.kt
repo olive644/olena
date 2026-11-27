@@ -20,8 +20,10 @@ import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.ViewConfiguration
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.animation.AccelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -83,6 +85,7 @@ private const val DISMISS_BOTTOM_MARGIN_DP = 72
 private const val DISMISS_SLACK_DP = 16
 private const val DISMISS_FADE_MS = 160L
 private const val DISMISS_POP_MS = 220L
+private const val SNAP_MS = 180L
 private const val FOCUS_URL = "https://olenastudy.com.br/foco"
 
 /** O que o laço do serviço observa: sessão, app à frente, balão ligado e balão dispensado no X. */
@@ -298,20 +301,71 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         return (BALLOON_WIDTH_DP * density).toInt() to (BALLOON_HEIGHT_DP * density).toInt()
     }
 
+    /** Barras do sistema e recorte da tela, em pixels (esquerda, topo, direita, base): o balão nunca encosta nelas. */
+    private fun systemInsets(): IntArray {
+        if (Build.VERSION.SDK_INT >= 30) {
+            val insets = windowManager.currentWindowMetrics.windowInsets
+                .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            return intArrayOf(insets.left, insets.top, insets.right, insets.bottom)
+        }
+        val id = resources.getIdentifier("status_bar_height", "dimen", "android")
+        return intArrayOf(0, if (id > 0) resources.getDimensionPixelSize(id) else 0, 0, 0)
+    }
+
+    /**
+     * Onde fica a origem (0, 0) da janela em relação à tela: com TYPE_APPLICATION_OVERLAY ela costuma começar ABAIXO
+     * da barra de status. Medida na janela já anexada; antes disso, supõe 0.
+     */
+    private fun windowOrigin(): Pair<Int, Int> {
+        val host = overlay
+        val params = layout
+        if (host == null || params == null || !host.isAttachedToWindow || host.width <= 0 || host.scaleX != 1f) return 0 to 0
+        val where = IntArray(2)
+        host.getLocationOnScreen(where)
+        return (where[0] - params.x) to (where[1] - params.y)
+    }
+
+    /** Área onde a janela do balão pode ficar, em coordenadas da própria janela (barras e origem já descontadas). */
+    private fun allowedBounds(): WindowBounds {
+        val (sw, sh) = screenSize()
+        val inset = systemInsets()
+        val (originX, originY) = windowOrigin()
+        return WindowBounds(inset[0] - originX, inset[1] - originY, sw - inset[2] - originX, sh - inset[3] - originY)
+    }
+
+    /**
+     * Restaura a posição guardada (fração do espaço livre) e ENCAIXA na borda mais próxima: uma posição antiga no meio,
+     * guardada antes do encaixe existir, também vira borda ao restaurar (e ao girar a tela).
+     */
     private fun applyPosition(params: WindowManager.LayoutParams) {
         val (w, h) = balloonSize()
-        val (sw, sh) = screenSize()
-        params.x = BalloonPolicy.fromFraction(positionStore.getFloat("x", 1f), w, sw)
-        params.y = BalloonPolicy.fromFraction(positionStore.getFloat("y", .25f), h, sh)
+        val bounds = allowedBounds()
+        val x = BalloonPolicy.fromFraction(positionStore.getFloat("x", 1f), w, bounds.left, bounds.right)
+        val y = BalloonPolicy.fromFraction(positionStore.getFloat("y", .25f), h, bounds.top, bounds.bottom)
+        val (snappedX, snappedY) = BalloonPolicy.snapTarget(x, y, w, h, bounds)
+        params.x = snappedX
+        params.y = snappedY
     }
 
     private fun savePosition(params: WindowManager.LayoutParams) {
         val (w, h) = balloonSize()
-        val (sw, sh) = screenSize()
+        val bounds = allowedBounds()
         positionStore.edit()
-            .putFloat("x", BalloonPolicy.toFraction(params.x, w, sw))
-            .putFloat("y", BalloonPolicy.toFraction(params.y, h, sh))
+            .putFloat("x", BalloonPolicy.toFraction(params.x, w, bounds.left, bounds.right))
+            .putFloat("y", BalloonPolicy.toFraction(params.y, h, bounds.top, bounds.bottom))
             .apply()
+    }
+
+    /** Depois de anexar (ou girar), a origem real da janela é conhecida: recalcula a posição com a área exata. */
+    private fun repositionAfterLayout() {
+        val view = overlay ?: return
+        val params = layout ?: return
+        if ((view as? DraggableFrame)?.isBusy() == true) return
+        applyPosition(params)
+        try {
+            windowManager.updateViewLayout(view, params)
+        } catch (_: IllegalArgumentException) {
+        }
     }
 
     private fun showOverlay() {
@@ -356,6 +410,8 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
             windowManager.addView(host, params)
             overlay = host
             layout = params
+            // Com a janela anexada a origem real é conhecida: reposiciona com a área permitida exata.
+            host.post { repositionAfterLayout() }
         } catch (_: RuntimeException) {
             // Só é revogação se a permissão realmente sumiu; com ela concedida, a janela foi recusada por outro
             // motivo: avisar como falha, sem dizer que a permissão foi retirada.
@@ -519,6 +575,8 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
             windowManager.updateViewLayout(view, params)
         } catch (_: IllegalArgumentException) {
         }
+        // A origem e as barras mudam com a rotação: confere de novo depois que a janela for medida na nova orientação.
+        view.post { repositionAfterLayout() }
     }
 
     override fun onDestroy() {
@@ -536,6 +594,9 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         private val drag = BalloonDrag(ViewConfiguration.get(context).scaledTouchSlop)
         private var dismissAnimator: ValueAnimator? = null
         private var dismissing = false
+        private var snapAnimator: ValueAnimator? = null
+        private var snapEnd: Pair<Int, Int>? = null
+        private var gestureBounds: WindowBounds? = null
 
         init {
             isClickable = true
@@ -543,9 +604,22 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
 
         override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = true
 
-        /** Gesto interrompido de fora (girar a tela, esconder o balão): sem dispensar e sem deixar o X na tela. */
+        /** Está arrastando, encaixando ou caindo no X: quem reposiciona de fora (ex.: depois do anexo) espera. */
+        fun isBusy(): Boolean = dismissing || snapAnimator != null || gestureBounds != null
+
+        /**
+         * Gesto interrompido de fora (girar a tela, esconder o balão): sem dispensar e sem deixar o X na tela. Se estava
+         * arrastando ou encaixando, termina NA BORDA (o destino do encaixe, ou a borda mais próxima) e guarda essa
+         * posição final, nunca no meio.
+         */
         fun cancelGesture() {
-            drag.cancel()
+            val pendingSnap = snapEnd
+            snapAnimator?.cancel()
+            snapAnimator = null
+            snapEnd = null
+            gestureBounds = null
+            val wasDragging = drag.cancel() == BalloonDrag.Result.DragEnd
+            val wasDismissing = dismissing
             dismissAnimator?.cancel()
             // Cancelar no meio da animação de dispensa (girar, esconder) não pode deixar o balão minúsculo ou translúcido.
             dismissing = false
@@ -553,6 +627,74 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
             scaleY = 1f
             alpha = 1f
             removeDismissTargetsNow()
+            if (!wasDismissing && (pendingSnap != null || wasDragging)) {
+                val (x, y) = pendingSnap ?: BalloonPolicy.snapTarget(params.x, params.y, width, height, allowedBounds())
+                moveTo(x, y)
+                savePosition(params)
+            }
+        }
+
+        private fun moveTo(x: Int, y: Int) {
+            params.x = x
+            params.y = y
+            try {
+                windowManager.updateViewLayout(this, params)
+            } catch (_: IllegalArgumentException) {
+            }
+        }
+
+        /**
+         * Ao soltar fora do X: leva o balão para a BORDA MAIS PRÓXIMA entre as quatro (esquerda, direita, topo, base),
+         * mantendo a posição no outro eixo (empate: direita, esquerda, topo, base). Encaixe suave; com "Reduzir
+         * movimento" é imediato. Um novo toque interrompe o encaixe no ponto em que está, sem saltar.
+         */
+        private fun snapToEdge() {
+            val bounds = gestureBounds ?: allowedBounds()
+            gestureBounds = null
+            val (targetX, targetY) = BalloonPolicy.snapTarget(params.x, params.y, width, height, bounds)
+            if (animationsOff() || (targetX == params.x && targetY == params.y)) {
+                moveTo(targetX, targetY)
+                savePosition(params)
+                return
+            }
+            val startX = params.x
+            val startY = params.y
+            snapEnd = targetX to targetY
+            val animator = ValueAnimator.ofFloat(0f, 1f)
+            animator.duration = SNAP_MS
+            animator.interpolator = DecelerateInterpolator()
+            animator.addUpdateListener { a ->
+                val t = a.animatedValue as Float
+                moveTo((startX + (targetX - startX) * t).toInt(), (startY + (targetY - startY) * t).toInt())
+            }
+            animator.addListener(
+                object : AnimatorListenerAdapter() {
+                    private var cancelled = false
+
+                    override fun onAnimationCancel(animation: Animator) {
+                        cancelled = true
+                    }
+
+                    override fun onAnimationEnd(animation: Animator) {
+                        if (cancelled) return
+                        snapAnimator = null
+                        snapEnd = null
+                        moveTo(targetX, targetY)
+                        savePosition(params)
+                    }
+                },
+            )
+            snapAnimator = animator
+            animator.start()
+        }
+
+        /** Termina o arrasto já NA BORDA e sem animação (gesto cancelado pelo sistema). */
+        private fun snapNow() {
+            val bounds = gestureBounds ?: allowedBounds()
+            gestureBounds = null
+            val (x, y) = BalloonPolicy.snapTarget(params.x, params.y, width, height, bounds)
+            moveTo(x, y)
+            savePosition(params)
         }
 
         /**
@@ -608,10 +750,17 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
             // Enquanto o tomate cai no X ele não responde a toques.
             if (dismissing) return true
             when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> drag.down(event.rawX, event.rawY, params.x, params.y)
+                MotionEvent.ACTION_DOWN -> {
+                    // Novo toque durante o encaixe: interrompe no ponto em que está (sem saltar) e segue de lá.
+                    snapAnimator?.cancel()
+                    snapAnimator = null
+                    snapEnd = null
+                    // Área permitida fixa durante o gesto (barras e origem da janela já descontadas).
+                    gestureBounds = allowedBounds()
+                    drag.down(event.rawX, event.rawY, params.x, params.y)
+                }
                 MotionEvent.ACTION_MOVE -> {
-                    val (sw, sh) = screenSize()
-                    val result = drag.move(event.rawX, event.rawY, width, height, sw, sh)
+                    val result = drag.move(event.rawX, event.rawY, width, height, gestureBounds ?: allowedBounds())
                     if (result is BalloonDrag.Result.Moved) {
                         params.x = result.x
                         params.y = result.y
@@ -625,27 +774,32 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                     }
                 }
                 MotionEvent.ACTION_UP -> when (drag.up()) {
-                    BalloonDrag.Result.Tap -> performClick()
+                    BalloonDrag.Result.Tap -> {
+                        gestureBounds = null
+                        performClick()
+                    }
                     BalloonDrag.Result.DragEnd -> {
                         val dropped = isOverDismiss(event.rawX, event.rawY)
                         val target = dismissRect()
                         hideDismissTarget()
                         if (dropped && target != null) {
+                            gestureBounds = null
                             // O tomate cai no X e só então some a janela (serviço e notificação seguem).
                             animateIntoDismissTarget((target.left + target.right) / 2f, (target.top + target.bottom) / 2f) {
                                 post { olenaApp.balloon.dismissOverlay() }
                             }
                         } else {
-                            savePosition(params)
+                            // Soltou fora do X: encaixa na borda mais próxima (a dispensa no X tem prioridade e não encaixa).
+                            snapToEdge()
                         }
                     }
                     else -> Unit
                 }
                 MotionEvent.ACTION_CANCEL -> {
-                    // Cancelado (sistema tomou o gesto): nunca dispensa; só guarda onde o balão ficou.
+                    // Cancelado (sistema tomou o gesto): nunca dispensa; termina na borda, sem animação.
                     val ended = drag.cancel() == BalloonDrag.Result.DragEnd
                     hideDismissTarget()
-                    if (ended) savePosition(params)
+                    if (ended) snapNow() else gestureBounds = null
                 }
             }
             return true
