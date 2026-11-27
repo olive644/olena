@@ -508,7 +508,7 @@ fun ShareCardContent(
                         stringResource(R.string.share_brand),
                         fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Cream,
                         style = TextStyle(shadow = Shadow(CardInk, Offset(0f, 2f), 0f)),
-                        modifier = Modifier.fillMaxWidth().height(22.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 22.dp),
                     )
                     Spacer(Modifier.height(16.dp))
                     Box(Modifier.size(160.dp)) {

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
@@ -135,7 +136,7 @@ internal fun ProfileCustomizerContent(
                 .padding(horizontal = 17.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.profile_customize_title), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = OlenaTheme.colors.text, modifier = Modifier.weight(1f))
                 Box(Modifier.size(44.dp).profileAction(onClick = onDismiss).semantics { contentDescription = "Fechar" }, contentAlignment = Alignment.Center) {
                     Image(painterResource(R.drawable.art_close), null, Modifier.size(28.dp))
@@ -171,7 +172,7 @@ private fun TabButton(label: String, selected: Boolean, modifier: Modifier, onCl
     val highlight = selected && LocalHighlightSelections.current
     Box(
         modifier
-            .height(44.dp)
+            .heightIn(min = 44.dp)
             .semantics { this.selected = selected }
             .paperPanel(
                 fill = if (highlight) Color(0xFFFACC15) else Dlg.secondary,
