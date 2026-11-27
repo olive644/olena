@@ -60,6 +60,8 @@ import olenastudy.app.data.arcana.ArcanaCollection
 import olenastudy.app.data.arcana.ArcanaFavorites
 import olenastudy.app.data.arcana.ArcanaLayout
 import olenastudy.app.data.arcana.FavoriteChange
+import olenastudy.app.sound.Cue
+import olenastudy.app.sound.rememberCuePlayer
 import olenastudy.app.ui.LocalHighlightSelections
 import olenastudy.app.ui.ManropeFamily
 import olenastudy.app.ui.OlenaTheme
@@ -129,6 +131,7 @@ fun ArcanaContent(
     val dark = colors.isDark
     val context = LocalContext.current
     val all = remember { ArcanaCatalog.load(context) }
+    val cues = rememberCuePlayer()
     var categoryKey by rememberSaveable { mutableStateOf(ArcanaCategory.All.key) }
     var selectedId by rememberSaveable { mutableStateOf(initialSelected) }
     var notice by rememberSaveable { mutableStateOf<String?>(null) }
@@ -147,6 +150,7 @@ fun ArcanaContent(
             is FavoriteChange.Updated -> {
                 notice = null
                 save(result.favorites)
+                cues.play(Cue.AchievementPlace)
             }
             FavoriteChange.NotOwned -> notice = lockedText
             FavoriteChange.TooMany -> notice = limitText
@@ -154,11 +158,19 @@ fun ArcanaContent(
     }
 
     // Remover e reordenar só existem quando há onde salvar as favoritas.
-    val removeFavorite: ((String) -> Unit)? = onFavoritesChange?.let { save -> { id: String -> save(ArcanaFavorites.remove(favorites, id)) } }
+    val removeFavorite: ((String) -> Unit)? = onFavoritesChange?.let { save ->
+        { id: String ->
+            save(ArcanaFavorites.remove(favorites, id))
+            cues.play(Cue.AchievementPlace)
+        }
+    }
     val moveFavorite: ((String, Int) -> Unit)? = onFavoritesChange?.let { save ->
         { id: String, to: Int ->
             val change = ArcanaFavorites.place(favorites, id, to, owned)
-            if (change is FavoriteChange.Updated) save(change.favorites)
+            if (change is FavoriteChange.Updated) {
+                save(change.favorites)
+                cues.play(Cue.AchievementPlace)
+            }
         }
     }
 
@@ -225,7 +237,10 @@ fun ArcanaContent(
                             favorites = favorites,
                             cream = cream,
                             line = line,
-                            onInspect = { selectedId = it },
+                            onInspect = {
+                                cues.play(Cue.CardReveal)
+                                selectedId = it
+                            },
                             onRemove = removeFavorite,
                             onMove = moveFavorite,
                             modifier = Modifier.padding(top = 8.dp),
@@ -280,7 +295,10 @@ fun ArcanaContent(
                                         showFavorite = onFavoritesChange != null,
                                         wide = grid.columns > 3,
                                         tileMaxWidth = grid.tileMaxWidthDp,
-                                        onInspect = { selectedId = card.id },
+                                        onInspect = {
+                                            cues.play(Cue.CardReveal)
+                                            selectedId = card.id
+                                        },
                                         onFavorite = { toggle(card.id) },
                                         modifier = Modifier.weight(1f),
                                     )

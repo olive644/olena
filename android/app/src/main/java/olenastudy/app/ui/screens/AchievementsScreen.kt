@@ -60,6 +60,8 @@ import olenastudy.app.data.achievements.AchievementFavorites
 import olenastudy.app.data.achievements.AchievementLayout
 import olenastudy.app.data.achievements.AchievementTotals
 import olenastudy.app.data.arcana.ArcanaDates
+import olenastudy.app.sound.Cue
+import olenastudy.app.sound.rememberCuePlayer
 import olenastudy.app.ui.LocalHighlightSelections
 import olenastudy.app.ui.ManropeFamily
 import olenastudy.app.ui.OlenaTheme
@@ -113,6 +115,8 @@ fun AchievementsContent(
     val dark = colors.isDark
     val context = LocalContext.current
     val catalog = remember { AchievementTotals.load(context)?.achievements ?: emptyList() }
+    val cues = rememberCuePlayer()
+    var lastCueId by remember { mutableStateOf("") }
     var tabKey by rememberSaveable { mutableStateOf(initialSelected?.let { id -> catalog.firstOrNull { it.id == id }?.tab } ?: AchievementTab.Math.key) }
     var selectedId by rememberSaveable { mutableStateOf(initialSelected) }
     var notice by rememberSaveable { mutableStateOf<String?>(null) }
@@ -125,8 +129,31 @@ fun AchievementsContent(
     val back = stringResource(R.string.achievements_back)
     val close = stringResource(R.string.achievements_close_inspection)
 
+    // Como `cue()` do site: abrir uma conquista JÁ OBTIDA toca a nota da raridade, uma vez por conquista.
+    fun choose(id: String) {
+        selectedId = id
+        val entry = catalog.firstOrNull { it.id == id } ?: return
+        if (!collection.owns(id) || lastCueId == id) return
+        lastCueId = id
+        cues.play(
+            when (entry.rarity) {
+                "rare" -> Cue.AchievementRare
+                "uncommon" -> Cue.AchievementUncommon
+                else -> Cue.AchievementCommon
+            },
+        )
+    }
+
+    // Salvar destaques toca o som de colocar (`achievementPlace`), qualquer que seja a origem da mudança.
+    val saveFavorites: ((List<String>) -> Unit)? = onFavoritesChange?.let { save ->
+        { list: List<String> ->
+            save(list)
+            cues.play(Cue.AchievementPlace)
+        }
+    }
+
     fun toggle(id: String) {
-        val save = onFavoritesChange ?: return
+        val save = saveFavorites ?: return
         when (val result = AchievementFavorites.toggle(favorites, id, earned)) {
             is AchievementFavorites.Change.Updated -> {
                 notice = null
@@ -174,7 +201,7 @@ fun AchievementsContent(
                     canFavorite = onFavoritesChange != null,
                     notice = notice,
                     onToggleFavorite = { toggle(selected.id) },
-                    onSelect = { selectedId = it.id },
+                    onSelect = { choose(it.id) },
                     modifier = Modifier.weight(1f),
                 )
             } else {
@@ -186,8 +213,8 @@ fun AchievementsContent(
                             favorites = favorites,
                             earned = earned,
                             line = line,
-                            onInspect = { selectedId = it },
-                            onFavoritesChange = onFavoritesChange,
+                            onInspect = { choose(it) },
+                            onFavoritesChange = saveFavorites,
                             modifier = Modifier.padding(top = 12.dp),
                         )
                     }
@@ -216,7 +243,7 @@ fun AchievementsContent(
                                     counter = collection.counter(entry),
                                     artMax = grid.artMaxDp.dp,
                                     wide = grid.columns > 3,
-                                    onInspect = { selectedId = entry.id },
+                                    onInspect = { choose(entry.id) },
                                     modifier = Modifier.weight(1f),
                                 )
                             }
