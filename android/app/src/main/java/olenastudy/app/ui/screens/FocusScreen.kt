@@ -263,7 +263,7 @@ fun FocusContent(
                 if (isTimer) {
                     FocusRose(flower.progress, flower.wilted, Modifier.width(roseWidth(LocalConfiguration.current.screenWidthDp).dp), animated = motion)
                 } else {
-                    PomodoroDial(snapshot, now, animated = motion)
+                    PomodoroDial(snapshot, now, maxDialWidth = pomodoroScreenDialWidth(LocalConfiguration.current.screenWidthDp).dp, animated = motion)
                 }
             }
             Spacer(Modifier.width(44.dp))
@@ -409,6 +409,18 @@ private fun PomodoroWeek(snapshot: FocusSnapshot, nowMs: Long) {
                 }
         Text(summary, style = MaterialTheme.typography.bodyMedium, color = colors.text, textAlign = TextAlign.Center)
     }
+}
+
+/**
+ * Geometria final do site em mobile (paper-buttons.css, até 899px):
+ * o viewport perde 0,9rem por lado no main, 10px por lado no carrossel e 112px no dial.
+ * Não aplicar à janela do balão, que informa seu próprio maxDialWidth.
+ */
+internal fun pomodoroScreenDialWidth(viewportWidthDp: Int): Float {
+    if (viewportWidthDp > 899) return 250f // Preserva a tela ampla existente.
+    val mainGutters = 2 * .9f * 16f
+    val carouselGutters = 2 * 10f
+    return minOf(280f, (viewportWidthDp - mainGutters - carouselGutters - 112f).coerceAtLeast(0f))
 }
 
 /** Relógio do Pomodoro: tomate, minhoca e dígitos. Só projeta o retrato recebido, sem contador, sessão nem sons. */
