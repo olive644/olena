@@ -19,7 +19,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * Balão = dial original do Foco, solto (tomate + minhoca + dígitos #292432, sem cartão nem fundo), 80 x 76 dp,
+ * Balão = dial original do Foco, solto (tomate + minhoca + dígitos #292432, sem cartão nem fundo), 96 x 91 dp,
  * sobre um app claro e um escuro. A minhoca verde carrega os dígitos nos dois fundos. Capturas: recordPaparazziDebug.
  */
 class FocusBalloonContentTest {

@@ -70,10 +70,11 @@ private const val NOTIFICATION_ID = 2002
 private const val ACTION_TOGGLE = "olenastudy.app.focus.BALLOON_TOGGLE"
 private const val PREFS = "focus_balloon_position"
 // O balão é o próprio dial do Foco, solto: a janela mede exatamente o dial (proporção 454:430 do dial do
-// Foco, 80 x 76 dp), sem cartão nem folga. É esse tamanho que o arrasto e os limites da tela usam, e a área
-// de toque (80 x 76 dp) passa dos 48 dp mínimos. 80 dp é o ponto técnico inicial, a ajustar com o proprietário.
-private const val BALLOON_WIDTH_DP = 80
-private const val BALLOON_HEIGHT_DP = 76
+// Foco, 96 x 91 dp), sem cartão nem folga. É esse tamanho que o arrasto e os limites da tela usam, e a área
+// de toque passa dos 48 dp mínimos. 96 dp é a largura do tomate da prévia que o proprietário aprovou (os dígitos
+// ficam com ~13 dp); 80 x 76 dp deixava os dígitos em ~11 dp. Pode mudar se o proprietário escolher no aparelho.
+private const val BALLOON_WIDTH_DP = 96
+private const val BALLOON_HEIGHT_DP = 91
 private const val FOCUS_URL = "https://olenastudy.com.br/foco"
 
 /** O mesmo link que abre o Foco pelo navegador: MainActivity já o trata, sem rota nova. */
