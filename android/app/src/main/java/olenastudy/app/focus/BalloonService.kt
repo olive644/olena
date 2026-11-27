@@ -94,13 +94,14 @@ internal fun openFocusIntent(context: Context): Intent =
 /**
  * Só o tomate, a minhoca e o contador: o conjunto ORIGINAL do dial do Foco, solto e transparente, sem cartão,
  * padding, cor de fundo, borda nem etiqueta, e sem nenhum controle. Os dígitos #292432 (darkDigits = false)
- * ficam sobre a minhoca, na posição original. Arte estática por estágio e tema fixo: o balão não roda o Rive
- * nem acompanha o tema do app, por desempenho (é uma janela de sistema sempre viva).
+ * ficam sobre a minhoca, na posição original. Tema fixo (o balão não acompanha o tema do app). [animated]: tomate e
+ * minhoca animados com o Rive original do Foco (mordida e minhoca); falso mostra a arte estática, que é o caso com
+ * "Reduzir movimento" ou escala de animação zero. O Rive desenha pedaços para fora do tomate, que a janela do balão corta.
  */
 @Composable
-internal fun BalloonContent(snapshot: FocusSnapshot, nowMs: Long) {
+internal fun BalloonContent(snapshot: FocusSnapshot, nowMs: Long, animated: Boolean = false) {
     Box(Modifier.size(BALLOON_WIDTH_DP.dp, BALLOON_HEIGHT_DP.dp)) {
-        PomodoroDial(snapshot, nowMs, maxDialWidth = BALLOON_WIDTH_DP.dp, animated = false, darkDigits = false)
+        PomodoroDial(snapshot, nowMs, maxDialWidth = BALLOON_WIDTH_DP.dp, animated = animated, darkDigits = false)
     }
 }
 
@@ -124,6 +125,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     private var layout: WindowManager.LayoutParams? = null
     private val overlaySnapshot = mutableStateOf<FocusSnapshot?>(null)
     private val overlayNow = mutableLongStateOf(0L)
+    private val overlayAnimated = mutableStateOf(false)
     private var lastNotificationKey: Any? = null
     private var artStage = -1
     private var artBitmap: Bitmap? = null
@@ -216,6 +218,8 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                 if (overlayShown) {
                     overlaySnapshot.value = snapshot
                     overlayNow.longValue = now
+                    // Tomate e minhoca animados (Rive original) quando o movimento está permitido; senão, arte estática.
+                    overlayAnimated.value = !animationsOff()
                     showOverlay()
                 } else {
                     hideOverlay()
@@ -298,7 +302,9 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            // HARDWARE_ACCELERATED: o Rive desenha num TextureView, que só funciona em janela acelerada por hardware.
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
@@ -315,7 +321,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                 setContent {
                     val snapshot = overlaySnapshot.value
                     if (snapshot != null) {
-                        OlenaTheme(darkTheme = false, reduceMotion = true) { BalloonContent(snapshot, overlayNow.longValue) }
+                        OlenaTheme(darkTheme = false, reduceMotion = true) { BalloonContent(snapshot, overlayNow.longValue, overlayAnimated.value) }
                     }
                 }
             }
