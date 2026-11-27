@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -20,7 +21,7 @@ import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.DpRect
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import olenastudy.app.MainActivity
+import olenastudy.app.CollectionsTestActivity
 import olenastudy.app.R
 import olenastudy.app.data.achievements.AchievementCollection
 import olenastudy.app.data.achievements.AchievementTotals
@@ -46,7 +47,7 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class CollectionsDeviceTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val compose = createAndroidComposeRule<CollectionsTestActivity>()
 
     @Before fun keepScreenOn() {
         compose.activity.runOnUiThread {
@@ -70,7 +71,7 @@ class CollectionsDeviceTest {
         compose.activity.runOnUiThread {
             compose.activity.setContent { OlenaTheme(darkTheme = false, reduceMotion = true) { ArcanaContent(onDismiss = {}, initialSelected = "major-01") } }
         }
-        val stage = compose.onNodeWithTag(STAGE_TAG)
+        val stage = compose.onNodeWithContentDescription(context.getString(R.string.arcana_stage_label))
         stage.assertIsDisplayed()
         fun state() = stage.fetchSemanticsNode().config[SemanticsProperties.StateDescription]
         val before = state()
@@ -99,7 +100,7 @@ class CollectionsDeviceTest {
         }
         val star = compose.onAllNodesWithContentDescription(context.getString(R.string.arcana_favorite_add))[0]
         star.assertIsDisplayed()
-        val slot = compose.onAllNodesWithContentDescription(context.getString(R.string.arcana_choose_favorite))[0]
+        val slot = compose.onNodeWithTag("arcana-slot-0", useUnmergedTree = true)
         val (sx, sy) = center(star.getUnclippedBoundsInRoot())
         val (tx, ty) = center(slot.getUnclippedBoundsInRoot())
         val steps = 8
@@ -110,7 +111,7 @@ class CollectionsDeviceTest {
         }
         compose.waitForIdle()
         // Com o dedo ainda na tela o espaço 1 já tem de se reconhecer como destino (prova a medição das áreas).
-        compose.onNodeWithTag("arcana-slot-0").assert(
+        compose.onNodeWithTag("arcana-slot-0", useUnmergedTree = true).assert(
             androidx.compose.ui.test.SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, context.getString(R.string.arcana_slot_target)),
         )
         star.performTouchInput { up() }

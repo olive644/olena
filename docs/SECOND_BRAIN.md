@@ -2251,3 +2251,11 @@ Redação com a Olena: capacidade essay de /api/helena (helena-essay.ts, essay-o
 - FocusFlower usa o dia local para murchar a rosa em 0/60, sem tempo ao vivo; não usa mais 24 horas desde a última sessão.
 - FocusRose.kt possui drawFocusRose compartilhado por tela e bitmap da notificação. Não voltar aos PNGs legados de rosa: as variantes exportadas eram idênticas e não representavam o estado murcho.
 - Provas focadas: FocusFlowerTest, FocusRoseTest/360/411, GlobalHighlightsDeviceTest e FocusTimerNotificationPreview*. O teste de toque em área rolável deve avançar o relógio Compose para respeitar o atraso da indicação; não ampliar o comportamento do produto para contornar esse atraso do teste.
+
+## Perfil Android e conta, integração 27/11/2026
+
+- Coleções: ProfileScreen recebe ArcanaCollection/AchievementCollection, abertura inicial por id e callbacks de favoritos. AccountUi disponibiliza coleções/XP/contagens da conta via LocalAccountRuntime; prévias sem runtime não fazem rede.
+- AccountRuntime é único em OlenaApplication; MainActivity restaura a sessão e oferece o runtime às telas. AccountDialogs implementa entrada por e-mail/senha, listas/busca paginadas e confirmações sociais. Escrita real não foi exercitada.
+- Configuração de build: olena.firebase.apiKey/projectId/databaseUrl no gradle.properties do usuário. Nunca incluir valores no repositório. Modelo de ameaça e limitações em Shared/olenastudy-conta-android.md.
+- Validação local: gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest; :app:testDebugUnitTest com filtros da camada alterada; :app:verifyPaparazziDebug com filtros de ProfileVisualParityTest/ProfileWideCoverTest/ArcanaParity/AchievementsParity.
+- Prova física de coleções: olenastudy.app.ui.collections.CollectionsDeviceTest, fixtures só em memória. O pacote de instrumentação debug é olenastudy.app.debug.test. Escolher espaços de destaque pelo testTag exato, nunca pela ordem dos nós de acessibilidade.
