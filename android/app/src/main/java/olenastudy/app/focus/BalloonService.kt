@@ -132,6 +132,10 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     private val fadingTargets = mutableSetOf<ImageView>()
     private var overDismiss = false
     private var reduceMotionPreference = false
+    // Mudo até as preferências carregarem (nunca toca por engano), como o gate da tela do Foco.
+    private var soundEffectsOn = false
+    private val biteDetector = BiteDetector()
+    private var sounds: FocusSounds? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -142,7 +146,13 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         positionStore = getSharedPreferences(PREFS, MODE_PRIVATE)
         ensureBalloonChannel(this)
         // Reduzir movimento: o X aparece sem fade. Lê a preferência do app (e a escala de animação do sistema, ao usar).
-        scope.launch { AppPreferences(applicationContext).snapshot.collect { reduceMotionPreference = it.flag(SettingFlags.ReduceMotion) } }
+        // Efeitos sonoros: a mordida do balão respeita a mesma preferência da tela do Foco.
+        scope.launch {
+            AppPreferences(applicationContext).snapshot.collect {
+                reduceMotionPreference = it.flag(SettingFlags.ReduceMotion)
+                soundEffectsOn = it.flag(SettingFlags.SoundEffects)
+            }
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -210,7 +220,17 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                 } else {
                     hideOverlay()
                 }
-                delay(BalloonPolicy.nextTickDelayMs(overlayShown, snapshot.pomodoro.running, snapshot.pomodoro.remainingAt(now)))
+                // Mordida: o detector olha SEMPRE (para não guardar uma mordida velha), mas o serviço só toca com o
+                // balão na tela. Com o app à frente quem toca é a tela do Foco: nunca as duas, nada de mordida dupla.
+                val bite = biteDetector.onStage(BalloonPolicy.tomatoStage(snapshot, now), snapshot.pomodoro.running)
+                if (overlayShown) {
+                    val player = sounds ?: FocusSounds(applicationContext) { soundEffectsOn }.also { sounds = it }
+                    if (bite) player.play(FocusSound.Bite)
+                }
+                // Acorda na virada do segundo mostrado ou, se vier antes, na próxima mordida.
+                val untilBite = if (overlayShown) nextBiteInMs(snapshot, now) else null
+                val wait = BalloonPolicy.nextTickDelayMs(overlayShown, snapshot.pomodoro.running, snapshot.pomodoro.remainingAt(now))
+                delay(if (untilBite != null) minOf(wait, untilBite + 20).coerceAtLeast(20L) else wait)
             }
         }
     }
@@ -479,6 +499,8 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
 
     override fun onDestroy() {
         hideOverlay()
+        sounds?.release()
+        sounds = null
         scope.cancel()
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         super.onDestroy()
