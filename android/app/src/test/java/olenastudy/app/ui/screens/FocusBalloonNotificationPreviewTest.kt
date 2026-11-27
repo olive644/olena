@@ -2,10 +2,12 @@ package olenastudy.app.ui.screens
 
 import android.graphics.Color
 import android.view.View
-import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.Chronometer
+import android.widget.ImageButton
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.android.resources.NightMode
@@ -20,12 +22,10 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * PRÉVIA da notificação do Pomodoro (não é teste funcional): renderiza o RemoteViews REAL do serviço
- * (balloonRemoteViews) com tomate+minhoca à esquerda, fase e contador no meio e o botão que alterna
- * Pausar/Continuar à direita, em 3 momentos (início, meio e fim). Em cada cartão, o primeiro e o segundo estão
- * "correndo" (contagem regressiva do sistema, que o layoutlib não anima: pode aparecer 00:00) e o terceiro "pausado"
- * (tempo parado). O cromo da notificação (ícone pequeno, nome do app) é do sistema e não aparece aqui.
- * Para renderizar: recordPaparazziDebug --tests "*FocusBalloonNotificationPreview*".
+ * Prévia do RemoteViews real, limitada aos 48dp disponíveis no Android 12 recolhido.
+ * Exercita nove estágios e os dois estados do botão em claro/escuro e larguras 264/320dp.
+ * Não reproduz o cromo nem as particularidades do SystemUI/One UI.
+ * Para gravar: recordPaparazziDebug --tests "*FocusBalloonNotificationPreview*".
  */
 abstract class FocusBalloonNotificationPreviewBase(night: Boolean) {
     @get:Rule val paparazzi = Paparazzi(
@@ -37,7 +37,7 @@ abstract class FocusBalloonNotificationPreviewBase(night: Boolean) {
     private val pageColor = if (night) Color.parseColor("#101014") else Color.parseColor("#E9E4F0")
     private val now = 1_000_000L
 
-    private fun card(pomodoro: PomodoroState): View {
+    private fun card(pomodoro: PomodoroState, widthDp: Int): View {
         val context = paparazzi.context
         val snapshot = olenastudy.app.data.focus.FocusSnapshot(
             pomodoro, olenastudy.app.domain.focus.PomodoroConfig(), olenastudy.app.data.focus.FocusMode.Pomodoro,
@@ -46,8 +46,10 @@ abstract class FocusBalloonNotificationPreviewBase(night: Boolean) {
         val art = BalloonArt.bitmap(context, BalloonPolicy.tomatoStage(snapshot, now), 168)
         val holder = FrameLayout(context).apply {
             setBackgroundColor(cardColor)
-            val pad = (16 * resources.displayMetrics.density).toInt()
-            setPadding(pad, pad / 2, pad, pad / 2)
+            layoutParams = LinearLayout.LayoutParams(
+                (widthDp * resources.displayMetrics.density).toInt(),
+                (48 * resources.displayMetrics.density).toInt(),
+            )
         }
         val content = balloonRemoteViews(context, pomodoro, now, art, toggle = null).apply(context, holder)
         // O layoutlib usa um relógio diferente durante a captura. A prévia congela só o texto;
@@ -58,28 +60,40 @@ abstract class FocusBalloonNotificationPreviewBase(night: Boolean) {
             text = formatClock(pomodoro.remainingAt(now))
         }
         holder.addView(content)
+        val density = context.resources.displayMetrics.density
+        val width = (widthDp * density).toInt()
+        val height = (48 * density).toInt()
+        holder.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+        holder.layout(0, 0, width, height)
+        assertEquals(height, content.height)
+        val image = content.findViewById<View>(R.id.balloon_image)
+        assertTrue("Arte inteira dentro dos 48dp", image.top >= 0 && image.bottom <= height)
+        val button = content.findViewById<ImageButton>(R.id.balloon_toggle)
+        assertTrue("Alvo acessível de pelo menos 48dp", button.width >= height && button.height >= height)
+        assertTrue("Botão não pode escapar horizontalmente", button.right <= width)
+        assertEquals(context.getString(if (pomodoro.running) R.string.focus_pause else R.string.focus_resume), button.contentDescription)
         return holder
     }
 
     private fun running(remainingMs: Long) =
         Pomodoro.initial().copy(running = true, deadlineMs = now + remainingMs, remainingMs = remainingMs)
 
-    protected fun preview() {
+    protected fun preview(widthDp: Int) {
         val column = LinearLayout(paparazzi.context).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(pageColor)
             val gap = (8 * resources.displayMetrics.density).toInt()
             setPadding(gap, gap, gap, gap)
         }
-        val moments = listOf(
-            running(25 * 60_000L),
-            running(12 * 60_000L + 30_000L),
-            Pomodoro.initial().copy(remainingMs = 90_000L),
-        )
+        // Duração inicial 25min: intervalos uniformes cobrem as nove artes de estágio.
+        val moments = (0..8).map { stage ->
+            val remaining = 25 * 60_000L * (8 - stage) / 8
+            if (stage % 2 == 0) running(remaining) else Pomodoro.initial().copy(remainingMs = remaining)
+        }
         moments.forEach { pomodoro ->
             column.addView(
-                card(pomodoro),
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                card(pomodoro, widthDp),
+                LinearLayout.LayoutParams((widthDp * paparazzi.context.resources.displayMetrics.density).toInt(), (48 * paparazzi.context.resources.displayMetrics.density).toInt())
                     .apply { bottomMargin = (8 * paparazzi.context.resources.displayMetrics.density).toInt() },
             )
         }
@@ -88,9 +102,11 @@ abstract class FocusBalloonNotificationPreviewBase(night: Boolean) {
 }
 
 class FocusBalloonNotificationPreviewLightTest : FocusBalloonNotificationPreviewBase(night = false) {
-    @Test fun notification_preview_light() = preview()
+    @Test fun notification_preview_light() = preview(320)
+    @Test fun notification_collapsed_narrow_light() = preview(264)
 }
 
 class FocusBalloonNotificationPreviewDarkTest : FocusBalloonNotificationPreviewBase(night = true) {
-    @Test fun notification_preview_dark() = preview()
+    @Test fun notification_preview_dark() = preview(320)
+    @Test fun notification_collapsed_narrow_dark() = preview(264)
 }

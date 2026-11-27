@@ -31,7 +31,7 @@ internal fun ensureBalloonChannel(context: Context) {
 }
 
 /**
- * Pausar/Continuar da notificação. Um só PendingIntent para o botão: age no MESMO controlador (sessão e histórico
+ * Pausar/Play da notificação. Um só PendingIntent para o botão: age no MESMO controlador (sessão e histórico
  * únicos); sem som, que continua só na tela do Foco.
  */
 internal fun balloonTogglePendingIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(
@@ -40,7 +40,7 @@ internal fun balloonTogglePendingIntent(context: Context): PendingIntent = Pendi
     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
 )
 
-/** Botão Pausar/Continuar da notificação: age no MESMO controlador, então a tela e o balão acompanham. */
+/** Botão Pausar/Play da notificação: age no MESMO controlador, então a tela e o balão acompanham. */
 class BalloonActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_TOGGLE) return
@@ -80,7 +80,7 @@ private fun phaseTitle(context: Context, phase: FocusPhase): String = context.ge
 )
 
 /**
- * Conteúdo da notificação: imagem tomate+minhoca, fase e contador, e UM botão que alterna Pausar/Continuar ao lado.
+ * Conteúdo da notificação: imagem tomate+minhoca, fase e contador, e UM botão que alterna Pausar/Play ao lado.
  * Correndo: o sistema desenha a contagem regressiva (Chronometer), sem reatualizar a notificação a cada segundo.
  */
 internal fun balloonRemoteViews(
@@ -103,9 +103,13 @@ internal fun balloonRemoteViews(
     } else {
         views.setViewVisibility(R.id.balloon_chronometer, View.GONE)
         views.setViewVisibility(R.id.balloon_clock, View.VISIBLE)
-        views.setTextViewText(R.id.balloon_clock, context.getString(R.string.focus_balloon_paused, formatClock(pomodoro.remainingAt(nowMs))))
+        val remaining = formatClock(pomodoro.remainingAt(nowMs))
+        views.setTextViewText(R.id.balloon_clock, remaining)
+        views.setContentDescription(R.id.balloon_clock, context.getString(R.string.focus_balloon_paused, remaining))
     }
-    views.setTextViewText(R.id.balloon_toggle, context.getString(if (pomodoro.running) R.string.focus_pause else R.string.focus_resume))
+    views.setImageViewResource(R.id.balloon_toggle, if (pomodoro.running) R.drawable.art_notification_pausar else R.drawable.art_notification_play)
+    // Play é o rótulo visual; o leitor de tela mantém a ação explícita de continuar a sessão.
+    views.setContentDescription(R.id.balloon_toggle, context.getString(if (pomodoro.running) R.string.focus_pause else R.string.focus_resume))
     if (toggle != null) views.setOnClickPendingIntent(R.id.balloon_toggle, toggle)
     return views
 }
