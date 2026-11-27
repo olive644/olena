@@ -62,9 +62,9 @@ class ArcanaCollectionTest {
     }
 
     @Test
-    fun `colocar de fora respeita o limite e a posse`() {
+    fun `colocar de fora com tres cheios substitui a do espaco, e nao entra quem nao e obtida`() {
         val all = setOf("a", "b", "c", "d")
-        assertEquals(FavoriteChange.TooMany, ArcanaFavorites.place(listOf("a", "b", "c"), "d", 1, all))
+        assertEquals(FavoriteChange.Updated(listOf("a", "d", "c")), ArcanaFavorites.place(listOf("a", "b", "c"), "d", 1, all))
         assertEquals(FavoriteChange.Updated(listOf("a", "d")), ArcanaFavorites.place(listOf("a"), "d", 5, all))
         assertEquals(FavoriteChange.NotOwned, ArcanaFavorites.place(listOf("a"), "z", 0, all))
     }

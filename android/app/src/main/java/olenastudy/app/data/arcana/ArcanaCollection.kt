@@ -66,14 +66,16 @@ object ArcanaFavorites {
     fun remove(current: List<String>, id: String): List<String> = current.filter { it != id }
 
     /**
-     * Coloca [id] na posição [slot] (0 a 2). Se já estava nos destaques, só troca de lugar; se vem de fora, ocupa o
-     * espaço e empurra as outras, respeitando o limite. Cartas não obtidas não entram.
+     * Coloca [id] na posição [slot] (0 a 2), como `placeAchievementFavorite` do site (que também serve às cartas): se já
+     * estava nos destaques, só troca de lugar; vindo de fora com os três espaços cheios, SUBSTITUI a carta daquele espaço.
+     * Cartas não obtidas não entram.
      */
     fun place(current: List<String>, id: String, slot: Int, owned: Set<String>): FavoriteChange {
         if (id !in owned) return FavoriteChange.NotOwned
-        val without = current.filter { it != id }
-        if (id !in current && without.size >= MAX) return FavoriteChange.TooMany
-        val at = slot.coerceIn(0, without.size)
-        return FavoriteChange.Updated(without.toMutableList().apply { add(at, id) })
+        val next = current.filter { it != id }.toMutableList()
+        val index = slot.coerceIn(0, minOf(MAX - 1, next.size))
+        if (next.size == MAX) next.removeAt(index)
+        next.add(index, id)
+        return FavoriteChange.Updated(next.take(MAX))
     }
 }

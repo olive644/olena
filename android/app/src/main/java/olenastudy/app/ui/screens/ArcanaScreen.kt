@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -35,9 +36,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -48,10 +54,12 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import kotlin.math.roundToInt
 import olenastudy.app.R
 import olenastudy.app.data.arcana.ArcanaCard
 import olenastudy.app.data.arcana.ArcanaCatalog
@@ -137,6 +145,8 @@ fun ArcanaContent(
     val cues = rememberCuePlayer()
     // Fichas que já fizeram a entrada: rolar a lista de volta não repete a animação (`arcana-enter` roda uma vez).
     val entered = remember { mutableSetOf<String>() }
+    val drag = remember { HighlightDragState() }
+    var rootOrigin by remember { mutableStateOf(Offset.Zero) }
     var categoryKey by rememberSaveable { mutableStateOf(ArcanaCategory.All.key) }
     var selectedId by rememberSaveable { mutableStateOf(initialSelected) }
     var sharing by rememberSaveable { mutableStateOf(false) }
@@ -180,7 +190,29 @@ fun ArcanaContent(
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Soltar uma carta (ou um espaço) no destino: coloca num espaço (trocando o que lá estava se os três estão cheios)
+    // ou remove. Só existe com onde salvar as favoritas e só cartas obtidas entram.
+    fun dropOnHighlights(id: String, destination: Int?) {
+        val save = onFavoritesChange ?: return
+        when (destination) {
+            null -> Unit
+            HighlightDrop.REMOVE -> {
+                save(ArcanaFavorites.remove(favorites, id))
+                cues.play(Cue.AchievementPlace)
+            }
+            else -> {
+                val change = ArcanaFavorites.place(favorites, id, destination, owned)
+                if (change is FavoriteChange.Updated) {
+                    save(change.favorites)
+                    cues.play(Cue.AchievementPlace)
+                    drag.land(destination)
+                }
+            }
+        }
+    }
+    val onDrop: ((String, Int?) -> Unit)? = if (onFavoritesChange != null) ::dropOnHighlights else null
+
+    BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { rootOrigin = it.positionInWindow() }) {
         val grid = ArcanaLayout.grid(maxWidth.value.toInt())
         Box(
             Modifier
@@ -250,6 +282,8 @@ fun ArcanaContent(
                             },
                             onRemove = removeFavorite,
                             onMove = moveFavorite,
+                            drag = drag,
+                            onDrop = onDrop,
                             modifier = Modifier.padding(top = 8.dp),
                         )
                     }
@@ -317,6 +351,8 @@ fun ArcanaContent(
                                         showFavorite = onFavoritesChange != null,
                                         wide = grid.columns > 3,
                                         entered = entered,
+                                        drag = drag,
+                                        onDrop = onDrop,
                                         tileMaxWidth = grid.tileMaxWidthDp,
                                         onInspect = {
                                             cues.play(Cue.CardReveal)
@@ -333,6 +369,21 @@ fun ArcanaContent(
                     }
                 }
             }
+        }
+        drag.ghostId?.let { id -> all.firstOrNull { it.id == id } }?.let { ghostCard ->
+            val art = rememberArcanaArt(ghostCard, full = false)
+            val density = LocalDensity.current
+            val width = 76.dp
+            val height = width * 598f / 348f
+            val halfW = with(density) { width.toPx() } / 2f
+            val halfH = with(density) { height.toPx() } / 2f
+            // O fantasma acompanha o dedo, inclinado 4 graus, como o do site (76 px).
+            Box(
+                Modifier
+                    .offset { IntOffset((drag.ghostAt.x - rootOrigin.x - halfW).roundToInt(), (drag.ghostAt.y - rootOrigin.y - halfH).roundToInt()) }
+                    .size(width, height)
+                    .rotate(-4f),
+            ) { ArcanaCardView(ghostCard, art, Modifier.fillMaxSize(), thumbnail = true, describe = false) }
         }
     }
 }
@@ -370,9 +421,12 @@ private fun Highlights(
     onInspect: (String) -> Unit,
     onRemove: ((String) -> Unit)?,
     onMove: ((String, Int) -> Unit)?,
+    drag: HighlightDragState,
+    onDrop: ((String, Int?) -> Unit)?,
     modifier: Modifier,
 ) {
     val colors = OlenaTheme.colors
+    val highlights = LocalHighlightSelections.current
     Column(
         modifier
             .fillMaxWidth()
@@ -389,7 +443,23 @@ private fun Highlights(
             .padding(start = 6.dp, end = 6.dp, top = 12.dp, bottom = 16.dp),
     ) {
         Text(stringResource(R.string.profile_highlights), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 22.sp, color = colors.text)
-        ArcanaHighlightSlots(all, favorites, onInspect, onRemove, onMove, Modifier.padding(top = 8.dp))
+        ArcanaHighlightSlots(all, favorites, onInspect, onRemove, onMove, Modifier.padding(top = 8.dp), drag = drag, onDrop = onDrop)
+        // Alvo de remoção: só aparece ao arrastar uma carta que já está nos destaques.
+        val dragged = drag.ghostId
+        if (dragged != null && dragged in favorites) {
+            val over = drag.target == HighlightDrop.REMOVE
+            Text(
+                stringResource(R.string.arcana_remove_target),
+                fontFamily = ManropeFamily, fontWeight = if (over) FontWeight.ExtraBold else FontWeight.Medium, fontSize = 12.sp, color = colors.text,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+                    .then(if (over && highlights) Modifier.background(Color(0x33FACC15)) else Modifier)
+                    .padding(12.dp)
+                    .removeTarget(drag),
+            )
+        }
     }
 }
 
@@ -447,6 +517,8 @@ private fun CardTile(
     showFavorite: Boolean,
     wide: Boolean,
     entered: MutableSet<String>,
+    drag: HighlightDragState,
+    onDrop: ((String, Int?) -> Unit)?,
     tileMaxWidth: Int,
     onInspect: () -> Unit,
     onFavorite: () -> Unit,
@@ -484,6 +556,14 @@ private fun CardTile(
                 Box(
                     Modifier
                         .size(44.dp)
+                        // No celular a carta só arrasta pela estrela (e o resto rola a lista), como no site.
+                        .then(
+                            if (onDrop != null) {
+                                Modifier.dragToHighlight(drag, card.id, enabled = true, allowRemove = favorite, longPress = false) { onDrop(card.id, it) }
+                            } else {
+                                Modifier
+                            },
+                        )
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onFavorite)
                         .semantics {
                             contentDescription = label

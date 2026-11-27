@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -41,10 +42,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -56,10 +62,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import olenastudy.app.R
 import olenastudy.app.data.achievements.AchievementCollection
@@ -131,6 +139,8 @@ fun AchievementsContent(
     val cues = rememberCuePlayer()
     // Fichas que já fizeram a revelação: rolar a lista de volta não a repete.
     val revealed = remember { mutableSetOf<String>() }
+    val drag = remember { HighlightDragState() }
+    var rootOrigin by remember { mutableStateOf(Offset.Zero) }
     var lastCueId by remember { mutableStateOf("") }
     var tabKey by rememberSaveable { mutableStateOf(initialSelected?.let { id -> catalog.firstOrNull { it.id == id }?.tab } ?: AchievementTab.Math.key) }
     var selectedId by rememberSaveable { mutableStateOf(initialSelected) }
@@ -168,6 +178,16 @@ fun AchievementsContent(
         }
     }
 
+    // Soltar uma conquista num espaço: coloca ali (troca a que estava se os três estão cheios), como
+    // `placeAchievementFavorite` do site. Só conquistas obtidas entram e só com onde salvar.
+    fun dropOnHighlights(id: String, destination: Int?) {
+        val save = saveFavorites ?: return
+        if (destination == null || destination < 0) return
+        save(AchievementFavorites.place(favorites, id, destination, earned))
+        drag.land(destination)
+    }
+    val onDrop: ((String, Int?) -> Unit)? = if (onFavoritesChange != null) ::dropOnHighlights else null
+
     fun toggle(id: String) {
         val save = saveFavorites ?: return
         when (val result = AchievementFavorites.toggle(favorites, id, earned)) {
@@ -180,7 +200,7 @@ fun AchievementsContent(
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(colors.surface).statusBarsPadding()) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(colors.surface).statusBarsPadding().onGloballyPositioned { rootOrigin = it.positionInWindow() }) {
         val grid = AchievementLayout.grid(maxWidth.value.toInt())
         Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
             Row(Modifier.fillMaxWidth().height(77.dp).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -244,6 +264,8 @@ fun AchievementsContent(
                             line = line,
                             onInspect = { choose(it) },
                             onFavoritesChange = saveFavorites,
+                            drag = drag,
+                            onDrop = onDrop,
                             modifier = Modifier.padding(top = 12.dp),
                         )
                     }
@@ -273,6 +295,8 @@ fun AchievementsContent(
                                     artMax = grid.artMaxDp.dp,
                                     wide = grid.columns > 3,
                                     revealed = revealed,
+                                    drag = drag,
+                                    onDrop = onDrop,
                                     onInspect = { choose(entry.id) },
                                     modifier = Modifier.weight(1f),
                                 )
@@ -283,6 +307,20 @@ fun AchievementsContent(
                     item { Box(Modifier.height(40.dp)) }
                 }
             }
+        }
+        drag.ghostId?.let { id -> catalog.firstOrNull { it.id == id } }?.let { ghost ->
+            val art = rememberAchievementArt(ghost, full = false)
+            val density = LocalDensity.current
+            val side = 112.dp
+            val half = with(density) { side.toPx() } / 2f
+            // O fantasma acompanha o dedo, inclinado 9 graus e 10 % maior, como o do site (112 px).
+            Box(
+                Modifier
+                    .offset { IntOffset((drag.ghostAt.x - rootOrigin.x - half).roundToInt(), (drag.ghostAt.y - rootOrigin.y - half).roundToInt()) }
+                    .size(side)
+                    .rotate(-9f)
+                    .scale(1.1f),
+            ) { AchievementArtView(ghost, art, Modifier.fillMaxSize()) }
         }
     }
 }
@@ -314,6 +352,8 @@ private fun AchievementHighlightsPanel(
     line: Color,
     onInspect: (String) -> Unit,
     onFavoritesChange: ((List<String>) -> Unit)?,
+    drag: HighlightDragState,
+    onDrop: ((String, Int?) -> Unit)?,
     modifier: Modifier,
 ) {
     val colors = OlenaTheme.colors
@@ -336,7 +376,8 @@ private fun AchievementHighlightsPanel(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(stringResource(R.string.profile_highlights), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = colors.text)
-        AchievementHighlightSlots(catalog, favorites, earned, onInspect, onFavoritesChange, Modifier)
+        // Na galeria tocar numa conquista destacada a REMOVE dos destaques (como o site); o arrasto reordena ou troca.
+        AchievementHighlightSlots(catalog, favorites, earned, onInspect, onFavoritesChange, Modifier, tapRemoves = true, drag = drag, onDrop = onDrop)
     }
 }
 
@@ -349,9 +390,13 @@ private fun AchievementHighlightSlots(
     onFavoritesChange: ((List<String>) -> Unit)?,
     modifier: Modifier,
     onChooseEmpty: (() -> Unit)? = null,
+    tapRemoves: Boolean = false,
+    drag: HighlightDragState? = null,
+    onDrop: ((String, Int?) -> Unit)? = null,
 ) {
     val colors = OlenaTheme.colors
     val dark = colors.isDark
+    val highlights = LocalHighlightSelections.current
     val line = if (dark) Color(0xFF35313E) else Color(0xFFE6DDC9)
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         repeat(AchievementFavorites.MAX) { index ->
@@ -360,10 +405,16 @@ private fun AchievementHighlightSlots(
             val left = stringResource(R.string.achievements_move_left)
             val right = stringResource(R.string.achievements_move_right)
             val remove = stringResource(R.string.achievements_favorite_remove)
+            // O espaço sob o dedo sobe 4 dp e cresce 2,5 %, como `data-drop-target` do site (a barra amarela só com realce).
+            val targeted = drag?.target == index
             Box(
                 Modifier
                     .weight(1f)
                     .height(80.dp)
+                    // A área do destino é medida antes do deslocamento, para não oscilar quando o espaço sobe.
+                    .then(if (drag != null) Modifier.dropSlot(drag, index) else Modifier)
+                    .offset(y = if (targeted) (-4).dp else 0.dp)
+                    .scale(if (targeted) 1.025f else 1f)
                     .paperPanel(
                         fill = if (dark) Color(0xFF201D26) else Color.White,
                         base = line,
@@ -378,7 +429,16 @@ private fun AchievementHighlightSlots(
                     .then(
                         if (entry != null) {
                             Modifier
-                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { onInspect(entry.id) }
+                                .then(
+                                    if (drag != null && onDrop != null && onFavoritesChange != null) {
+                                        Modifier.dragToHighlight(drag, entry.id, enabled = true, allowRemove = false, longPress = false) { onDrop(entry.id, it) }
+                                    } else {
+                                        Modifier
+                                    },
+                                )
+                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
+                                    if (tapRemoves && onFavoritesChange != null) onFavoritesChange(AchievementFavorites.remove(favorites, entry.id)) else onInspect(entry.id)
+                                }
                                 .semantics {
                                     contentDescription = slotLabel
                                     val actions = mutableListOf<CustomAccessibilityAction>()
@@ -402,6 +462,9 @@ private fun AchievementHighlightSlots(
                 } else {
                     Image(painterResource(if (dark) R.drawable.art_profile_plus_dark else R.drawable.art_profile_plus), null, Modifier.size(width = 26.dp, height = 30.dp))
                 }
+                // Pouso: faíscas que crescem e giram por 700 ms no espaço onde a conquista caiu.
+                drag?.landed?.let { (slot, tick) -> if (slot == index) DropBurst(tick, Modifier.matchParentSize()) }
+                if (targeted && highlights) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(5.dp).background(YellowTab))
             }
         }
     }
@@ -465,6 +528,8 @@ private fun AchievementTileView(
     artMax: Dp,
     wide: Boolean,
     revealed: MutableSet<String>,
+    drag: HighlightDragState,
+    onDrop: ((String, Int?) -> Unit)?,
     onInspect: () -> Unit,
     modifier: Modifier,
 ) {
@@ -482,7 +547,21 @@ private fun AchievementTileView(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        AchievementArtView(entry, art, Modifier.widthIn(max = artMax).fillMaxWidth(), locked = !owned)
+        AchievementArtView(
+            entry, art,
+            Modifier
+                .widthIn(max = artMax)
+                .fillMaxWidth()
+                // Só a placa arrasta, e segurando um instante, para a lista continuar rolando (no site a placa tem `touch-action: none`).
+                .then(
+                    if (owned && onDrop != null) {
+                        Modifier.dragToHighlight(drag, entry.id, enabled = true, allowRemove = false, longPress = true) { onDrop(entry.id, it) }
+                    } else {
+                        Modifier
+                    },
+                ),
+            locked = !owned,
+        )
         Text(
             entry.name,
             fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = if (wide) 13.6.sp else 12.sp, lineHeight = if (wide) 17.7.sp else 15.6.sp,

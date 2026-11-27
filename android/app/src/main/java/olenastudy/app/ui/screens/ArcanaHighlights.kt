@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -78,13 +79,25 @@ internal fun ArcanaHighlightSlots(
     onMove: ((String, Int) -> Unit)?,
     modifier: Modifier = Modifier,
     onChooseEmpty: (() -> Unit)? = null,
+    drag: HighlightDragState? = null,
+    onDrop: ((String, Int?) -> Unit)? = null,
 ) {
     val colors = OlenaTheme.colors
     val dark = colors.isDark
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.7.dp)) {
         repeat(ArcanaFavorites.MAX) { index ->
             val card = favorites.getOrNull(index)?.let { id -> all.firstOrNull { it.id == id } }
-            Column(Modifier.weight(1f).height(154.3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            // O espaço sob o dedo sobe 5 dp, como o alvo de destaque do site.
+            val targeted = drag?.target == index
+            Column(
+                Modifier
+                    .weight(1f)
+                    .height(154.3.dp)
+                    // A área do destino é medida antes do deslocamento, para não oscilar quando o espaço sobe.
+                    .then(if (drag != null) Modifier.dropSlot(drag, index) else Modifier)
+                    .offset(y = if (targeted) (-5).dp else 0.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 if (card == null) {
                     val label = stringResource(R.string.arcana_choose_favorite)
                     Image(
@@ -117,6 +130,13 @@ internal fun ArcanaHighlightSlots(
                         Modifier
                             .padding(top = 4.dp)
                             .widthIn(max = 70.dp)
+                            .then(
+                                if (drag != null && onDrop != null) {
+                                    Modifier.dragToHighlight(drag, card.id, enabled = true, allowRemove = true, longPress = false) { onDrop(card.id, it) }
+                                } else {
+                                    Modifier
+                                },
+                            )
                             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { onInspect(card.id) }
                             .semantics {
                                 contentDescription = inspect
