@@ -183,13 +183,19 @@ private fun LoadedFocusScreen(controller: FocusController, snapshot: FocusSnapsh
                 sounds.play(FocusSound.Restart)
                 controller.resetStopwatch()
             },
-            onStopwatchFinish = controller::finishStopwatch,
+            onStopwatchFinish = {
+                sounds.play(FocusSound.Restart)
+                controller.finishStopwatch()
+            },
             onSkip = controller::skip,
             onRestartPhase = {
                 sounds.play(FocusSound.Restart)
                 controller.restartPhase()
             },
-            onPomodoroFinish = controller::finishPomodoro,
+            onPomodoroFinish = {
+                sounds.play(FocusSound.Restart)
+                controller.finishPomodoro()
+            },
             onFocusMinutes = controller::setFocusMinutes,
         ),
         balloonMessage = balloon.message,

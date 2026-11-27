@@ -21,7 +21,13 @@ import org.junit.runner.RunWith
 /** Exercita o SoundPool real, sem iniciar sessão nem alterar volume, modo ou preferências. */
 @RunWith(AndroidJUnit4::class)
 class FocusMediaSoundDeviceTest {
-    @Test fun first_effect_reaches_media_without_changing_audio_settings() {
+    @Test fun first_effect_reaches_media_without_changing_audio_settings() = checkEffect(FocusSound.Start)
+
+    @Test fun finish_effect_reaches_media_without_changing_audio_settings() = checkEffect(FocusSound.Restart)
+
+    @Test fun balloon_bite_reaches_media_without_changing_audio_settings() = checkEffect(FocusSound.Bite)
+
+    private fun checkEffect(effect: FocusSound) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val preferences = runBlocking { AppPreferences(context).snapshot.first() }
@@ -33,7 +39,7 @@ class FocusMediaSoundDeviceTest {
         val sounds = FocusSounds(context) { soundEffectsEnabled(preferences) }
         try {
             // Pede antes de esperar o carregamento, cobrindo também o primeiro toque.
-            sounds.play(FocusSound.Start)
+            sounds.play(effect)
             val deadline = SystemClock.uptimeMillis() + 2_000
             var active = false
             while (SystemClock.uptimeMillis() < deadline && !active) {
