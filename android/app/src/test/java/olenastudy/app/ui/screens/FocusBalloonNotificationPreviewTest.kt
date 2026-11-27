@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.Chronometer
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.android.resources.NightMode
@@ -14,6 +15,7 @@ import olenastudy.app.domain.focus.PomodoroState
 import olenastudy.app.focus.BalloonArt
 import olenastudy.app.focus.BalloonPolicy
 import olenastudy.app.focus.balloonRemoteViews
+import olenastudy.app.R
 import org.junit.Rule
 import org.junit.Test
 
@@ -47,7 +49,15 @@ abstract class FocusBalloonNotificationPreviewBase(night: Boolean) {
             val pad = (16 * resources.displayMetrics.density).toInt()
             setPadding(pad, pad / 2, pad, pad / 2)
         }
-        holder.addView(balloonRemoteViews(context, pomodoro, now, art, toggle = null).apply(context, holder))
+        val content = balloonRemoteViews(context, pomodoro, now, art, toggle = null).apply(context, holder)
+        // O layoutlib usa um relógio diferente durante a captura. A prévia congela só o texto;
+        // o serviço continua usando o Chronometer real e o mesmo RemoteViews.
+        content.findViewById<Chronometer>(R.id.balloon_chronometer).apply {
+            stop()
+            setOnChronometerTickListener { it.text = formatClock(pomodoro.remainingAt(now)) }
+            text = formatClock(pomodoro.remainingAt(now))
+        }
+        holder.addView(content)
         return holder
     }
 
