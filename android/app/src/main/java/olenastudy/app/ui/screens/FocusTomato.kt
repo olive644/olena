@@ -21,7 +21,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import app.rive.runtime.kotlin.RiveAnimationView
+import app.rive.runtime.kotlin.controllers.RiveFileController
 import app.rive.runtime.kotlin.core.Fit
+import app.rive.runtime.kotlin.core.PlayableInstance
 import app.rive.runtime.kotlin.core.Rive
 import olenastudy.app.R
 
@@ -59,15 +61,41 @@ internal fun FocusTomato(stage: Int, staticArt: Int, modifier: Modifier = Modifi
                         clipChildren = false
                         try {
                             FocusRiveRuntime.ensure(host)
-                            addView(RiveAnimationView(host).apply {
+                            val rive = RiveAnimationView(host).apply {
                                 setRiveResource(R.raw.focus_tomato, stateMachineName = "Tomate", fit = Fit.CONTAIN)
                                 setBooleanState("Tomate", "instante", true)
                                 setNumberState("Tomate", "etapa", stage.toFloat())
                                 tag = stage
                                 postDelayed({ setBooleanState("Tomate", "instante", false) }, 150)
-                            }, android.widget.FrameLayout.LayoutParams(-1, -1))
-                            ready = true
-                            onReady(true)
+                            }
+                            addView(rive, android.widget.FrameLayout.LayoutParams(-1, -1))
+                            // "Pronto" só quando o Rive desenhou de verdade o primeiro quadro: até lá a arte estática
+                            // (tomate e minhoca) continua na tela. Antes a arte estática sumia assim que a view
+                            // era criada, e o tomate e a minhoca ficavam em branco até o Rive aparecer (ou para sempre
+                            // se ele não desenhasse).
+                            var drawn = false
+                            rive.registerListener(
+                                object : RiveFileController.Listener {
+                                    override fun notifyPlay(animation: PlayableInstance) {}
+
+                                    override fun notifyPause(animation: PlayableInstance) {}
+
+                                    override fun notifyStop(animation: PlayableInstance) {}
+
+                                    override fun notifyLoop(animation: PlayableInstance) {}
+
+                                    override fun notifyStateChanged(stateMachineName: String, stateName: String) {}
+
+                                    override fun notifyAdvance(elapsed: Float) {
+                                        if (drawn) return
+                                        drawn = true
+                                        rive.post {
+                                            ready = true
+                                            onReady(true)
+                                        }
+                                    }
+                                },
+                            )
                         } catch (_: RuntimeException) {
                             ready = false
                             onReady(false)
