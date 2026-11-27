@@ -87,6 +87,8 @@ data class AccountSnapshot(
     val xp: AccountResult<XpSummary>,
     val cards: AccountResult<ArcanaCollection>,
     val achievements: AccountResult<PublishedAchievements>,
+    val streaks: AccountResult<AccountStreakData> = AccountResult.Err(AccountFailure.InvalidResponse),
+    val identity: AccountResult<AccountIdentity> = AccountResult.Err(AccountFailure.InvalidResponse),
 )
 
 class AccountDataRepository(
@@ -102,8 +104,12 @@ class AccountDataRepository(
             val profileRecord = async { state.readItem(AccountStateKeys.PROFILE) }
             val math = async { state.readItem(AccountStateKeys.MATH_REWARDS) }
             val english = async { state.readItem(AccountStateKeys.ENGLISH_REWARDS) }
+            val workspace = async { state.readItem(AccountProfileStreaks.WORKSPACE_KEY) }
+            val days = async { state.readItem(AccountProfileStreaks.POMODORO_DAYS_KEY) }
+            val zone = async { state.readItem(AccountProfileStreaks.AGENDA_ZONE_KEY) }
             val feedResult = feed.await()
             val self = (feedResult as? AccountResult.Ok)?.value?.self
+            val profileResult = profileRecord.await()
             AccountResult.Ok(
                 AccountSnapshot(
                     uid = uid,
@@ -111,7 +117,7 @@ class AccountDataRepository(
                         is AccountResult.Ok -> AccountResult.Ok(feedResult.value.self)
                         is AccountResult.Err -> feedResult
                     },
-                    xp = both(room.await(), profileRecord.await()) { a, b ->
+                    xp = both(room.await(), profileResult) { a, b ->
                         val total = AccountXp.total(a, b)
                         XpSummary(total, AccountXp.level(total))
                     },
@@ -122,9 +128,25 @@ class AccountDataRepository(
                         is AccountResult.Err -> feedResult
                         is AccountResult.Ok -> AccountResult.Ok(publishedAchievements(feedResult.value.self))
                     },
+                    streaks = parseStreaks(uid, workspace.await(), days.await(), zone.await()),
+                    identity = when (profileResult) {
+                        is AccountResult.Err -> profileResult
+                        is AccountResult.Ok -> AccountIdentity.parse(profileResult.value)?.let { AccountResult.Ok(it) }
+                            ?: AccountResult.Err(AccountFailure.InvalidResponse)
+                    },
                 ),
             )
         }
+    }
+
+    internal fun parseStreaks(uid: String, workspace: AccountResult<String?>, days: AccountResult<String?>, zone: AccountResult<String?>): AccountResult<AccountStreakData> {
+        listOf(workspace, days, zone).filterIsInstance<AccountResult.Err>().firstOrNull()?.let { return it }
+        val parsed = AccountProfileStreaks.parse(
+            AccountStreakItems(uid, (workspace as AccountResult.Ok).value, (days as AccountResult.Ok).value, (zone as AccountResult.Ok).value),
+            java.time.ZoneId.systemDefault().id,
+            EnglishStreakAcceptance::accepted,
+        )
+        return parsed?.let { AccountResult.Ok(it) } ?: AccountResult.Err(AccountFailure.InvalidResponse)
     }
 
     /** Só vale se as duas leituras deram certo: metade de um livro de XP ou de cartas seria um número errado. */

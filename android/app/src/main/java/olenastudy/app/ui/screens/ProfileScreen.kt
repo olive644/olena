@@ -99,6 +99,9 @@ fun ProfileScreen(
     val arcanaTotal = remember(context) { ArcanaCatalog.load(context).size.takeIf { it > 0 } }
     val reduceMotion = LocalReduceMotion.current
     val account = rememberAccountCollections()
+    val streakNotice = accountStreakNotice()
+    val identityNotice = accountIdentityNotice()
+    val identityActions = LocalIdentityActions.current
     val effectiveArcana = if (account.arcanaKnown) account.arcana else arcanaCollection
     val effectiveAchievements = if (account.achievementsPublished) account.achievements else achievementCollection
     var avatarOpen by rememberSaveable { mutableStateOf(false) }
@@ -125,6 +128,13 @@ fun ProfileScreen(
                     CoverCard(look = look, info = info, streaks = streaks, onAvatar = { coverTab = false; avatarOpen = true }, onCover = { coverTab = true; avatarOpen = true }, onEdit = { editOpen = true }, onFriends = { friendsOpen = true }, onQr = { shareOpen = true }, onConnections = { connections = it })
                 }
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp)) {
+                    streakNotice?.let { Text(it, color = OlenaTheme.colors.text, fontFamily = ManropeFamily, fontSize = 12.sp, modifier = Modifier.padding(bottom = 12.dp)) }
+                    identityNotice?.let { notice ->
+                        Text(notice, color = OlenaTheme.colors.text, fontFamily = ManropeFamily, fontSize = 12.sp)
+                        Text(stringResource(R.string.profile_account_retry), color = OlenaTheme.colors.text,
+                            fontFamily = ManropeFamily, fontSize = 12.sp,
+                            modifier = Modifier.padding(12.dp).profileAction { identityActions?.retry() })
+                    }
                     SectionHeader(title = stringResource(R.string.profile_achievements), titleWidth = 118.dp, arrowSize = 30.dp, arrowEnd = 6.dp, total = achievementCount, owned = account.achievements.earnedIds.size.takeIf { account.achievementsPublished }, onClick = { achievementsOpen = true })
                     AchievementHighlightsRow(effectiveAchievements, onInspect = { selectedAchievement = it; achievementsOpen = true }, modifier = Modifier.padding(top = 24.dp), onFavoritesChange = onAchievementFavoritesChange, onChooseEmpty = { achievementsOpen = true })
                     Box(Modifier.height(54.dp))
@@ -149,10 +159,20 @@ fun ProfileScreen(
         AccountConnectionsDialog(initial = kind, onDismiss = { connections = null }, onBack = { connections = null; friendsOpen = true })
     }
     if (shareOpen) {
+        val confirmedUsername = rememberConfirmedAccountUsername()
+        val shareDetails = ProfileShareDetails.fromCollections(
+            cards = effectiveArcana,
+            arcanaCatalog = remember(context) { ArcanaCatalog.load(context) },
+            achievements = effectiveAchievements,
+            achievementCatalog = remember(context) { olenastudy.app.data.achievements.AchievementTotals.load(context)?.achievements.orEmpty() },
+            labels = confirmedUsername?.let(ProfileShareLabel::forAccountUsername).orEmpty(),
+            level = rememberXpDisplay().level,
+        )
         ProfileShareDialog(
             name = info.name.ifBlank { stringResource(R.string.profile_title) },
-            username = info.username,
+            username = confirmedUsername ?: info.username,
             look = look,
+            details = shareDetails,
             onBack = { shareOpen = false; friendsOpen = true },
             onDismiss = { shareOpen = false },
         )
@@ -170,6 +190,7 @@ fun ProfileScreen(
     if (avatarOpen) {
         ProfileAvatarDialog(
             current = look,
+            earned = effectiveAchievements.earnedIds,
             startOnCovers = coverTab,
             onDismiss = { avatarOpen = false },
             onSave = { next ->

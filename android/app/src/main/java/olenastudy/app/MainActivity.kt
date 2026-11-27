@@ -79,19 +79,27 @@ class MainActivity : ComponentActivity() {
                 highlightSelections = appearance?.second?.flag(SettingFlags.HighlightSelections) ?: false,
             ) {
                 // Conta: lê o cofre uma vez e fica disponível para o Perfil (XP, cartas, amigos) e a tela de entrada.
-                LaunchedEffect(Unit) { account.start() }
-                CompositionLocalProvider(LocalAccountRuntime provides account) {
+                val identityActions = (application as OlenaApplication).identityActions
+                LaunchedEffect(Unit) { account.start(); identityActions.start() }
+                CompositionLocalProvider(LocalAccountRuntime provides account, olenastudy.app.ui.screens.LocalIdentityActions provides identityActions) {
                     ReadStateContent(startup.state, startup.retry, stringResource(R.string.loading_app)) { (profile, _) ->
+                        val identity = olenastudy.app.ui.screens.rememberAccountIdentity(profile.info, profile.look)
                         AppShell(
                             focusController = focusController,
                             agendaRepository = agendaRepository,
                             taskRepository = taskRepository,
                             themeMode = themeMode,
                             onThemeModeChange = { mode -> scope.launch { settings.setThemeMode(mode) } },
-                            look = profile.look,
-                            onLookChange = { next -> scope.launch { settings.setLook(next) } },
-                            info = profile.info,
-                            onInfoChange = { next -> scope.launch { settings.setInfo(next) } },
+                            look = identity.look,
+                            onLookChange = { next ->
+                                if (identity.uid != null && identity.identity != null) identityActions.saveLook(identity.uid, identity.identity, next)
+                                else if (identity.local) scope.launch { settings.setLook(next) }
+                            },
+                            info = identity.info,
+                            onInfoChange = { next ->
+                                if (identity.uid != null && identity.identity != null) identityActions.saveInfo(identity.uid, identity.identity.copy(info = identity.info), next)
+                                else if (identity.local) scope.launch { settings.setInfo(next) }
+                            },
                             appLinkRequest = appLinkRequest,
                             onAppLinkHandled = { id -> if (appLinkRequest?.id == id) appLinkRequest = null },
                         )

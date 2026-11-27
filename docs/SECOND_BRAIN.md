@@ -2267,3 +2267,7 @@ AccountProfileStreaks projeta workspace, dias Pomodoro legados e fuso de três l
 ## Callback curricular English, 27/11/2026
 
 Usar EnglishStreakAcceptance::accepted no parâmetro englishAccepted de AccountProfileStreaks.parse. O helper mantém ledger vazio, como o Perfil web; não filtra futuro, pois isso pertence ao relógio do adaptador. Corpus diferencial reproduzível por scripts/generate-english-streak-fixtures.mjs, sem instalação/rede. API, fronteira ISO/colação e prova em docs/ANDROID_ENGLISH_STREAK_ACCEPTANCE.md. Integração nas telas/conta ainda separada.
+
+## Identidade autenticada no Android, 27/11/2026
+
+AccountSnapshot.identity lê o mesmo item do XP. AccountIdentity converte campos web em ProfileInfo/ProfileLook e mantém baseline somente de identidade. rememberAccountIdentity usa uid da sessão e snapshot correspondente; preferências globais só servem sem conta. AccountIdentityActions é único por processo, reutiliza AccountIdentityEdits/CAS e fila poruid, reserva username antes de mudar, distingue pendência/conflito e expõe retry explícito. Não confundir Sent da gravação privada com publicação social. Teste físico de leitura: AccountIdentityReadDeviceTest; não escreve dados.

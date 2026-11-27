@@ -26,6 +26,63 @@ import olenastudy.app.data.auth.AccountResult
  * tudo cai no estado "sem dados" de antes, sem pedir nada à rede.
  */
 val LocalAccountRuntime = staticCompositionLocalOf<AccountRuntime?> { null }
+val LocalIdentityActions = staticCompositionLocalOf<olenastudy.app.data.account.AccountIdentityActions?> { null }
+
+@Immutable
+data class AccountIdentityDisplay(val uid: String?, val identity: olenastudy.app.data.account.AccountIdentity?, val info: olenastudy.app.domain.profile.ProfileInfo, val look: olenastudy.app.domain.profile.ProfileLook, val local: Boolean = false)
+
+/** Preferências do aparelho só aparecem sem conta. Durante troca/carga, não reaproveita outra identidade. */
+@Composable
+fun rememberAccountIdentity(info: olenastudy.app.domain.profile.ProfileInfo, look: olenastudy.app.domain.profile.ProfileLook): AccountIdentityDisplay {
+    val runtime = LocalAccountRuntime.current ?: return AccountIdentityDisplay(null, null, info, look, local = true)
+    val session by runtime.session.state.collectAsStateWithLifecycle()
+    val snapshot by runtime.snapshot.collectAsStateWithLifecycle()
+    if (session is olenastudy.app.data.auth.AccountState.SignedOut) return AccountIdentityDisplay(null, null, info, look, local = true)
+    val uid = (session as? olenastudy.app.data.auth.AccountState.SignedIn)?.uid
+    val ready = (snapshot as? Loadable.Ready)?.value?.takeIf { it.uid == uid }
+    val identity = (ready?.identity as? AccountResult.Ok)?.value
+    val social = (ready?.profile as? AccountResult.Ok)?.value
+    val remote = identity?.info ?: olenastudy.app.domain.profile.ProfileInfo()
+    return AccountIdentityDisplay(uid, identity,
+        remote.copy(name = remote.name.ifBlank { social?.name.orEmpty() }, username = remote.username.ifBlank { social?.username.orEmpty() }),
+        identity?.look ?: olenastudy.app.domain.profile.ProfileLook())
+}
+
+@Composable
+internal fun accountIdentityNotice(): String? {
+    val runtime = LocalAccountRuntime.current ?: return null
+    val session by runtime.session.state.collectAsStateWithLifecycle()
+    if (session is olenastudy.app.data.auth.AccountState.SignedOut) return null
+    val actions = LocalIdentityActions.current
+    val save = actions?.status?.collectAsStateWithLifecycle()?.value
+    when (save) {
+        is Loadable.Loading -> return stringResource(R.string.profile_account_saving)
+        is Loadable.Failed -> return stringResource(save.failure.messageRes())
+        is Loadable.Ready -> when (val result = save.value) {
+            is olenastudy.app.data.account.FavoriteEditStatus.Pending -> return stringResource(R.string.profile_account_pending)
+            is olenastudy.app.data.account.FavoriteEditStatus.Rejected -> return stringResource(R.string.profile_account_conflict)
+            olenastudy.app.data.account.FavoriteEditStatus.Sent -> Unit
+        }
+        else -> Unit
+    }
+    val snapshot by runtime.snapshot.collectAsStateWithLifecycle()
+    val uid = (session as? olenastudy.app.data.auth.AccountState.SignedIn)?.uid
+    val ready = (snapshot as? Loadable.Ready)?.value?.takeIf { it.uid == uid }
+    val error = (ready?.identity as? AccountResult.Err)?.failure ?: (snapshot as? Loadable.Failed)?.failure
+    if (error != null) return stringResource(error.messageRes())
+    return if (ready == null) stringResource(R.string.profile_account_loading) else null
+}
+
+/** O handle publicado, nunca o rascunho local, determina os rótulos da conta. */
+@Composable
+internal fun rememberConfirmedAccountUsername(): String? {
+    val runtime = LocalAccountRuntime.current ?: return null
+    val session by runtime.session.state.collectAsStateWithLifecycle()
+    val snapshot by runtime.snapshot.collectAsStateWithLifecycle()
+    val uid = (session as? olenastudy.app.data.auth.AccountState.SignedIn)?.uid ?: return null
+    val ready = (snapshot as? Loadable.Ready)?.value?.takeIf { it.uid == uid } ?: return null
+    return (ready.profile as? AccountResult.Ok)?.value?.username
+}
 
 /** Nível e XP do perfil como a barra do site: "Nível N" e "atual / próximo XP". [Unavailable] = sem fonte, com "?". */
 @Immutable

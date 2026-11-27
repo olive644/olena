@@ -41,6 +41,8 @@ class OlenaApplication : Application() {
         olenastudy.app.data.account.AccountRuntime(olenastudy.app.data.account.AccountServices(this), appScope)
     }
 
+    val identityActions by lazy { olenastudy.app.data.account.AccountIdentityActions(this, account, appScope) }
+
     internal val timerNotifications by lazy {
         TimerNotificationCoordinator(
             scope = appScope,

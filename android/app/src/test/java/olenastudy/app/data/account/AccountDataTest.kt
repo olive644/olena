@@ -190,6 +190,9 @@ class AccountDataTest {
         assertEquals(1_790_856_000_000L, achievements.collection.earnedAtMs("a1"))
         assertNull(achievements.collection.earnedAtMs("a2"))
         assertEquals(listOf("a2"), achievements.collection.storedFavorites)
+        assertTrue(snapshot.streaks is AccountResult.Ok)
+        assertTrue((snapshot.streaks as AccountResult.Ok).value.valuesFor("uid1", 0)!!.streaks.isEmpty())
+        assertNull((snapshot.streaks as AccountResult.Ok).value.valuesFor("other", 0))
     }
 
     @Test fun `falha numa secao nao vira vazio nem esconde as outras`() = runBlocking {
@@ -200,6 +203,7 @@ class AccountDataTest {
         assertTrue(snapshot.profile is AccountResult.Ok)
         assertEquals(AccountFailure.Server, failure(snapshot.xp))
         assertEquals(AccountFailure.Server, failure(snapshot.cards))
+        assertEquals(AccountFailure.Server, failure(snapshot.streaks))
     }
 
     @Test fun `rede fora do ar derruba cada secao como Offline, nunca como zero`() = runBlocking {
@@ -211,6 +215,15 @@ class AccountDataTest {
         assertEquals(AccountFailure.Offline, failure(snapshot.xp))
         assertEquals(AccountFailure.Offline, failure(snapshot.cards))
         assertEquals(AccountFailure.Offline, failure(snapshot.achievements))
+        assertEquals(AccountFailure.Offline, failure(snapshot.streaks))
+    }
+
+    @Test fun `streaks exigem tres leituras confirmadas e JSON valido`() {
+        val repo = repository { HttpResponse(200, "null") }.first
+        val absent: AccountResult<String?> = AccountResult.Ok(null)
+        assertEquals(AccountFailure.Timeout, failure(repo.parseStreaks("uid1", absent, AccountResult.Err(AccountFailure.Timeout), absent)))
+        assertEquals(AccountFailure.InvalidResponse, failure(repo.parseStreaks("uid1", AccountResult.Ok("[]"), absent, absent)))
+        assertTrue(repo.parseStreaks("uid1", absent, absent, absent) is AccountResult.Ok)
     }
 
     @Test fun `quem nunca publicou conquistas nao ganha uma colecao vazia afirmada`() {

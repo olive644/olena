@@ -6345,3 +6345,19 @@ Ponte ainda ausente: Perfil calcula pelos registros globais do aparelho, sem uid
 ## Validador English dos streaks, 27/11/2026
 
 EnglishStreakAcceptance implementa a aceitação curricular sem portar UI/questões, para o callback do adaptador. Quinze testes novos aprovados por Kotlin/JUnit isolados: 12 diferenciais contra o TypeScript real (241 atividades), metadados e integração temporal/isolamento. Sem Gradle/ADB/rede ou wiring. Datas não canônicas/colação arbitrária e aparelho não comprovados. Prova e limites em docs/ANDROID_ENGLISH_STREAK_ACCEPTANCE.md. A rosa 0/60 permanece intacta.
+
+## Perfil Android: retomada e evidências, 27/11/2026
+
+Cabeçalho largo já estava integrado por a1873dbc/95912ac6 e correção18ba651a; não reaplicado. Visual dos streaks integrado em a08f6249. Compilação passou; 24 prévias geradas e inspecionadas em fonte200% nos temas claro/escuro. Samsung aprovou3 testes de streaks, incluindo popup na última linha e expiração, em android/profile-streak-visual-resumed-device.log.
+
+Leitura real da conta Google confirmou perfil, XP, inventário e conquistas. Streaks falham no transporte por NetworkFailure.TooLarge (android/profile-resumed-account-device.log): limite Android de1.000.000 bytes menor que o workspace admitido pelas regras (20.000.000 caracteres). Proteção não removida; correção da leitura limitada em frente própria. Falha da seção não vira zero nem mistura registros globais do dispositivo com dados da conta.
+
+Cartão compartilhável integrado de1bbb5626, com coleções efetivas, nível real e rótulos derivados apenas do handle confirmado. Oito testes JVM e quatro testes físicos passaram; PNG e prévia recebem o mesmo objeto de detalhes. Prova: android/profile-share-highlights-integrated-build.log e android/profile-share-highlights-resumed-device.log. APK instalado com atualização preservando dados. Identidade completa da conta e leitura de históricos grandes permanecem pendentes; não declarar paridade integral ou sincronização do histórico de Foco concluída.
+
+## Identidade da conta no Perfil Android, 27/11/2026
+
+AccountSnapshot.identity reutiliza a leitura autenticada de helena.profile.v1, sem nova requisição. AccountIdentity preserva os campos originais e baseline de edição, resolve os16 avatares originais e aliases e aplica os mesmos padrões dos catálogos. A tela só usa preferências do aparelho sem conta; durante carga, erro ou troca de uid não reutiliza identidade local de outra pessoa.
+
+AccountIdentityActions liga edição explícita ao CAS e à fila já existentes. Só os campos efetivamente alterados entram no patch; o username exige reserva e confirmação. Estados de envio pendente, conflito e falha permanecem visíveis com nova tentativa explícita. A restauração tenta enviar intenções pendentes da própria conta. Não publica uma nova projeção social nem concede cosméticos. A personalização recebe os ids de conquistas publicadas da conta para os bloqueios.
+
+Provas: profile-identity-real-final-build.log,40 testes JVM (5 parser,15 CAS de identidade,20 dados); profile-identity-real-device.log,1 teste de leitura real aprovado no Samsung. Instalação por atualização preservou os dados. Gravação real, reserva de outro username e recuperação offline desta ligação de UI ainda não foram exercitadas no servidor. O teste físico não altera o perfil.
