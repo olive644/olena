@@ -4,6 +4,9 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.Configuration
@@ -17,6 +20,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.WindowManager
+import android.view.animation.AccelerateInterpolator
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -75,6 +79,7 @@ private const val DISMISS_ICON_DP = 36
 private const val DISMISS_BOTTOM_MARGIN_DP = 72
 private const val DISMISS_SLACK_DP = 16
 private const val DISMISS_FADE_MS = 160L
+private const val DISMISS_POP_MS = 220L
 private const val FOCUS_URL = "https://olenastudy.com.br/foco"
 
 /** O que o laço do serviço observa: sessão, app à frente, balão ligado e balão dispensado no X. */
@@ -314,6 +319,8 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     }
 
     private fun hideOverlay() {
+        // Cancela o arrasto e a animacao de dispensa em curso, sem chamar o "feito" da dispensa.
+        (overlay as? DraggableFrame)?.cancelGesture()
         removeDismissTargetsNow()
         val view = overlay ?: return
         overlay = null
@@ -412,20 +419,24 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         }
     }
 
-    /** O dedo (coordenadas de tela) está sobre o X ou na folga em volta dele. */
-    private fun isOverDismiss(rawX: Float, rawY: Float): Boolean {
-        val view = dismissTarget ?: return false
-        val params = dismissLayout ?: return false
-        val density = resources.displayMetrics.density
-        val slack = (DISMISS_SLACK_DP * density).toInt()
+    /** Retângulo do X em pixels de tela, ou nulo se não há X. Geometria como base; a posição real só com a view anexada e medida. */
+    private fun dismissRect(): BalloonDismiss.PxRect? {
+        val view = dismissTarget ?: return null
+        val params = dismissLayout ?: return null
         val (sw, sh) = screenSize()
-        // Base: geometria (nunca (0,0)). Com a view anexada e medida, vale a posição real (considera barras do sistema).
-        var rect = BalloonDismiss.targetRect(sw, sh, params.width, (DISMISS_BOTTOM_MARGIN_DP * density).toInt())
+        var rect = BalloonDismiss.targetRect(sw, sh, params.width, (DISMISS_BOTTOM_MARGIN_DP * resources.displayMetrics.density).toInt())
         if (view.isAttachedToWindow && view.width > 0 && view.height > 0) {
             val where = IntArray(2)
             view.getLocationOnScreen(where)
             rect = BalloonDismiss.PxRect(where[0], where[1], where[0] + view.width, where[1] + view.height)
         }
+        return rect
+    }
+
+    /** O dedo (coordenadas de tela) está sobre o X ou na folga em volta dele. */
+    private fun isOverDismiss(rawX: Float, rawY: Float): Boolean {
+        val rect = dismissRect() ?: return false
+        val slack = (DISMISS_SLACK_DP * resources.displayMetrics.density).toInt()
         return BalloonDismiss.hit(rawX, rawY, rect.left, rect.top, rect.right, rect.bottom, slack)
     }
 
@@ -475,6 +486,8 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     /** Recebe os toques do balão por coordenadas de tela: arrasta ou, sem mover, abre o Foco. */
     private inner class DraggableFrame(context: Context, private val params: WindowManager.LayoutParams) : FrameLayout(context) {
         private val drag = BalloonDrag(ViewConfiguration.get(context).scaledTouchSlop)
+        private var dismissAnimator: ValueAnimator? = null
+        private var dismissing = false
 
         init {
             isClickable = true
@@ -485,10 +498,62 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         /** Gesto interrompido de fora (girar a tela, esconder o balão): sem dispensar e sem deixar o X na tela. */
         fun cancelGesture() {
             drag.cancel()
+            dismissAnimator?.cancel()
             removeDismissTargetsNow()
         }
 
+        /**
+         * O tomate "cai" no X: desliza até ele encolhendo e sumindo, e só depois [onDone] dispensa a janela. Cancelar
+         * (girar, esconder, destruir) não chama [onDone]. Com "Reduzir movimento" dispensa na hora, sem animação.
+         */
+        private fun animateIntoDismissTarget(centerX: Float, centerY: Float, onDone: () -> Unit) {
+            if (animationsOff()) {
+                onDone()
+                return
+            }
+            dismissing = true
+            val startX = params.x
+            val startY = params.y
+            val endX = (centerX - width / 2f).toInt()
+            val endY = (centerY - height / 2f).toInt()
+            pivotX = width / 2f
+            pivotY = height / 2f
+            val animator = ValueAnimator.ofFloat(0f, 1f)
+            animator.duration = DISMISS_POP_MS
+            animator.interpolator = AccelerateInterpolator()
+            animator.addUpdateListener { a ->
+                val t = a.animatedValue as Float
+                params.x = (startX + (endX - startX) * t).toInt()
+                params.y = (startY + (endY - startY) * t).toInt()
+                scaleX = 1f - .85f * t
+                scaleY = 1f - .85f * t
+                alpha = 1f - t
+                try {
+                    windowManager.updateViewLayout(this, params)
+                } catch (_: IllegalArgumentException) {
+                }
+            }
+            animator.addListener(
+                object : AnimatorListenerAdapter() {
+                    private var cancelled = false
+
+                    override fun onAnimationCancel(animation: Animator) {
+                        cancelled = true
+                    }
+
+                    override fun onAnimationEnd(animation: Animator) {
+                        dismissing = false
+                        if (!cancelled) onDone()
+                    }
+                },
+            )
+            dismissAnimator = animator
+            animator.start()
+        }
+
         override fun onTouchEvent(event: MotionEvent): Boolean {
+            // Enquanto o tomate cai no X ele não responde a toques.
+            if (dismissing) return true
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> drag.down(event.rawX, event.rawY, params.x, params.y)
                 MotionEvent.ACTION_MOVE -> {
@@ -510,10 +575,13 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                     BalloonDrag.Result.Tap -> performClick()
                     BalloonDrag.Result.DragEnd -> {
                         val dropped = isOverDismiss(event.rawX, event.rawY)
+                        val target = dismissRect()
                         hideDismissTarget()
-                        if (dropped) {
-                            // Fora do despacho do toque: some só a janela (serviço e notificação seguem).
-                            post { olenaApp.balloon.dismissOverlay() }
+                        if (dropped && target != null) {
+                            // O tomate cai no X e só então some a janela (serviço e notificação seguem).
+                            animateIntoDismissTarget((target.left + target.right) / 2f, (target.top + target.bottom) / 2f) {
+                                post { olenaApp.balloon.dismissOverlay() }
+                            }
                         } else {
                             savePosition(params)
                         }
