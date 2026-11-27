@@ -224,6 +224,15 @@
     <string name="social_back">Voltar</string>
     <string name="social_no_followers">Nenhum seguidor ainda.</string>
     <string name="social_no_following">Ainda não segue ninguém.</string>
+    <string name="social_lists_need_account">Entre na conta para ver seus seguidores e quem você segue. Sem conta, o app não sabe essas listas.</string>
+    <string name="social_loading">Consultando amigos</string>
+    <string name="social_list_failed">Não foi possível abrir a lista.</string>
+    <string name="social_retry">Tentar novamente</string>
+    <string name="social_more">Ver mais</string>
+    <string name="social_follows_you">Segue você</string>
+    <string name="social_follow">Seguir</string>
+    <string name="social_remove_follower">Remover</string>
+    <string name="social_visit_person">Visitar perfil de @%1$s</string>
     <string name="share_brand">OlenaStudy</string>
     <string name="share_qr_description">QR code do perfil</string>
     <string name="share_tagline">Vamos estudar juntos?</string>
