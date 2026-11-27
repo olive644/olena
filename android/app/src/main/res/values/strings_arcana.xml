@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos da galeria e da inspeção do Arcano (os mesmos do site, public/locales/pt-BR.json e profile-cards.tsx). -->
+<resources>
+    <string name="arcana_inspect_card">Inspecionar carta %1$s</string>
+    <string name="arcana_choose_favorite">Escolher carta favorita</string>
+    <string name="arcana_back_collection">Voltar à coleção</string>
+    <string name="arcana_view_all">Ver todas as cartas</string>
+    <string name="arcana_stage_label">Inspecionar carta em 360 graus. Arraste ou use as ações de acessibilidade.</string>
+    <string name="arcana_recenter">Recentralizar carta</string>
+    <string name="arcana_turn_left">Girar para a esquerda</string>
+    <string name="arcana_turn_right">Girar para a direita</string>
+    <string name="arcana_tilt_up">Inclinar para cima</string>
+    <string name="arcana_tilt_down">Inclinar para baixo</string>
+    <string name="arcana_obtained_on">Obtida em</string>
+    <string name="arcana_date_missing">Data não registrada</string>
+    <string name="arcana_favorite_add">Destacar carta no perfil</string>
+    <string name="arcana_favorite_remove">Remover carta dos destaques</string>
+    <string name="arcana_favorite_locked">Só cartas obtidas podem ser destacadas.</string>
+    <string name="arcana_favorite_limit">Escolha no máximo três cartas favoritas.</string>
+    <string name="arcana_move_left">Mover destaque para a esquerda</string>
+    <string name="arcana_move_right">Mover destaque para a direita</string>
+    <string name="arcana_characters">Personagens</string>
+    <string name="arcana_meaning">Significado</string>
+    <string name="arcana_reversed">Invertida</string>
+    <string name="arcana_symbolism">Simbolismo tradicional</string>
+    <string name="arcana_source">Fonte: A. E. Waite, The Pictorial Key to the Tarot (1910), via tarot-api. Tradução para o português do Brasil.</string>
+    <string name="arcana_text_unavailable">Texto indisponível no momento.</string>
+    <string name="arcana_no_collection">As cartas que você já obteve ainda não são mostradas neste app. Por enquanto, todas aparecem como \"Ainda não obtida\" e nenhuma é concedida por aqui.</string>
+</resources>
