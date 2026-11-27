@@ -43,6 +43,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -120,6 +121,8 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     private lateinit var windowManager: WindowManager
     private lateinit var positionStore: SharedPreferences
     private var observing = false
+    // Job do laço: guardado para ser cancelado em finish() e antes de relançar, para nunca haver dois laços.
+    private var observeJob: Job? = null
     private var finished = false
     private var overlay: FrameLayout? = null
     private var layout: WindowManager.LayoutParams? = null
@@ -163,6 +166,8 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         // Instância que já tinha sido mandada parar (finish) e foi reaproveitada por um novo início antes de ser
         // destruída: volta a observar em vez de ficar viva sem balão (serviço "zumbi": notificação sem janela).
         if (finished) {
+            observeJob?.cancel()
+            observeJob = null
             finished = false
             observing = false
         }
@@ -174,7 +179,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         if (!observing) {
             observing = true
             lifecycleRegistry.currentState = Lifecycle.State.RESUMED
-            scope.launch { observe() }
+            observeJob = scope.launch { observe() }
         }
         return START_NOT_STICKY
     }
@@ -270,6 +275,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
 
     private fun finish() {
         finished = true
+        observeJob?.cancel()
         // A próxima sessão volta a mostrar o balão, mesmo que esta tenha sido dispensada no X.
         olenaApp.balloon.showOverlayAgain()
         hideOverlay()
