@@ -76,7 +76,7 @@ import olenastudy.app.ui.components.ReadStateContent
 
 
 
-private val TomatoStages = intArrayOf(
+internal val TomatoStages = intArrayOf(
     R.drawable.art_tomato_0, R.drawable.art_tomato_1, R.drawable.art_tomato_2, R.drawable.art_tomato_3, R.drawable.art_tomato_4,
     R.drawable.art_tomato_5, R.drawable.art_tomato_6, R.drawable.art_tomato_7, R.drawable.art_tomato_8,
 )

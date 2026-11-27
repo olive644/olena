@@ -89,6 +89,16 @@ class BalloonPolicyTest {
         assertFalse(BalloonDismiss.hit(236f, 1600f, 200, 1500, 272, 1572, 16))
     }
 
+    @Test fun notification_tomato_stage_matches_the_dial_at_start_middle_and_end() {
+        fun stageAt(remainingMs: Long) = BalloonPolicy.tomatoStage(snapshot(pomodoro = Pomodoro.initial().copy(remainingMs = remainingMs)), 0)
+        assertEquals(0, stageAt(25 * 60_000L))
+        assertEquals(4, stageAt(12 * 60_000L + 30_000L))
+        assertEquals(7, stageAt(90_000L))
+        // Pausa: o tomate volta ao estágio 0, como no dial.
+        val breakState = Pomodoro.initial().copy(phase = olenastudy.app.domain.focus.FocusPhase.ShortBreak, remainingMs = 60_000L)
+        assertEquals(0, BalloonPolicy.tomatoStage(snapshot(pomodoro = breakState), 0))
+    }
+
     @Test fun clamp_keeps_the_balloon_fully_on_screen() {
         assertEquals(0 to 0, BalloonPolicy.clamp(-50, -9, 100, 100, 400, 800))
         assertEquals(300 to 700, BalloonPolicy.clamp(999, 999, 100, 100, 400, 800))

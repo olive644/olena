@@ -3,6 +3,8 @@ package olenastudy.app.focus
 import kotlin.math.roundToInt
 import olenastudy.app.data.focus.FocusMode
 import olenastudy.app.data.focus.FocusSnapshot
+import olenastudy.app.domain.focus.FocusPhase
+import olenastudy.app.domain.focus.Pomodoro
 
 /** Regras puras do balão do Pomodoro: quando ele existe, quando aparece e onde pode ficar. */
 object BalloonPolicy {
@@ -17,6 +19,13 @@ object BalloonPolicy {
         val p = s.pomodoro
         if (p.running) return !p.isExpiredAt(nowMs)
         return p.remainingMs < p.durationMinutes * 60_000L
+    }
+
+    /** Estágio do tomate (0 a 8) para a hora: o mesmo cálculo do PomodoroDial, para a notificação mostrar o mesmo tomate. */
+    fun tomatoStage(snapshot: FocusSnapshot, nowMs: Long): Int {
+        val p = snapshot.pomodoro
+        if (p.phase != FocusPhase.Focus) return 0
+        return Pomodoro.tomatoStage(p.remainingAt(nowMs).toDouble() / (p.durationMinutes * 60_000.0))
     }
 
     /** O serviço (e a notificação) existem enquanto ligado, com permissão e com sessão ativa. */

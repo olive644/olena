@@ -1,15 +1,13 @@
 package olenastudy.app.focus
 
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.graphics.PixelFormat
 import android.net.Uri
 import android.os.Build
@@ -30,7 +28,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
-import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.view.ViewCompat
 import androidx.lifecycle.Lifecycle
@@ -59,15 +56,11 @@ import olenastudy.app.data.settings.SettingFlags
 import olenastudy.app.data.settings.flag
 import olenastudy.app.data.ReadState
 import olenastudy.app.data.focus.FocusSnapshot
-import olenastudy.app.domain.focus.FocusPhase
 import olenastudy.app.olenaApp
 import olenastudy.app.ui.OlenaTheme
 import olenastudy.app.ui.screens.PomodoroDial
-import olenastudy.app.ui.screens.formatClock
 
-private const val CHANNEL_ID = "focus_balloon"
 private const val NOTIFICATION_ID = 2002
-private const val ACTION_TOGGLE = "olenastudy.app.focus.BALLOON_TOGGLE"
 private const val PREFS = "focus_balloon_position"
 // O balão é o próprio dial do Foco, solto: a janela mede exatamente o dial (proporção 454:430 do dial do
 // Foco, 96 x 91 dp), sem cartão nem folga. É esse tamanho que o arrasto e os limites da tela usam, e a área
@@ -126,6 +119,8 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     private val overlaySnapshot = mutableStateOf<FocusSnapshot?>(null)
     private val overlayNow = mutableLongStateOf(0L)
     private var lastNotificationKey: Any? = null
+    private var artStage = -1
+    private var artBitmap: Bitmap? = null
     private var dismissTarget: ImageView? = null
     private var dismissLayout: WindowManager.LayoutParams? = null
     private var overDismiss = false
@@ -138,7 +133,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         lifecycleRegistry.currentState = Lifecycle.State.CREATED
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         positionStore = getSharedPreferences(PREFS, MODE_PRIVATE)
-        ensureChannel(this)
+        ensureBalloonChannel(this)
         // Reduzir movimento: o X aparece sem fade. Lê a preferência do app (e a escala de animação do sistema, ao usar).
         scope.launch { AppPreferences(applicationContext).snapshot.collect { reduceMotionPreference = it.flag(SettingFlags.ReduceMotion) } }
     }
@@ -149,7 +144,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         // Tem de chamar startForeground logo (limite de poucos segundos após startForegroundService).
         val snapshot = currentSnapshot()
         val now = System.currentTimeMillis()
-        enterForeground(buildNotification(this, snapshot, now))
+        enterForeground(buildBalloonNotification(this, snapshot, now, notificationArt(snapshot, now)))
         lastNotificationKey = notificationKey(snapshot, now)
         if (!observing) {
             observing = true
@@ -213,14 +208,27 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         }
     }
 
+    // Mudou algo que a notificação mostra: correndo/pausado, fase, prazo (ou tempo parado) e o estágio do tomate.
     private fun notificationKey(snapshot: FocusSnapshot?, now: Long): Any? =
-        snapshot?.pomodoro?.let { Triple(it.running, it.phase, if (it.running) it.deadlineMs else it.remainingAt(now)) }
+        snapshot?.pomodoro?.let {
+            listOf(it.running, it.phase, if (it.running) it.deadlineMs else it.remainingAt(now), BalloonPolicy.tomatoStage(snapshot, now))
+        }
+
+    // A imagem tomate+minhoca só é redesenhada quando o estágio muda.
+    private fun notificationArt(snapshot: FocusSnapshot?, now: Long): Bitmap? {
+        val stage = snapshot?.let { BalloonPolicy.tomatoStage(it, now) } ?: return null
+        if (stage != artStage) {
+            artStage = stage
+            artBitmap = BalloonArt.bitmap(this, stage, 168)
+        }
+        return artBitmap
+    }
 
     private fun refreshNotification(snapshot: FocusSnapshot, now: Long) {
         val key = notificationKey(snapshot, now)
         if (key == lastNotificationKey) return
         lastNotificationKey = key
-        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification(this, snapshot, now))
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildBalloonNotification(this, snapshot, now, notificationArt(snapshot, now)))
     }
 
     private fun finish() {
@@ -495,55 +503,5 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         } catch (_: RuntimeException) {
             false
         }
-    }
-}
-
-private fun ensureChannel(context: Context) {
-    val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.focus_balloon_channel_name), NotificationManager.IMPORTANCE_LOW)
-    context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
-}
-
-private fun buildNotification(context: Context, snapshot: FocusSnapshot?, nowMs: Long): Notification {
-    val open = PendingIntent.getActivity(context, 0, openFocusIntent(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-    val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-        .setSmallIcon(R.drawable.ic_stat_focus)
-        .setContentIntent(open)
-        .setOngoing(true)
-        .setOnlyAlertOnce(true)
-        .setSilent(true)
-        .setCategory(NotificationCompat.CATEGORY_STATUS)
-        .setPriority(NotificationCompat.PRIORITY_LOW)
-    val pomodoro = snapshot?.pomodoro
-    if (pomodoro == null) {
-        return builder.setContentTitle(context.getString(R.string.focus_mode_pomodoro)).setContentText(context.getString(R.string.focus_balloon_notification_text)).build()
-    }
-    val phase = when (pomodoro.phase) {
-        FocusPhase.Focus -> R.string.focus_phase_focus
-        FocusPhase.ShortBreak -> R.string.focus_phase_short_break
-        FocusPhase.LongBreak -> R.string.focus_phase_long_break
-    }
-    builder.setContentTitle(context.getString(phase))
-    if (pomodoro.running && pomodoro.deadlineMs != null) {
-        // O sistema desenha a contagem regressiva sozinho: a notificação não precisa ser reatualizada a cada segundo.
-        builder.setContentText(context.getString(R.string.focus_balloon_notification_text))
-            .setUsesChronometer(true).setChronometerCountDown(true).setShowWhen(true).setWhen(pomodoro.deadlineMs)
-    } else {
-        builder.setContentText(context.getString(R.string.focus_balloon_paused, formatClock(pomodoro.remainingAt(nowMs))))
-            .setShowWhen(false)
-    }
-    val toggle = PendingIntent.getBroadcast(
-        context, 1,
-        Intent(context, BalloonActionReceiver::class.java).setAction(ACTION_TOGGLE),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-    )
-    builder.addAction(0, context.getString(if (pomodoro.running) R.string.focus_pause else R.string.focus_resume), toggle)
-    return builder.build()
-}
-
-/** Botão Pausar/Continuar da notificação: age no MESMO controlador, então a tela e o balão acompanham. */
-class BalloonActionReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != ACTION_TOGGLE) return
-        context.olenaApp.focusController.togglePomodoro()
     }
 }

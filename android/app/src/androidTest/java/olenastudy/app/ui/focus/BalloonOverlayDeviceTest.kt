@@ -25,6 +25,7 @@ import olenastudy.app.R
 import olenastudy.app.data.ReadState
 import olenastudy.app.data.focus.FocusSnapshot
 import olenastudy.app.focus.BalloonPolicy
+import olenastudy.app.focus.balloonTogglePendingIntent
 import olenastudy.app.olenaApp
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -183,14 +184,12 @@ class BalloonOverlayDeviceTest {
         // O canal "focus_balloon" é o da notificação persistente do serviço do balão.
         val posted = waitFor("a notificação do balão") { manager.activeNotifications.firstOrNull { it.notification.channelId == "focus_balloon" } }
         val before = snapshot()
-        val pause = context.getString(R.string.focus_pause)
-        val resume = context.getString(R.string.focus_resume)
 
         fun press(expectRunning: Boolean) {
-            val notification = waitFor("a notificação do balão") { manager.activeNotifications.firstOrNull { it.notification.channelId == "focus_balloon" } }.notification
-            val action = notification.actions.firstOrNull { it.title == pause || it.title == resume }
-            assertNotNull("ação Pausar/Continuar", action)
-            action!!.actionIntent.send()
+            // O botão Pausar/Continuar da notificação (no conteúdo, ao lado da imagem) usa este mesmo PendingIntent:
+            // enviá-lo exercita o caminho real do botão até o controlador compartilhado.
+            waitFor("a notificação do balão") { manager.activeNotifications.firstOrNull { it.notification.channelId == "focus_balloon" } }
+            balloonTogglePendingIntent(context).send()
             waitFor("o estado ${if (expectRunning) "correndo" else "pausado"}") { if (snapshot().pomodoro.running == expectRunning) true else null }
         }
         assertNotNull(posted)
