@@ -84,7 +84,11 @@ class BalloonOverlayDeviceTest {
             block()?.let { return it }
             SystemClock.sleep(250)
         }
-        throw AssertionError("Não apareceu: $what em ${timeoutMs}ms")
+        val current = (app.focusController.state.value as? ReadState.Ready)?.value
+        throw AssertionError("Não apareceu: $what em ${timeoutMs}ms; " +
+            "balloon=${app.balloon.state.value}; dismissed=${app.balloon.overlayDismissed.value}; " +
+            "appVisible=${app.foregroundTracker.visible.value}; " +
+            "active=${BalloonPolicy.sessionActive(current, System.currentTimeMillis())}")
     }
 
     private fun automation(): UiAutomation = instrumentation.uiAutomation.also {
