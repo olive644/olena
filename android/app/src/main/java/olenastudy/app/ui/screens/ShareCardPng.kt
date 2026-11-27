@@ -10,6 +10,12 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import androidx.annotation.DrawableRes
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas as ComposeCanvas
 import olenastudy.app.R
 import olenastudy.app.domain.profile.ProfileLook
 import olenastudy.app.domain.qr.QrCode
@@ -19,17 +25,25 @@ import kotlin.math.max
 
 /**
  * PNG do cartão do perfil, desenhado com as mesmas coordenadas do `save()` de `profile-share-card.tsx` do site:
- * tela de 720 x 960, capa de 220, foto de 360 (288 com moldura), selo de nível, nome e @ à esquerda e o QR de 240 à direita.
+ * tela de 720 x 960 (1160 com cartas), capa de 220, foto de 360 (288 com moldura), nível real opcional,
+ * nome e @ à esquerda e o QR de 240 à direita. Etiquetas, conquistas e cartas usam os mesmos dados da prévia.
  */
 object ShareCardPng {
     private const val W = 720
-    private const val H = 960
     private val Cream = Color.parseColor("#FFF9EF")
     private val Ink = Color.parseColor("#292432")
     private val Muted = Color.parseColor("#51465D")
 
-    fun render(context: Context, name: String, username: String, look: ProfileLook, link: String, level: Int = 1): Bitmap {
-        val bitmap = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
+    fun render(context: Context, name: String, username: String, look: ProfileLook, link: String, level: Int? = null,
+        details: ProfileShareDetails = ProfileShareDetails.Empty,
+    ): Bitmap {
+        check(!details.unavailableHighlights) { "Highlight catalog unavailable" }
+        // A requested real highlight must not silently disappear from the exported card.
+        val cardArt = details.cards.associate { it.id to requireNotNull(loadArcanaArt(context, it, full = false)) { "Card art unavailable" } }
+        val achievementArt = details.achievements.associate { it.id to requireNotNull(loadAchievementArt(context, it, full = true)) { "Achievement art unavailable" } }
+        val height = details.pngHeight
+        val effectiveLevel = (details.level ?: level)?.takeIf { it > 0 }
+        val bitmap = Bitmap.createBitmap(W, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val res = context.resources
         val base = try { res.getFont(R.font.manrope_variable) } catch (_: Exception) { Typeface.DEFAULT }
@@ -48,7 +62,7 @@ object ShareCardPng {
         // Fundo escolhido (papel, céu e geometria ficam só com o creme, como no site).
         if (look.backgroundId !in listOf("paper", "night", "geometry")) {
             idOf("art_bg_${look.backgroundId}").takeIf { it != 0 }?.let { id ->
-                bitmapOf(id)?.let { canvas.drawBitmap(it, null, RectF(0f, 220f, W.toFloat(), H.toFloat()), smooth) }
+                bitmapOf(id)?.let { canvas.drawBitmap(it, null, RectF(0f, 220f, W.toFloat(), height.toFloat()), smooth) }
             }
         }
 
@@ -84,9 +98,9 @@ object ShareCardPng {
         }
 
         // Selo de nível: pentágono amarelo com sombra, "NV" e os dígitos de papel.
-        run {
+        effectiveLevel?.let { currentLevel ->
             val scale = 360f / 140f
-            val digits = level.toString().toList()
+            val digits = currentLevel.toString().toList()
             val digitHeight = 22f * scale
             val digitWidth = digitHeight * 66f / 98f
             val nv = text(0.55f * 16f * scale, 900, Ink)
@@ -125,7 +139,38 @@ object ShareCardPng {
         } while (namePaint.measureText(name) > 640f && size > 18)
         canvas.drawText(name, 40f, 536f, namePaint)
         if (username.isNotBlank()) canvas.drawText("@$username", 40f, 580f, text(28f, 700, Ink))
-        canvas.drawText("Vamos estudar juntos?", 40f, 636f, text(22f, 600, Ink))
+        var taglineY = 636f
+        if (details.labels.isNotEmpty()) {
+            val font = 9f * 2.2f
+            val gap = 4f * 2.2f
+            val tracking = font * .1f
+            val labelHeight = font * 1.2f + 6f * 2.2f
+            var x = 40f
+            var top = 598f
+            for (label in details.labels) {
+                val labelPaint = text(font, 900, label.ink.toInt())
+                val widths = label.text.map { labelPaint.measureText(it.toString()) }
+                val width = widths.sum() + tracking * (widths.size - 1) + 14f * 2.2f
+                if (x + width > 680f && x > 40f) { x = 40f; top += labelHeight + gap }
+                val save = canvas.save()
+                val cut = Path().apply {
+                    moveTo(x + width * .07f, top); lineTo(x + width, top); lineTo(x + width, top + labelHeight * .75f)
+                    lineTo(x + width * .93f, top + labelHeight); lineTo(x, top + labelHeight)
+                    lineTo(x, top + labelHeight * .25f); close()
+                }
+                canvas.clipPath(cut)
+                canvas.drawRect(x, top, x + width, top + labelHeight, Paint().apply { color = label.face.toInt() })
+                canvas.drawRect(x, top + labelHeight - 6.6f, x + width, top + labelHeight, Paint().apply { color = label.shade.toInt() })
+                canvas.restoreToCount(save)
+                var letterX = x + 7f * 2.2f
+                val fm = labelPaint.fontMetrics
+                val y = top + (labelHeight - 6.6f) / 2f - (fm.ascent + fm.descent) / 2f + 1f
+                label.text.forEachIndexed { index, char -> canvas.drawText(char.toString(), letterX, y, labelPaint); letterX += widths[index] + tracking }
+                x += width + gap
+            }
+            taglineY = max(686f, top + labelHeight + 35f)
+        }
+        canvas.drawText("Vamos estudar juntos?", 40f, taglineY, text(22f, 600, Ink))
 
         drawQr(canvas, context, link)
 
@@ -133,8 +178,26 @@ object ShareCardPng {
         val small = text(17f, 500, Muted)
         canvas.drawText(java.net.URI(olenastudy.app.domain.profile.ProfileShare.BASE_URL).host, 40f, 772f, small)
         if (username.isNotBlank()) canvas.drawText("@$username", 40f, 802f, small)
-        canvas.drawText("Escaneie para encontrar meu perfil", 40f, (H - 34).toFloat(), text(18f, 700, Muted))
+        details.achievements.forEachIndexed { index, entry ->
+            miniature(canvas, 40f + index * 98f, 816f, 88f, 88f) { drawAchievementPlate(entry, achievementArt.getValue(entry.id)) }
+        }
+        details.cards.forEachIndexed { index, card ->
+            val x = 40f + index * 108f
+            val cardHeight = 90f * 598f / 348f
+            canvas.drawRect(x + 1f, 934f, x + 91f, 934f + cardHeight, Paint().apply { color = Color.parseColor("#6D28D9") })
+            miniature(canvas, x, 930f, 90f, cardHeight) { drawArcanaCard(card, cardArt.getValue(card.id), thumbnail = true) }
+        }
+        canvas.drawText("Escaneie para encontrar meu perfil", 40f, (height - 34).toFloat(), text(18f, 700, Muted))
         return bitmap
+    }
+
+    /** The same DrawScope functions as preview/gallery, at CSS pixel density. */
+    private fun miniature(canvas: Canvas, x: Float, y: Float, width: Float, height: Float, draw: DrawScope.() -> Unit) {
+        val saved = canvas.save()
+        try {
+            canvas.translate(x, y)
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, ComposeCanvas(canvas), Size(width, height), draw)
+        } finally { canvas.restoreToCount(saved) }
     }
 
     /** QR de 240 em (430, 660): células arredondadas, três finders de papel e a estrela no centro. */

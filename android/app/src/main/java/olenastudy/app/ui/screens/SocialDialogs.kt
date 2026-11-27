@@ -46,6 +46,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
@@ -492,6 +498,21 @@ fun ShareCardContent(
     onCopy: () -> Unit,
     onShare: () -> Unit,
     onDownload: () -> Unit = {},
+) = ShareCardContent(name, username, look, link, status, onBack, onCopy, onShare, onDownload, ProfileShareDetails.Empty)
+
+/** Explicit highlights overload; the original overload also preserves existing trailing-lambda calls. */
+@Composable
+fun ShareCardContent(
+    name: String,
+    username: String,
+    look: ProfileLook,
+    link: String,
+    status: String?,
+    onBack: () -> Unit,
+    onCopy: () -> Unit,
+    onShare: () -> Unit,
+    onDownload: () -> Unit = {},
+    details: ProfileShareDetails,
 ) {
     val p = palette()
     val matrix = remember(link) { QrCode.encode(link, QrLevel.H) }
@@ -500,32 +521,36 @@ fun ShareCardContent(
             Image(painterResource(R.drawable.art_arrow_prev), null, Modifier.size(24.dp))
             ButtonLabel(stringResource(R.string.social_back_to_friends))
         }
-        Box(Modifier.padding(vertical = 20.dp).fillMaxWidth().clip(CardShape).background(Color(0xFFCFC4AF)).padding(bottom = 6.dp)) {
-            Box(Modifier.fillMaxWidth().background(Cream).profileBackground(look.backgroundId, topDp = 120f, shareCard = true)) {
-                Image(painterResource(coverArt(look.coverId)), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(120.dp))
-                Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        stringResource(R.string.share_brand),
-                        fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Cream,
-                        style = TextStyle(shadow = Shadow(CardInk, Offset(0f, 2f), 0f)),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 22.dp),
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    Box(Modifier.size(160.dp)) {
-                        Image(painterResource(avatarArt(look.avatarId)), contentDescription = null, modifier = Modifier.fillMaxSize())
-                        frameArt(look.frameId)?.let { Image(painterResource(it), null, Modifier.align(Alignment.Center).requiredSize(198.4.dp)) }
-                        LevelBadge(Modifier.offset(104.dp, 107.dp))
-                    }
-                    Spacer(Modifier.height(if (look.frameId != "none") 24.dp else 6.dp))
-                    Text(name, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 18.72.sp, color = CardInk, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 0.dp))
-                    if (username.isNotBlank()) {
+        OlenaTheme(darkTheme = false, reduceMotion = true) {
+            Box(Modifier.padding(vertical = 20.dp).fillMaxWidth().clip(CardShape).background(Color(0xFFCFC4AF)).padding(bottom = 6.dp)) {
+                Box(Modifier.fillMaxWidth().background(Cream).profileBackground(look.backgroundId, topDp = 120f, shareCard = true)) {
+                    Image(painterResource(coverArt(look.coverId)), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(120.dp))
+                    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            stringResource(R.string.share_brand),
+                            fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Cream,
+                            style = TextStyle(shadow = Shadow(CardInk, Offset(0f, 2f), 0f)),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 22.dp),
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        Box(Modifier.size(160.dp)) {
+                            Image(painterResource(avatarArt(look.avatarId)), contentDescription = null, modifier = Modifier.fillMaxSize())
+                            frameArt(look.frameId)?.let { Image(painterResource(it), null, Modifier.align(Alignment.Center).requiredSize(198.4.dp)) }
+                            details.level?.let { ShareProfileLevel(it, Modifier.align(Alignment.BottomEnd)) }
+                        }
+                        Spacer(Modifier.height(if (look.frameId != "none") 24.dp else 6.dp))
+                        Text(name, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 18.72.sp, color = CardInk, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 0.dp))
+                        ShareProfileLabels(details.labels)
+                        if (username.isNotBlank()) {
+                            Spacer(Modifier.height(6.dp))
+                            Text("@$username", fontFamily = ManropeFamily, fontSize = 16.sp, color = CardInk, textAlign = TextAlign.Center)
+                        }
+                        ShareProfileHighlights(details)
+                        Spacer(Modifier.height(18.dp))
+                        ProfileQr(matrix, 180.dp, stringResource(R.string.share_qr_description))
                         Spacer(Modifier.height(6.dp))
-                        Text("@$username", fontFamily = ManropeFamily, fontSize = 16.sp, color = CardInk, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.share_tagline), fontFamily = ManropeFamily, fontSize = 16.sp, color = CardInk, textAlign = TextAlign.Center)
                     }
-                    Spacer(Modifier.height(18.dp))
-                    ProfileQr(matrix, 180.dp, stringResource(R.string.share_qr_description))
-                    Spacer(Modifier.height(6.dp))
-                    Text(stringResource(R.string.share_tagline), fontFamily = ManropeFamily, fontSize = 16.sp, color = CardInk, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -548,9 +573,82 @@ fun ShareCardContent(
     }
 }
 
+/** Light-card labels: profile-social.css:487 and profile-labels.css, with wrapping for narrow/large-font cards. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ShareProfileLabels(labels: List<ProfileShareLabel>) {
+    if (labels.isEmpty()) return
+    FlowRow(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        labels.forEach { label ->
+            Text(label.text, fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 9.sp,
+                letterSpacing = .9.sp, color = Color(label.ink), modifier = Modifier
+                    .semantics { contentDescription = "Etiqueta ${label.text}" }
+                    .drawBehind {
+                        val w = size.width; val h = size.height
+                        val cut = Path().apply {
+                            moveTo(w * .07f, 0f); lineTo(w, 0f); lineTo(w, h * .75f)
+                            lineTo(w * .93f, h); lineTo(0f, h); lineTo(0f, h * .25f); close()
+                        }
+                        clipPath(cut) {
+                            drawRect(Color(label.face))
+                            drawRect(Color(label.shade), Offset(0f, h - 3.dp.toPx()), Size(w, 3.dp.toPx()))
+                        }
+                    }.padding(horizontal = 7.dp, vertical = 3.dp))
+        }
+    }
+}
+
+/** Static real miniatures, reusing the gallery drawing and shipped artwork without selection or drag controls. */
+@Composable
+private fun ShareProfileHighlights(details: ProfileShareDetails) {
+    if (details.unavailableHighlights) {
+        Text(stringResource(R.string.share_highlights_unavailable), fontFamily = ManropeFamily, fontSize = 12.sp,
+            color = Color(0xFF51465D), textAlign = TextAlign.Center)
+    }
+    if (details.achievements.isNotEmpty()) {
+        Row(Modifier.padding(vertical = 8.dp).semantics { contentDescription = "Conquistas destacadas" },
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
+            details.achievements.forEach { entry ->
+                val art = rememberAchievementArt(entry, full = false)
+                Canvas(Modifier.size(56.dp).semantics { contentDescription = entry.name }) { drawAchievementPlate(entry, art) }
+            }
+        }
+    }
+    if (details.cards.isNotEmpty()) {
+        Row(Modifier.padding(vertical = 12.dp).semantics { contentDescription = "Cartas destacadas" },
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
+            details.cards.forEach { card ->
+                ArcanaCardView(card, rememberArcanaArt(card, full = false), Modifier.width(56.dp), thumbnail = true)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShareProfileLevel(level: Int, modifier: Modifier) {
+    Box(modifier.widthIn(min = 48.dp).height(42.dp).semantics { contentDescription = "Nível $level" }.drawBehind {
+        drawPath(Path().apply {
+            moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width, size.height * .72f)
+            lineTo(size.width / 2, size.height); lineTo(0f, size.height * .72f); close()
+        }, Color(0xFFFACC15))
+    }, contentAlignment = Alignment.Center) {
+        Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("NV", fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 8.8.sp, color = CardInk)
+            Text(level.toString(), fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 18.sp, color = CardInk)
+        }
+    }
+}
+
 /** Diálogo do cartão: copiar usa a área de transferência e compartilhar abre o seletor do sistema (ACTION_SEND). */
 @Composable
-fun ProfileShareDialog(name: String, username: String, look: ProfileLook, onBack: () -> Unit, onDismiss: () -> Unit) {
+fun ProfileShareDialog(name: String, username: String, look: ProfileLook, onBack: () -> Unit, onDismiss: () -> Unit) =
+    ProfileShareDialog(name, username, look, onBack, onDismiss, ProfileShareDetails.Empty)
+
+@Composable
+fun ProfileShareDialog(name: String, username: String, look: ProfileLook, onBack: () -> Unit, onDismiss: () -> Unit,
+    details: ProfileShareDetails,
+) {
     val context = LocalContext.current
     val link = remember(username) { ProfileShare.link(username) }
     var status by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -560,14 +658,23 @@ fun ProfileShareDialog(name: String, username: String, look: ProfileLook, onBack
     SocialDialog(stringResource(R.string.social_share_profile), stringResource(R.string.social_close), onDismiss) {
         ShareCardContent(
             name = name, username = username, look = look, link = link,
+            details = details,
             status = status?.let { stringResource(it) },
             onBack = onBack,
             onCopy = { status = if (copyToClipboard(context, link)) R.string.share_copied else R.string.share_copy_failed },
             onShare = { if (!sendLink(context, title, ProfileShare.shareText(tagline, link))) status = R.string.share_send_failed },
             onDownload = {
                 scope.launch {
-                    val bitmap = kotlinx.coroutines.withContext(Dispatchers.Default) { ShareCardPng.render(context, name, username, look, link) }
-                    status = if (saveCard(context, bitmap, "olena-perfil-${username.ifBlank { "cartao" }}.png")) R.string.share_saved else R.string.share_save_failed
+                    val bitmap = try {
+                        kotlinx.coroutines.withContext(Dispatchers.Default) { ShareCardPng.render(context, name, username, look, link, details = details) }
+                    } catch (failure: Exception) {
+                        if (failure is kotlinx.coroutines.CancellationException) throw failure
+                        status = R.string.share_save_failed
+                        return@launch
+                    }
+                    try {
+                        status = if (saveCard(context, bitmap, "olena-perfil-${username.ifBlank { "cartao" }}.png")) R.string.share_saved else R.string.share_save_failed
+                    } finally { bitmap.recycle() }
                 }
             },
         )
