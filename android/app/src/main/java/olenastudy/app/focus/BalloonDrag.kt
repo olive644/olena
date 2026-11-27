@@ -11,7 +11,8 @@ class BalloonDrag(private val slopPx: Int) {
     sealed interface Result {
         /** Dedo ainda dentro da folga do toque: nada muda. */
         data object None : Result
-        data class Moved(val x: Int, val y: Int) : Result
+        /** [started] é o primeiro movimento depois de passar a folga do toque: só então o X de dispensar aparece. */
+        data class Moved(val x: Int, val y: Int, val started: Boolean = false) : Result
         data object Tap : Result
         data object DragEnd : Result
     }
@@ -37,11 +38,12 @@ class BalloonDrag(private val slopPx: Int) {
         val dx = rawX - downX
         val dy = rawY - downY
         if (!dragging && abs(dx) < slopPx && abs(dy) < slopPx) return Result.None
+        val started = !dragging
         dragging = true
         val (x, y) = BalloonPolicy.clamp(
             startWindowX + dx.toInt(), startWindowY + dy.toInt(), viewWidth, viewHeight, screenWidth, screenHeight,
         )
-        return Result.Moved(x, y)
+        return Result.Moved(x, y, started)
     }
 
     fun up(): Result {

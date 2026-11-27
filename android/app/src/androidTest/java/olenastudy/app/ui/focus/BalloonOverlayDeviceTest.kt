@@ -205,4 +205,51 @@ class BalloonOverlayDeviceTest {
         assertEquals(before.pomodoro.completed, after.pomodoro.completed)
         assertEquals(before.pomodoro.running, after.pomodoro.running)
     }
+
+    /** Centro do alvo X: embaixo ao centro, a 72 dp da borda (janela de 72 dp), como em BalloonService. */
+    private fun dismissTargetCenter(): Pair<Float, Float> {
+        val density = context.resources.displayMetrics.density
+        val screen = screen()
+        return screen.exactCenterX() to screen.bottom - (72 + 36) * density
+    }
+
+    private fun dragTo(from: Rect, x: Float, y: Float, release: Boolean = true) {
+        val x0 = from.exactCenterX()
+        val y0 = from.exactCenterY()
+        val downTime = SystemClock.uptimeMillis()
+        touch(MotionEvent.ACTION_DOWN, downTime, x0, y0)
+        for (i in 1..15) {
+            touch(MotionEvent.ACTION_MOVE, downTime, x0 + (x - x0) * i / 15, y0 + (y - y0) * i / 15)
+            SystemClock.sleep(20)
+        }
+        if (release) touch(MotionEvent.ACTION_UP, downTime, x, y)
+        SystemClock.sleep(500)
+    }
+
+    @Test fun dropping_on_the_x_removes_only_the_balloon_and_the_notification_keeps_working() {
+        showBalloon()
+        val manager = context.getSystemService(NotificationManager::class.java)
+        waitFor("a notificação do balão") { manager.activeNotifications.firstOrNull { it.notification.channelId == "focus_balloon" } }
+        val before = snapshot()
+        val (x, y) = dismissTargetCenter()
+        dragTo(balloonBounds(), x, y)
+        waitFor("o balão dispensado") { if (findBalloon() == null) true else null }
+        // Dispensado: só a janela some. Preferência ligada, sessão intacta e notificação continua.
+        assertTrue("balão continua ligado", app.balloon.state.value.enabled)
+        assertTrue("marcado como dispensado", app.balloon.overlayDismissed.value)
+        assertEquals("mesma sessão", before.pomodoro.running, snapshot().pomodoro.running)
+        assertEquals("histórico", before.records.size, snapshot().records.size)
+        assertNotNull(manager.activeNotifications.firstOrNull { it.notification.channelId == "focus_balloon" })
+        // O launcher do app reexibe sem pedir a permissão (já concedida).
+        app.balloon.showOverlayAgain()
+        waitFor("o balão de volta") { findBalloon() }
+    }
+
+    @Test fun releasing_away_from_the_x_keeps_the_balloon() {
+        showBalloon()
+        val screen = screen()
+        dragTo(balloonBounds(), screen.exactCenterX(), screen.exactCenterY())
+        assertNotNull("balão continua na tela", findBalloon())
+        assertFalse("não dispensado", app.balloon.overlayDismissed.value)
+    }
 }

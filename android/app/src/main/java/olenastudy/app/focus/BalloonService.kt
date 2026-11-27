@@ -19,7 +19,9 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.WindowManager
+import android.view.View
 import android.widget.FrameLayout
+import android.widget.ImageView
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -30,6 +32,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.view.ViewCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -51,6 +54,9 @@ import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import olenastudy.app.R
+import olenastudy.app.data.settings.AppPreferences
+import olenastudy.app.data.settings.SettingFlags
+import olenastudy.app.data.settings.flag
 import olenastudy.app.data.ReadState
 import olenastudy.app.data.focus.FocusSnapshot
 import olenastudy.app.domain.focus.FocusPhase
@@ -69,6 +75,13 @@ private const val PREFS = "focus_balloon_position"
 // ficam com ~13 dp); 80 x 76 dp deixava os dígitos em ~11 dp. Pode mudar se o proprietário escolher no aparelho.
 private const val BALLOON_WIDTH_DP = 96
 private const val BALLOON_HEIGHT_DP = 91
+// Alvo X de dispensar: janela 72 dp, ícone art_close de 36 dp (o X original do app, sem placa nem fundo), acima da
+// barra de gestos. O acerto vale numa folga de 16 dp em volta (área de acerto bem acima de 48 dp).
+private const val DISMISS_SIZE_DP = 72
+private const val DISMISS_ICON_DP = 36
+private const val DISMISS_BOTTOM_MARGIN_DP = 72
+private const val DISMISS_SLACK_DP = 16
+private const val DISMISS_FADE_MS = 160L
 private const val FOCUS_URL = "https://olenastudy.com.br/foco"
 
 /** O que o laço do serviço observa: sessão, app à frente, balão ligado e balão dispensado no X. */
@@ -113,6 +126,10 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     private val overlaySnapshot = mutableStateOf<FocusSnapshot?>(null)
     private val overlayNow = mutableLongStateOf(0L)
     private var lastNotificationKey: Any? = null
+    private var dismissTarget: ImageView? = null
+    private var dismissLayout: WindowManager.LayoutParams? = null
+    private var overDismiss = false
+    private var reduceMotionPreference = false
 
     override fun onCreate() {
         super.onCreate()
@@ -122,6 +139,8 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         positionStore = getSharedPreferences(PREFS, MODE_PRIVATE)
         ensureChannel(this)
+        // Reduzir movimento: o X aparece sem fade. Lê a preferência do app (e a escala de animação do sistema, ao usar).
+        scope.launch { AppPreferences(applicationContext).snapshot.collect { reduceMotionPreference = it.flag(SettingFlags.ReduceMotion) } }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -268,6 +287,11 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
             addView(compose)
             contentDescription = getString(R.string.focus_balloon_description)
             setOnClickListener { openFocus() }
+            // Alternativa acessível sem arrastar até o X: ação "Dispensar balão" para leitores de tela.
+            ViewCompat.addAccessibilityAction(this, getString(R.string.focus_balloon_dismiss_action)) { _, _ ->
+                olenaApp.balloon.dismissOverlay()
+                true
+            }
         }
         try {
             windowManager.addView(host, params)
@@ -281,6 +305,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     }
 
     private fun hideOverlay() {
+        hideDismissTarget()
         val view = overlay ?: return
         overlay = null
         layout = null
@@ -288,6 +313,87 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
             windowManager.removeViewImmediate(view)
         } catch (_: IllegalArgumentException) {
             // Já removida pelo sistema.
+        }
+    }
+
+    // ---- Alvo X para dispensar o balão (só existe durante o arrasto) ----
+
+    private fun animationsOff(): Boolean =
+        reduceMotionPreference || Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+
+    /** Mostra o X embaixo, com fade suave (sem fade com "Reduzir movimento"). A janela não recebe toques. */
+    private fun showDismissTarget() {
+        if (dismissTarget != null) return
+        val density = resources.displayMetrics.density
+        val size = (DISMISS_SIZE_DP * density).toInt()
+        val padding = ((DISMISS_SIZE_DP - DISMISS_ICON_DP) / 2 * density).toInt()
+        val image = ImageView(this).apply {
+            setImageResource(R.drawable.art_close)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setPadding(padding, padding, padding, padding)
+            contentDescription = getString(R.string.focus_balloon_dismiss)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            alpha = if (animationsOff()) 1f else 0f
+        }
+        val params = WindowManager.LayoutParams(
+            size,
+            size,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            // NOT_TOUCHABLE: o X nunca rouba o gesto do tomate; o acerto é por coordenadas de tela.
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            y = (DISMISS_BOTTOM_MARGIN_DP * density).toInt()
+        }
+        try {
+            windowManager.addView(image, params)
+            dismissTarget = image
+            dismissLayout = params
+            overDismiss = false
+            if (!animationsOff()) image.animate().alpha(1f).setDuration(DISMISS_FADE_MS).start()
+        } catch (_: RuntimeException) {
+            // Sem o X o arrasto continua normal (só não dá para dispensar neste gesto).
+        }
+    }
+
+    /** Remove SEMPRE a janela do X (soltar, cancelar, girar, esconder ou destruir). */
+    private fun hideDismissTarget() {
+        val view = dismissTarget ?: return
+        dismissTarget = null
+        dismissLayout = null
+        overDismiss = false
+        view.animate().cancel()
+        try {
+            windowManager.removeViewImmediate(view)
+        } catch (_: IllegalArgumentException) {
+            // Já removida pelo sistema.
+        }
+    }
+
+    /** O dedo (coordenadas de tela) está sobre o X ou na folga em volta dele. */
+    private fun isOverDismiss(rawX: Float, rawY: Float): Boolean {
+        val view = dismissTarget ?: return false
+        val params = dismissLayout ?: return false
+        val where = IntArray(2)
+        view.getLocationOnScreen(where)
+        val width = if (view.width > 0) view.width else params.width
+        val height = if (view.height > 0) view.height else params.height
+        val slack = (DISMISS_SLACK_DP * resources.displayMetrics.density).toInt()
+        return BalloonDismiss.hit(rawX, rawY, where[0], where[1], where[0] + width, where[1] + height, slack)
+    }
+
+    /** Realce leve do X quando o dedo está sobre ele (sem animação com "Reduzir movimento"). */
+    private fun highlightDismiss(over: Boolean) {
+        if (over == overDismiss) return
+        overDismiss = over
+        val view = dismissTarget ?: return
+        val scale = if (over) 1.25f else 1f
+        if (animationsOff()) {
+            view.scaleX = scale
+            view.scaleY = scale
+        } else {
+            view.animate().scaleX(scale).scaleY(scale).setDuration(DISMISS_FADE_MS).start()
         }
     }
 
@@ -301,6 +407,9 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        // Girar no meio do arrasto cancela o gesto: o X sai da tela e nada é dispensado.
+        (overlay as? DraggableFrame)?.cancelGesture()
+        hideDismissTarget()
         val view = overlay ?: return
         val params = layout ?: return
         applyPosition(params)
@@ -327,6 +436,12 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
 
         override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = true
 
+        /** Gesto interrompido de fora (girar a tela, esconder o balão): sem dispensar e sem deixar o X na tela. */
+        fun cancelGesture() {
+            drag.cancel()
+            hideDismissTarget()
+        }
+
         override fun onTouchEvent(event: MotionEvent): Boolean {
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> drag.down(event.rawX, event.rawY, params.x, params.y)
@@ -340,14 +455,31 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                             windowManager.updateViewLayout(this, params)
                         } catch (_: IllegalArgumentException) {
                         }
+                        // O X só aparece depois de passar a folga do toque (um toque simples não o mostra).
+                        if (result.started) showDismissTarget()
+                        highlightDismiss(isOverDismiss(event.rawX, event.rawY))
                     }
                 }
                 MotionEvent.ACTION_UP -> when (drag.up()) {
                     BalloonDrag.Result.Tap -> performClick()
-                    BalloonDrag.Result.DragEnd -> savePosition(params)
+                    BalloonDrag.Result.DragEnd -> {
+                        val dropped = isOverDismiss(event.rawX, event.rawY)
+                        hideDismissTarget()
+                        if (dropped) {
+                            // Fora do despacho do toque: some só a janela (serviço e notificação seguem).
+                            post { olenaApp.balloon.dismissOverlay() }
+                        } else {
+                            savePosition(params)
+                        }
+                    }
                     else -> Unit
                 }
-                MotionEvent.ACTION_CANCEL -> if (drag.cancel() == BalloonDrag.Result.DragEnd) savePosition(params)
+                MotionEvent.ACTION_CANCEL -> {
+                    // Cancelado (sistema tomou o gesto): nunca dispensa; só guarda onde o balão ficou.
+                    val ended = drag.cancel() == BalloonDrag.Result.DragEnd
+                    hideDismissTarget()
+                    if (ended) savePosition(params)
+                }
             }
             return true
         }

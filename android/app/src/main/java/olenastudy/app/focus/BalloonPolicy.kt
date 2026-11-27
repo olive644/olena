@@ -89,3 +89,10 @@ data class BalloonState(val enabled: Boolean = false, val status: BalloonStatus 
     /** O aparelho não tem a tela de permissão (ex.: aparelho Go): sem permissão, sem balão. */
     fun unsupported(): BalloonState = BalloonState(false, BalloonStatus.Unsupported)
 }
+
+/** Alvo "X" para dispensar o balão: acerto por coordenadas de TELA, com uma folga em volta (área >= 48 dp). */
+object BalloonDismiss {
+    /** O dedo está sobre o alvo (retângulo em pixels de tela) ou na folga ao redor dele. */
+    fun hit(x: Float, y: Float, left: Int, top: Int, right: Int, bottom: Int, slack: Int): Boolean =
+        x >= left - slack && x <= right + slack && y >= top - slack && y <= bottom + slack
+}

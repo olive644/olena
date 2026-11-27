@@ -57,6 +57,8 @@
     <string name="focus_balloon_revoked">A permissão de sobreposição foi retirada, então o balão foi desligado.</string>
     <string name="focus_balloon_unsupported">Este aparelho não oferece a tela de permissão de sobreposição, então o balão não está disponível.</string>
     <string name="focus_balloon_failed">Não foi possível mostrar o balão agora. Toque para tentar outra vez.</string>
+    <string name="focus_balloon_dismiss">Soltar aqui para dispensar o balão</string>
+    <string name="focus_balloon_dismiss_action">Dispensar balão</string>
     <!-- Agenda -->
     <string name="agenda_today">Hoje</string>
     <string name="agenda_empty">Nada marcado para este dia.</string>

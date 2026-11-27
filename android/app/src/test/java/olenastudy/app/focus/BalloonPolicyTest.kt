@@ -79,6 +79,16 @@ class BalloonPolicyTest {
         assertEquals(5_000L, BalloonPolicy.permissionCheckEveryMs(overlayShown = false))
     }
 
+    @Test fun dismiss_target_hit_uses_screen_coordinates_with_slack() {
+        // Alvo 72 x 72 em (200, 1500), folga de 16.
+        assertTrue(BalloonDismiss.hit(236f, 1536f, 200, 1500, 272, 1572, 16))
+        assertTrue(BalloonDismiss.hit(190f, 1490f, 200, 1500, 272, 1572, 16))
+        assertTrue(BalloonDismiss.hit(288f, 1588f, 200, 1500, 272, 1572, 16))
+        assertFalse(BalloonDismiss.hit(183f, 1536f, 200, 1500, 272, 1572, 16))
+        assertFalse(BalloonDismiss.hit(236f, 1400f, 200, 1500, 272, 1572, 16))
+        assertFalse(BalloonDismiss.hit(236f, 1600f, 200, 1500, 272, 1572, 16))
+    }
+
     @Test fun clamp_keeps_the_balloon_fully_on_screen() {
         assertEquals(0 to 0, BalloonPolicy.clamp(-50, -9, 100, 100, 400, 800))
         assertEquals(300 to 700, BalloonPolicy.clamp(999, 999, 100, 100, 400, 800))
