@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -36,12 +37,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import olenastudy.app.R
 import olenastudy.app.data.arcana.ArcanaCard
 import olenastudy.app.data.arcana.ArcanaDates
@@ -50,6 +53,9 @@ import olenastudy.app.data.arcana.TarotMeanings
 import olenastudy.app.ui.ManropeFamily
 import olenastudy.app.ui.OlenaTheme
 import olenastudy.app.ui.components.paperDigitRes
+
+/** Marca do palco da carta nos testes de aparelho. */
+internal const val STAGE_TAG = "arcana-stage"
 
 /** Estado do giro da carta: inclinação limitada a ±40° e giro livre no eixo vertical, como `PaperArtInspection`. */
 internal data class CardAngle(val x: Float = 0f, val y: Float = 0f) {
@@ -101,15 +107,19 @@ internal fun ArcanaInspection(
         val up = stringResource(R.string.arcana_tilt_up)
         val down = stringResource(R.string.arcana_tilt_down)
         val recenter = stringResource(R.string.arcana_recenter)
+        // Giro atual lido pelo leitor de tela e pelos testes de aparelho (a imagem sozinha não prova o gesto).
+        val stageState = stringResource(R.string.arcana_stage_state, angle.y.roundToInt(), angle.x.roundToInt())
         val density = LocalDensity.current.density
         val stage: @Composable () -> Unit = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Box(
                     Modifier
                         .size(stageWidth, stageHeight)
+                        .testTag(STAGE_TAG)
                         .semantics {
                             role = Role.Button
                             contentDescription = stageLabel
+                            stateDescription = stageState
                             customActions = listOf(
                                 CustomAccessibilityAction(left) { setAngle(angle.nudged(-1, 0)); true },
                                 CustomAccessibilityAction(right) { setAngle(angle.nudged(1, 0)); true },
