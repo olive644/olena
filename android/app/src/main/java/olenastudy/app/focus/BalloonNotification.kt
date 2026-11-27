@@ -91,16 +91,10 @@ internal fun balloonRemoteViews(
     // Nulo só na prévia de imagem (Paparazzi não tem PendingIntent real); no app é sempre o PendingIntent do botão.
     toggle: PendingIntent? = balloonTogglePendingIntent(context),
     // O serviço passa a preferência combinada com a escala de animação do sistema.
-    // Sem esse valor, manter feedback estático, inclusive na primeira notificação.
+    // Sem esse valor, manter a arte estática, inclusive na primeira notificação.
     reduceMotion: Boolean = true,
 ): RemoteViews {
     val views = RemoteViews(context.packageName, R.layout.notification_balloon)
-    // Background nativo: o próprio SystemUI recebe pressed/hotspot, sem atraso no PendingIntent.
-    views.setInt(R.id.balloon_toggle, "setBackgroundResource", if (reduceMotion) {
-        R.drawable.notification_paper_action_background
-    } else {
-        R.drawable.notification_paper_action_ripple
-    })
     if (art != null) views.setImageViewBitmap(R.id.balloon_image, art)
     views.setTextViewText(R.id.balloon_title, phaseTitle(context, pomodoro.phase))
     val deadline = pomodoro.deadlineMs

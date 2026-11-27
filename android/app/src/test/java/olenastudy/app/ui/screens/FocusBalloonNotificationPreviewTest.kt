@@ -1,8 +1,7 @@
 package olenastudy.app.ui.screens
 
 import android.graphics.Color
-import android.graphics.drawable.RippleDrawable
-import android.graphics.drawable.StateListDrawable
+import android.graphics.drawable.ColorDrawable
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -86,11 +85,8 @@ abstract class FocusBalloonNotificationPreviewBase(night: Boolean) {
         )
         val content = views.apply(context, holder)
         val button = content.findViewById<ImageButton>(R.id.balloon_toggle)
-        if (reduceMotion) {
-            assertTrue("Modo reduzido usa selector estático", button.background is StateListDrawable)
-        } else {
-            assertTrue("Toque usa RippleDrawable do framework", button.background is RippleDrawable)
-        }
+        assertTrue("Sem placa em qualquer modo de movimento", button.background is ColorDrawable)
+        assertEquals(Color.TRANSPARENT, (button.background as ColorDrawable).color)
         button.isPressed = true
         assertTrue(button.background.state.contains(android.R.attr.state_pressed))
         assertEquals(context.getString(R.string.focus_resume), button.contentDescription)
@@ -103,7 +99,7 @@ abstract class FocusBalloonNotificationPreviewBase(night: Boolean) {
             reduceMotion = reduceMotion,
         ).reapply(context, content)
         assertEquals(context.getString(R.string.focus_pause), button.contentDescription)
-        assertEquals(!reduceMotion, button.background is RippleDrawable)
+        assertEquals(Color.TRANSPARENT, (button.background as ColorDrawable).color)
     }
 
     private fun running(remainingMs: Long) =

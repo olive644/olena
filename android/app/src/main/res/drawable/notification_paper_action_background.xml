@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Sublinhado de papel para navegação por teclado e ação pressionada. -->
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_pressed="true"><layer-list><item android:gravity="bottom" android:height="3dp"><shape><solid android:color="#FACC15" /></shape></item></layer-list></item>
-    <item android:state_focused="true"><layer-list><item android:gravity="bottom" android:height="3dp"><shape><solid android:color="#FACC15" /></shape></item></layer-list></item>
-    <item android:drawable="@android:color/transparent" />
-</selector>

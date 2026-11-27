@@ -56,7 +56,7 @@
         android:layout_height="48dp"
         android:minWidth="48dp"
         android:minHeight="48dp"
-        android:background="@drawable/notification_paper_action_background"
+        android:background="@android:color/transparent"
         android:paddingHorizontal="6dp"
         android:paddingVertical="14dp"
         android:scaleType="fitCenter"
