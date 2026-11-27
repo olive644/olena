@@ -160,6 +160,18 @@ class BalloonCoordinator(
         return next.status == BalloonStatus.AwaitingPermission
     }
 
+    /**
+     * Gesto explícito de iniciar ou retomar a contagem do Pomodoro (o único gatilho que liga o balão). Devolve true se
+     * é preciso abrir a tela de permissão do sistema, uma vez, por esse gesto. Se o balão estava dispensado no X, o
+     * gesto o mostra de novo; negar a permissão não repete o pedido e a contagem segue sem balão.
+     */
+    fun onPomodoroStartGesture(): Boolean {
+        val result = _state.value.onPomodoroStartGesture(canDrawOverlays())
+        update(result.state)
+        if (result.action == StartGestureAction.ShowAgain) showOverlayAgain()
+        return result.action == StartGestureAction.AskPermission
+    }
+
     /** Retorno da tela de permissão do sistema (qualquer resultado: só o estado da permissão vale). */
     fun onPermissionResult() = update(_state.value.permissionResult(canDrawOverlays()))
 

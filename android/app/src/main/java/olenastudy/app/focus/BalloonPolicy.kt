@@ -136,7 +136,29 @@ data class BalloonState(val enabled: Boolean = false, val status: BalloonStatus 
 
     /** O aparelho não tem a tela de permissão (ex.: aparelho Go): sem permissão, sem balão. */
     fun unsupported(): BalloonState = BalloonState(false, BalloonStatus.Unsupported)
+
+    /**
+     * Gesto explícito de INICIAR ou RETOMAR a contagem do Pomodoro no app (o único gatilho que liga o balão). Devolve o
+     * novo estado e o que o app deve fazer:
+     *  - já ligado: mostra o balão de novo (se estava dispensado no X) e nada mais;
+     *  - desligado mas com a permissão já concedida (por exemplo, concedida depois): liga, sem pedir nada;
+     *  - sem permissão: abre a tela de permissão do sistema, por esse gesto e só uma vez (aguardando o retorno);
+     *  - negada antes ou indisponível: NÃO pede de novo, nem repete sozinho: a contagem segue sem balão e a mensagem
+     *    fica; revogada ou falha anterior: pede de novo neste gesto explícito.
+     */
+    fun onPomodoroStartGesture(canDraw: Boolean): StartGestureResult = when {
+        enabled -> StartGestureResult(this, StartGestureAction.ShowAgain)
+        canDraw -> StartGestureResult(BalloonState(true, BalloonStatus.On), StartGestureAction.ShowAgain)
+        status == BalloonStatus.AwaitingPermission -> StartGestureResult(this, StartGestureAction.None)
+        status == BalloonStatus.Denied || status == BalloonStatus.Unsupported -> StartGestureResult(this, StartGestureAction.None)
+        else -> StartGestureResult(BalloonState(false, BalloonStatus.AwaitingPermission), StartGestureAction.AskPermission)
+    }
 }
+
+/** O que o app faz depois do gesto de iniciar/retomar o Pomodoro, quanto ao balão. */
+enum class StartGestureAction { None, ShowAgain, AskPermission }
+
+data class StartGestureResult(val state: BalloonState, val action: StartGestureAction)
 
 /** Alvo "X" para dispensar o balão: acerto por coordenadas de TELA, com uma folga em volta (área >= 48 dp). */
 object BalloonDismiss {
