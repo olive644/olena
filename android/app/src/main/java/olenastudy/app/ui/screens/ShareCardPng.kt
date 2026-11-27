@@ -131,7 +131,7 @@ object ShareCardPng {
 
         canvas.drawText("Compartilhar perfil", 40f, 730f, text(24f, 800, Color.parseColor("#7C3AED")))
         val small = text(17f, 500, Muted)
-        canvas.drawText("olenastudy.app", 40f, 772f, small)
+        canvas.drawText(java.net.URI(olenastudy.app.domain.profile.ProfileShare.BASE_URL).host, 40f, 772f, small)
         if (username.isNotBlank()) canvas.drawText("@$username", 40f, 802f, small)
         canvas.drawText("Escaneie para encontrar meu perfil", 40f, (H - 34).toFloat(), text(18f, 700, Muted))
         return bitmap

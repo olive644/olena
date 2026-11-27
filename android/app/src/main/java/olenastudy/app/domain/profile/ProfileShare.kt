@@ -2,8 +2,8 @@ package olenastudy.app.domain.profile
 
 /** Regras do link de compartilhar perfil, as mesmas do site (profile-share-card.tsx). */
 object ProfileShare {
-    /** Endereço do OlenaStudy usado nos links (o PWA do site). */
-    const val BASE_URL = "https://olenastudy.app"
+    /** Endereço do OlenaStudy usado nos links: o mesmo `window.location.origin` do site (o domínio sem www redireciona e olenastudy.app não existe). */
+    const val BASE_URL = "https://www.olenastudy.com.br"
 
     private val HANDLE = Regex("^[a-z0-9._]{1,30}$")
 
