@@ -534,6 +534,11 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         fun cancelGesture() {
             drag.cancel()
             dismissAnimator?.cancel()
+            // Cancelar no meio da animação de dispensa (girar, esconder) não pode deixar o balão minúsculo ou translúcido.
+            dismissing = false
+            scaleX = 1f
+            scaleY = 1f
+            alpha = 1f
             removeDismissTargetsNow()
         }
 
