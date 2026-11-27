@@ -1,6 +1,7 @@
 package olenastudy.app.ui.screens
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -110,16 +112,26 @@ private enum class Tab(val label: Int) {
 @Composable
 fun ProfileAvatarDialog(current: ProfileLook, onDismiss: () -> Unit, onSave: (ProfileLook) -> Unit, earned: Set<String> = emptySet(), startOnCovers: Boolean = false) {
     var look by rememberSaveable(stateSaver = LookSaver) { mutableStateOf(current) }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        ProfileCustomizerContent(look, { look = it }, onDismiss, { onSave(look) }, earned, startOnCovers)
+    }
+}
+
+@Composable
+internal fun ProfileCustomizerContent(
+    look: ProfileLook, onLookChange: (ProfileLook) -> Unit, onDismiss: () -> Unit, onSave: () -> Unit,
+    earned: Set<String> = emptySet(), startOnCovers: Boolean = false,
+    scroll: ScrollState = rememberScrollState(),
+) {
     var tabName by rememberSaveable { mutableStateOf(if (startOnCovers) Tab.Cover.name else Tab.Avatar.name) }
     val tab = Tab.valueOf(tabName)
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    BoxWithConstraints {
         Column(
             Modifier
-                .padding(horizontal = 19.dp, vertical = 40.dp)
-                .widthIn(max = 760.dp).fillMaxWidth()
+                .padding(horizontal = 19.dp)
+                .widthIn(max = 760.dp).fillMaxWidth().height(minOf(760.dp, maxHeight * 0.92f))
                 .clip(DialogShape)
                 .background(Dlg.bg)
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 17.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -138,15 +150,17 @@ fun ProfileAvatarDialog(current: ProfileLook, onDismiss: () -> Unit, onSave: (Pr
                     }
                 }
             }
-            when (tab) {
-                Tab.Avatar -> AvatarPicker(look.avatarId) { look = look.copy(avatarId = it) }
-                Tab.Frame -> OptionGrid(Kind.Frame, ProfileCosmetics.frames, look, earned) { look = look.copy(frameId = it) }
-                Tab.Cover -> OptionGrid(Kind.Cover, ProfileCosmetics.covers, look, earned) { look = look.copy(coverId = it) }
-                Tab.Background -> OptionGrid(Kind.Background, ProfileCosmetics.backgrounds, look, earned) { look = look.copy(backgroundId = it) }
+            Column(Modifier.weight(1f).fillMaxWidth().testTag("profile-cosmetic-options").verticalScroll(scroll)) {
+                when (tab) {
+                    Tab.Avatar -> AvatarPicker(look.avatarId) { onLookChange(look.copy(avatarId = it)) }
+                    Tab.Frame -> OptionGrid(Kind.Frame, ProfileCosmetics.frames, look, earned) { onLookChange(look.copy(frameId = it)) }
+                    Tab.Cover -> OptionGrid(Kind.Cover, ProfileCosmetics.covers, look, earned) { onLookChange(look.copy(coverId = it)) }
+                    Tab.Background -> OptionGrid(Kind.Background, ProfileCosmetics.backgrounds, look, earned) { onLookChange(look.copy(backgroundId = it)) }
+                }
             }
-            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
+            Row(Modifier.fillMaxWidth().testTag("profile-cosmetic-footer").background(Dlg.bg).padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
                 PaperButton(stringResource(R.string.agenda_cancel), onDismiss, Modifier.weight(1f), PaperButtonStyle.Quiet)
-                PaperButton(stringResource(R.string.profile_use_character), { onSave(look) }, Modifier.weight(1.4f))
+                PaperButton(stringResource(R.string.profile_use_character), onSave, Modifier.weight(1.4f))
             }
         }
     }

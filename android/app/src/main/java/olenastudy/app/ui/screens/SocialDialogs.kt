@@ -501,7 +501,7 @@ fun ShareCardContent(
             ButtonLabel(stringResource(R.string.social_back_to_friends))
         }
         Box(Modifier.padding(vertical = 20.dp).fillMaxWidth().clip(CardShape).background(Color(0xFFCFC4AF)).padding(bottom = 6.dp)) {
-            Box(Modifier.fillMaxWidth().background(Cream).profileBackground(look.backgroundId, topDp = 120f)) {
+            Box(Modifier.fillMaxWidth().background(Cream).profileBackground(look.backgroundId, topDp = 120f, shareCard = true)) {
                 Image(painterResource(coverArt(look.coverId)), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(120.dp))
                 Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(

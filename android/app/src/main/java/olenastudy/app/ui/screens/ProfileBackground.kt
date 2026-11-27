@@ -27,15 +27,16 @@ import kotlin.math.sqrt
  * Apenas as amostras repetem céu a 540 dp e geometria a 66 x 114 dp.
  */
 @Composable
-fun Modifier.profileBackground(id: String, topDp: Float = 0f, repeatPattern: Boolean = false): Modifier {
-    val dark = OlenaTheme.colors.isDark
-    val surface = OlenaTheme.colors.surface
+fun Modifier.profileBackground(id: String, topDp: Float = 0f, repeatPattern: Boolean = false, shareCard: Boolean = false): Modifier {
+    val dark = OlenaTheme.colors.isDark && !shareCard
+    // A exceção .social-share-card mantém papel claro e blend normal em ambos os temas.
+    val surface = if (shareCard) Color(0xFFFFF9EF) else OlenaTheme.colors.surface
     val line = OlenaTheme.colors.line
     val context = LocalContext.current
     return when (id) {
         "paper" -> this
         "night" -> {
-            val image = ImageBitmap.imageResource(if (dark) R.drawable.art_bg_night_tile_dark else R.drawable.art_bg_night_tile)
+            val image = ImageBitmap.imageResource(if (OlenaTheme.colors.isDark) R.drawable.art_bg_night_tile_dark else R.drawable.art_bg_night_tile)
             val filter = if (dark) ColorFilter.tint(surface, BlendMode.Modulate) else null
             if (repeatPattern) tiled(image, tileWidthDp = 540f, widthPx = 540, topDp = topDp, base = surface, filter = filter)
             else stretched(image, topDp, base = surface, filter = filter, preserveAspect = true)
