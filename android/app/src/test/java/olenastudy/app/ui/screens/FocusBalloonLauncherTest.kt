@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
@@ -22,7 +21,10 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 
-/** Botão que liga o balão do Pomodoro no Foco: mensagens por situação e capturas (rodar: recordPaparazziDebug). */
+/**
+ * Balão do Pomodoro na tela do Foco: sem botão nem ícone (o balão liga ao iniciar/retomar a contagem), só a mensagem de
+ * situação quando algo o impede ou o desfez. Capturas: recordPaparazziDebug.
+ */
 class FocusBalloonLauncherTest {
     @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(softButtons = false, screenHeight = 2340))
 
@@ -38,22 +40,22 @@ class FocusBalloonLauncherTest {
         assertEquals(R.string.focus_balloon_failed, balloonMessage(BalloonStatus.Failed))
     }
 
-    private fun frame(dark: Boolean, snapshot: FocusSnapshot, balloon: BalloonLauncher?) {
+    private fun frame(dark: Boolean, snapshot: FocusSnapshot, message: Int?) {
         paparazzi.snapshot {
             OlenaTheme(darkTheme = dark) {
                 Box(Modifier.fillMaxSize().background(OlenaTheme.colors.page)) {
-                    Column(Modifier.statusBarsPadding()) { FocusContent(snapshot, 0, FocusActions(), animateEntrance = false, balloon = balloon) }
+                    Column(Modifier.statusBarsPadding()) { FocusContent(snapshot, 0, FocusActions(), animateEntrance = false, balloonMessage = message) }
                 }
             }
         }
     }
 
-    @Test fun launcher_off_light() = frame(false, pomodoro, BalloonLauncher(false, null) {})
+    // Sem o ícone expandir/recolher: o Pomodoro termina nos controles, igual ao FocusScreenshotTest.
+    @Test fun pomodoro_has_no_balloon_button_light() = frame(false, pomodoro, null)
 
-    @Test fun launcher_on_dark() = frame(true, pomodoro, BalloonLauncher(true, null) {})
+    @Test fun pomodoro_has_no_balloon_button_dark() = frame(true, pomodoro, null)
 
-    @Test fun launcher_denied_message_light() = frame(false, pomodoro, BalloonLauncher(false, R.string.focus_balloon_denied) {})
+    @Test fun launcher_denied_message_light() = frame(false, pomodoro, R.string.focus_balloon_denied)
 
-    @Test fun timer_mode_has_no_launcher() = frame(false, pomodoro.copy(mode = FocusMode.Timer), BalloonLauncher(false, null) {})
-
+    @Test fun timer_mode_has_no_launcher() = frame(false, pomodoro.copy(mode = FocusMode.Timer), null)
 }

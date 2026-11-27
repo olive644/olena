@@ -160,14 +160,19 @@ private fun LoadedFocusScreen(controller: FocusController, snapshot: FocusSnapsh
     }
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val isTimer = snapshot.mode == FocusMode.Timer
-    val balloon = rememberBalloonLauncher()
+    val balloon = rememberBalloonActivation()
     FocusContent(
         snapshot = snapshot,
         nowMs = now,
         actions = FocusActions(
             onMode = { controller.setMode(if (isTimer) FocusMode.Pomodoro else FocusMode.Timer) },
             onPrimary = {
-                if (!isTimer && !pomodoro.running && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val startingPomodoro = !isTimer && !pomodoro.running
+                // Iniciar ou retomar a contagem do Pomodoro liga o balão (o gesto explícito é o único gatilho). Sem a
+                // permissão de sobreposição, o gesto abre a tela do sistema uma vez; nesse caso o aviso de notificação
+                // espera o próximo início, para não empilhar dois pedidos.
+                val openedOverlayPermission = startingPomodoro && balloon.onPomodoroStart()
+                if (startingPomodoro && !openedOverlayPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
                 val wasRunning = if (isTimer) stopwatch.running else pomodoro.running
@@ -187,7 +192,7 @@ private fun LoadedFocusScreen(controller: FocusController, snapshot: FocusSnapsh
             onPomodoroFinish = controller::finishPomodoro,
             onFocusMinutes = controller::setFocusMinutes,
         ),
-        balloon = balloon,
+        balloonMessage = balloon.message,
     )
 }
 
@@ -198,7 +203,8 @@ fun FocusContent(
     nowMs: Long,
     actions: FocusActions,
     animateEntrance: Boolean = true,
-    balloon: BalloonLauncher? = null,
+    // Situação do balão do Pomodoro quando algo o impede ou o desfez (negada, revogada, falha): só texto, sem botão.
+    balloonMessage: Int? = null,
 ) {
     val pomodoro = snapshot.pomodoro
     val stopwatch = snapshot.stopwatch
@@ -293,11 +299,8 @@ fun FocusContent(
         }
 
         FocusControls(snapshot, now, actions)
-        if (!isTimer && balloon != null) {
-            BalloonToggle(balloon.on, balloon.onToggle)
-            balloon.message?.let { message ->
-                Text(stringResource(message), style = MaterialTheme.typography.bodyMedium, color = colors.muted, textAlign = TextAlign.Center)
-            }
+        if (!isTimer && balloonMessage != null) {
+            Text(stringResource(balloonMessage), style = MaterialTheme.typography.bodyMedium, color = colors.muted, textAlign = TextAlign.Center)
         }
         }
         Box(Modifier.align(Alignment.TopStart).offset(y = 96.dp)) {
