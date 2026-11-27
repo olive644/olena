@@ -132,7 +132,7 @@ fun ProfileAvatarDialog(current: ProfileLook, onDismiss: () -> Unit, onSave: (Pr
                 Image(painterResource(coverArt(look.coverId)), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(64.dp))
                 Box(Modifier.align(Alignment.TopCenter).padding(top = 24.dp).size(64.dp)) {
                     Image(
-                        painterResource(avatarArt(look.avatarId)), stringResource(R.string.profile_avatar_description),
+                        painterResource(avatarArt(look.avatarId)), profileAvatarDescription(look.avatarId),
                         Modifier.size(64.dp),
                     )
                     frameArt(look.frameId)?.let { Image(painterResource(it), null, Modifier.align(Alignment.Center).requiredSize(79.36.dp)) }
@@ -315,3 +315,7 @@ private val LookSaver =
         save = { listOf(it.avatarId, it.frameId, it.coverId, it.backgroundId) },
         restore = { ProfileLook(it[0], it[1], it[2], it[3]) },
     )
+
+internal fun profileAvatarDescription(id: String): String =
+    "Avatar de " + (ProfileAvatars.all.firstOrNull { it.id == id }
+        ?: ProfileAvatars.all.first { it.id == ProfileAvatars.DEFAULT_ID }).name
