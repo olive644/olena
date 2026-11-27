@@ -49,6 +49,8 @@ android {
         compose = true
         buildConfig = true
     }
+    // O mesmo corpus sintético verifica o validador na JVM e no Android, sem dados de usuário.
+    sourceSets.getByName("androidTest").assets.srcDir("src/test/resources")
 }
 
 dependencies {
