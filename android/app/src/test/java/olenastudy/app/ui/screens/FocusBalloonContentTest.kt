@@ -18,7 +18,10 @@ import olenastudy.app.ui.OlenaTheme
 import org.junit.Rule
 import org.junit.Test
 
-/** B1: o balão tem fundo coral próprio, então os dígitos #292432 ficam legíveis sobre qualquer app. Capturas: recordPaparazziDebug. */
+/**
+ * Balão = dial original do Foco, solto (tomate + minhoca + dígitos #292432, sem cartão nem fundo), 80 x 76 dp,
+ * sobre um app claro e um escuro. A minhoca verde carrega os dígitos nos dois fundos. Capturas: recordPaparazziDebug.
+ */
 class FocusBalloonContentTest {
     @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(softButtons = false, screenHeight = 800))
 
