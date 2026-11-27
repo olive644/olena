@@ -260,7 +260,8 @@ fun AchievementsContent(
 /**
  * Os três destaques de conquistas, reutilizáveis (a vitrine do Perfil e o painel da galeria). Mostra as favoritas
  * efetivas de [collection]; sem coleção real os três espaços ficam vazios (com o "+"). Remover e mover só existem como
- * ações de acessibilidade quando [onFavoritesChange] existe. Nunca concede nem simula conquistas.
+ * ações de acessibilidade quando [onFavoritesChange] existe. [onChooseEmpty] torna cada espaço vazio um botão (por
+ * exemplo, abrir a galeria), como a vitrine do Perfil sempre fez. Nunca concede nem simula conquistas.
  */
 @Composable
 fun AchievementHighlightsRow(
@@ -268,10 +269,11 @@ fun AchievementHighlightsRow(
     onInspect: (String) -> Unit,
     modifier: Modifier = Modifier,
     onFavoritesChange: ((List<String>) -> Unit)? = null,
+    onChooseEmpty: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val catalog = remember { AchievementTotals.load(context)?.achievements ?: emptyList() }
-    AchievementHighlightSlots(catalog, collection.favorites(catalog), collection.earnedIds, onInspect, onFavoritesChange, modifier)
+    AchievementHighlightSlots(catalog, collection.favorites(catalog), collection.earnedIds, onInspect, onFavoritesChange, modifier, onChooseEmpty)
 }
 
 @Composable
@@ -316,6 +318,7 @@ private fun AchievementHighlightSlots(
     onInspect: (String) -> Unit,
     onFavoritesChange: ((List<String>) -> Unit)?,
     modifier: Modifier,
+    onChooseEmpty: (() -> Unit)? = null,
 ) {
     val colors = OlenaTheme.colors
     val dark = colors.isDark
@@ -357,7 +360,8 @@ private fun AchievementHighlightSlots(
                                     customActions = actions
                                 }
                         } else {
-                            Modifier.semantics { contentDescription = slotLabel }
+                            (if (onChooseEmpty != null) Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onChooseEmpty) else Modifier)
+                                .semantics { contentDescription = slotLabel }
                         },
                     ),
                 contentAlignment = Alignment.Center,

@@ -43,7 +43,8 @@ import olenastudy.app.ui.OlenaTheme
  * Mostra as favoritas efetivas de [collection] (sem coleção real, os três espaços ficam vazios, como "Favorita"),
  * com a carta desenhada pelo mesmo [ArcanaCardView] da galeria. [onInspect] recebe o id da carta tocada. Remover e
  * mover só ficam disponíveis (como ações de acessibilidade) quando [onFavoritesChange] existe, ou seja, quando há onde
- * salvar. Nunca concede nem simula posse.
+ * salvar. [onChooseEmpty] torna cada espaço vazio um botão (por exemplo, abrir a galeria), como a vitrine do Perfil sempre
+ * fez. Nunca concede nem simula posse.
  */
 @Composable
 fun ArcanaHighlightsRow(
@@ -51,6 +52,7 @@ fun ArcanaHighlightsRow(
     onInspect: (String) -> Unit,
     modifier: Modifier = Modifier,
     onFavoritesChange: ((List<String>) -> Unit)? = null,
+    onChooseEmpty: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val all = remember { ArcanaCatalog.load(context) }
@@ -63,7 +65,7 @@ fun ArcanaHighlightsRow(
             if (change is FavoriteChange.Updated) save(change.favorites)
         }
     }
-    ArcanaHighlightSlots(all, favorites, onInspect, remove, move, modifier)
+    ArcanaHighlightSlots(all, favorites, onInspect, remove, move, modifier, onChooseEmpty)
 }
 
 /** Os três espaços, já com as favoritas resolvidas. [onRemove] e [onMove] nulos desligam essas ações. */
@@ -75,6 +77,7 @@ internal fun ArcanaHighlightSlots(
     onRemove: ((String) -> Unit)?,
     onMove: ((String, Int) -> Unit)?,
     modifier: Modifier = Modifier,
+    onChooseEmpty: (() -> Unit)? = null,
 ) {
     val colors = OlenaTheme.colors
     val dark = colors.isDark
@@ -86,7 +89,17 @@ internal fun ArcanaHighlightSlots(
                     val label = stringResource(R.string.arcana_choose_favorite)
                     Image(
                         painterResource(if (dark) R.drawable.art_arcana_slot_dark else R.drawable.art_arcana_slot), null,
-                        Modifier.padding(top = 4.dp).size(width = 70.dp, height = 120.3.dp).semantics { contentDescription = label },
+                        Modifier
+                            .padding(top = 4.dp)
+                            .size(width = 70.dp, height = 120.3.dp)
+                            .then(
+                                if (onChooseEmpty != null) {
+                                    Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onChooseEmpty)
+                                } else {
+                                    Modifier
+                                },
+                            )
+                            .semantics { contentDescription = label },
                     )
                     Text(
                         stringResource(R.string.arcana_favorite),
