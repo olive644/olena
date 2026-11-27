@@ -30,7 +30,7 @@ class AuthTokens(
 /**
  * Firebase Authentication pela API REST (Identity Toolkit e Secure Token), a mesma conta e o mesmo projeto
  * que a web usa com o SDK. Evita o SDK do Firebase e o plugin google-services: nenhuma dependência nova.
- * Só e-mail e senha aqui; Google e Discord precisam de fluxo próprio (ver o relatório de integração).
+ * Google chega pelo Credential Manager; a credencial é trocada pela mesma sessão Firebase da web.
  */
 class FirebaseAuthApi(
     private val config: AccountConfig,
@@ -58,6 +58,21 @@ class FirebaseAuthApi(
         return when (val response = post("$SECURETOKEN/token?key=${enc(config.apiKey)}", body, "application/x-www-form-urlencoded")) {
             is AccountResult.Err -> response
             is AccountResult.Ok -> parseSignIn(response.value, refreshing = true)
+        }
+    }
+
+    suspend fun signInWithGoogle(googleIdToken: String): AccountResult<AuthTokens> {
+        if (!config.isComplete) return AccountResult.Err(AccountFailure.NotConfigured)
+        if (googleIdToken.isBlank() || googleIdToken.length > 65_536) return AccountResult.Err(AccountFailure.InvalidCredentials)
+        val body = buildJsonObject {
+            put("postBody", "id_token=${enc(googleIdToken)}&providerId=google.com")
+            put("requestUri", config.origin)
+            put("returnSecureToken", true)
+            put("returnIdpCredential", false)
+        }.toString()
+        return when (val response = post("$IDENTITY/accounts:signInWithIdp?key=${enc(config.apiKey)}", body, "application/json")) {
+            is AccountResult.Err -> response
+            is AccountResult.Ok -> parseSignIn(response.value, refreshing = false)
         }
     }
 

@@ -11,7 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import olenastudy.app.MainActivity
+import olenastudy.app.CollectionsTestActivity
 import olenastudy.app.R
 import olenastudy.app.domain.profile.ProfileLook
 import olenastudy.app.ui.OlenaTheme
@@ -24,7 +24,7 @@ import org.junit.runner.RunWith
 /** Fixtures em memória; não lê nem altera conta, preferências ou rede. */
 @RunWith(AndroidJUnit4::class)
 class ProfileCustomizerFooterDeviceTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val compose = createAndroidComposeRule<CollectionsTestActivity>()
     private val visible = mutableStateOf(true)
     private var saved: ProfileLook? = null
     private var saves = 0

@@ -1,5 +1,9 @@
 package olenastudy.app.ui.screens
 
+import androidx.activity.compose.LocalActivity
+import olenastudy.app.data.auth.GoogleSignInResult
+import olenastudy.app.data.auth.requestGoogleSignIn
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -89,16 +93,19 @@ private fun AccountField(label: String, value: String, onValueChange: (String) -
 
 /**
  * Entrar com e-mail e senha (o mesmo acesso do site). A senha vive só neste campo, é apagada ao enviar e nunca
- * vai para o estado salvo da tela. Google e Discord ainda não existem no app.
+ * vai para o estado salvo da tela. Google usa o seletor oficial do Android.
  */
 @Composable
 fun AccountSignInDialog(onDismiss: () -> Unit) {
     val runtime = LocalAccountRuntime.current
     val scope = rememberCoroutineScope()
+    val activity = LocalActivity.current
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<AccountFailure?>(null) }
+    var googleFailed by remember { mutableStateOf(false) }
+    var googleNotConfigured by remember { mutableStateOf(false) }
     SocialDialog(stringResource(R.string.account_sign_in), stringResource(R.string.account_close), onDismiss) {
         if (runtime == null || !runtime.session.configured) {
             SocialAlert(stringResource(R.string.account_unavailable))
@@ -122,6 +129,35 @@ fun AccountSignInDialog(onDismiss: () -> Unit) {
                 Unit
             }
         }
+        SocialButton(
+            onClick = {
+                val host = activity
+                if (host != null && !busy) {
+                    busy = true
+                    failure = null
+                    googleFailed = false
+                    googleNotConfigured = false
+                    scope.launch {
+                        try {
+                            when (val credential = requestGoogleSignIn(host)) {
+                                is GoogleSignInResult.Token -> when (val result = runtime.signInWithGoogle(credential.value)) {
+                                    is AccountResult.Ok -> onDismiss()
+                                    is AccountResult.Err -> failure = result.failure
+                                }
+                                GoogleSignInResult.Cancelled -> Unit
+                                GoogleSignInResult.Failed -> googleFailed = true
+                                GoogleSignInResult.NotConfigured -> googleNotConfigured = true
+                            }
+                        } finally { busy = false }
+                    }
+                }
+            },
+            enabled = !busy && activity != null,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 47.dp),
+        ) { ButtonLabel(stringResource(R.string.account_google)) }
+        if (googleFailed) SocialAlert(stringResource(R.string.account_google_failed))
+        if (googleNotConfigured) SocialAlert(stringResource(R.string.account_google_unconfigured))
+        Spacer(Modifier.height(16.dp))
         AccountField(stringResource(R.string.account_email), email, { email = it }, KeyboardType.Email, secret = false, enabled = !busy, imeAction = ImeAction.Next)
         AccountField(stringResource(R.string.account_password), password, { password = it }, KeyboardType.Password, secret = true, enabled = !busy, imeAction = ImeAction.Done, onDone = { submit() })
         failure?.let { SocialAlert(stringResource(if (it == AccountFailure.InvalidCredentials) R.string.account_err_credentials else it.messageRes())) }

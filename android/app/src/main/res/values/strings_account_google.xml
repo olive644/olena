@@ -1,0 +1,5 @@
+<resources>
+    <string name="account_google">Continuar com Google</string>
+    <string name="account_google_failed">Não foi possível entrar com Google. Confira a conexão e o cadastro deste aplicativo no Firebase.</string>
+    <string name="account_google_unconfigured">A entrada Google ainda precisa da configuração deste aplicativo.</string>
+</resources>

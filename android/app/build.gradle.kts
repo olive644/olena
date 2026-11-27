@@ -29,6 +29,7 @@ android {
         buildConfigField("String", "FIREBASE_API_KEY", "\"${accountProperty("olena.firebase.apiKey")}\"")
         buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${accountProperty("olena.firebase.projectId")}\"")
         buildConfigField("String", "FIREBASE_DATABASE_URL", "\"${accountProperty("olena.firebase.databaseUrl")}\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${accountProperty("olena.google.webClientId")}\"")
     }
 
     buildTypes {
@@ -61,6 +62,10 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.kotlinx.serialization.json)
+    // Interface oficial de conta Google, com suporte ao Android 8 do aplicativo.
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.google.identity)
     implementation(libs.androidx.glance.appwidget)
     // Mesma arte .riv da web, para reproduzir as mordidas sem redesenhar a animação.
     implementation("app.rive:rive-android:11.17.0")

@@ -224,6 +224,8 @@ class AccountRuntime(
 
     suspend fun signIn(email: String, password: String) = session.signIn(email, password)
 
+    suspend fun signInWithGoogle(idToken: String) = session.signInWithGoogle(idToken)
+
     fun signOut() {
         scope.launch { session.signOut() }
     }

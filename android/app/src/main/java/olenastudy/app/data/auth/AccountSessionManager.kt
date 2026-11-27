@@ -81,6 +81,23 @@ class AccountSessionManager(
             }
         }
 
+    suspend fun signInWithGoogle(idToken: String): AccountResult<AccountState.SignedIn> =
+        lock.withLock {
+            when (val result = api.signInWithGoogle(idToken)) {
+                is AccountResult.Err -> result
+                is AccountResult.Ok -> {
+                    val tokens = result.value
+                    val saved = StoredSession(tokens.uid, tokens.email, tokens.refreshToken)
+                    vault.save(saved)
+                    storedRefresh = saved
+                    current = tokens
+                    val next = AccountState.SignedIn(tokens.uid, tokens.email)
+                    _state.value = next
+                    AccountResult.Ok(next)
+                }
+            }
+        }
+
     /** Sai só deste aparelho: apaga a sessão local. Não revoga o refresh token no servidor (isso é "Sair de todos os aparelhos" da web). */
     suspend fun signOut() =
         lock.withLock {
