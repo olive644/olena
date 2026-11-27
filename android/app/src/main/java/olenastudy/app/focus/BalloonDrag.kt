@@ -33,16 +33,18 @@ class BalloonDrag(private val slopPx: Int) {
         active = true
     }
 
-    fun move(rawX: Float, rawY: Float, viewWidth: Int, viewHeight: Int, screenWidth: Int, screenHeight: Int): Result {
+    fun move(rawX: Float, rawY: Float, viewWidth: Int, viewHeight: Int, screenWidth: Int, screenHeight: Int): Result =
+        move(rawX, rawY, viewWidth, viewHeight, WindowBounds(0, 0, screenWidth, screenHeight))
+
+    /** Como acima, limitando o balão à área permitida [bounds] (barras do sistema e origem da janela já descontadas). */
+    fun move(rawX: Float, rawY: Float, viewWidth: Int, viewHeight: Int, bounds: WindowBounds): Result {
         if (!active) return Result.None
         val dx = rawX - downX
         val dy = rawY - downY
         if (!dragging && abs(dx) < slopPx && abs(dy) < slopPx) return Result.None
         val started = !dragging
         dragging = true
-        val (x, y) = BalloonPolicy.clamp(
-            startWindowX + dx.toInt(), startWindowY + dy.toInt(), viewWidth, viewHeight, screenWidth, screenHeight,
-        )
+        val (x, y) = BalloonPolicy.clamp(startWindowX + dx.toInt(), startWindowY + dy.toInt(), viewWidth, viewHeight, bounds)
         return Result.Moved(x, y, started)
     }
 

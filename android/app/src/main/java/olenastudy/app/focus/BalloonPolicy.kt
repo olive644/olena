@@ -55,17 +55,56 @@ object BalloonPolicy {
 
     /** Mantém o balão inteiro dentro da tela, mesmo depois de girar o aparelho. */
     fun clamp(x: Int, y: Int, viewWidth: Int, viewHeight: Int, screenWidth: Int, screenHeight: Int): Pair<Int, Int> =
-        x.coerceIn(0, (screenWidth - viewWidth).coerceAtLeast(0)) to y.coerceIn(0, (screenHeight - viewHeight).coerceAtLeast(0))
+        clamp(x, y, viewWidth, viewHeight, WindowBounds(0, 0, screenWidth, screenHeight))
 
-    /** Posição guardada como fração do espaço livre, para valer em qualquer orientação. */
-    fun toFraction(value: Int, viewSize: Int, screenSize: Int): Float {
-        val free = (screenSize - viewSize).coerceAtLeast(0)
-        return if (free == 0) 0f else (value.toFloat() / free).coerceIn(0f, 1f)
+    /**
+     * Mantém o balão inteiro dentro de [bounds] (a área permitida, já descontadas as barras do sistema e a origem da
+     * janela). Sem espaço livre num eixo, fica no começo da área.
+     */
+    fun clamp(x: Int, y: Int, viewWidth: Int, viewHeight: Int, bounds: WindowBounds): Pair<Int, Int> =
+        x.coerceIn(bounds.left, (bounds.right - viewWidth).coerceAtLeast(bounds.left)) to
+            y.coerceIn(bounds.top, (bounds.bottom - viewHeight).coerceAtLeast(bounds.top))
+
+    /**
+     * Encaixe ao soltar: leva o balão para a BORDA MAIS PRÓXIMA entre as quatro (esquerda, direita, topo, base) da
+     * área permitida, mantendo a posição no outro eixo. Nunca fica no meio. A posição de entrada é limitada à área
+     * antes de medir. EMPATE (mesma distância) decide nesta ordem: direita, esquerda, topo, base (a direita é o
+     * lado onde o balão nasce; horizontal antes de vertical).
+     */
+    fun snapTarget(x: Int, y: Int, viewWidth: Int, viewHeight: Int, bounds: WindowBounds): Pair<Int, Int> {
+        val (cx, cy) = clamp(x, y, viewWidth, viewHeight, bounds)
+        val maxX = (bounds.right - viewWidth).coerceAtLeast(bounds.left)
+        val maxY = (bounds.bottom - viewHeight).coerceAtLeast(bounds.top)
+        val toRight = maxX - cx
+        val toLeft = cx - bounds.left
+        val toTop = cy - bounds.top
+        val toBottom = maxY - cy
+        val nearest = minOf(toRight, toLeft, toTop, toBottom)
+        return when {
+            toRight == nearest -> maxX to cy
+            toLeft == nearest -> bounds.left to cy
+            toTop == nearest -> cx to bounds.top
+            else -> cx to maxY
+        }
     }
 
-    fun fromFraction(fraction: Float, viewSize: Int, screenSize: Int): Int =
-        ((screenSize - viewSize).coerceAtLeast(0) * fraction.coerceIn(0f, 1f)).roundToInt()
+    /** Posição guardada como fração do espaço livre, para valer em qualquer orientação. */
+    fun toFraction(value: Int, viewSize: Int, screenSize: Int): Float = toFraction(value, viewSize, 0, screenSize)
+
+    fun fromFraction(fraction: Float, viewSize: Int, screenSize: Int): Int = fromFraction(fraction, viewSize, 0, screenSize)
+
+    /** Fração do espaço livre da área [start, end]: 0 = encostado no começo, 1 = encostado no fim. */
+    fun toFraction(value: Int, viewSize: Int, start: Int, end: Int): Float {
+        val free = (end - start - viewSize).coerceAtLeast(0)
+        return if (free == 0) 0f else ((value - start).toFloat() / free).coerceIn(0f, 1f)
+    }
+
+    fun fromFraction(fraction: Float, viewSize: Int, start: Int, end: Int): Int =
+        start + ((end - start - viewSize).coerceAtLeast(0) * fraction.coerceIn(0f, 1f)).roundToInt()
 }
+
+/** Área permitida para a janela do balão, em coordenadas da própria janela: [left, right) x [top, bottom). */
+data class WindowBounds(val left: Int, val top: Int, val right: Int, val bottom: Int)
 
 /** Situação do balão para a tela: o que está ligado e por que, se algo falhou. */
 enum class BalloonStatus { Off, On, AwaitingPermission, Denied, Revoked, Unsupported, Failed }
