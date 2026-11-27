@@ -48,7 +48,7 @@ class BalloonActionReceiver : BroadcastReceiver() {
     }
 }
 
-/** Tomate (arte estática do estágio) com a minhoca na posição do dial do Foco, sem contador: a imagem da notificação. */
+/** Tomate estático do estágio. A minhoca fica em outro ImageView, animado pelo próprio sistema. */
 internal object BalloonArt {
     fun bitmap(context: Context, stage: Int, widthPx: Int): Bitmap {
         val heightPx = (widthPx * 430f / 454f).toInt()
@@ -56,15 +56,6 @@ internal object BalloonArt {
         val canvas = Canvas(bitmap)
         ContextCompat.getDrawable(context, TomatoStages[stage.coerceIn(0, TomatoStages.lastIndex)])?.apply {
             setBounds(0, 0, widthPx, heightPx)
-            draw(canvas)
-        }
-        // Mesma geometria do PomodoroDial: minhoca com 84% da largura, centrada e 7,6% da largura mais para baixo.
-        val wormWidth = (widthPx * .84f).toInt()
-        val wormHeight = (wormWidth * 120f / 320f).toInt()
-        val left = (widthPx - wormWidth) / 2
-        val top = ((heightPx - wormHeight) / 2f + widthPx * .076f).toInt()
-        ContextCompat.getDrawable(context, R.drawable.art_pomodoro_worm)?.apply {
-            setBounds(left, top, left + wormWidth, top + wormHeight)
             draw(canvas)
         }
         return bitmap
@@ -96,6 +87,9 @@ internal fun balloonRemoteViews(
 ): RemoteViews {
     val views = RemoteViews(context.packageName, R.layout.notification_balloon)
     if (art != null) views.setImageViewBitmap(R.id.balloon_image, art)
+    // AnimatedImageDrawable inicia no host do RemoteViews. Nenhum notify por quadro.
+    // API 26/27 e Reduzir movimento conservam a mesma arte em repouso.
+    views.setImageViewResource(R.id.balloon_worm, if (reduceMotion) R.drawable.notification_worm_still else R.drawable.notification_worm_motion)
     views.setTextViewText(R.id.balloon_title, phaseTitle(context, pomodoro.phase))
     val deadline = pomodoro.deadlineMs
     if (pomodoro.running && deadline != null) {
@@ -126,8 +120,8 @@ internal fun buildBalloonNotification(
 ): Notification {
     val open = PendingIntent.getActivity(context, 0, openFocusIntent(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     val builder = NotificationCompat.Builder(context, BALLOON_CHANNEL_ID)
-        // O ícone pequeno segue monocromático; tomate e minhoca coloridos ficam no conteúdo.
-        .setSmallIcon(R.drawable.ic_stat_focus)
+        // Favicon monocromático compartilhado por todas as notificações do app.
+        .setSmallIcon(R.drawable.ic_stat_olena)
         .setContentIntent(open)
         .setOngoing(true)
         .setOnlyAlertOnce(true)

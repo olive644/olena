@@ -6275,3 +6275,22 @@ Matriz Paparazzi preparada:360/411, claro/escuro, parado, rodando, pausado e com
 
 ### Notificação sem placa amarela (Andreyna, 26/11/2026)
 Ajuste explícito posterior do proprietário: removidos selector de sublinhado e ripple amarelo, sem substituição por outra placa. ImageButton mantém background transparente nos dois modos de movimento, lettering original, área88x48dp, nome acessível e PendingIntent imediato. Removidos os dois recursos de background e sua seleção em RemoteViews. Testes de feedback agora verificam transparência em pressed/solto/reapply e nos temas claro/escuro. Sem build/Gradle/ADB; Tecão valida SystemUI e interação. Animação original da minhoca é uma fase separada.
+
+
+## 26/11/2026: efeitos do tomate e minhoca da notifica??o
+
+- Integrados pulinho el?stico e 12 confetes de papel ao pressionar e soltar os controles do Pomodoro. Merge preserva largura mobile corrigida, conclus?o em linha pr?pria e callbacks de som. Reduzir movimento n?o transforma o tomate nem mostra confete; mudar a prefer?ncia durante o efeito tamb?m elimina a transi??o do dial.
+- Removidos ripple e fundo amarelo da a??o da notifica??o. Lettering, ?rea de toque de 88x48dp, nome acess?vel e PendingIntent preservados. O teste verifica transpar?ncia pressionado, solto e ap?s reapply.
+- A arte do est?gio e a minhoca s?o ImageViews separados. WebP transparente de 168x159px, 180 quadros em 12s, usa os gomos e o movimento do rig original. AnimatedImageDrawable com autoStart no Android 28+, sem notify por quadro. Reduzir movimento e Android 26/27 usam o quadro est?tico. notificationKey j? inclui animationsOff().
+- Gerador reproduz?vel: scripts/tomato-rive/notification-worm.cjs, com sharp (depend?ncia j? declarada do projeto). Nesta execu??o a instala??o auxiliar ficou em C:/Users/User/OpenBot/Shared/olenastudy-evidencias/notification-tools, sem mudar depend?ncias do projeto.
+- Fontes: https://developer.android.com/reference/android/graphics/drawable/AnimatedImageDrawable (animated-image, autoStart, repeatCount).
+- Provas: assembleDebug e assembleDebugAndroidTest; FocusPressEffectTest e FocusTomatoWidthTest (9 testes JVM). NotificationWormDeviceTest, FocusPressDeviceTest e FocusMobileControlsTest passaram no Samsung SM-G780G (9 testes). O teste de pixels confirma confetes roxos, rea??o ao Come?ar/Encerrar, desaparecimento do efeito, modo reduzido est?tico, quadros diferentes da minhoca e transpar?ncia da a??o. Callbacks isolados, sem criar/concluir sess?o nem escrever registros na conta.
+- Limite da prova da notifica??o: RemoteViews real renderizado no aparelho dentro de uma atividade de teste; painel do SystemUI n?o foi inspecionado visualmente. API 26/27 tem fallback est?tico por n?o oferecer AnimatedImageDrawable.
+- Instala??o local via adb install -r, preservando dados e permiss?es. Logs locais android/notification-effects-device-final.log, android/notification-final-snapshots.log e android/notification-final-local.log.
+
+- Atualiza??o do ?cone global: ic_stat_olena ? a silhueta vetorial branca do gato do favicon, com olhos e estrela transparentes. Substitui ic_stat_focus no bal?o e nos avisos de fim de fase, os dois produtores atuais de notifica??es. N?o usa a placa amarela do favicon nem a cor roxa do ?cone provis?rio do launcher.
+- Compara??o de pr?vias: 29 testes Paparazzi passaram. S? as pr?vias de notifica??o admitem 0,02% de diferen?a, pois a suaviza??o dos glifos vetoriais do lettering variou 0,0144% entre grava??o e compara??o. Transpar?ncia do bot?o e alvo acess?vel mant?m asserts exatos, al?m das provas de aparelho.
+
+- Tentativa adicional no painel SystemUI: o aviso tempor?rio foi publicado (canal com import?ncia 2), mas a acessibilidade do Samsung n?o exp?s seu conte?do aos seletores por id/texto. O aviso de teste foi cancelado e o painel recolhido no finally. N?o foi mantido um gate que falhava por n?o localizar a superf?cie. A prova de anima??o continua sendo o RemoteViews real hospedado na atividade do aparelho; n?o anunciar inspe??o visual do painel SystemUI.
+
+- Verifica??o final do ?cone instalado: NotificationWormDeviceTest passou com 2 testes no Samsung, confirmando o recurso global, pixels somente brancos, fundo e olhos transparentes, reprodu??o da minhoca e reapply est?tico. Log: android/notification-icon-device-final.log.

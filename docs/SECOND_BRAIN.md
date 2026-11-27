@@ -2227,3 +2227,12 @@ Acervo ampliado para 45 cartões e 498 versões oficiais. Edições 2000–2008 
 - Abertura das páginas e conteúdo editorial são coberturas diferentes. Pedido do proprietário continua sendo todas as questões. Sem acervo próprio ou banco humano autorizado, a curadoria completa está pendente. Não anunciar o índice de páginas como se fossem 3.145 resoluções comentadas.
 
 Redação com a Olena: capacidade essay de /api/helena (helena-essay.ts, essay-output.ts), mesmo orçamento de créditos, nota numérica atrás de OLENA_ESSAY_SCORE (desligada até medir). Ver docs/REDACAO_IA.md.
+
+
+## 26/11/2026: anima??o da notifica??o do Foco
+
+- BalloonArt.bitmap cont?m s? o tomate. notification_balloon sobrep?e balloon_worm, com notification_worm_motion no Android 28+ e quadro est?tico no modo reduzido/Android 26 e 27. AnimatedImageDrawable anima no host, sem atualizar notifica??es por quadro.
+- Regenerar arte com node scripts/tomato-rive/notification-worm.cjs (sharp). Movimento e cores v?m de scripts/tomato-rive/worm.cjs e generate.cjs.
+- Provas focadas: FocusPressEffectTest, FocusBalloonNotificationPreview*, FocusPressDeviceTest e NotificationWormDeviceTest. Os testes de aparelho usam callbacks isolados; n?o alteram sess?es reais.
+
+- ?cone pequeno global: R.drawable.ic_stat_olena, branco com recortes transparentes. BalloonNotification e FocusAlarm compartilham a mesma arte; o sistema aplica a cor adequada da notifica??o.

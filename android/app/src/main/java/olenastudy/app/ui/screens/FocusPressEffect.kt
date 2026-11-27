@@ -160,7 +160,7 @@ internal fun Modifier.focusPressDial(state: FocusPressState?): Modifier {
     val pressed = enabled && state.anyPressed
     val progress by animateFloatAsState(
         targetValue = if (pressed) 1f else 0f,
-        animationSpec = tween(if (pressed) FocusPressSpec.DIAL_PRESS_MS else FocusPressSpec.DIAL_RELEASE_MS, easing = FocusPressSpec.DialElastic),
+        animationSpec = tween(if (!enabled) 0 else if (pressed) FocusPressSpec.DIAL_PRESS_MS else FocusPressSpec.DIAL_RELEASE_MS, easing = FocusPressSpec.DialElastic),
         label = "focus-press-dial",
     )
     return this.graphicsLayer {

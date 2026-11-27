@@ -1,5 +1,6 @@
 package olenastudy.app.ui.focus
 
+import androidx.activity.compose.setContent
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -63,7 +64,8 @@ class FocusMobileControlsTest {
         val finishes = AtomicInteger()
         var pixelDensity = 1f
         val config = Configuration(compose.activity.resources.configuration).apply { screenWidthDp = width }
-        compose.setContent {
+        compose.activity.runOnUiThread {
+        compose.activity.setContent {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 pixelDensity = constraints.maxWidth.toFloat() / width
                 CompositionLocalProvider(
@@ -82,6 +84,8 @@ class FocusMobileControlsTest {
                 }
             }
         }
+        }
+        compose.waitForIdle()
         val context = compose.activity
         val finishText = context.getString(R.string.focus_finish_pomodoro)
         cases.forEach { snapshot ->

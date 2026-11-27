@@ -267,11 +267,7 @@ fun FocusContent(
                 if (isTimer) {
                     FocusRose(flower.progress, flower.wilted, Modifier.width(roseWidth(LocalConfiguration.current.screenWidthDp).dp), animated = motion)
                 } else {
-<<<<<<< HEAD
-                    PomodoroDial(snapshot, now, maxDialWidth = pomodoroScreenDialWidth(LocalConfiguration.current.screenWidthDp).dp, animated = motion)
-=======
-                    PomodoroDial(snapshot, now, animated = motion, press = press)
->>>>>>> 11b789c3 (feat(android): feedback visual ao apertar Comecar/Retomar, reiniciar e Encerrar)
+                    PomodoroDial(snapshot, now, maxDialWidth = pomodoroScreenDialWidth(LocalConfiguration.current.screenWidthDp).dp, animated = motion, press = press)
                 }
             }
             Spacer(Modifier.width(44.dp))
@@ -479,68 +475,43 @@ internal fun FocusControls(snapshot: FocusSnapshot, nowMs: Long, actions: FocusA
     val modeElapsedMs = if (isTimer) stopwatch.elapsedAt(nowMs) else pomodoro.durationMinutes * 60_000L - pomodoro.remainingAt(nowMs)
     val running = if (isTimer) stopwatch.running else pomodoro.running
     val label = if (running) R.string.focus_pause else if (modeElapsedMs > 0) R.string.focus_resume else R.string.focus_start
-<<<<<<< HEAD
+    val sources = remember { List(3) { MutableInteractionSource() } }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // O site põe a ação secundária em linha inteira até 420px de viewport (380dp úteis).
         val separateFinish = isTimer && (maxWidth <= 380.dp || LocalDensity.current.fontScale > 1.2f)
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 PaperButton(
-                    text = stringResource(label), onClick = actions.onPrimary, modifier = Modifier.weight(1.2f), horizontalPadding = 8.dp,
+                    text = stringResource(label), onClick = actions.onPrimary, modifier = Modifier.weight(1.2f).focusPressButton(sources[0], true, press, 0), horizontalPadding = 8.dp,
+                    interactionSource = sources[0], pressFeedback = press == null,
                     leading = { PlayGlyph(paused = running) },
                 )
                 PaperButton(
                     text = "", onClick = if (isTimer) actions.onStopwatchReset else actions.onRestartPhase,
-                    modifier = Modifier.width(44.dp), horizontalPadding = 8.dp,
+                    modifier = Modifier.width(44.dp).focusPressButton(sources[1], true, press, 1), horizontalPadding = 8.dp,
+                    interactionSource = sources[1], pressFeedback = press == null,
                     leading = {
                         Image(painterResource(R.drawable.art_focus_reset), stringResource(R.string.focus_restart), Modifier.size(28.dp))
                     },
                 )
                 if (!separateFinish) {
-                    FocusFinishButton(isTimer, modeElapsedMs, actions, Modifier.weight(if (isTimer) 1f else 1.45f))
+                    FocusFinishButton(isTimer, modeElapsedMs, actions, Modifier.weight(if (isTimer) 1f else 1.45f), press, sources[2])
                 }
             }
             if (separateFinish) {
-                FocusFinishButton(isTimer, modeElapsedMs, actions, Modifier.fillMaxWidth())
+                FocusFinishButton(isTimer, modeElapsedMs, actions, Modifier.fillMaxWidth(), press, sources[2])
             }
         }
-=======
-    // Cada botão avisa o estado de apertado (para o afundar elástico e o tomate); com o feedback do Foco ligado o
-    // encolher .97 genérico do PaperButton sai, para valer só o da web.
-    val sources = remember { List(3) { MutableInteractionSource() } }
-    val finishEnabled = modeElapsedMs >= 1000
-    Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        PaperButton(
-            text = stringResource(label), onClick = actions.onPrimary,
-            modifier = Modifier.weight(1.2f).focusPressButton(sources[0], true, press, 0), horizontalPadding = 8.dp,
-            leading = { PlayGlyph(paused = running) },
-            interactionSource = sources[0], pressFeedback = press == null,
-        )
-        PaperButton(
-            text = "", onClick = if (isTimer) actions.onStopwatchReset else actions.onRestartPhase,
-            modifier = Modifier.width(44.dp).focusPressButton(sources[1], true, press, 1), horizontalPadding = 8.dp,
-            leading = {
-                Image(painterResource(R.drawable.art_focus_reset), stringResource(R.string.focus_restart), Modifier.size(28.dp))
-            },
-            interactionSource = sources[1], pressFeedback = press == null,
-        )
-        PaperButton(
-            text = stringResource(if (isTimer) R.string.focus_finish else R.string.focus_finish_pomodoro),
-            onClick = if (isTimer) actions.onStopwatchFinish else actions.onPomodoroFinish,
-            modifier = Modifier.weight(if (isTimer) 1f else 1.45f).focusPressButton(sources[2], finishEnabled, press, 2), horizontalPadding = 8.dp,
-            style = if (isTimer) PaperButtonStyle.Quiet else PaperButtonStyle.Primary, enabled = finishEnabled,
-            interactionSource = sources[2], pressFeedback = press == null,
-        )
->>>>>>> 11b789c3 (feat(android): feedback visual ao apertar Comecar/Retomar, reiniciar e Encerrar)
     }
 }
 
 @Composable
-private fun FocusFinishButton(isTimer: Boolean, elapsedMs: Long, actions: FocusActions, modifier: Modifier) {
+private fun FocusFinishButton(isTimer: Boolean, elapsedMs: Long, actions: FocusActions, modifier: Modifier, press: FocusPressState?, source: MutableInteractionSource) {
     PaperButton(
         text = stringResource(R.string.focus_finish_pomodoro),
         onClick = if (isTimer) actions.onStopwatchFinish else actions.onPomodoroFinish,
-        modifier = modifier, horizontalPadding = 8.dp,
+        modifier = modifier.focusPressButton(source, elapsedMs >= 1000, press, 2), horizontalPadding = 8.dp,
+        interactionSource = source, pressFeedback = press == null,
         style = if (isTimer) PaperButtonStyle.Quiet else PaperButtonStyle.Primary, enabled = elapsedMs >= 1000,
     )
 }

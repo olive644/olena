@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Silhueta monocromática do gato do favicon. Olhos e estrela são recortes transparentes;
+     a cor do ícone pequeno pertence ao sistema de notificações. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="1254"
+    android:viewportHeight="1254">
+    <group android:scaleX="0.875" android:scaleY="0.875"
+        android:translateX="78.375" android:translateY="0">
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+            android:pathData="M269,136L522,348L604,455L797,489L861,431L1173,294L1254,521L1254,545L1200,840L1254,1011L1040,1254L231,1254L104,1112L0,867L0,778L56,604L86,464Z
+                M167,716L277,603L440,575L528,661L532,823L455,929L302,955L161,860Z
+                M615,781L725,667L888,655L985,753L994,916L873,1020L736,1025L613,923Z
+                M1149,426L1200,529L1254,546L1254,619L1233,734L1138,680L1020,712L1037,615L973,538L1088,514Z" />
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M421,606L436,660L437,706L414,795L379,874L322,916L298,853L308,783L324,719L366,678L384,636Z
+                M852,679L871,731L875,782L850,874L825,956L788,981L744,922L748,844L765,781L807,741L826,701Z" />
+    </group>
+</vector>

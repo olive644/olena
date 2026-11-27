@@ -68,7 +68,7 @@ class FocusAlarmReceiver : BroadcastReceiver() {
             }
         val notification =
             NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_stat_focus)
+                .setSmallIcon(R.drawable.ic_stat_olena)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setContentIntent(open)
