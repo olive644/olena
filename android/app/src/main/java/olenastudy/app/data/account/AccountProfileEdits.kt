@@ -19,7 +19,7 @@ enum class FavoriteField(val wire: String) {
     Cards("cardFavorites"), Achievements("achievementFavorites"),
 }
 
-enum class FavoriteEditIssue { Conflict, UnknownProfile, InvalidIds, MissingEtag, Storage, InvalidResponse }
+enum class FavoriteEditIssue { Conflict, UnknownProfile, InvalidIds, MissingEtag, Storage, InvalidResponse, InvalidFields, LockedCosmetic }
 
 /** Pending is durable on this device, not confirmation of a cloud write. Rejected keeps the intent for review. */
 sealed interface FavoriteEditStatus {
