@@ -34,3 +34,41 @@ fun nextBiteInMs(snapshot: FocusSnapshot, nowMs: Long): Long? {
     val remainingAtNextBite = total * (Pomodoro.TOMATO_BITES - (stage + 1)) / Pomodoro.TOMATO_BITES
     return (p.remainingAt(nowMs) - remainingAtNextBite).coerceAtLeast(0L)
 }
+
+/** Identifica um ciclo de foco: a fase, quantos focos já foram concluídos e a duração. Muda quando começa outro ciclo. */
+data class BiteKey(val phase: FocusPhase, val completed: Int, val durationMinutes: Int)
+
+fun biteKey(snapshot: FocusSnapshot): BiteKey = snapshot.pomodoro.let { BiteKey(it.phase, it.completed, it.durationMinutes) }
+
+/**
+ * Livro das mordidas JÁ TOCADAS, único no escopo do app e compartilhado pela tela do Foco e pelo serviço do balão.
+ * Cada lado tem o seu BiteDetector (estado local: a composição da tela pausa em segundo plano e fica um estágio
+ * atrás), então, depois de o balão tocar a mordida N, a tela ao voltar veria N como "estágio + 1" e tocaria de novo.
+ * Este livro garante que cada mordida do ciclo soa uma vez só, por quem chegar primeiro, sem suprimir um ciclo novo:
+ * mudar o ciclo (outro foco concluído, duração ou fase) ou observar o estágio 0 (reiniciar) zera o livro.
+ */
+class BiteLedger {
+    private var current: BiteKey? = null
+    private var played = 0
+
+    /** Quem olha o tomate informa o estágio; o estágio 0 ou outro ciclo recomeça a contagem. */
+    @Synchronized
+    fun observe(key: BiteKey, stage: Int) {
+        if (key != current || stage == 0) {
+            current = key
+            played = 0
+        }
+    }
+
+    /** Verdadeiro (e registra) se a mordida do [stage] ainda não soou neste ciclo. */
+    @Synchronized
+    fun tryPlay(key: BiteKey, stage: Int): Boolean {
+        if (key != current) {
+            current = key
+            played = 0
+        }
+        if (stage <= played) return false
+        played = stage
+        return true
+    }
+}

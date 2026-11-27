@@ -64,3 +64,56 @@ class BiteDetectorTest {
         assertNull("estágio 8 (só o miolo)", nextBiteInMs(snapshot(0, running = true, deadline = now), now))
     }
 }
+
+class BiteLedgerTest {
+    private val cycle = BiteKey(FocusPhase.Focus, completed = 0, durationMinutes = 25)
+
+    @Test fun balloon_then_screen_on_the_same_bite_sounds_only_once() {
+        val ledger = BiteLedger()
+        // O balão toca a mordida 3 com o app em segundo plano; a tela estava um estágio atrás e, ao voltar, vê 2 -> 3.
+        assertTrue("serviço toca a mordida 3", ledger.tryPlay(cycle, 3))
+        assertFalse("a tela não repete a 3", ledger.tryPlay(cycle, 3))
+        // A mordida seguinte, da tela, soa uma vez; se o serviço também a vir, não repete.
+        assertTrue(ledger.tryPlay(cycle, 4))
+        assertFalse(ledger.tryPlay(cycle, 4))
+    }
+
+    @Test fun screen_then_balloon_on_the_same_bite_sounds_only_once() {
+        val ledger = BiteLedger()
+        assertTrue(ledger.tryPlay(cycle, 1))
+        assertFalse(ledger.tryPlay(cycle, 1))
+    }
+
+    @Test fun restarting_the_phase_resets_so_the_new_cycle_bites_again() {
+        val ledger = BiteLedger()
+        ledger.tryPlay(cycle, 1)
+        ledger.tryPlay(cycle, 2)
+        // Reiniciar: quem olha vê o estágio 0 e o livro zera.
+        ledger.observe(cycle, 0)
+        assertTrue("1ª mordida do novo ciclo é legítima", ledger.tryPlay(cycle, 1))
+    }
+
+    @Test fun a_new_cycle_key_never_suppresses_a_legitimate_bite() {
+        val ledger = BiteLedger()
+        ledger.tryPlay(cycle, 5)
+        // Outro foco concluído, outra duração ou outra fase: ciclo novo.
+        assertTrue(ledger.tryPlay(cycle.copy(completed = 1), 1))
+        assertTrue(ledger.tryPlay(cycle.copy(completed = 1, durationMinutes = 50), 1))
+        assertTrue(ledger.tryPlay(BiteKey(FocusPhase.ShortBreak, 1, 5), 1))
+    }
+
+    @Test fun observing_a_later_stage_of_the_same_cycle_does_not_reset() {
+        val ledger = BiteLedger()
+        ledger.tryPlay(cycle, 3)
+        ledger.observe(cycle, 3)
+        ledger.observe(cycle, 4)
+        assertFalse("a 3 continua tocada", ledger.tryPlay(cycle, 3))
+    }
+
+    @Test fun biteKey_follows_phase_completed_and_duration_of_the_snapshot() {
+        val s = FocusSnapshot(
+            Pomodoro.initial().copy(completed = 2, durationMinutes = 30), PomodoroConfig(), FocusMode.Pomodoro, StopwatchState(), emptyList(),
+        )
+        assertEquals(BiteKey(FocusPhase.Focus, 2, 30), biteKey(s))
+    }
+}

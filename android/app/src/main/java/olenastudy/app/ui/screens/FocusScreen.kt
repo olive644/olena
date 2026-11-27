@@ -11,6 +11,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import olenastudy.app.focus.FocusSound
+import olenastudy.app.focus.biteKey
+import olenastudy.app.olenaApp
 import olenastudy.app.focus.FocusSounds
 import olenastudy.app.focus.soundEffectsEnabled
 import olenastudy.app.data.settings.AppPreferences
@@ -147,8 +149,13 @@ private fun LoadedFocusScreen(controller: FocusController, snapshot: FocusSnapsh
     val stage =
         if (pomodoro.phase == FocusPhase.Focus) Pomodoro.tomatoStage(pomodoro.remainingAt(now).toDouble() / (pomodoro.durationMinutes * 60_000.0)) else 0
     var lastStage by remember { mutableIntStateOf(stage) }
+    // Livro de mordidas do app, compartilhado com o balão: depois que o balão toca a mordida N, esta tela (que ficou um
+    // estágio atrás enquanto o app estava em segundo plano) não toca a mesma de novo ao voltar.
+    val bites = remember { context.applicationContext.olenaApp.biteLedger }
     LaunchedEffect(stage) {
-        if (pomodoro.running && stage == lastStage + 1) sounds.play(FocusSound.Bite)
+        val key = biteKey(snapshot)
+        bites.observe(key, stage)
+        if (pomodoro.running && stage == lastStage + 1 && bites.tryPlay(key, stage)) sounds.play(FocusSound.Bite)
         lastStage = stage
     }
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }

@@ -237,10 +237,14 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                 }
                 // Mordida: o detector olha SEMPRE (para não guardar uma mordida velha), mas o serviço só toca com o
                 // balão na tela. Com o app à frente quem toca é a tela do Foco: nunca as duas, nada de mordida dupla.
-                val bite = biteDetector.onStage(BalloonPolicy.tomatoStage(snapshot, now), snapshot.pomodoro.running)
+                val stageNow = BalloonPolicy.tomatoStage(snapshot, now)
+                val key = biteKey(snapshot)
+                app.biteLedger.observe(key, stageNow)
+                val bite = biteDetector.onStage(stageNow, snapshot.pomodoro.running)
                 if (overlayShown) {
                     val player = sounds ?: FocusSounds(applicationContext) { soundEffectsOn }.also { sounds = it }
-                    if (bite) player.play(FocusSound.Bite)
+                    // O livro do app garante uma só mordida por estágio mesmo na troca balão para tela (e o contrário).
+                    if (bite && app.biteLedger.tryPlay(key, stageNow)) player.play(FocusSound.Bite)
                 }
                 // Acorda na virada do segundo mostrado ou, se vier antes, na próxima mordida.
                 val untilBite = if (overlayShown) nextBiteInMs(snapshot, now) else null

@@ -13,6 +13,7 @@ import olenastudy.app.data.ReadState
 import olenastudy.app.data.settings.AppPreferences
 import olenastudy.app.focus.BalloonCoordinator
 import olenastudy.app.focus.BalloonService
+import olenastudy.app.focus.BiteLedger
 import olenastudy.app.focus.FocusController
 import olenastudy.app.focus.PreferencesBalloonFlagStore
 import olenastudy.app.focus.ForegroundTracker
@@ -26,6 +27,9 @@ class OlenaApplication : Application() {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     val foregroundTracker = ForegroundTracker()
+
+    /** Mordidas já tocadas: um só livro para a tela do Foco e o serviço do balão (sem mordida repetida na troca). */
+    val biteLedger = BiteLedger()
 
     val focusController: FocusController by lazy { FocusController(this, appScope) }
 
