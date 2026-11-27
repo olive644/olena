@@ -20,6 +20,7 @@ import olenastudy.app.data.settings.AppPreferences
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -223,6 +224,8 @@ fun FocusContent(
     val flower = FocusFlower.state(snapshot.records, now, ZoneId.systemDefault(), if (isTimer && stopwatch.running) elapsedMs / 60000.0 else 0.0)
     val locked = !canChangeFocusMode(pomodoro, stopwatch, now)
     var direction by remember { mutableIntStateOf(1) }
+    // Feedback visual ao apertar os botões do contador (afundar, pulinho do tomate e confete), como na web.
+    val press = remember { FocusPressState() }
     val entrance = remember { Animatable(1f) }
     LaunchedEffect(snapshot.mode, motion) {
         if (motion) {
@@ -264,7 +267,11 @@ fun FocusContent(
                 if (isTimer) {
                     FocusRose(flower.progress, flower.wilted, Modifier.width(roseWidth(LocalConfiguration.current.screenWidthDp).dp), animated = motion)
                 } else {
+<<<<<<< HEAD
                     PomodoroDial(snapshot, now, maxDialWidth = pomodoroScreenDialWidth(LocalConfiguration.current.screenWidthDp).dp, animated = motion)
+=======
+                    PomodoroDial(snapshot, now, animated = motion, press = press)
+>>>>>>> 11b789c3 (feat(android): feedback visual ao apertar Comecar/Retomar, reiniciar e Encerrar)
                 }
             }
             Spacer(Modifier.width(44.dp))
@@ -305,7 +312,7 @@ fun FocusContent(
             PomodoroWeek(snapshot, now)
         }
 
-        FocusControls(snapshot, now, actions)
+        FocusControls(snapshot, now, actions, press = press)
         if (!isTimer && balloonMessage != null) {
             Text(stringResource(balloonMessage), style = MaterialTheme.typography.bodyMedium, color = colors.muted, textAlign = TextAlign.Center)
         }
@@ -433,12 +440,14 @@ internal fun PomodoroDial(
     maxDialWidth: androidx.compose.ui.unit.Dp = 250.dp,
     animated: Boolean = true,
     darkDigits: Boolean = OlenaTheme.colors.isDark,
+    // Quando passado, o tomate reage ao apertar dos botões do contador (encolhe, pulinho elástico e confete).
+    press: FocusPressState? = null,
 ) {
     val pomodoro = snapshot.pomodoro
     val fraction = pomodoro.remainingAt(nowMs).toDouble() / (pomodoro.durationMinutes * 60_000.0)
     val stage = if (pomodoro.phase == FocusPhase.Focus) Pomodoro.tomatoStage(fraction) else 0
     // Como no site: o relógio fica sobre a minhoca colada no tomate.
-    BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier.fillMaxWidth().focusPressDial(press), contentAlignment = Alignment.Center) {
         val dialWidth = minOf(maxDialWidth, maxWidth)
         var animatedWorm by remember { mutableStateOf(false) }
         Box(Modifier.width(dialWidth).aspectRatio(454f / 430f), contentAlignment = Alignment.Center) {
@@ -455,19 +464,22 @@ internal fun PomodoroDial(
                     darkDigits = darkDigits,
                 )
             }
+            // Confete de papel em volta do tomate (a caixa dele é maior que o tomate: o pai não recorta).
+            if (press != null) FocusPressConfetti(press, Modifier.matchParentSize())
         }
     }
 }
 
 /** Começar/pausar, reiniciar e encerrar. Usado pela tela e pela janela flutuante com a mesma instância de [FocusActions]. */
 @Composable
-internal fun FocusControls(snapshot: FocusSnapshot, nowMs: Long, actions: FocusActions) {
+internal fun FocusControls(snapshot: FocusSnapshot, nowMs: Long, actions: FocusActions, press: FocusPressState? = null) {
     val isTimer = snapshot.mode == FocusMode.Timer
     val stopwatch = snapshot.stopwatch
     val pomodoro = snapshot.pomodoro
     val modeElapsedMs = if (isTimer) stopwatch.elapsedAt(nowMs) else pomodoro.durationMinutes * 60_000L - pomodoro.remainingAt(nowMs)
     val running = if (isTimer) stopwatch.running else pomodoro.running
     val label = if (running) R.string.focus_pause else if (modeElapsedMs > 0) R.string.focus_resume else R.string.focus_start
+<<<<<<< HEAD
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // O site põe a ação secundária em linha inteira até 420px de viewport (380dp úteis).
         val separateFinish = isTimer && (maxWidth <= 380.dp || LocalDensity.current.fontScale > 1.2f)
@@ -492,6 +504,34 @@ internal fun FocusControls(snapshot: FocusSnapshot, nowMs: Long, actions: FocusA
                 FocusFinishButton(isTimer, modeElapsedMs, actions, Modifier.fillMaxWidth())
             }
         }
+=======
+    // Cada botão avisa o estado de apertado (para o afundar elástico e o tomate); com o feedback do Foco ligado o
+    // encolher .97 genérico do PaperButton sai, para valer só o da web.
+    val sources = remember { List(3) { MutableInteractionSource() } }
+    val finishEnabled = modeElapsedMs >= 1000
+    Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        PaperButton(
+            text = stringResource(label), onClick = actions.onPrimary,
+            modifier = Modifier.weight(1.2f).focusPressButton(sources[0], true, press, 0), horizontalPadding = 8.dp,
+            leading = { PlayGlyph(paused = running) },
+            interactionSource = sources[0], pressFeedback = press == null,
+        )
+        PaperButton(
+            text = "", onClick = if (isTimer) actions.onStopwatchReset else actions.onRestartPhase,
+            modifier = Modifier.width(44.dp).focusPressButton(sources[1], true, press, 1), horizontalPadding = 8.dp,
+            leading = {
+                Image(painterResource(R.drawable.art_focus_reset), stringResource(R.string.focus_restart), Modifier.size(28.dp))
+            },
+            interactionSource = sources[1], pressFeedback = press == null,
+        )
+        PaperButton(
+            text = stringResource(if (isTimer) R.string.focus_finish else R.string.focus_finish_pomodoro),
+            onClick = if (isTimer) actions.onStopwatchFinish else actions.onPomodoroFinish,
+            modifier = Modifier.weight(if (isTimer) 1f else 1.45f).focusPressButton(sources[2], finishEnabled, press, 2), horizontalPadding = 8.dp,
+            style = if (isTimer) PaperButtonStyle.Quiet else PaperButtonStyle.Primary, enabled = finishEnabled,
+            interactionSource = sources[2], pressFeedback = press == null,
+        )
+>>>>>>> 11b789c3 (feat(android): feedback visual ao apertar Comecar/Retomar, reiniciar e Encerrar)
     }
 }
 
