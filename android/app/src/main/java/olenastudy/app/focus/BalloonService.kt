@@ -280,6 +280,10 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
             applyPosition(this)
         }
         val host = DraggableFrame(this, params).apply {
+            // O Compose resolve o recomposer pela view RAIZ da janela (esta), não pelo ComposeView filho: sem os
+            // donos aqui, o anexo falha no traversal com "ViewTreeLifecycleOwner not found" e derruba o app.
+            setViewTreeLifecycleOwner(this@BalloonService)
+            setViewTreeSavedStateRegistryOwner(this@BalloonService)
             val compose = ComposeView(context).apply {
                 setViewTreeLifecycleOwner(this@BalloonService)
                 setViewTreeSavedStateRegistryOwner(this@BalloonService)
