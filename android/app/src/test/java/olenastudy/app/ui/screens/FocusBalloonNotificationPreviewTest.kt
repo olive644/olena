@@ -1,6 +1,8 @@
 package olenastudy.app.ui.screens
 
 import android.graphics.Color
+import android.graphics.drawable.RippleDrawable
+import android.graphics.drawable.StateListDrawable
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -75,6 +77,35 @@ abstract class FocusBalloonNotificationPreviewBase(night: Boolean) {
         return holder
     }
 
+    protected fun touchFeedback(reduceMotion: Boolean) {
+        val context = paparazzi.context
+        val holder = FrameLayout(context)
+        val views = balloonRemoteViews(
+            context, Pomodoro.initial(), now, art = null, toggle = null,
+            reduceMotion = reduceMotion,
+        )
+        val content = views.apply(context, holder)
+        val button = content.findViewById<ImageButton>(R.id.balloon_toggle)
+        if (reduceMotion) {
+            assertTrue("Modo reduzido usa selector estático", button.background is StateListDrawable)
+        } else {
+            assertTrue("Toque usa RippleDrawable do framework", button.background is RippleDrawable)
+        }
+        button.isPressed = true
+        assertTrue(button.background.state.contains(android.R.attr.state_pressed))
+        assertEquals(context.getString(R.string.focus_resume), button.contentDescription)
+        // Só o estado visual muda aqui. O receptor continua chamando o controlador sem animação/espera.
+        button.isPressed = false
+        assertTrue(!button.background.state.contains(android.R.attr.state_pressed))
+        // Reaplicar o estado real mantém o feedback escolhido e atualiza o nome da ação.
+        balloonRemoteViews(
+            context, running(60_000L), now, art = null, toggle = null,
+            reduceMotion = reduceMotion,
+        ).reapply(context, content)
+        assertEquals(context.getString(R.string.focus_pause), button.contentDescription)
+        assertEquals(!reduceMotion, button.background is RippleDrawable)
+    }
+
     private fun running(remainingMs: Long) =
         Pomodoro.initial().copy(running = true, deadlineMs = now + remainingMs, remainingMs = remainingMs)
 
@@ -104,9 +135,13 @@ abstract class FocusBalloonNotificationPreviewBase(night: Boolean) {
 class FocusBalloonNotificationPreviewLightTest : FocusBalloonNotificationPreviewBase(night = false) {
     @Test fun notification_preview_light() = preview(320)
     @Test fun notification_collapsed_narrow_light() = preview(264)
+    @Test fun native_touch_feedback_light() = touchFeedback(reduceMotion = false)
+    @Test fun reduced_touch_feedback_light() = touchFeedback(reduceMotion = true)
 }
 
 class FocusBalloonNotificationPreviewDarkTest : FocusBalloonNotificationPreviewBase(night = true) {
     @Test fun notification_preview_dark() = preview(320)
     @Test fun notification_collapsed_narrow_dark() = preview(264)
+    @Test fun native_touch_feedback_dark() = touchFeedback(reduceMotion = false)
+    @Test fun reduced_touch_feedback_dark() = touchFeedback(reduceMotion = true)
 }
