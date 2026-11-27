@@ -3,6 +3,10 @@ package olenastudy.app.ui.screens
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
@@ -24,32 +28,35 @@ fun Modifier.profileBackground(id: String, topDp: Float = 0f): Modifier {
     return when (id) {
         "paper" -> this
         "night" -> if (topDp > 0f) stretched(ImageBitmap.imageResource(if (dark) R.drawable.art_bg_night_tile_dark else R.drawable.art_bg_night_tile), topDp) else tiled(ImageBitmap.imageResource(if (dark) R.drawable.art_bg_night_tile_dark else R.drawable.art_bg_night_tile), tileWidthDp = 540f, widthPx = 540)
-        "geometry" -> tiled(ImageBitmap.imageResource(if (dark) R.drawable.art_bg_geometry_tile_dark else R.drawable.art_bg_geometry_tile), tileWidthDp = 132f, widthPx = 132)
+        "geometry" -> tiled(ImageBitmap.imageResource(if (dark) R.drawable.art_bg_geometry_tile_dark else R.drawable.art_bg_geometry_tile), tileWidthDp = 66f, widthPx = 132, topDp = topDp)
         else -> {
             val res = context.resources.getIdentifier("art_bg_$id", "drawable", context.packageName)
-            if (res == 0) this else stretched(ImageBitmap.imageResource(res), topDp)
+            if (res == 0) this else stretched(ImageBitmap.imageResource(res), topDp, dark)
         }
     }
 }
 
-private fun Modifier.stretched(image: ImageBitmap, topDp: Float): Modifier =
+private fun Modifier.stretched(image: ImageBitmap, topDp: Float, dark: Boolean = false): Modifier =
     drawBehind {
         val top = (topDp * density).toInt().coerceAtMost(size.height.toInt())
-        drawImage(image, dstOffset = IntOffset(0, top), dstSize = IntSize(size.width.toInt(), (size.height.toInt() - top).coerceAtLeast(1)))
+        drawImage(image, dstOffset = IntOffset(0, top), dstSize = IntSize(size.width.toInt(), (size.height.toInt() - top).coerceAtLeast(1)), colorFilter = if (dark) ColorFilter.tint(Color(0xFF62596B), BlendMode.Modulate) else null)
     }
 
-private fun Modifier.tiled(image: ImageBitmap, tileWidthDp: Float, widthPx: Int): Modifier =
+private fun Modifier.tiled(image: ImageBitmap, tileWidthDp: Float, widthPx: Int, topDp: Float = 0f): Modifier =
     drawBehind {
         val tileW = (tileWidthDp * density).toInt().coerceAtLeast(1)
         val tileH = (tileW * image.height.toFloat() / widthPx.coerceAtLeast(1) * (widthPx.toFloat() / image.width)).toInt().coerceAtLeast(1)
-        var y = 0
-        while (y < size.height) {
-            var x = 0
-            while (x < size.width) {
-                drawTile(image, x, y, tileW, tileH)
-                x += tileW
+        val top = (topDp * density).coerceAtMost(size.height)
+        clipRect(top = top) {
+            var y = top.toInt()
+            while (y < size.height) {
+                var x = 0
+                while (x < size.width) {
+                    drawTile(image, x, y, tileW, tileH)
+                    x += tileW
+                }
+                y += tileH
             }
-            y += tileH
         }
     }
 
