@@ -179,7 +179,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         // Tem de chamar startForeground logo (limite de poucos segundos após startForegroundService).
         val snapshot = currentSnapshot()
         val now = System.currentTimeMillis()
-        enterForeground(buildBalloonNotification(this, snapshot, now, notificationArt(snapshot, now)))
+        enterForeground(buildBalloonNotification(this, snapshot, now, notificationArt(snapshot, now), reduceMotion = animationsOff()))
         lastNotificationKey = notificationKey(snapshot, now)
         if (!observing) {
             observing = true
@@ -262,7 +262,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     // Mudou algo que a notificação mostra: correndo/pausado, fase, prazo (ou tempo parado) e o estágio do tomate.
     private fun notificationKey(snapshot: FocusSnapshot?, now: Long): Any? =
         snapshot?.pomodoro?.let {
-            listOf(it.running, it.phase, if (it.running) it.deadlineMs else it.remainingAt(now), BalloonPolicy.tomatoStage(snapshot, now))
+            listOf(it.running, it.phase, if (it.running) it.deadlineMs else it.remainingAt(now), BalloonPolicy.tomatoStage(snapshot, now), animationsOff())
         }
 
     // A imagem tomate+minhoca só é redesenhada quando o estágio muda.
@@ -279,7 +279,7 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         val key = notificationKey(snapshot, now)
         if (key == lastNotificationKey) return
         lastNotificationKey = key
-        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildBalloonNotification(this, snapshot, now, notificationArt(snapshot, now)))
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildBalloonNotification(this, snapshot, now, notificationArt(snapshot, now), reduceMotion = animationsOff()))
     }
 
     private fun finish() {

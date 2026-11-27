@@ -166,22 +166,28 @@ class BalloonOverlayDeviceTest {
         assertEquals("controles no balão", 0, clickableDescendants(node))
     }
 
-    @Test fun dragging_moves_with_the_finger_and_never_leaves_the_screen() {
+    private fun assertOnEdge(rect: Rect, area: Rect) {
+        val distance = minOf(kotlin.math.abs(rect.left - area.left), kotlin.math.abs(rect.right - area.right),
+            kotlin.math.abs(rect.top - area.top), kotlin.math.abs(rect.bottom - area.bottom))
+        assertTrue("balão encaixado numa borda: $rect em $area", distance <= 3)
+    }
+
+    @Test fun dragging_snaps_to_an_edge_and_never_leaves_the_screen() {
         showBalloon()
         val screen = screen()
         val start = balloonBounds()
-        // Arrasto curto, longe das bordas se possível: o deslocamento medido acompanha o dedo.
+        // Depois de soltar, o balão deve encaixar em vez de permanecer no meio.
         val dx = if (start.left - 200 >= 0) -200f else 200f
         val dy = if (start.top + 200 + start.height() <= screen.bottom) 200f else -200f
         swipeFromCenter(start, dx, dy)
         val moved = balloonBounds()
-        assertEquals("deslocamento x", dx, (moved.left - start.left).toFloat(), 24f)
-        assertEquals("deslocamento y", dy, (moved.top - start.top).toFloat(), 24f)
+        assertOnEdge(moved, screen)
         // Arrasto exagerado nos quatro cantos: sempre inteiro dentro da tela.
         for ((fx, fy) in listOf(-1f to -1f, 1f to -1f, 1f to 1f, -1f to 1f)) {
             swipeFromCenter(balloonBounds(), fx * screen.width(), fy * screen.height())
             val b = balloonBounds()
             assertTrue("dentro da tela: $b em $screen", b.left >= screen.left && b.top >= screen.top && b.right <= screen.right && b.bottom <= screen.bottom)
+            assertOnEdge(b, screen)
         }
     }
 
@@ -225,11 +231,45 @@ class BalloonOverlayDeviceTest {
         assertEquals(before.pomodoro.running, after.pomodoro.running)
     }
 
-    /** Centro do alvo X: embaixo ao centro, a 72 dp da borda (janela de 72 dp), como em BalloonService. */
-    private fun dismissTargetCenter(): Pair<Float, Float> {
-        val density = context.resources.displayMetrics.density
-        val screen = screen()
-        return screen.exactCenterX() to screen.bottom - (72 + 36) * density
+    /** Usa a janela real do X, sem duplicar as contas de gravity/insets do serviço. */
+    private fun dragToDismissTarget(from: Rect) {
+        val downTime = SystemClock.uptimeMillis()
+        var x = from.exactCenterX()
+        var y = from.exactCenterY()
+        touch(MotionEvent.ACTION_DOWN, downTime, x, y)
+        try {
+            x += 36f
+            y += 36f
+            touch(MotionEvent.ACTION_MOVE, downTime, x, y)
+            assumeTrue("Inspeção de janelas do próprio processo exige Android 10", android.os.Build.VERSION.SDK_INT >= 29)
+            val target = waitFor("a janela real do X") {
+                var rect: Rect? = null
+                instrumentation.runOnMainSync {
+                    // O X é NOT_TOUCHABLE e pode faltar na árvore de acessibilidade. WindowInspector
+                    // consulta só as views deste processo, sem ler janelas de outros aplicativos.
+                    android.view.inspector.WindowInspector.getGlobalWindowViews().firstOrNull {
+                        it.contentDescription?.toString() == context.getString(R.string.focus_balloon_dismiss) &&
+                            it.context.packageName == context.packageName && it.isAttachedToWindow && it.width > 0
+                    }?.let { view ->
+                        val position = IntArray(2)
+                        view.getLocationOnScreen(position)
+                        rect = Rect(position[0], position[1], position[0] + view.width, position[1] + view.height)
+                    }
+                }
+                rect
+            }
+            val startX = x
+            val startY = y
+            for (i in 1..15) {
+                x = startX + (target.exactCenterX() - startX) * i / 15
+                y = startY + (target.exactCenterY() - startY) * i / 15
+                touch(MotionEvent.ACTION_MOVE, downTime, x, y)
+                SystemClock.sleep(20)
+            }
+        } finally {
+            touch(MotionEvent.ACTION_UP, downTime, x, y)
+        }
+        SystemClock.sleep(500)
     }
 
     private fun dragTo(from: Rect, x: Float, y: Float, release: Boolean = true) {
@@ -250,8 +290,7 @@ class BalloonOverlayDeviceTest {
         val manager = context.getSystemService(NotificationManager::class.java)
         waitFor("a notificação do balão") { manager.activeNotifications.firstOrNull { it.notification.channelId == "focus_balloon" } }
         val before = snapshot()
-        val (x, y) = dismissTargetCenter()
-        dragTo(balloonBounds(), x, y)
+        dragToDismissTarget(balloonBounds())
         waitFor("o balão dispensado") { if (findBalloon() == null) true else null }
         // Dispensado: só a janela some. Preferência ligada, sessão intacta e notificação continua.
         assertTrue("balão continua ligado", app.balloon.state.value.enabled)
@@ -270,5 +309,6 @@ class BalloonOverlayDeviceTest {
         dragTo(balloonBounds(), screen.exactCenterX(), screen.exactCenterY())
         assertNotNull("balão continua na tela", findBalloon())
         assertFalse("não dispensado", app.balloon.overlayDismissed.value)
+        assertOnEdge(balloonBounds(), screen)
     }
 }
