@@ -25,6 +25,7 @@ import olenastudy.app.R
 import olenastudy.app.data.ReadState
 import olenastudy.app.data.focus.FocusSnapshot
 import olenastudy.app.focus.BalloonPolicy
+import olenastudy.app.focus.BalloonService
 import olenastudy.app.focus.balloonTogglePendingIntent
 import olenastudy.app.olenaApp
 import org.junit.After
@@ -73,7 +74,8 @@ class BalloonOverlayDeviceTest {
                 assumeTrue("A tela de permissão não deveria ser necessária", !app.balloon.requestEnable())
             }
         }
-        SystemClock.sleep(800)
+        // O início pode precisar das tentativas limitadas ainda com o app à frente.
+        waitFor("o serviço iniciado com o app à frente", 15_000) { if (BalloonService.alive) true else null }
         activity.scenario.moveToState(Lifecycle.State.CREATED)
         return waitFor("a janela do balão") { findBalloon() }
     }
@@ -86,7 +88,8 @@ class BalloonOverlayDeviceTest {
         }
         val current = (app.focusController.state.value as? ReadState.Ready)?.value
         throw AssertionError("Não apareceu: $what em ${timeoutMs}ms; " +
-            "balloon=${app.balloon.state.value}; dismissed=${app.balloon.overlayDismissed.value}; " +
+            "balloon=${app.balloon.state.value}; startFailure=${app.balloon.startFailure.value}; " +
+            "serviceAlive=${BalloonService.alive}; dismissed=${app.balloon.overlayDismissed.value}; " +
             "appVisible=${app.foregroundTracker.visible.value}; " +
             "active=${BalloonPolicy.sessionActive(current, System.currentTimeMillis())}")
     }
@@ -135,7 +138,20 @@ class BalloonOverlayDeviceTest {
         SystemClock.sleep(400)
     }
 
-    private fun screen(): Rect = context.resources.displayMetrics.let { Rect(0, 0, it.widthPixels, it.heightPixels) }
+    private fun screen(): Rect {
+        val manager = context.getSystemService(WindowManager::class.java)
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            val metrics = manager.maximumWindowMetrics
+            val insets = metrics.windowInsets.getInsetsIgnoringVisibility(
+                android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout(),
+            )
+            // Os nós de acessibilidade usam coordenadas de tela, inclusive o deslocamento da barra superior.
+            return Rect(metrics.bounds).apply { inset(insets.left, insets.top, insets.right, insets.bottom) }
+        }
+        @Suppress("DEPRECATION")
+        val size = android.graphics.Point().also { manager.defaultDisplay.getRealSize(it) }
+        return Rect(0, 0, size.x, size.y)
+    }
 
     @Test fun balloon_is_only_tomato_and_counter_at_90x85dp() {
         val node = showBalloon()
