@@ -60,6 +60,15 @@ data class AchievementEntry(
     val metric: String? = null,
     val rarity: String? = null,
     val tier: String? = null,
+    /** Material do nível das conquistas gerais ("Bronze", "Prata", "Ouro", "Esmeralda"). */
+    val material: String? = null,
+    /** Ilha de matemática da conquista e o título dela. */
+    val course: String? = null,
+    val courseTitle: String? = null,
+    /** Nome-base do arquivo da arte (assets/ach-art e ach-art-thumb, pasta da aba). */
+    val art: String = "",
+    /** Altura (em unidades do SVG de 160) onde o número da meta é desenhado sobre a placa. */
+    val numberY: Float = 115f,
 )
 
 /** Arquivo `achievement-catalog.json`, exportado do catálogo atual da web: o total e as conquistas. */
