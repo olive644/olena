@@ -27,6 +27,19 @@ sem modificar preferências, registros ou progresso da pessoa.
 - Social: seguidores, seguindo e distinção entre falta de conta e lista vazia.
 - Integração: validar conjunto e registrar limitações da conexão com a conta.
 
+## Social integrado, 27/11/2026
+
+- `ConnectionsState` distingue falta de conta, carregamento, erro e lista recebida.
+- Só uma lista recebida vazia afirma que não há seguidores/seguindo.
+- Linhas, ações e paginação aceitam dados e callbacks; não enviam pedidos por conta própria.
+- A busca está desativada sem conta. Seleção respeita a preferência global de realces.
+- Sete testes JVM sociais passaram, além dos seis de streaks. Doze prévias sociais
+  claro/escuro passaram e foram inspecionadas. App e pacote de teste compilaram.
+- Teste nativo social preparado. Execução adiada para a validação integrada, pois o Samsung
+  voltou a ficar bloqueado. Nenhum bloqueio foi contornado.
+- Sem sessão autenticada, permissão INTERNET ou cliente de rede no Android, essas telas
+  ainda não consultam seguidores reais. O contrato visual não substitui essa integração.
+
 Android ainda não oferece a sessão autenticada e os contratos completos de progresso/social
 da web. Galerias e apresentação existentes não provam integração com a conta. Não declarar
 paridade funcional completa sem essa evidência.
