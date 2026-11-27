@@ -65,13 +65,7 @@ class FileFavoriteEditQueue(private val directory: File) : FavoriteEditQueue {
             put("ids", jsonIds(edit.ids))
             put("baseline", edit.baseline?.let(::jsonIds) ?: JsonNull)
         }.toString()
-        val temporary = File.createTempFile("favorites-", ".tmp", directory)
-        try {
-            FileOutputStream(temporary).use { it.write(text.toByteArray(Charsets.UTF_8)); it.fd.sync() }
-            Files.move(temporary.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-        } finally {
-            temporary.delete()
-        }
+        writeProfileIntent(destination, text)
     }
 
     override fun remove(uid: String, field: FavoriteField) {
@@ -137,51 +131,19 @@ class AccountProfileEdits(
         if (!config.isComplete) return AccountResult.Err(AccountFailure.NotConfigured)
         val edit = try { queue.read(uid, field) } catch (_: Exception) { return rejected(FavoriteEditIssue.Storage) }
             ?: return rejected(FavoriteEditIssue.InvalidResponse)
-        val result = session.withToken { token ->
-            // withToken can refresh/retry after an account switch. Never substitute the new token's uid.
-            if (token.uid != uid || !isOwner(uid)) return@withToken AccountResult.Err(AccountFailure.AccountChanged)
-            val url = "${config.databaseUrl.trimEnd('/')}/users/$uid/stateV2.json?auth=${URLEncoder.encode(token.idToken, "UTF-8")}"
-            try {
-                val response = transport.execute(HttpRequest("GET", url, mapOf("X-Firebase-ETag" to "true", "Accept" to "application/json")))
-                if (response.status != 200) return@withToken httpFailure(response)
-                val root = parseObject(response.body) ?: return@withToken rejected(FavoriteEditIssue.UnknownProfile)
-                if (root["version"] != JsonPrimitive(2)) return@withToken rejected(FavoriteEditIssue.InvalidResponse)
-                val updated = (root["updatedAt"] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull
-                    ?.takeIf { it in 0 until MAX_SAFE } ?: return@withToken rejected(FavoriteEditIssue.InvalidResponse)
-                val items = root["items"] as? JsonObject ?: return@withToken rejected(FavoriteEditIssue.UnknownProfile)
-                val key = AccountStateKeys.wire(AccountStateKeys.PROFILE)
-                val text = (items[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
-                    ?: return@withToken rejected(FavoriteEditIssue.UnknownProfile)
-                val profile = parseObject(text)?.takeIf { it.isNotEmpty() } ?: return@withToken rejected(FavoriteEditIssue.UnknownProfile)
-                val current = profile[field.wire]
-                val desired = jsonIds(edit.ids)
-                if (!isOwner(uid)) return@withToken AccountResult.Err(AccountFailure.AccountChanged)
-                // A timeout after successful PUT can safely be acknowledged without writing again.
-                if (current == desired) return@withToken AccountResult.Ok(FavoriteEditStatus.Sent)
-                val expected = edit.baseline?.let(::jsonIds)
-                if (current != expected) return@withToken rejected(FavoriteEditIssue.Conflict)
-                val etag = response.headers.entries.firstOrNull { it.key.equals("ETag", true) }?.value
-                    ?.takeIf { it.startsWith('"') && it.endsWith('"') && it.length > 2 && '\n' !in it && '\r' !in it }
-                    ?: return@withToken rejected(FavoriteEditIssue.MissingEtag)
-                if (edit.ids.isNotEmpty()) {
-                    when (val owned = earned(uid, field, items)) {
-                        is AccountResult.Err -> return@withToken owned
-                        is AccountResult.Ok -> if (!owned.value.containsAll(edit.ids)) return@withToken rejected(FavoriteEditIssue.InvalidIds)
-                    }
+        val result = ProfileEditCas(config, transport, session, clock).update(uid) { profile, items, etag ->
+            val current = profile[field.wire]
+            val desired = jsonIds(edit.ids)
+            if (current == desired) return@update ProfilePatchDecision.Apply(profile)
+            if (current != edit.baseline?.let(::jsonIds)) return@update ProfilePatchDecision.Reject(FavoriteEditIssue.Conflict)
+            if (etag == null) return@update ProfilePatchDecision.Reject(FavoriteEditIssue.MissingEtag)
+            if (edit.ids.isNotEmpty()) {
+                when (val owned = earned(uid, field, items)) {
+                    is AccountResult.Err -> return@update ProfilePatchDecision.Failure(owned.failure)
+                    is AccountResult.Ok -> if (!owned.value.containsAll(edit.ids)) return@update ProfilePatchDecision.Reject(FavoriteEditIssue.InvalidIds)
                 }
-                if (!isOwner(uid)) return@withToken AccountResult.Err(AccountFailure.AccountChanged)
-                val nextProfile = JsonObject(profile + (field.wire to desired))
-                val nextItems = JsonObject(items + (key to JsonPrimitive(nextProfile.toString())))
-                val next = JsonObject(root + mapOf("items" to nextItems, "version" to JsonPrimitive(2), "updatedAt" to JsonPrimitive(maxOf(clock().coerceIn(0, MAX_SAFE), updated + 1))))
-                val write = transport.execute(HttpRequest("PUT", "$url&print=silent", mapOf("Content-Type" to "application/json", "If-Match" to etag), next.toString()))
-                when {
-                    write.status in 200..299 -> AccountResult.Ok(FavoriteEditStatus.Sent)
-                    write.status == 412 -> rejected(FavoriteEditIssue.Conflict)
-                    else -> httpFailure(write)
-                }
-            } catch (failure: NetworkException) {
-                AccountResult.Err(failure.toAccountFailure())
             }
+            ProfilePatchDecision.Apply(JsonObject(profile + (field.wire to desired)))
         }
         if (result is AccountResult.Ok && result.value == FavoriteEditStatus.Sent) {
             // Only this uid's intention is removed; a switched account never receives an optimistic success.
@@ -192,16 +154,7 @@ class AccountProfileEdits(
             AccountResult.Ok(FavoriteEditStatus.Pending(result.failure)) else result
     }
 
-    private fun httpFailure(response: HttpResponse): AccountResult<Nothing> = AccountResult.Err(when {
-        response.status == 401 -> if (response.body.contains("Permission denied", true)) AccountFailure.Forbidden else AccountFailure.SessionExpired
-        response.status == 403 -> AccountFailure.Forbidden
-        response.status == 429 -> AccountFailure.RateLimited
-        response.status >= 500 -> AccountFailure.Server
-        else -> AccountFailure.InvalidResponse
-    })
-
     companion object {
-        private const val MAX_SAFE = 9_007_199_254_740_991L
         private val RETRYABLE = setOf(AccountFailure.Offline, AccountFailure.Timeout, AccountFailure.Server, AccountFailure.RateLimited)
 
         /** Uses the EXISTING session and transport, never a second session manager. Storage is excluded from backup. */
@@ -236,4 +189,88 @@ private fun favoriteList(element: JsonElement?): List<String>? {
     val array = element as? JsonArray ?: return null
     val ids = array.map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content ?: return null }
     return ids.takeIf(::validFavoriteList)
+}
+
+
+/** Shared by favorites and identity. No scheduling, cached root or second session manager. */
+internal class ProfileEditCas(
+    private val config: AccountConfig,
+    private val transport: HttpTransport,
+    private val session: AccountSessionManager,
+    private val clock: () -> Long,
+) {
+    private fun isOwner(uid: String) = Regex("^[A-Za-z0-9]{1,128}$").matches(uid) &&
+        (session.state.value as? AccountState.SignedIn)?.uid == uid
+
+    suspend fun update(uid: String, prepare: suspend (JsonObject, JsonObject, String?) -> ProfilePatchDecision): AccountResult<FavoriteEditStatus> {
+        if (!isOwner(uid)) return AccountResult.Err(AccountFailure.AccountChanged)
+        if (!config.isComplete) return AccountResult.Err(AccountFailure.NotConfigured)
+        return session.withToken { token ->
+            // withToken can refresh/retry after an account switch. Never substitute the new token's uid.
+            if (token.uid != uid || !isOwner(uid)) return@withToken AccountResult.Err(AccountFailure.AccountChanged)
+            val url = "${config.databaseUrl.trimEnd('/')}/users/$uid/stateV2.json?auth=${URLEncoder.encode(token.idToken, "UTF-8")}"
+            try {
+                val response = transport.execute(HttpRequest("GET", url, mapOf("X-Firebase-ETag" to "true", "Accept" to "application/json")))
+                if (response.status != 200) return@withToken httpFailure(response)
+                val root = parseObject(response.body) ?: return@withToken rejected(FavoriteEditIssue.UnknownProfile)
+                if (root["version"] != JsonPrimitive(2)) return@withToken rejected(FavoriteEditIssue.InvalidResponse)
+                val updated = (root["updatedAt"] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull
+                    ?.takeIf { it in 0 until MAX_SAFE } ?: return@withToken rejected(FavoriteEditIssue.InvalidResponse)
+                val items = root["items"] as? JsonObject ?: return@withToken rejected(FavoriteEditIssue.UnknownProfile)
+                val key = AccountStateKeys.wire(AccountStateKeys.PROFILE)
+                val text = (items[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+                    ?: return@withToken rejected(FavoriteEditIssue.UnknownProfile)
+                val profile = parseObject(text)?.takeIf { it.isNotEmpty() } ?: return@withToken rejected(FavoriteEditIssue.UnknownProfile)
+                if (!isOwner(uid)) return@withToken AccountResult.Err(AccountFailure.AccountChanged)
+                val etag = response.headers.entries.firstOrNull { it.key.equals("ETag", true) }?.value
+                    ?.takeIf { it.startsWith('"') && it.endsWith('"') && it.length > 2 && '\n' !in it && '\r' !in it }
+                val nextProfile = when (val decision = prepare(profile, items, etag)) {
+                    is ProfilePatchDecision.Reject -> return@withToken rejected(decision.issue)
+                    is ProfilePatchDecision.Failure -> return@withToken AccountResult.Err(decision.failure)
+                    is ProfilePatchDecision.Apply -> decision.profile
+                }
+                if (nextProfile == profile) return@withToken AccountResult.Ok(FavoriteEditStatus.Sent)
+                if (etag == null) return@withToken rejected(FavoriteEditIssue.MissingEtag)
+                if (!isOwner(uid)) return@withToken AccountResult.Err(AccountFailure.AccountChanged)
+                val nextItems = JsonObject(items + (key to JsonPrimitive(nextProfile.toString())))
+                val next = JsonObject(root + mapOf("items" to nextItems, "version" to JsonPrimitive(2), "updatedAt" to JsonPrimitive(maxOf(clock().coerceIn(0, MAX_SAFE), updated + 1))))
+                val write = transport.execute(HttpRequest("PUT", "$url&print=silent", mapOf("Content-Type" to "application/json", "If-Match" to etag), next.toString()))
+                when {
+                    write.status in 200..299 -> AccountResult.Ok(FavoriteEditStatus.Sent)
+                    write.status == 412 -> rejected(FavoriteEditIssue.Conflict)
+                    else -> httpFailure(write)
+                }
+            } catch (failure: NetworkException) {
+                AccountResult.Err(failure.toAccountFailure())
+            }
+        }
+    }
+
+    private fun httpFailure(response: HttpResponse): AccountResult<Nothing> = AccountResult.Err(when {
+        response.status == 401 -> if (response.body.contains("Permission denied", true)) AccountFailure.Forbidden else AccountFailure.SessionExpired
+        response.status == 403 -> AccountFailure.Forbidden
+        response.status == 429 -> AccountFailure.RateLimited
+        response.status >= 500 -> AccountFailure.Server
+        else -> AccountFailure.InvalidResponse
+    })
+
+    private companion object { const val MAX_SAFE = 9_007_199_254_740_991L }
+}
+
+internal sealed interface ProfilePatchDecision {
+    data class Apply(val profile: JsonObject) : ProfilePatchDecision
+    data class Reject(val issue: FavoriteEditIssue) : ProfilePatchDecision
+    data class Failure(val failure: AccountFailure) : ProfilePatchDecision
+}
+
+internal fun writeProfileIntent(destination: File, text: String) {
+    val directory = destination.parentFile ?: error("Missing intent directory")
+    check(directory.isDirectory || directory.mkdirs())
+    val temporary = File.createTempFile("profile-intent-", ".tmp", directory)
+    try {
+        FileOutputStream(temporary).use { it.write(text.toByteArray(Charsets.UTF_8)); it.fd.sync() }
+        Files.move(temporary.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+    } finally {
+        temporary.delete()
+    }
 }
