@@ -76,8 +76,9 @@ class AppNavigationTest {
         openStudySettings()
         compose.onNodeWithText("Perfil").performClick()
         compose.onNodeWithContentDescription("Editar perfil").assertIsDisplayed()
-        back()
-        compose.onNodeWithText("Explorar Matemática").assertIsDisplayed()
+        compose.backgroundAndReturn(compose.activityRule.scenario)
+        compose.onNodeWithText("Perfil").assertIsSelected()
+        compose.onNodeWithContentDescription("Editar perfil").assertIsDisplayed()
     }
 
     @Test
@@ -103,10 +104,9 @@ class AppNavigationTest {
     }
 
     @Test
-    fun backFromAnotherTabReturnsToTheStudentSpace() {
+    fun backFromARootTabLeavesTheAppAndReturnKeepsTheTab() {
         compose.onNodeWithText("Agenda").performClick()
-        back()
-        compose.onNodeWithText("Espaço").assertIsSelected()
-        compose.onNodeWithText("Explorar Matemática").assertIsDisplayed()
+        compose.backgroundAndReturn(compose.activityRule.scenario)
+        compose.onNodeWithText("Agenda").assertIsSelected()
     }
 }

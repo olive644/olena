@@ -17,6 +17,9 @@ import olenastudy.app.focus.BiteLedger
 import olenastudy.app.focus.FocusController
 import olenastudy.app.focus.PreferencesBalloonFlagStore
 import olenastudy.app.focus.ForegroundTracker
+import olenastudy.app.focus.TimerNotificationCoordinator
+import olenastudy.app.focus.TimerNotificationService
+import android.content.Intent
 
 /**
  * Runtime único do app. O controlador do Foco vive aqui, no escopo do processo, para que a tela, o
@@ -32,6 +35,16 @@ class OlenaApplication : Application() {
     val biteLedger = BiteLedger()
 
     val focusController: FocusController by lazy { FocusController(this, appScope) }
+
+    internal val timerNotifications by lazy {
+        TimerNotificationCoordinator(
+            scope = appScope,
+            snapshots = focusController.state.map { (it as? ReadState.Ready)?.value },
+            resumed = foregroundTracker.resumed,
+            startService = { TimerNotificationService.start(this) },
+            stopService = { stopService(Intent(this, TimerNotificationService::class.java)) },
+        )
+    }
 
     /** Balão do Pomodoro: só observa o controlador acima (criado sob demanda, só se o balão estiver ligado). */
     val balloon: BalloonCoordinator by lazy {
@@ -51,6 +64,7 @@ class OlenaApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         balloon.start()
+        timerNotifications.start()
         registerActivityLifecycleCallbacks(
             object : ActivityLifecycleCallbacks {
                 override fun onActivityStarted(activity: Activity) = foregroundTracker.onActivityStarted()

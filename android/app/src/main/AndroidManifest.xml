@@ -50,6 +50,15 @@
         <receiver
             android:name=".focus.BalloonActionReceiver"
             android:exported="false" />
+        <receiver android:name=".focus.TimerActionReceiver" android:exported="false" />
+        <service
+            android:name=".focus.TimerNotificationService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-started stopwatch with persistent elapsed time and pause/resume notification controls" />
+        </service>
         <!-- Nenhum tipo padrão serve a um cronômetro mostrado em balão; specialUse exige a declaração no Play Console. -->
         <service
             android:name=".focus.BalloonService"

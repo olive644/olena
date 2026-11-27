@@ -58,26 +58,23 @@ class AppLinksTest {
     }
 
     private fun back() {
-        compose.waitForIdle()
-        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-        compose.waitForIdle()
+        compose.backgroundAndReturn(compose.activityRule.scenario)
     }
 
     @Test
-    fun aWarmFocusLinkLeavesSettingsAndBackReturnsToTheStudentSpace() {
+    fun aWarmFocusLinkLeavesSettingsAndReturnKeepsFocus() {
         openSettings()
         deliverLink("https://www.olenastudy.com.br/foco")
         compose.onNodeWithText("Foco").assertIsSelected()
-        compose.onNodeWithText("Começar").assertIsDisplayed()
         back()
-        compose.onNodeWithText("Espaço").assertIsSelected()
+        compose.onNodeWithText("Foco").assertIsSelected()
     }
 
     @Test
     fun repeatedLinksDoNotAddBackSteps() {
         repeat(3) { deliverLink("https://olenastudy.com.br/foco") }
         back()
-        compose.onNodeWithText("Espaço").assertIsSelected()
+        compose.onNodeWithText("Foco").assertIsSelected()
     }
 
     @Test

@@ -1,5 +1,12 @@
 package olenastudy.app.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import olenastudy.app.ui.navigation.NavigationTabs
+
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
@@ -98,9 +105,18 @@ fun AppShell(
     onAppLinkHandled: (Long) -> Unit = {},
 ) {
     val colors = OlenaTheme.colors
+    val context = LocalContext.current
+    val tabs = remember(context) { NavigationTabs(context) }
+    val initialTabRoute = rememberSaveable { tabs.read().route }
+    val initialTab = AppDestination.fromRoute(initialTabRoute)
+    val activity = LocalActivity.current
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
-    val current = AppDestination.fromRoute(entry?.destination?.route)
+    val current = entry?.destination?.route?.let(AppDestination::fromRoute) ?: initialTab
+    LaunchedEffect(entry?.destination?.route) {
+        val route = entry?.destination?.route
+        AppDestination.entries.firstOrNull { route == it.route || route?.startsWith("${it.route}/") == true }?.let(tabs::save)
+    }
     val focusState by focusController.state.collectAsStateWithLifecycle()
     fun onNavigate(destination: AppDestination) {
         if (destination == current) {
@@ -110,7 +126,7 @@ fun AppShell(
             return
         }
         navController.navigate(destination.route) {
-            popUpTo(AppDestination.start.route) { saveState = true }
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
             restoreState = true
         }
@@ -120,7 +136,7 @@ fun AppShell(
         val request = appLinkRequest ?: return@LaunchedEffect
         navController.clearBackStack(request.destination.route)
         navController.navigate(request.destination.route) {
-            popUpTo(AppDestination.start.route) { saveState = false }
+            popUpTo(navController.graph.findStartDestination().id) { saveState = false }
             launchSingleTop = true
             restoreState = false
         }
@@ -146,7 +162,7 @@ fun AppShell(
             val riseDistance = with(LocalDensity.current) { 8.dp.roundToPx() }
             NavHost(
                 navController = navController,
-                startDestination = AppDestination.start.route,
+                startDestination = initialTab.route,
                 enterTransition = { fadeIn(arrive) + slideInVertically(rise) { riseDistance } },
                 exitTransition = { ExitTransition.None },
                 popEnterTransition = { fadeIn(arrive) + slideInVertically(rise) { riseDistance } },
@@ -208,6 +224,11 @@ fun AppShell(
             onSelect = ::onNavigate,
         )
     }
+    }
+    // Depois do NavHost para ter prioridade sobre o retorno entre abas, somente na raiz.
+    BackHandler(enabled = AppDestination.entries.any { it.route == entry?.destination?.route }) {
+        tabs.save(current)
+        activity?.moveTaskToBack(true)
     }
 }
 

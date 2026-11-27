@@ -245,4 +245,8 @@
     <string name="share_save">Salvar cartão</string>
     <string name="share_saved">Cartão salvo.</string>
     <string name="share_save_failed">Não foi possível salvar o cartão. Tente copiar o link.</string>
+    <string name="focus_timer_channel_name">Cron?metro em andamento</string>
+    <string name="focus_timer_running">Contagem em andamento</string>
+    <string name="focus_timer_paused">Cron?metro pausado</string>
+    <string name="focus_timer_notification_unavailable">N?o foi poss?vel mostrar a notifica??o. A contagem continua no app.</string>
 </resources>

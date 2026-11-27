@@ -111,6 +111,20 @@ internal fun balloonRemoteViews(
     return views
 }
 
+internal fun focusNotificationBuilder(context: Context, channelId: String): NotificationCompat.Builder {
+    val open = PendingIntent.getActivity(context, 0, openFocusIntent(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    return NotificationCompat.Builder(context, channelId)
+        // Favicon monocromático compartilhado por todas as notificações do app.
+        .setSmallIcon(R.drawable.ic_stat_olena)
+        .setContentIntent(open)
+        .setOngoing(true)
+        .setOnlyAlertOnce(true)
+        .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+        .setSilent(true)
+        .setCategory(NotificationCompat.CATEGORY_STATUS)
+        .setPriority(NotificationCompat.PRIORITY_LOW)
+}
+
 internal fun buildBalloonNotification(
     context: Context,
     snapshot: FocusSnapshot?,
@@ -118,16 +132,7 @@ internal fun buildBalloonNotification(
     art: Bitmap?,
     reduceMotion: Boolean = true,
 ): Notification {
-    val open = PendingIntent.getActivity(context, 0, openFocusIntent(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-    val builder = NotificationCompat.Builder(context, BALLOON_CHANNEL_ID)
-        // Favicon monocromático compartilhado por todas as notificações do app.
-        .setSmallIcon(R.drawable.ic_stat_olena)
-        .setContentIntent(open)
-        .setOngoing(true)
-        .setOnlyAlertOnce(true)
-        .setSilent(true)
-        .setCategory(NotificationCompat.CATEGORY_STATUS)
-        .setPriority(NotificationCompat.PRIORITY_LOW)
+    val builder = focusNotificationBuilder(context, BALLOON_CHANNEL_ID)
     val pomodoro = snapshot?.pomodoro
         ?: return builder.setContentTitle(context.getString(R.string.focus_mode_pomodoro))
             .setContentText(context.getString(R.string.focus_balloon_notification_text)).build()

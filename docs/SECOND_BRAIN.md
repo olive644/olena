@@ -2236,3 +2236,11 @@ Redação com a Olena: capacidade essay de /api/helena (helena-essay.ts, essay-o
 - Provas focadas: FocusPressEffectTest, FocusBalloonNotificationPreview*, FocusPressDeviceTest e NotificationWormDeviceTest. Os testes de aparelho usam callbacks isolados; n?o alteram sess?es reais.
 
 - ?cone pequeno global: R.drawable.ic_stat_olena, branco com recortes transparentes. BalloonNotification e FocusAlarm compartilham a mesma arte; o sistema aplica a cor adequada da notifica??o.
+
+
+## 27/11/2026: cron?metro notificado e navega??o persistente
+
+- TimerNotificationCoordinator, iniciado pela OlenaApplication, observa FocusController e app resumed. TimerNotificationService mant?m s? notifica??o, sem overlay. TimerActionReceiver usa o mesmo controlador, com guarda para PendingIntent antigo. O cron?metro do sistema conta para cima sem atualizar a notifica??o a cada segundo.
+- focusNotificationBuilder centraliza favicon, abertura do Foco, sil?ncio e exibi??o imediata dos servi?os. Timer e Pomodoro t?m canais/ids distintos e usam o mesmo layout de controles.
+- NavigationTabs persiste a aba principal localmente. O destino inicial do NavHost deve continuar rememberSaveable para n?o quebrar retorno de telas internas ao recriar a atividade. BackHandler da raiz ? registrado depois do NavHost; ao retornar de fora, reabrir pelo lan?ador, n?o apenas pedir ActivityScenario.moveToState(RESUMED) com a tarefa fora de frente.
+- Provas focadas: FocusSwipeDeviceTest, TimerNotificationDeviceTest, TimerLiveNotificationDeviceTest, TabPersistenceDeviceTest, AppNavigationTest e AppLinks/AppLinkColdStart. O teste real exige sess?o zerada e restaura modo/tempo/registros, sem concluir estudo.
