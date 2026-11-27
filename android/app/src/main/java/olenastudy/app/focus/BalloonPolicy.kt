@@ -55,7 +55,7 @@ object BalloonPolicy {
 }
 
 /** Situação do balão para a tela: o que está ligado e por que, se algo falhou. */
-enum class BalloonStatus { Off, On, AwaitingPermission, Denied, Revoked, Unsupported }
+enum class BalloonStatus { Off, On, AwaitingPermission, Denied, Revoked, Unsupported, Failed }
 
 /** Preferência (persistida) + situação (só em memória, para a mensagem da tela). */
 data class BalloonState(val enabled: Boolean = false, val status: BalloonStatus = BalloonStatus.Off) {
@@ -78,6 +78,9 @@ data class BalloonState(val enabled: Boolean = false, val status: BalloonStatus 
         if (enabled && !canDraw) BalloonState(false, BalloonStatus.Revoked) else this
 
     fun disable(): BalloonState = BalloonState(false, BalloonStatus.Off)
+
+    /** O sistema recusou/derrubou a janela mesmo com a permissão concedida: desliga e avisa, sem culpar a permissão. */
+    fun overlayFailed(): BalloonState = BalloonState(false, BalloonStatus.Failed)
 
     /** O aparelho não tem a tela de permissão (ex.: aparelho Go): sem permissão, sem balão. */
     fun unsupported(): BalloonState = BalloonState(false, BalloonStatus.Unsupported)

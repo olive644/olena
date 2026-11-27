@@ -38,6 +38,7 @@ internal fun balloonMessage(status: BalloonStatus): Int? = when (status) {
     BalloonStatus.Denied -> R.string.focus_balloon_denied
     BalloonStatus.Revoked -> R.string.focus_balloon_revoked
     BalloonStatus.Unsupported -> R.string.focus_balloon_unsupported
+    BalloonStatus.Failed -> R.string.focus_balloon_failed
     BalloonStatus.Off, BalloonStatus.On, BalloonStatus.AwaitingPermission -> null
 }
 

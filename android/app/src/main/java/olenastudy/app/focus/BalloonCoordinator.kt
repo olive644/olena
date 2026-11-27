@@ -94,6 +94,9 @@ class BalloonCoordinator(
     /** A tela de permissão não existe neste aparelho. */
     fun onPermissionScreenMissing() = update(_state.value.unsupported())
 
+    /** O serviço não conseguiu criar a janela com a permissão ainda concedida: desliga e avisa (não é revogação). */
+    fun onOverlayFailed() = update(_state.value.overlayFailed())
+
     /** O serviço notou a permissão revogada (ou o sistema recusou a janela). */
     fun onPermissionLost() = update(_state.value.refresh(false))
 

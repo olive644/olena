@@ -265,8 +265,9 @@ class BalloonService : Service(), LifecycleOwner, SavedStateRegistryOwner {
             overlay = host
             layout = params
         } catch (_: RuntimeException) {
-            // Permissão retirada no meio do caminho ou janela recusada: some sem derrubar o app.
-            olenaApp.balloon.onPermissionLost()
+            // Só é revogação se a permissão realmente sumiu; com ela concedida, a janela foi recusada por outro
+            // motivo: avisar como falha, sem dizer que a permissão foi retirada.
+            if (Settings.canDrawOverlays(this)) olenaApp.balloon.onOverlayFailed() else olenaApp.balloon.onPermissionLost()
         }
     }
 

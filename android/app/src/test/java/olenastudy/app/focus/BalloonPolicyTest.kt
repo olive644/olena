@@ -115,5 +115,8 @@ class BalloonPolicyTest {
         assertEquals(BalloonState(false, BalloonStatus.Revoked), on.refresh(canDraw = false))
         assertEquals(off, on.disable())
         assertEquals(BalloonState(false, BalloonStatus.Unsupported), waiting.unsupported())
+        // Janela recusada com a permissão ainda concedida: falha própria, nunca "revogada".
+        assertEquals(BalloonState(false, BalloonStatus.Failed), on.overlayFailed())
+        assertEquals(BalloonState(false, BalloonStatus.Failed), BalloonState(false, BalloonStatus.Failed).refresh(canDraw = true))
     }
 }

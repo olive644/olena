@@ -130,6 +130,20 @@ class BalloonCoordinatorTest {
         assertEquals(1, starts)
     }
 
+    @Test fun overlay_failure_with_permission_granted_turns_off_as_a_failure_not_a_revocation() {
+        val store = Store(true)
+        val c = coordinator(store).also { it.start() }
+        c.onOverlayFailed()
+        assertEquals(BalloonState(false, BalloonStatus.Failed), c.state.value)
+        assertEquals(listOf(false), store.saves)
+        // Voltar ao app com a permissão ainda concedida não vira "revogada".
+        visible.value = false
+        visible.value = true
+        assertEquals(BalloonStatus.Failed, c.state.value.status)
+        c.dismissMessage()
+        assertEquals(BalloonState(), c.state.value)
+    }
+
     @Test fun disable_turns_off_and_persists() {
         val store = Store(true)
         val c = coordinator(store).also { it.start() }

@@ -35,6 +35,7 @@ class FocusBalloonLauncherTest {
         assertEquals(R.string.focus_balloon_denied, balloonMessage(BalloonStatus.Denied))
         assertEquals(R.string.focus_balloon_revoked, balloonMessage(BalloonStatus.Revoked))
         assertEquals(R.string.focus_balloon_unsupported, balloonMessage(BalloonStatus.Unsupported))
+        assertEquals(R.string.focus_balloon_failed, balloonMessage(BalloonStatus.Failed))
     }
 
     private fun frame(dark: Boolean, snapshot: FocusSnapshot, balloon: BalloonLauncher?) {
