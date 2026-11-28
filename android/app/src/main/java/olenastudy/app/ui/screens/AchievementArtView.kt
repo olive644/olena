@@ -62,7 +62,7 @@ internal fun rememberAchievementArt(entry: AchievementEntry, full: Boolean): Ima
  * rara (ou geral com material) ganha o brilho `achievement-foil`, que só se move com o movimento permitido.
  */
 @Composable
-internal fun AchievementArtView(entry: AchievementEntry, art: ImageBitmap?, modifier: Modifier = Modifier, locked: Boolean = false) {
+internal fun AchievementArtView(entry: AchievementEntry, art: ImageBitmap?, modifier: Modifier = Modifier, locked: Boolean = false, previewArt: ImageBitmap? = null) {
     val rare = !locked && entry.rarity == "rare"
     Box(modifier.aspectRatio(1f)) {
         Canvas(Modifier.fillMaxSize()) {
@@ -72,12 +72,12 @@ internal fun AchievementArtView(entry: AchievementEntry, art: ImageBitmap?, modi
                     colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
                 }
                 drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), layer)
-                drawAchievementPlate(entry, art)
+                drawAchievementPlate(entry, art, previewArt)
                 drawContext.canvas.restore()
             } else {
                 // Brilho suave do selo raro (`drop-shadow(0 0 5px #facc1555)`): a própria placa em amarelo, um pouco maior.
                 if (rare && art != null) drawGlow(art)
-                drawAchievementPlate(entry, art)
+                drawAchievementPlate(entry, art, previewArt)
             }
         }
         if (!locked && art != null) {
@@ -164,8 +164,17 @@ private fun FoilOverlay(art: ImageBitmap, material: Foil.Material?, modifier: Mo
 }
 
 /** A placa de 160 x 160 e o número no tamanho do [DrawScope]; usada pelo [AchievementArtView] e pelo PNG de compartilhar. */
-internal fun DrawScope.drawAchievementPlate(entry: AchievementEntry, art: ImageBitmap?) {
+internal fun DrawScope.drawAchievementPlate(entry: AchievementEntry, art: ImageBitmap?, previewArt: ImageBitmap? = null) {
     val unit = size.width / 160f
+    // AchievementArt web mantém a miniatura sob a imagem completa (data-achievement-preview).
+    // Preserva transparência/contornos originais, sem inventar uma sombra branca.
+    if (previewArt != null) {
+        val side = minOf(size.width, size.height)
+        drawImage(image = previewArt, srcOffset = IntOffset.Zero,
+            srcSize = IntSize(previewArt.width, previewArt.height),
+            dstOffset = IntOffset(((size.width - side) / 2f).toInt(), ((size.height - side) / 2f).toInt()),
+            dstSize = IntSize(side.toInt(), side.toInt()), filterQuality = FilterQuality.High)
+    }
     if (art != null) {
         // Cabe inteira e centrada (preserveAspectRatio meet); as placas são quadradas.
         val side = minOf(size.width, size.height)
