@@ -9,7 +9,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import olenastudy.app.data.auth.AccountFailure
 import olenastudy.app.data.auth.AccountResult
@@ -52,13 +51,14 @@ data class SocialFeedData(
 
 /**
  * Lê a resposta do servidor com as mesmas regras de `isProfile` da web (src/data/profile-social.ts). Qualquer
- * campo fora do formato derruba a resposta inteira: dado inválido não é consertado nem mostrado.
+ * perfil inválido na lista de conexões é filtrado, como na web. O envelope e o próprio perfil continuam
+ * obrigatórios e inválidos derrubam a resposta: dado inválido não é consertado nem mostrado.
  */
 object SocialFeedParser {
     private val json = Json { ignoreUnknownKeys = true }
     private val handle = Regex("^[a-z0-9._]{1,30}$")
     private val isoDate = Regex("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{3})?Z$")
-    private const val MAX_PAGE = 100
+    private const val MAX_PAGE = 50
 
     /** `photoUrl` da web (/profile-avatars/arquivo) para o id do avatar do app. Desconhecido invalida o perfil, como na web. */
     private val avatarByFile =
@@ -81,14 +81,17 @@ object SocialFeedParser {
         }
 
     private fun connections(value: JsonObject): SocialConnectionsPage? {
-        val kind = (value["kind"] as? JsonPrimitive)?.contentOrNull
-        val owner = (value["owner"] as? JsonPrimitive)?.contentOrNull
+        val kind = (value["kind"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        val owner = (value["owner"] as? JsonPrimitive)?.takeIf { it.isString }?.content
         val people = (value["people"] as? JsonArray) ?: return null
         if (kind != "followers" && kind != "following") return null
-        if (owner == null || people.size > MAX_PAGE) return null
-        val parsed = people.map { profile(it) ?: return null }
-        val next = value["next"]?.let { (it as? JsonPrimitive)?.intOrNull ?: return null }
-        if (next != null && next < 0) return null
+        if (owner == null || !handle.matches(owner) || people.size > MAX_PAGE) return null
+        // requestSocial filters invalid people only, after validating the page envelope.
+        val parsed = people.mapNotNull { profile(it) }
+        val next = value["next"]?.let { element ->
+            (element as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull ?: return null
+        }
+        if (next != null && next !in 0..1000) return null
         return SocialConnectionsPage(kind, owner, parsed, next)
     }
 

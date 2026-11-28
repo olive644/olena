@@ -1,0 +1,14 @@
+{
+  "self": {"username":"owner","name":"Owner","photoUrl":"/profile-avatars/helena.webp","followers":8,"following":10,"followsYou":false,"followed":false,"shared":true},
+  "notifications": [],
+  "connections": {
+    "kind": "followers",
+    "owner": "owner",
+    "people": [
+      {"username":"first","name":"First","photoUrl":"/profile-avatars/alice.svg","followers":1,"following":2,"followsYou":true,"followed":false,"shared":true},
+      {"username":"legacy","name":"Legacy","photoUrl":"/profile-avatars/leticia-coelho.svg","followers":1,"following":2,"followsYou":true,"followed":false,"shared":true},
+      {"username":"last","name":"Last","photoUrl":"/profile-avatars/oliver.webp","followers":2,"following":1,"followsYou":true,"followed":true,"shared":true}
+    ],
+    "next": 50
+  }
+}
