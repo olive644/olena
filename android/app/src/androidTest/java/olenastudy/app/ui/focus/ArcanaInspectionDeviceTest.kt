@@ -2,13 +2,11 @@ package olenastudy.app.ui.focus
 
 import android.view.WindowManager
 import androidx.activity.compose.setContent
-import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
@@ -18,7 +16,8 @@ import olenastudy.app.MainActivity
 import olenastudy.app.R
 import olenastudy.app.ui.OlenaTheme
 import olenastudy.app.ui.screens.ArcanaContent
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,13 +37,16 @@ class ArcanaInspectionDeviceTest {
         }
         val stage = compose.onNodeWithContentDescription(compose.activity.getString(R.string.arcana_stage_label))
         stage.assertIsDisplayed()
-        // Capturar a raiz inclui a transformação da camada da carta na tela.
-        val screen = compose.onRoot()
-        val before = screen.captureToImage().asAndroidBitmap()
+        // O estado vem dos mesmos ângulos aplicados na graphicsLayer; capturas podem omitir a transformação.
+        fun angleState() = stage.fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        val before = angleState()
+        assertEquals(compose.activity.getString(R.string.arcana_stage_state, 0, 0), before)
         stage.performTouchInput { swipe(center + Offset(75f, 0f), center - Offset(75f, 0f), 500) }
         compose.waitForIdle()
-        assertFalse("O giro deve alterar a imagem exibida", before.sameAs(screen.captureToImage().asAndroidBitmap()))
+        assertNotEquals("O gesto deve modificar o ângulo real da carta", before, angleState())
         compose.onNodeWithContentDescription(compose.activity.getString(R.string.arcana_recenter)).performClick()
+        compose.waitForIdle()
+        assertEquals("Recentralizar deve restaurar os ângulos", before, angleState())
         compose.onNodeWithContentDescription(compose.activity.getString(R.string.arcana_back_collection)).performClick()
         stage.assertDoesNotExist()
         compose.onNodeWithText(compose.activity.getString(R.string.profile_arcana)).assertIsDisplayed()
