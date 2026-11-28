@@ -18,6 +18,12 @@ import olenastudy.app.data.settings.AppPreferences
 import olenastudy.app.data.settings.SettingFlags
 import olenastudy.app.data.settings.flag
 
+/** Efeitos do site usam mídia; o canal do sistema pode ficar mudo no modo vibrar. */
+internal fun collectionAudioAttributes(): AudioAttributes = AudioAttributes.Builder()
+    .setUsage(AudioAttributes.USAGE_MEDIA)
+    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+    .build()
+
 /**
  * Toca os efeitos de [Cue] só com "Efeitos sonoros" ligado, como `areSoundEffectsEnabled()` do site, lido a cada
  * toque. Sem preferências carregadas fica mudo (nunca toca por engano). Cada efeito vira um [AudioTrack] estático
@@ -33,12 +39,7 @@ class CuePlayer(private val enabled: () -> Boolean) {
         val samples = rendered.getOrPut(cue) { CueSynth.render(cue) }
         try {
             val track = AudioTrack.Builder()
-                .setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build(),
-                )
+                .setAudioAttributes(collectionAudioAttributes())
                 .setAudioFormat(
                     AudioFormat.Builder()
                         .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
