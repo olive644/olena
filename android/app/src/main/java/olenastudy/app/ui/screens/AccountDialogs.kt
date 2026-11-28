@@ -184,7 +184,7 @@ private fun ConfirmAction(title: String, username: String, confirmLabel: String,
 
 /** "Encontre seus amigos" com a conta: sem conta mostra o aviso e "Entrar"; com conta a busca funciona e mostra pessoas reais. */
 @Composable
-fun AccountFriendsDialog(onDismiss: () -> Unit, onOpenShare: () -> Unit) {
+fun AccountFriendsDialog(onDismiss: () -> Unit, onOpenShare: () -> Unit, initialQuery: String = "", ownAvatarId: String? = null) {
     val runtime = LocalAccountRuntime.current
     if (runtime == null) {
         FriendsDialog(onDismiss, onOpenShare)
@@ -193,7 +193,7 @@ fun AccountFriendsDialog(onDismiss: () -> Unit, onOpenShare: () -> Unit) {
     val session by runtime.session.state.collectAsStateWithLifecycle()
     val search by runtime.search.collectAsStateWithLifecycle()
     val action by runtime.action.collectAsStateWithLifecycle()
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf(initialQuery) }
     var signIn by rememberSaveable { mutableStateOf(false) }
     var pendingUnfollow by remember { mutableStateOf<SocialPerson?>(null) }
     DisposableEffect(Unit) { onDispose { runtime.clearSearch() } }
@@ -207,7 +207,7 @@ fun AccountFriendsDialog(onDismiss: () -> Unit, onOpenShare: () -> Unit) {
             else -> null
         }
     SocialDialog(stringResource(R.string.social_title), stringResource(R.string.social_close), onDismiss) {
-        FriendsContent(query, { query = it }, message, onSearch = { runtime.search(query) }, onOpenShare = onOpenShare, searchEnabled = signedIn != null)
+        FriendsContent(query, { query = it }, message, onSearch = { runtime.search(query) }, onOpenShare = onOpenShare, searchEnabled = signedIn != null, ownAvatarId = ownAvatarId)
         if (signedIn != null) {
             Spacer(Modifier.height(12.dp))
             when (val found = search) {
@@ -220,16 +220,10 @@ fun AccountFriendsDialog(onDismiss: () -> Unit, onOpenShare: () -> Unit) {
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             found.value.forEach { person ->
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    PersonRow(person, null, Modifier.weight(1f))
-                                    val label = stringResource(if (person.followed) R.string.profile_following else if (person.followsYou) R.string.social_follow_back else R.string.social_follow)
-                                    val described = "$label @${person.username}"
-                                    SocialButton(
-                                        onClick = { if (person.followed) pendingUnfollow = person else runtime.act(ConnectionActionName.Follow, person, null) },
-                                        enabled = action != ActionState.Busy,
-                                        modifier = Modifier.semantics { contentDescription = described },
-                                    ) { ButtonLabel(label) }
-                                }
+                                val label = stringResource(if (person.followed) R.string.profile_following else if (person.followsYou) R.string.social_follow_back else R.string.social_follow)
+                                PersonActionRow(person, label,
+                                    onAction = { if (person.followed) pendingUnfollow = person else runtime.act(ConnectionActionName.Follow, person, null) },
+                                    enabled = action != ActionState.Busy)
                             }
                         }
                     }
@@ -257,10 +251,14 @@ fun AccountFriendsDialog(onDismiss: () -> Unit, onOpenShare: () -> Unit) {
 
 /** Seguidores e Seguindo com dados reais. Sem conta ou sem rede não afirma lista vazia; remover e deixar de seguir pedem confirmação. */
 @Composable
-fun AccountConnectionsDialog(initial: ConnectionKind, onDismiss: () -> Unit, onBack: () -> Unit) {
+fun AccountConnectionsDialog(initial: ConnectionKind, onDismiss: () -> Unit, onBack: () -> Unit, onOpenShare: () -> Unit, ownAvatarId: String? = null) {
     val runtime = LocalAccountRuntime.current
+    var query by rememberSaveable { mutableStateOf("") }
+    var searching by rememberSaveable { mutableStateOf(false) }
     if (runtime == null) {
-        ConnectionsDialog(initial = initial, onDismiss = onDismiss, onBack = onBack)
+        ConnectionsDialog(initial = initial, onDismiss = onDismiss, onBack = onBack, directory = {
+            FriendsContent(query, { query = it }, null, {}, onOpenShare, searchEnabled = false, ownAvatarId = ownAvatarId)
+        })
         return
     }
     val session by runtime.session.state.collectAsStateWithLifecycle()
@@ -280,6 +278,10 @@ fun AccountConnectionsDialog(initial: ConnectionKind, onDismiss: () -> Unit, onB
             else -> lists[kind.wire()]?.state ?: ConnectionsState.Loading
         }
     val notice = (action as? ActionState.Failed)?.let { stringResource(it.failure.messageRes()) }
+    if (searching) {
+        AccountFriendsDialog(onDismiss = onDismiss, onOpenShare = onOpenShare, initialQuery = query, ownAvatarId = ownAvatarId)
+        return
+    }
     ConnectionsDialog(
         initial = initial,
         onDismiss = onDismiss,
@@ -292,6 +294,11 @@ fun AccountConnectionsDialog(initial: ConnectionKind, onDismiss: () -> Unit, onB
         onRemoveFollower = { person -> pending = ConnectionActionName.RemoveFollower to person },
         onSignIn = if (uid == null && runtime.session.configured && session is AccountState.SignedOut) ({ signIn = true }) else null,
         notice = notice,
+        directory = {
+            FriendsContent(query, { query = it }, null,
+                onSearch = { runtime.search(query); searching = true },
+                onOpenShare = onOpenShare, searchEnabled = uid != null, ownAvatarId = ownAvatarId)
+        },
     )
     pending?.let { (name, person) ->
         val remove = name == ConnectionActionName.RemoveFollower

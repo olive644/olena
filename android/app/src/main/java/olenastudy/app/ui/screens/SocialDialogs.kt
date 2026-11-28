@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
@@ -71,6 +72,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
@@ -81,6 +83,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -132,12 +135,17 @@ internal fun palette() = SocialPalette(OlenaTheme.colors.isDark)
 /** Moldura dos diálogos sociais (`dialog.social-directory`): papel com base de 7 dp, título e X no topo. */
 @Composable
 fun SocialDialogSurface(title: String, closeLabel: String, onClose: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    SocialDialogSurfaceScrolled(title, closeLabel, onClose, modifier, rememberScrollState(), content)
+}
+
+@Composable
+internal fun SocialDialogSurfaceScrolled(title: String, closeLabel: String, onClose: () -> Unit, modifier: Modifier = Modifier, scroll: ScrollState, content: @Composable ColumnScope.() -> Unit) {
     val p = palette()
     Column(
         modifier
             .fillMaxWidth()
             .paperPanel(fill = p.surface, base = p.line, facetLight = Color.Transparent, facetDark = Color.Transparent, border = p.line, shape = DialogShape, radius = 28.dp, facet = 0.dp, shift = 7.dp)
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(24.dp),
     ) {
         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -156,7 +164,7 @@ fun SocialDialogSurface(title: String, closeLabel: String, onClose: () -> Unit, 
 @Composable
 internal fun SocialDialog(title: String, closeLabel: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        SocialDialogSurface(title, closeLabel, onDismiss, Modifier.padding(horizontal = 19.dp, vertical = 40.dp), content)
+        SocialDialogSurface(title, closeLabel, onDismiss, Modifier.padding(horizontal = 19.dp, vertical = 40.dp), content = content)
     }
 }
 
@@ -182,6 +190,7 @@ internal fun SocialButton(onClick: () -> Unit, modifier: Modifier = Modifier, en
     val on = selected == true && LocalHighlightSelections.current
     Row(
         modifier
+            .heightIn(min = 44.dp)
             .alpha(if (enabled) 1f else 0.45f)
             .paperPanel(
                 fill = if (on) Color(0xFFFACC15) else p.button,
@@ -204,9 +213,9 @@ internal fun SocialButton(onClick: () -> Unit, modifier: Modifier = Modifier, en
 }
 
 @Composable
-internal fun ButtonLabel(text: String, marked: Boolean = false) {
+internal fun ButtonLabel(text: String, marked: Boolean = false, color: Color = palette().text) {
     // marked: indicação da seleção no próprio texto, para valer também sem o realce amarelo.
-    Text(if (marked) "✓ $text" else text, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.16.sp, color = palette().text, maxLines = 1)
+    Text(if (marked) "✓ $text" else text, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.16.sp, lineHeight = if (LocalDensity.current.fontScale > 1.3f) 17.024.sp else androidx.compose.ui.unit.TextUnit.Unspecified, color = color)
 }
 
 /** Caixa de aviso do diálogo: fundo suave e barra rosa de 4 dp à esquerda. */
@@ -238,6 +247,7 @@ fun FriendsContent(
     searchFocus: FocusRequester = remember { FocusRequester() },
     /** Falso quando o app não tem conta conectada: campo e botão ficam desativados, sem fingir busca. */
     searchEnabled: Boolean = true,
+    ownAvatarId: String? = null,
 ) {
     val p = palette()
     Column {
@@ -252,6 +262,7 @@ fun FriendsContent(
                 ButtonLabel(stringResource(R.string.social_search_by_name))
             }
             SocialButton(onClick = onOpenShare, modifier = Modifier.fillMaxWidth().heightIn(min = 53.dp)) {
+                ownAvatarId?.let { Image(painterResource(avatarArt(it)), null, Modifier.size(32.dp)) }
                 Image(painterResource(if (p.dark) R.drawable.art_friends_share_dark else R.drawable.art_friends_share_light), null, Modifier.size(24.dp))
                 ButtonLabel(stringResource(R.string.social_share_profile))
             }
@@ -261,10 +272,10 @@ fun FriendsContent(
             Box(
                 Modifier
                     .weight(1f)
-                    .height(48.dp)
+                    .heightIn(min = 48.dp)
                     .alpha(if (searchEnabled) 1f else 0.45f)
                     .paperPanel(fill = p.inputFill, base = p.line, facetLight = Color.Transparent, facetDark = Color.Transparent, border = p.inputLine, shape = InputShape, radius = 14.dp, facet = 0.dp, shift = 3.dp)
-                    .padding(horizontal = 14.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 BasicTextField(
@@ -278,12 +289,12 @@ fun FriendsContent(
                     keyboardActions = KeyboardActions(onSearch = { onSearch() }),
                     modifier = Modifier.fillMaxWidth().focusRequester(searchFocus),
                     decorationBox = { inner ->
-                        if (query.isEmpty()) Text(stringResource(R.string.social_search_placeholder), fontFamily = ManropeFamily, fontSize = 16.sp, color = p.placeholder)
+                        if (query.isEmpty()) Text(stringResource(R.string.social_search_placeholder), fontFamily = ManropeFamily, fontSize = 16.sp, lineHeight = 22.4.sp, color = p.placeholder, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Clip)
                         inner()
                     },
                 )
             }
-            SocialButton(onClick = onSearch, enabled = searchEnabled, modifier = Modifier.height(44.dp)) { ButtonLabel(stringResource(R.string.social_search_button)) }
+            SocialButton(onClick = onSearch, enabled = searchEnabled, modifier = Modifier.heightIn(min = 44.dp)) { ButtonLabel(stringResource(R.string.social_search_button)) }
         }
         if (message != null) {
             Spacer(Modifier.height(0.dp))
@@ -316,6 +327,7 @@ enum class ConnectionKind { Followers, Following }
  * ainda." ou "Ainda não segue ninguém." Os callbacks ficam sem efeito até existir uma fonte real.
  * As listas são sempre as do próprio aluno, então em Seguidores a ação da linha é remover.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ConnectionsContent(
     kind: ConnectionKind,
@@ -339,14 +351,15 @@ fun ConnectionsContent(
     val toggleLabel = stringResource(R.string.social_list_toggle)
     Column(Modifier.semantics { contentDescription = listLabel }) {
         Box(Modifier.size(44.dp).plainClickable(onClick = onBack).semantics { contentDescription = backLabel }, contentAlignment = Alignment.Center) {
-            Image(painterResource(R.drawable.art_arrow_prev), null, Modifier.size(32.dp))
+            Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.size(32.dp).rotate(180f))
         }
-        Row(
+        FlowRow(
             Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics { contentDescription = toggleLabel },
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             listOf(ConnectionKind.Following to R.string.profile_following, ConnectionKind.Followers to R.string.profile_followers).forEach { (item, label) ->
-                SocialButton(onClick = { onKind(item) }, enabled = state != ConnectionsState.Loading, selected = kind == item) { ButtonLabel(stringResource(label), marked = kind == item) }
+                SocialButton(onClick = { onKind(item) }, enabled = state != ConnectionsState.Loading, selected = kind == item) { ButtonLabel(stringResource(label), marked = kind == item && !LocalHighlightSelections.current, color = if (kind == item && LocalHighlightSelections.current) CardInk else p.text) }
             }
         }
         when (state.view()) {
@@ -377,27 +390,51 @@ fun ConnectionsContent(
                     if (notice != null) SocialAlert(notice)
                     loaded.validPeople().forEach { person ->
                         key(person.username) {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                PersonRow(person, onVisit?.let { visit -> { visit(person) } }, Modifier.weight(1f))
-                                val action = connectionAction(kind == ConnectionKind.Followers, person)
-                                val label = stringResource(
-                                    when (action) {
-                                        ConnectionAction.RemoveFollower -> R.string.social_remove_follower
-                                        ConnectionAction.Unfollow -> R.string.profile_following
-                                        ConnectionAction.Follow -> R.string.social_follow
-                                    },
-                                )
-                                val described = "$label @${person.username}"
-                                SocialButton(
-                                    onClick = { if (action == ConnectionAction.RemoveFollower) onRemoveFollower(person) else onFollow(person) },
-                                    modifier = Modifier.semantics { contentDescription = described },
-                                ) { ButtonLabel(label) }
-                            }
+                            ConnectionPersonRow(person, kind, onVisit, onFollow, onRemoveFollower)
                         }
                     }
                     if (loaded.hasMore) SocialButton(onClick = onMore) { ButtonLabel(stringResource(R.string.social_more)) }
                 }
             }
+        }
+    }
+}
+
+/** At enlarged text sizes, preserve reading width by moving the action below the person card. */
+@Composable
+private fun ConnectionPersonRow(person: SocialPerson, kind: ConnectionKind, onVisit: ((SocialPerson) -> Unit)?,
+    onFollow: (SocialPerson) -> Unit, onRemoveFollower: (SocialPerson) -> Unit) {
+    val action = connectionAction(kind == ConnectionKind.Followers, person)
+    val label = stringResource(when (action) {
+        ConnectionAction.RemoveFollower -> R.string.social_remove_follower
+        ConnectionAction.Unfollow -> R.string.profile_following
+        ConnectionAction.Follow -> R.string.social_follow
+    })
+    PersonActionRow(person, label, onAction = {
+        if (action == ConnectionAction.RemoveFollower) onRemoveFollower(person) else onFollow(person)
+    }, onVisit = onVisit?.let { visit -> { visit(person) } })
+}
+
+@Composable
+internal fun PersonActionRow(person: SocialPerson, label: String, onAction: () -> Unit,
+    enabled: Boolean = true, onVisit: (() -> Unit)? = null) {
+    val p = palette()
+    val button: @Composable (Modifier) -> Unit = { modifier ->
+        SocialButton(onClick = { onAction() },
+            enabled = enabled, modifier = modifier.semantics { contentDescription = "$label @${person.username}" }) { ButtonLabel(label) }
+    }
+    val row = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 1.dp).drawBehind {
+        drawRect(p.line, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx()))
+    }
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(row.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            PersonRow(person, onVisit, Modifier.fillMaxWidth())
+            button(Modifier.align(Alignment.End))
+        }
+    } else {
+        Row(row, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PersonRow(person, onVisit, Modifier.weight(1f))
+            button(Modifier)
         }
     }
 }
@@ -409,16 +446,19 @@ internal fun PersonRow(person: SocialPerson, onClick: (() -> Unit)?, modifier: M
     val visit = stringResource(R.string.social_visit_person, person.username)
     // Sem destino a linha é só informação (o app ainda não abre o perfil de outras pessoas): nada de botão que não faz nada.
     val base = modifier.heightIn(min = 48.dp)
+        .paperPanel(fill = p.surface, base = p.line, facetLight = p.facet, facetDark = Color.Transparent,
+            border = p.line, shape = RoundedCornerShape(5.dp, 14.dp, 5.dp, 10.dp), radius = 14.dp, facet = 10.dp, shift = 3.dp)
+        .padding(horizontal = 6.dp, vertical = 10.dp)
     Row(
         if (onClick != null) base.plainClickable(onClick = onClick).semantics(mergeDescendants = true) { contentDescription = visit } else base.semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Image(painterResource(avatarArt(person.avatarId)), null, Modifier.size(44.dp))
+        Image(painterResource(avatarArt(person.avatarId)), null, Modifier.size(36.dp))
         Column(Modifier.weight(1f)) {
-            Text(person.name, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = p.text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text("@${person.username}", fontFamily = ManropeFamily, fontSize = 13.sp, color = p.placeholder, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            if (person.followsYou) Text(stringResource(R.string.social_follows_you), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = p.placeholder)
+            Text(person.name, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 22.4.sp, color = p.text)
+            Text("@${person.username}", fontFamily = ManropeFamily, fontSize = 13.sp, lineHeight = 18.2.sp, color = p.placeholder)
+            if (person.followsYou) Text(stringResource(R.string.social_follows_you), fontFamily = ManropeFamily, fontSize = 11.2.sp, lineHeight = 15.68.sp, color = p.placeholder)
         }
     }
 }
@@ -442,11 +482,21 @@ fun ConnectionsDialog(
     onRemoveFollower: (SocialPerson) -> Unit = {},
     onSignIn: (() -> Unit)? = null,
     notice: String? = null,
+    directory: (@Composable () -> Unit)? = null,
 ) {
     var kind by rememberSaveable { mutableStateOf(initial) }
     SocialDialog(stringResource(R.string.social_title), stringResource(R.string.social_close), onDismiss) {
-        ConnectionsContent(kind, { kind = it; onKind(it) }, onBack, state, onRetry, onMore, onVisit, onFollow, onRemoveFollower, onSignIn, notice)
+        ConnectionDirectoryLayout(directory) {
+            ConnectionsContent(kind, { kind = it; onKind(it) }, onBack, state, onRetry, onMore, onVisit, onFollow, onRemoveFollower, onSignIn, notice)
+        }
     }
+}
+
+/** Both list modes retain the directory actions and search form, as in SocialDirectory. */
+@Composable
+internal fun ConnectionDirectoryLayout(directory: (@Composable () -> Unit)?, content: @Composable () -> Unit) {
+    directory?.invoke()
+    content()
 }
 
 // ---------------------------------------------------------------------------------------------
