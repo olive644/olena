@@ -19,6 +19,28 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.dp
 import olenastudy.app.ui.LocalReduceMotion
+import olenastudy.app.ui.OlenaTheme
+
+/** RoomPointsIcon original (room-paper-icons.tsx:2), inclusive dobras e profundidade. */
+@Composable
+internal fun CollectionFavoriteStar(favorite: Boolean, modifier: Modifier = Modifier) {
+    val colors = OlenaTheme.colors
+    val face = if (favorite) Color(0xFFFACC15) else colors.muted
+    val depth = if (favorite) Color(0xFFA76B08) else if (colors.isDark) Color(0xFF35313E) else Color(0xFFE6DDC9)
+    val fold = if (favorite) Color(0xFFFFF0B5) else if (colors.isDark) Color(0xFF262230) else Color(0xFFFBF2E2)
+    Canvas(modifier) {
+        fun polygon(vararg points: Pair<Float, Float>): Path = Path().apply {
+            points.forEachIndexed { index, (x, y) -> if (index == 0) moveTo(x, y) else lineTo(x, y) }
+            close()
+        }
+        withTransform({ scale(size.width / 48f, size.height / 48f, Offset.Zero) }) {
+            drawPath(polygon(24f to 4f, 31f to 17f, 45f to 20f, 35f to 31f, 36f to 46f, 24f to 39f, 10f to 46f, 13f to 31f, 3f to 20f, 18f to 17f), depth)
+            drawPath(polygon(24f to 1f, 31f to 14f, 45f to 17f, 35f to 28f, 36f to 43f, 24f to 36f, 10f to 43f, 13f to 28f, 3f to 17f, 18f to 14f), face)
+            drawPath(polygon(24f to 1f, 24f to 25f, 3f to 17f, 18f to 14f), fold)
+            drawPath(polygon(24f to 25f, 36f to 43f, 35f to 28f, 45f to 17f), fold)
+        }
+    }
+}
 
 /** Curvas do CSS do site: `ease-in-out`, `ease-out` e as curvas próprias das conquistas. */
 internal object Easings {

@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -68,7 +69,7 @@ fun ArcanaHighlightsRow(
             if (change is FavoriteChange.Updated) save(change.favorites)
         }
     }
-    ArcanaHighlightSlots(all, favorites, onInspect, remove, move, modifier, onChooseEmpty)
+    ArcanaHighlightSlots(all, favorites, onInspect, remove, move, modifier, onChooseEmpty, editor = false)
 }
 
 /** Os três espaços, já com as favoritas resolvidas. [onRemove] e [onMove] nulos desligam essas ações. */
@@ -83,10 +84,16 @@ internal fun ArcanaHighlightSlots(
     onChooseEmpty: (() -> Unit)? = null,
     drag: HighlightDragState? = null,
     onDrop: ((String, Int?) -> Unit)? = null,
+    editor: Boolean = true,
 ) {
     val colors = OlenaTheme.colors
     val dark = colors.isDark
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.7.dp)) {
+    BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp > 600
+    val rowWidth = if (editor) maxWidth else minOf(maxWidth, 700.dp)
+    val gap = if (editor) 11.7.dp else (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp * .03f).coerceIn(8.dp, 24.dp)
+    val thumbWidth = if (editor) 70.dp else minOf(if (!wide) 110.dp else 150.dp, (rowWidth - gap * 2) / 3 - 8.dp)
+    Row(Modifier.widthIn(max = rowWidth).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
         repeat(ArcanaFavorites.MAX) { index ->
             val card = favorites.getOrNull(index)?.let { id -> all.firstOrNull { it.id == id } }
             // O espaço sob o dedo sobe 5 dp, como o alvo de destaque do site.
@@ -95,7 +102,7 @@ internal fun ArcanaHighlightSlots(
             Column(
                 Modifier
                     .weight(1f)
-                    .height(154.3.dp)
+                    .then(if (editor) Modifier.height(154.3.dp) else Modifier)
                     // A área do destino é medida antes do deslocamento, para não oscilar quando o espaço sobe.
                     .then(if (drag != null) Modifier.dropSlot(drag, index) else Modifier)
                     .offset(y = if (targeted) (-5).dp else 0.dp)
@@ -109,7 +116,7 @@ internal fun ArcanaHighlightSlots(
                         painterResource(if (dark) R.drawable.art_arcana_slot_dark else R.drawable.art_arcana_slot), null,
                         Modifier
                             .padding(top = 4.dp)
-                            .size(width = 70.dp, height = 120.3.dp)
+                            .size(width = thumbWidth, height = thumbWidth / ARCANA_CARD_ASPECT)
                             .then(
                                 if (onChooseEmpty != null) {
                                     Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onChooseEmpty)
@@ -121,7 +128,7 @@ internal fun ArcanaHighlightSlots(
                     )
                     Text(
                         stringResource(R.string.arcana_favorite),
-                        fontFamily = ManropeFamily, fontWeight = FontWeight.Medium, fontSize = 11.52.sp, lineHeight = 15.sp, color = colors.text,
+                        fontFamily = ManropeFamily, fontWeight = FontWeight.Medium, fontSize = if (!editor && wide) 12.8.sp else 11.52.sp, lineHeight = 15.sp, color = colors.text,
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 } else {
@@ -134,7 +141,7 @@ internal fun ArcanaHighlightSlots(
                         card, art,
                         Modifier
                             .padding(top = 4.dp)
-                            .widthIn(max = 70.dp)
+                            .widthIn(max = thumbWidth)
                             .then(
                                 if (drag != null && onDrop != null) {
                                     Modifier.dragToHighlight(drag, card.id, enabled = true, allowRemove = true, longPress = false) { onDrop(card.id, it) }
@@ -156,10 +163,11 @@ internal fun ArcanaHighlightSlots(
                     )
                     Text(
                         card.name, fontFamily = ManropeFamily, fontWeight = FontWeight.Medium, fontSize = 11.52.sp, lineHeight = 15.sp, color = colors.text,
-                        textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(top = 8.dp),
+                        textAlign = TextAlign.Center, maxLines = if (editor) 2 else Int.MAX_VALUE, modifier = Modifier.padding(top = 8.dp),
                     )
                 }
             }
         }
+    }
     }
 }

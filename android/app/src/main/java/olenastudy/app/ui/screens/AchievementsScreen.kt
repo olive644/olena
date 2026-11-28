@@ -1,5 +1,6 @@
 package olenastudy.app.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.graphics.drawscope.withTransform
 
 import androidx.compose.animation.core.Animatable
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -32,6 +34,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -159,11 +162,20 @@ fun AchievementsContent(
     val back = stringResource(R.string.achievements_back)
     val close = stringResource(R.string.achievements_close_inspection)
 
+    fun closeInspection() {
+        if (initialSelected != null) onDismiss() else {
+            selectedId = null
+            sharing = false
+            notice = null
+        }
+    }
+    BackHandler(enabled = selected != null, onBack = ::closeInspection)
+
     // Como `cue()` do site: abrir uma conquista JÁ OBTIDA toca a nota da raridade, uma vez por conquista.
     fun choose(id: String) {
         selectedId = id
         val entry = catalog.firstOrNull { it.id == id } ?: return
-        if (!collection.owns(id) || lastCueId == id) return
+        if (!cues.ready || !collection.owns(id) || lastCueId == id) return
         lastCueId = id
         cues.play(
             when (entry.rarity) {
@@ -172,6 +184,10 @@ fun AchievementsContent(
                 else -> Cue.AchievementCommon
             },
         )
+    }
+
+    LaunchedEffect(selectedId, cues.ready, selectedId in earned) {
+        if (cues.ready) selected?.let { choose(it.id) }
     }
 
     // Salvar destaques toca o som de colocar (`achievementPlace`), qualquer que seja a origem da mudança.
@@ -204,34 +220,33 @@ fun AchievementsContent(
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(colors.surface).statusBarsPadding().onGloballyPositioned { rootOrigin = it.positionInWindow() }) {
+    BoxWithConstraints(
+        Modifier.fillMaxSize().background(if (selected == null) colors.surface else Color(0xDD17151C))
+            .statusBarsPadding().navigationBarsPadding().onGloballyPositioned { rootOrigin = it.positionInWindow() },
+        contentAlignment = Alignment.Center,
+    ) {
         val grid = AchievementLayout.grid(maxWidth.value.toInt())
-        Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
-            Row(Modifier.fillMaxWidth().height(77.dp).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (selected != null) {
-                    Box(
-                        Modifier.size(44.dp)
-                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
-                                selectedId = null
-                                sharing = false
-                                notice = null
-                            }
-                            .semantics { contentDescription = back },
-                        contentAlignment = Alignment.Center,
-                    ) { Image(painterResource(R.drawable.art_arrow_prev), null, Modifier.size(28.dp)) }
-                } else {
+        val inspectionArtSize = minOf(270.dp, maxWidth * .65f)
+        val panel = if (selected == null) Modifier.fillMaxSize().padding(horizontal = 14.dp) else
+            Modifier.padding(horizontal = 12.dp, vertical = 16.dp).widthIn(max = 560.dp).fillMaxWidth()
+                .heightIn(max = (maxHeight - 32.dp).coerceAtLeast(0.dp))
+                .paperPanel(fill = colors.surface, base = line, facetLight = if (dark) Color(0xFF262230) else Color(0xFFFBF2E2), facetDark = if (dark) Color(0xFF262230) else Color(0xFFFBF2E2), border = line, shape = RoundedCornerShape(0.dp), radius = 0.dp, facet = 16.dp, shift = 6.dp)
+                .padding(if (maxWidth <= 650.dp) 16.dp else 24.dp)
+        Column(panel) {
+            if (selected == null) {
+                Row(Modifier.fillMaxWidth().height(77.dp).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Image(
                         painterResource(if (dark) R.drawable.art_conq_title_dark else R.drawable.art_conq_title),
                         stringResource(R.string.profile_achievements), Modifier.size(width = 148.dp, height = 32.dp),
                     )
-                }
                 Box(Modifier.weight(1f))
                 Box(
-                    Modifier.size(44.dp)
+                    Modifier.size(48.dp)
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onDismiss)
-                        .semantics { contentDescription = if (selected != null) close else "Fechar" },
+                        .semantics { contentDescription = close },
                     contentAlignment = Alignment.Center,
-                ) { Image(painterResource(R.drawable.art_close), null, Modifier.size(28.dp)) }
+                ) { Image(painterResource(R.drawable.art_close), null, Modifier.size(32.dp)) }
+                }
             }
             if (selected != null) {
                 AchievementInspection(
@@ -243,8 +258,10 @@ fun AchievementsContent(
                     notice = notice,
                     onToggleFavorite = { toggle(selected.id) },
                     onShare = { sharing = true },
+                    onClose = ::closeInspection,
+                    artSize = inspectionArtSize,
                     onSelect = { choose(it.id) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 if (sharing && collection.owns(selected.id)) {
                     ShareImageDialog(
@@ -345,7 +362,44 @@ fun AchievementHighlightsRow(
 ) {
     val context = LocalContext.current
     val catalog = remember { AchievementTotals.load(context)?.achievements ?: emptyList() }
-    AchievementHighlightSlots(catalog, collection.favorites(catalog), collection.earnedIds, onInspect, onFavoritesChange, modifier, onChooseEmpty)
+    val colors = OlenaTheme.colors
+    val favorites = collection.favorites(catalog)
+    // Vitrine: tiles de arte e nome. Os slots de 80/64 dp pertencem somente ao editor da galeria.
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp <= 650
+        val artMax = if (compact) 116.dp else 140.dp
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            repeat(AchievementFavorites.MAX) { index ->
+                val entry = favorites.getOrNull(index)?.let { id -> catalog.firstOrNull { it.id == id } }
+                val label = if (entry == null) stringResource(R.string.achievements_empty_slot, index + 1) else achievementTitle(entry)
+                val remove = stringResource(R.string.achievements_favorite_remove)
+                Column(
+                    Modifier.weight(1f).padding(vertical = 8.dp)
+                        .then(if (entry != null || onChooseEmpty != null) Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
+                            if (entry != null) onInspect(entry.id) else onChooseEmpty?.invoke()
+                        } else Modifier)
+                        .semantics(mergeDescendants = true) {
+                            contentDescription = label
+                            if (entry != null && onFavoritesChange != null) customActions = listOf(CustomAccessibilityAction(remove) {
+                                onFavoritesChange(AchievementFavorites.remove(favorites, entry.id)); true
+                            })
+                        },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (entry != null) {
+                        AchievementArtView(entry, rememberAchievementArt(entry, full = false), Modifier.widthIn(max = artMax).fillMaxWidth())
+                        Text(entry.name, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = if (compact) 12.sp else 13.6.sp,
+                            lineHeight = if (compact) 15.6.sp else 17.7.sp, color = colors.text, textAlign = TextAlign.Center)
+                    } else {
+                        Box(Modifier.fillMaxWidth().heightIn(min = 110.dp).background(if (colors.isDark) Color(0xFF262230) else Color(0xFFFBF2E2), SlotShape), contentAlignment = Alignment.Center) {
+                            Image(painterResource(if (colors.isDark) R.drawable.art_profile_plus_dark else R.drawable.art_profile_plus), null, Modifier.size(32.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -601,6 +655,8 @@ private fun AchievementInspection(
     notice: String?,
     onToggleFavorite: () -> Unit,
     onShare: () -> Unit,
+    onClose: () -> Unit,
+    artSize: Dp,
     onSelect: (AchievementEntry) -> Unit,
     modifier: Modifier,
 ) {
@@ -612,27 +668,24 @@ private fun AchievementInspection(
     val tiers = AchievementFamilies.tiers(catalog, entry)
     val progress = collection.progress[entry.id]
     val earnedAt = collection.earnedAtMs(entry.id)
+    val line = if (dark) Color(0xFF35313E) else Color(0xFFE6DDC9)
     val favoriteLabel = stringResource(if (favorite) R.string.achievements_favorite_remove else R.string.achievements_favorite_add)
     Column(
-        modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 32.dp),
+        modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        if (canFavorite || owned) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                if (owned) {
-                    val shareLabel = stringResource(R.string.achievements_share)
-                    Box(
-                        Modifier.size(44.dp)
-                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onShare)
-                            .semantics { contentDescription = shareLabel },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Image(painterResource(if (dark) R.drawable.art_friends_share_dark else R.drawable.art_friends_share_light), null, Modifier.size(26.dp))
-                    }
-                }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            val closeLabel = stringResource(R.string.achievements_close_inspection)
+            Box(
+                Modifier.size(48.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onClose)
+                    .semantics { contentDescription = closeLabel },
+                contentAlignment = Alignment.Center,
+            ) { Image(painterResource(R.drawable.art_close), null, Modifier.size(32.dp)) }
+            Box(Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (canFavorite) Box(
-                    Modifier.size(44.dp)
+                    Modifier.size(48.dp).alpha(if (owned) 1f else .4f)
                         .alpha(if (owned) 1f else .4f)
                         .clickable(enabled = owned, interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onToggleFavorite)
                         .semantics {
@@ -641,7 +694,16 @@ private fun AchievementInspection(
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Image(painterResource(if (dark) R.drawable.art_profile_star_dark else R.drawable.art_profile_star), null, Modifier.size(28.dp).alpha(if (favorite) 1f else .6f))
+                    CollectionFavoriteStar(favorite, Modifier.size(28.dp))
+                }
+                if (owned) {
+                    val shareLabel = stringResource(R.string.achievements_share)
+                    Box(
+                        Modifier.size(48.dp)
+                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onShare)
+                            .semantics { contentDescription = shareLabel },
+                        contentAlignment = Alignment.Center,
+                    ) { Image(painterResource(if (dark) R.drawable.art_friends_share_dark else R.drawable.art_friends_share_light), null, Modifier.size(32.dp)) }
                 }
             }
         }
@@ -660,7 +722,7 @@ private fun AchievementInspection(
                 launch { textProgress.animateTo(1f, tween(TierMotion.TEXT_MS, delayMillis = TierMotion.TEXT_DELAY_MS, easing = Easings.EaseOut)) }
             }
         }
-        Box(Modifier.fillMaxWidth(.65f).widthIn(max = 270.dp)) {
+        Box(Modifier.padding(vertical = 12.dp).size(artSize)) {
             if (!reduce) {
                 val glow = TierMotion.glow(glowProgress.value)
                 Canvas(Modifier.matchParentSize()) {
@@ -688,23 +750,23 @@ private fun AchievementInspection(
                 Text(stringResource(R.string.achievements_date_missing), fontFamily = ManropeFamily, fontSize = 13.sp, color = colors.muted)
             } else {
                 val date = remember(earnedAt) { ArcanaDates.numeric(earnedAt) }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(Modifier.padding(vertical = 10.dp).background(if (dark) Color(0xFF262230) else Color(0xFFFBF2E2), CutCornerShape(topStart = 10.dp, bottomEnd = 8.dp)).padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     date.forEach { ch ->
-                        if (ch in '0'..'9') Image(painterResource(paperDigitRes(ch - '0', dark)), null, Modifier.size(width = 12.dp, height = 18.dp))
-                        else Text(ch.toString(), fontFamily = ManropeFamily, fontSize = 14.sp, color = colors.text)
+                        if (ch in '0'..'9') Image(painterResource(paperDigitRes(ch - '0', dark)), null, Modifier.size(width = 16.dp, height = 24.dp))
+                        else Text(ch.toString(), fontFamily = ManropeFamily, fontSize = 24.sp, color = colors.text)
                     }
                 }
             }
         }
-        Text(achievementTitle(entry), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = colors.text, textAlign = TextAlign.Center)
+        Text(achievementTitle(entry), modifier = Modifier.padding(vertical = 12.dp), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 20.8.sp, color = colors.text, textAlign = TextAlign.Center)
         entry.courseTitle?.let { Text(it, fontFamily = ManropeFamily, fontSize = 13.sp, color = colors.muted, textAlign = TextAlign.Center) }
         Text(
             stringResource(if (owned) R.string.achievements_you_earned else R.string.achievements_to_earn),
-            fontFamily = ManropeFamily, fontSize = 13.sp, color = colors.muted, textAlign = TextAlign.Center,
+            fontFamily = ManropeFamily, fontSize = 16.sp, color = colors.text, textAlign = TextAlign.Center,
         )
         Text(
             entry.description.replace("{0}", entry.target.toString()),
-            fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 21.sp, color = colors.text, textAlign = TextAlign.Center,
+            modifier = Modifier.padding(vertical = 10.dp), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 24.sp, color = colors.text, textAlign = TextAlign.Center,
         )
         if (!owned && progress != null) {
             val label = stringResource(R.string.achievements_progress)
@@ -734,7 +796,8 @@ private fun AchievementInspection(
                 Column(
                     Modifier
                         .heightIn(min = 44.dp)
-                        .background(fill)
+                        .offset(y = if (on && highlights) (-2).dp else 0.dp)
+                        .paperPanel(fill = fill, base = if (on && highlights) Color(0xFFC99A00) else line, facetLight = Color(0x22FFFFFF), facetDark = Color(0x10292432), border = if (on && highlights) Color(0xFFB89015) else line, shape = RoundedCornerShape(topStart = 5.dp, topEnd = 13.dp, bottomEnd = 6.dp, bottomStart = 11.dp), radius = 13.dp, facet = 9.dp, shift = 3.dp)
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { onSelect(tier) }
                         .semantics {
                             contentDescription = label

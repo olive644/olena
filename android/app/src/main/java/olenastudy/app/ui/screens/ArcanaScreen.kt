@@ -1,5 +1,7 @@
 package olenastudy.app.ui.screens
 
+import androidx.activity.compose.BackHandler
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +43,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
@@ -159,6 +163,10 @@ fun ArcanaContent(
     val cream = if (dark) Color(0xFF262230) else Color(0xFFFBF2E2)
     val limitText = stringResource(R.string.arcana_favorite_limit)
     val lockedText = stringResource(R.string.arcana_favorite_locked)
+    LaunchedEffect(selectedId, cues.ready) {
+        if (selected != null && cues.ready) cues.play(Cue.CardReveal)
+    }
+    BackHandler(enabled = selected != null) { selectedId = null; sharing = false; notice = null }
 
     fun toggle(id: String) {
         val save = onFavoritesChange ?: return
@@ -240,20 +248,6 @@ fun ArcanaContent(
             ) {
                 Column(Modifier.fillMaxWidth().background(colors.surface).padding(start = 17.dp, end = 17.dp, top = 9.dp, bottom = 8.dp)) {
                     Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (selected != null) {
-                            val back = stringResource(R.string.arcana_back_collection)
-                            Box(
-                                Modifier
-                                    .size(44.dp)
-                                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
-                                        selectedId = null
-                                        sharing = false
-                                        notice = null
-                                    }
-                                    .semantics { contentDescription = back },
-                                contentAlignment = Alignment.Center,
-                            ) { Image(painterResource(R.drawable.art_arrow_prev), null, Modifier.size(28.dp)) }
-                        }
                         Text(
                             selected?.name ?: stringResource(R.string.profile_arcana),
                             fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 18.4.sp, lineHeight = 26.sp, color = colors.text,
@@ -277,7 +271,6 @@ fun ArcanaContent(
                             cream = cream,
                             line = line,
                             onInspect = {
-                                cues.play(Cue.CardReveal)
                                 selectedId = it
                             },
                             onRemove = removeFavorite,
@@ -293,14 +286,21 @@ fun ArcanaContent(
                         Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 17.dp, end = 17.dp, top = 18.dp, bottom = 24.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                            ShareButton(owned = collection.owns(selected.id), onClick = { sharing = true })
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            val back = stringResource(R.string.arcana_back_collection)
+                            Box(Modifier.size(44.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
+                                selectedId = null; sharing = false; notice = null
+                            }.semantics { contentDescription = back }, contentAlignment = Alignment.Center) {
+                                Image(painterResource(R.drawable.art_arrow_prev), null, Modifier.size(28.dp))
+                            }
+                            Box(Modifier.weight(1f))
                             FavoriteBar(
                                 owned = collection.owns(selected.id),
                                 favorite = selected.id in favorites,
                                 enabled = onFavoritesChange != null,
                                 onToggle = { toggle(selected.id) },
                             )
+                            ShareButton(owned = collection.owns(selected.id), onClick = { sharing = true })
                         }
                         notice?.let { Text(it, fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.muted) }
                         ArcanaInspection(selected, collection.owns(selected.id), collection.earnedAtMs(selected.id))
@@ -355,7 +355,6 @@ fun ArcanaContent(
                                         onDrop = onDrop,
                                         tileMaxWidth = grid.tileMaxWidthDp,
                                         onInspect = {
-                                            cues.play(Cue.CardReveal)
                                             selectedId = card.id
                                         },
                                         onFavorite = { toggle(card.id) },
@@ -391,7 +390,6 @@ fun ArcanaContent(
 /** Botão de estrela da inspeção: destaca ou remove a carta. Desligado (com aviso) quando a carta não é da pessoa. */
 @Composable
 private fun FavoriteBar(owned: Boolean, favorite: Boolean, enabled: Boolean, onToggle: () -> Unit) {
-    if (!enabled) return
     val colors = OlenaTheme.colors
     val label = stringResource(if (favorite) R.string.arcana_favorite_remove else R.string.arcana_favorite_add)
     run {
@@ -399,14 +397,14 @@ private fun FavoriteBar(owned: Boolean, favorite: Boolean, enabled: Boolean, onT
             Modifier
                 .size(44.dp)
                 .alpha(if (owned) 1f else .4f)
-                .clickable(enabled = owned, interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onToggle)
+                .clickable(enabled = owned && enabled, interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onToggle)
                 .semantics {
                     contentDescription = label
                     this.selected = favorite
                 },
             contentAlignment = Alignment.Center,
         ) {
-            Image(painterResource(if (colors.isDark) R.drawable.art_profile_star_dark else R.drawable.art_profile_star), null, Modifier.size(26.dp).alpha(if (favorite) 1f else .6f))
+            CollectionFavoriteStar(favorite, Modifier.size(28.dp).graphicsLayer { scaleX = if (favorite) 1.1f else 1f; scaleY = scaleX })
         }
     }
 }
@@ -571,7 +569,7 @@ private fun CardTile(
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Image(painterResource(if (colors.isDark) R.drawable.art_profile_star_dark else R.drawable.art_profile_star), null, Modifier.size(22.dp).alpha(if (favorite) 1f else .6f))
+                    CollectionFavoriteStar(favorite, Modifier.size(28.dp))
                 }
             }
         } else {
