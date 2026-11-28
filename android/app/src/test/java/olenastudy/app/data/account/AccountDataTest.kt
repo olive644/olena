@@ -158,11 +158,27 @@ class AccountDataTest {
     private val selfJson = """{"username":"eu","name":"Eu","photoUrl":"/profile-avatars/helena.webp","followers":2,"following":1,"followsYou":false,"followed":false,"shared":true,
         "achievements":["a1","a2"],"achievementDates":{"a1":"2026-10-01T12:00:00Z"},"achievementFavorites":["a2"],"cardFavorites":["major-00"],"details":{"level":3}}"""
 
-    private fun repository(answer: (HttpRequest) -> HttpResponse): Pair<AccountDataRepository, FakeTransport> {
+    private fun repository(readWorkspace: (suspend () -> AccountResult<String?>)? = null, answer: (HttpRequest) -> HttpResponse): Pair<AccountDataRepository, FakeTransport> {
         val transport = FakeTransport { request -> if (request.url.contains("securetoken")) ok(refreshBody("uid1")) else answer(request) }
         val manager = session(transport)
         val social = ProfileSocialApi(testConfig, transport, manager)
-        return AccountDataRepository(manager, social, AccountStateApi(testConfig, transport, manager)) to transport
+        return AccountDataRepository(manager, social, AccountStateApi(testConfig, transport, manager), readWorkspace) to transport
+    }
+
+    @Test fun `workspace usa leitor dedicado sem repetir GET geral e preserva falha`() = runBlocking {
+        var reads = 0
+        val (repo, transport) = repository(readWorkspace = {
+            reads++
+            AccountResult.Err(AccountFailure.Timeout)
+        }) { request ->
+            if (request.url.contains("/api/profile-social")) HttpResponse(200, """{"self":$selfJson,"notifications":[]}""")
+            else HttpResponse(200, "null")
+        }
+        val snapshot = (repo.load() as AccountResult.Ok).value
+        assertEquals(1, reads)
+        assertFalse(transport.requests.any { it.url.contains(AccountStateKeys.wire(AccountProfileStreaks.WORKSPACE_KEY)) })
+        assertEquals(AccountFailure.Timeout, failure(snapshot.streaks))
+        assertTrue(snapshot.profile is AccountResult.Ok)
     }
 
     @Test fun `o perfil junta rede e banco e cada secao tem o proprio resultado`() = runBlocking {

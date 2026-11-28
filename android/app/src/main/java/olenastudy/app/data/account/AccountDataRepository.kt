@@ -95,6 +95,7 @@ class AccountDataRepository(
     private val session: AccountSessionManager,
     private val social: ProfileSocialApi,
     private val state: AccountStateApi,
+    private val readWorkspace: (suspend () -> AccountResult<String?>)? = null,
 ) {
     suspend fun load(): AccountResult<AccountSnapshot> {
         val uid = (session.state.value as? AccountState.SignedIn)?.uid ?: return AccountResult.Err(AccountFailure.NotSignedIn)
@@ -104,7 +105,7 @@ class AccountDataRepository(
             val profileRecord = async { state.readItem(AccountStateKeys.PROFILE) }
             val math = async { state.readItem(AccountStateKeys.MATH_REWARDS) }
             val english = async { state.readItem(AccountStateKeys.ENGLISH_REWARDS) }
-            val workspace = async { state.readItem(AccountProfileStreaks.WORKSPACE_KEY) }
+            val workspace = async { readWorkspace?.invoke() ?: state.readItem(AccountProfileStreaks.WORKSPACE_KEY) }
             val days = async { state.readItem(AccountProfileStreaks.POMODORO_DAYS_KEY) }
             val zone = async { state.readItem(AccountProfileStreaks.AGENDA_ZONE_KEY) }
             val feedResult = feed.await()

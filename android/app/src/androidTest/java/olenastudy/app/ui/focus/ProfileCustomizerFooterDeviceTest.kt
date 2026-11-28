@@ -2,6 +2,9 @@ package olenastudy.app.ui.focus
 
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -30,17 +33,33 @@ class ProfileCustomizerFooterDeviceTest {
     private var saves = 0
     private var dismisses = 0
 
-    private fun content(dark: Boolean) {
+    private fun content(dark: Boolean, fontScale: Float = 1f) {
         compose.activity.runOnUiThread {
             compose.activity.setContent {
-                OlenaTheme(darkTheme = dark, reduceMotion = true) {
-                    if (visible.value) ProfileAvatarDialog(ProfileLook(),
-                        onDismiss = { dismisses++; visible.value = false },
-                        onSave = { saved = it; saves++; visible.value = false })
+                val density = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                    OlenaTheme(darkTheme = dark, reduceMotion = true) {
+                        if (visible.value) ProfileAvatarDialog(ProfileLook(),
+                            onDismiss = { dismisses++; visible.value = false },
+                            onSave = { saved = it; saves++; visible.value = false })
+                    }
                 }
             }
         }
     }
+
+    private fun largeFontFooter(dark: Boolean) {
+        content(dark = dark, fontScale = 2f)
+        compose.onNodeWithTag("profile-cosmetic-options")
+            .performScrollToNode(hasContentDescription("Teco"))
+        compose.onNodeWithContentDescription("Teco").assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(R.string.profile_use_character)).assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(R.string.agenda_cancel)).assertIsDisplayed()
+        compose.runOnIdle { assertEquals(0, saves); assertEquals(null, saved) }
+    }
+
+    @Test fun footer_is_reachable_with_double_font_light() = largeFontFooter(dark = false)
+    @Test fun footer_is_reachable_with_double_font_dark() = largeFontFooter(dark = true)
 
     @Test fun scroll_preserves_footer_and_save_uses_selected_avatar() {
         content(dark = true)

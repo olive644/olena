@@ -28,7 +28,7 @@ class AccountFavoriteRuntimeTest {
         var putStatus = 204
         var beforePut: (suspend () -> Unit)? = null
         var beforePrivateRead: (suspend () -> Unit)? = null
-        val transport = object : HttpTransport {
+        val transport: HttpTransport = object : HttpTransport {
             override suspend fun execute(request: HttpRequest): HttpResponse {
                 requests += request
                 return when {
@@ -59,7 +59,7 @@ class AccountFavoriteRuntimeTest {
                 }
             }
         }
-        val session = AccountSessionManager(testConfig, FirebaseAuthApi(testConfig, transport), MemoryVault(StoredSession("A", null, "refresh")))
+        val session: AccountSessionManager = AccountSessionManager(testConfig, FirebaseAuthApi(testConfig, transport), MemoryVault(StoredSession("A", null, "refresh")))
         val social = ProfileSocialApi(testConfig, transport, session)
         val state = AccountStateApi(testConfig, transport, session)
         val data = AccountDataRepository(session, social, state)

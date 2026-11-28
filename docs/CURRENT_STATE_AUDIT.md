@@ -6369,3 +6369,9 @@ Integrado o ajuste de Andreyna: retrato zIndex1, badge zIndex2. Renderizados18 c
 ## Leitura streaming de streaks Android, 27/11/2026
 
 AccountWorkspaceStreakApi e transporte dedicado projetam somente coleções e campos de streak do workspace, sem modificar o teto geral de 1 MB. Limites separados de bytes, caracteres, projeção, linhas e profundidade recusam excessos sem histórico parcial. Passaram 29 testes JVM, incluindo fluxo sintético de 20 milhões de unidades sob heap de 64 MiB. O download continua integral; integração, build Android e conta/aparelho reais não foram exercitados. API, custos e fronteiras em docs/ANDROID_WORKSPACE_STREAK_STREAM.md.
+
+## Perfil Android, favoritos e históricos grandes, 27/11/2026
+
+Integrados runtime de favoritos de Jairo (975c2b1b), stream limitado (892fa7a1) e prova de ângulos (f9a599d4). AccountServices fornece AccountWorkspaceStreakApi somente à leitura de workspace para streaks; AccountDataRepository mantém os outros leitores e nunca grava a projeção. Favoritos da tela usam callbacks vinculados ao uid, fonte privada confirmada e coleção obtida. Estado de gravação distingue envio, pendência e erro; conflito exige recarregar e nova escolha explícita. Nenhuma edição real de conta foi usada nos testes.
+
+Corrigida inferência recursiva no fixture de teste de favoritos com tipos explícitos. Teste de integração comprova que o leitor dedicado é chamado uma vez, evita GET geral do workspace e preserva falha sem derrubar perfil. Regressão: 161 testes JVM, 15 suítes, zero falhas/erros em profile-account-integrated-regression.log. Builds do app e AndroidTest aprovados em profile-favorites-stream-final-build.log. Dois novos testes físicos de rodapé a 200% (claro/escuro) compilados, ainda não executados. Samsung permanece desconectado; sem instalação nova nem prova real dos históricos grandes nesta rodada. Geometria larga continua em revisão com Andreyna; paridade integral não aprovada.

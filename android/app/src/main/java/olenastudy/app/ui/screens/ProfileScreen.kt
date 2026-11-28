@@ -100,6 +100,9 @@ fun ProfileScreen(
     val arcanaTotal = remember(context) { ArcanaCatalog.load(context).size.takeIf { it > 0 } }
     val reduceMotion = LocalReduceMotion.current
     val account = rememberAccountCollections()
+    val favorites = rememberAccountFavorites()
+    val arcanaFavoritesChange = onArcanaFavoritesChange ?: favorites.callbacks?.cards
+    val achievementFavoritesChange = onAchievementFavoritesChange ?: favorites.callbacks?.achievements
     val streakNotice = accountStreakNotice()
     val identityNotice = accountIdentityNotice()
     val identityActions = LocalIdentityActions.current
@@ -129,6 +132,14 @@ fun ProfileScreen(
                     CoverCard(look = look, info = info, streaks = streaks, onAvatar = { coverTab = false; avatarOpen = true }, onCover = { coverTab = true; avatarOpen = true }, onEdit = { editOpen = true }, onFriends = { friendsOpen = true }, onQr = { shareOpen = true }, onConnections = { connections = it })
                 }
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp)) {
+                    favorites.notice?.let { notice ->
+                        Text(notice, color = OlenaTheme.colors.text, fontFamily = ManropeFamily, fontSize = 12.sp)
+                        favorites.retry?.let { retry ->
+                            Text(favorites.actionLabel.orEmpty(), color = OlenaTheme.colors.text,
+                                fontFamily = ManropeFamily, fontSize = 12.sp,
+                                modifier = Modifier.padding(12.dp).profileAction(onClick = retry))
+                        }
+                    }
                     streakNotice?.let { Text(it, color = OlenaTheme.colors.text, fontFamily = ManropeFamily, fontSize = 12.sp, modifier = Modifier.padding(bottom = 12.dp)) }
                     identityNotice?.let { notice ->
                         Text(notice, color = OlenaTheme.colors.text, fontFamily = ManropeFamily, fontSize = 12.sp)
@@ -137,10 +148,10 @@ fun ProfileScreen(
                             modifier = Modifier.padding(12.dp).profileAction { identityActions?.retry() })
                     }
                     SectionHeader(title = stringResource(R.string.profile_achievements), titleWidth = 118.dp, arrowSize = 30.dp, arrowEnd = 6.dp, total = achievementCount, owned = account.achievements.earnedIds.size.takeIf { account.achievementsPublished }, onClick = { achievementsOpen = true })
-                    AchievementHighlightsRow(effectiveAchievements, onInspect = { selectedAchievement = it; achievementsOpen = true }, modifier = Modifier.padding(top = 24.dp), onFavoritesChange = onAchievementFavoritesChange, onChooseEmpty = { achievementsOpen = true })
+                    AchievementHighlightsRow(effectiveAchievements, onInspect = { selectedAchievement = it; achievementsOpen = true }, modifier = Modifier.padding(top = 24.dp), onFavoritesChange = achievementFavoritesChange, onChooseEmpty = { achievementsOpen = true })
                     Box(Modifier.height(54.dp))
                     SectionHeader(title = stringResource(R.string.profile_arcana), titleWidth = 71.dp, arrowSize = 32.dp, arrowEnd = 4.dp, total = arcanaTotal, owned = account.arcana.ownedCount.takeIf { account.arcanaKnown }, onClick = { arcanaOpen = true })
-                    ArcanaHighlightsRow(effectiveArcana, onInspect = { selectedArcana = it; arcanaOpen = true }, modifier = Modifier.padding(top = 16.dp), onFavoritesChange = onArcanaFavoritesChange, onChooseEmpty = { arcanaOpen = true })
+                    ArcanaHighlightsRow(effectiveArcana, onInspect = { selectedArcana = it; arcanaOpen = true }, modifier = Modifier.padding(top = 16.dp), onFavoritesChange = arcanaFavoritesChange, onChooseEmpty = { arcanaOpen = true })
                     Box(Modifier.height(130.dp))
                 }
             }
@@ -153,8 +164,8 @@ fun ProfileScreen(
         }
         CompactProfileHeader(info, look, onOpenSettings, progress = progress, opaque = opaqueToolbar && !wide, showIdentity = !wide)
     }
-    if (achievementsOpen) AchievementsScreen(onDismiss = { achievementsOpen = false; selectedAchievement = null }, collection = effectiveAchievements, onFavoritesChange = onAchievementFavoritesChange, initialSelected = selectedAchievement, ownerName = info.name)
-    if (arcanaOpen) ArcanaScreen(onDismiss = { arcanaOpen = false; selectedArcana = null }, collection = effectiveArcana, onFavoritesChange = onArcanaFavoritesChange, initialSelected = selectedArcana, ownerName = info.name)
+    if (achievementsOpen) AchievementsScreen(onDismiss = { achievementsOpen = false; selectedAchievement = null }, collection = effectiveAchievements, onFavoritesChange = achievementFavoritesChange, initialSelected = selectedAchievement, ownerName = info.name)
+    if (arcanaOpen) ArcanaScreen(onDismiss = { arcanaOpen = false; selectedArcana = null }, collection = effectiveArcana, onFavoritesChange = arcanaFavoritesChange, initialSelected = selectedArcana, ownerName = info.name)
     if (friendsOpen) AccountFriendsDialog(onDismiss = { friendsOpen = false }, onOpenShare = { friendsOpen = false; shareOpen = true })
     connections?.let { kind ->
         AccountConnectionsDialog(initial = kind, onDismiss = { connections = null }, onBack = { connections = null; friendsOpen = true })

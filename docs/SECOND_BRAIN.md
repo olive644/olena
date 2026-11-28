@@ -2275,3 +2275,5 @@ AccountSnapshot.identity lê o mesmo item do XP. AccountIdentity converte campos
 ## API de workspace para streaks Android, 27/11/2026
 
 AccountWorkspaceStreakApi(config, session).read() retorna AccountResult<String?> com projeção somente para AccountStreakItems.workspace. Não usar para cache/escrita do workspace completo. Autenticação e isolamento continuam em AccountStateApi/withToken; outros itens usam o transporte geral. Limites, prova pura e cuidados de integração em docs/ANDROID_WORKSPACE_STREAK_STREAM.md. Nenhum polling ou wiring de runtime incluído.
+
+Perfil Android: AccountServices monta leitor dedicado AccountWorkspaceStreakApi para AccountDataRepository e CAS de favoritos por uid. UI AccountFavoritesUi expõe estado, nova tentativa e rebase por nova escolha explícita. Gates locais: testDebugUnitTest --tests '*data.account.*' --tests '*WorkspaceStreakTransportTest*', assembleDebug e assembleDebugAndroidTest. Prova física pendente: AccountReadDeviceTest, ArcanaInspectionDeviceTest e ProfileCustomizerFooterDeviceTest (inclui fonte200%).
