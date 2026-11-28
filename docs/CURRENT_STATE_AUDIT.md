@@ -6361,3 +6361,7 @@ AccountSnapshot.identity reutiliza a leitura autenticada de helena.profile.v1, s
 AccountIdentityActions liga edição explícita ao CAS e à fila já existentes. Só os campos efetivamente alterados entram no patch; o username exige reserva e confirmação. Estados de envio pendente, conflito e falha permanecem visíveis com nova tentativa explícita. A restauração tenta enviar intenções pendentes da própria conta. Não publica uma nova projeção social nem concede cosméticos. A personalização recebe os ids de conquistas publicadas da conta para os bloqueios.
 
 Provas: profile-identity-real-final-build.log,40 testes JVM (5 parser,15 CAS de identidade,20 dados); profile-identity-real-device.log,1 teste de leitura real aprovado no Samsung. Instalação por atualização preservou os dados. Gravação real, reserva de outro username e recuperação offline desta ligação de UI ainda não foram exercitadas no servidor. O teste físico não altera o perfil.
+
+## Perfil Android, camadas largas, 27/11/2026
+Integrado o ajuste de Andreyna: retrato zIndex1, badge zIndex2. Renderizados18 casos ProfileWideCoverTest; compilação e geração passaram. Inspecionados6 intermediários640/840/1200 claro/escuro e badge expandido840 claro. Camadas corretas; colisão geométrica avatar/nome continua e não constitui paridade aprovada. Andreyna compara web com mesma fixture. Rodapé tinha prova física anterior em profile-google-footer-device.log (4 testes), mas fonte ampliada não comprovada; Samsung desconectado nesta rodada. Nenhuma instalação/publicação nova.
+

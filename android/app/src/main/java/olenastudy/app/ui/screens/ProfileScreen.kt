@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import olenastudy.app.R
 import olenastudy.app.data.arcana.ArcanaCatalog
 import olenastudy.app.domain.profile.SocialNetwork
@@ -607,7 +608,7 @@ internal fun WideProfileCover(
                     Box(Modifier.fillMaxWidth().height(g.artHeight.dp)
                         .graphicsLayer { alpha = 1f - collapse }.background(Color(0x10171224)))
                 }
-                Box(Modifier.offset(g.avatarLeft.dp, g.avatarTop.dp).size(g.avatarSize.dp)
+                Box(Modifier.offset(g.avatarLeft.dp, g.avatarTop.dp).size(g.avatarSize.dp).zIndex(1f)
                     .profileAction(enabled = collapse <= 0.2f, onClick = onAvatar)) {
                     Image(painterResource(avatarArt(look.avatarId)), profileAvatarDescription(look.avatarId),
                         Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
@@ -617,7 +618,7 @@ internal fun WideProfileCover(
                 }
                 if (g.secondaryAlpha > 0f) {
                     LevelBadge(Modifier.offset((g.avatarLeft + g.avatarSize - 39f).dp, (g.avatarTop + g.avatarSize - 37f).dp)
-                        .graphicsLayer { alpha = g.secondaryAlpha })
+                        .zIndex(2f).graphicsLayer { alpha = g.secondaryAlpha })
                     Box(Modifier.offset(x = profileWidth - 64.dp, y = 196.dp).size(44.dp)
                         .graphicsLayer { alpha = g.secondaryAlpha }.profileAction(onClick = onCover)
                         .semantics { contentDescription = "Escolher o header do perfil" }, contentAlignment = Alignment.Center) {
