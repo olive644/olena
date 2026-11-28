@@ -133,7 +133,8 @@ internal fun ArcanaInspection(
                     Modifier
                         .size(stageWidth, stageHeight)
                         .testTag(STAGE_TAG)
-                        .semantics {
+                        // Superfície de interação própria: não fundir o alvo/ângulo no diálogo clicável.
+                        .semantics(mergeDescendants = true) {
                             role = Role.Button
                             contentDescription = stageLabel
                             stateDescription = stageState
