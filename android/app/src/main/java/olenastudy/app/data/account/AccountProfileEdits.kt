@@ -162,7 +162,7 @@ class AccountProfileEdits(
             val app = context.applicationContext
             val social = ProfileSocialApi(config, transport, session)
             val validAchievements = AchievementTotals.load(app)?.achievements?.map { it.id }?.toSet().orEmpty()
-            return AccountProfileEdits(config, transport, session, FileFavoriteEditQueue(File(app.noBackupFilesDir, "account-favorite-edits")),
+            return AccountProfileEdits(config, ProfileStateReadTransport(config, transport), session, FileFavoriteEditQueue(File(app.noBackupFilesDir, "account-favorite-edits")),
                 earned = { uid, field, items ->
                     if ((session.state.value as? AccountState.SignedIn)?.uid != uid) AccountResult.Err(AccountFailure.AccountChanged)
                     else when (field) {

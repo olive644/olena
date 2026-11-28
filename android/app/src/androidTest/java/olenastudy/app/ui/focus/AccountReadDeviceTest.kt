@@ -15,6 +15,43 @@ import org.junit.runner.RunWith
 /** Leitura da conta já conectada pela pessoa. Não concede itens, edita perfil ou envia ações sociais. */
 @RunWith(AndroidJUnit4::class)
 class AccountReadDeviceTest {
+    private fun report(message: String) {
+        InstrumentationRegistry.getInstrumentation().sendStatus(0, android.os.Bundle().apply { putString("stream", "$message\n") })
+    }
+
+    @Test fun favorite_retry_preflight_reads_state_without_replaying_writes() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val session = (context.applicationContext as OlenaApplication).account.session
+        session.restore()
+        val signedIn = session.state.value
+        assertTrue("Entre com Google antes desta leitura", signedIn is AccountState.SignedIn)
+        var shape = "sem resposta"
+        val config = olenastudy.app.data.account.AccountConfigProvider.fromBuildConfig()
+        val bounded = olenastudy.app.data.account.ProfileStateReadTransport(config, olenastudy.app.data.network.UrlConnectionTransport())
+        val transport = object : olenastudy.app.data.network.HttpTransport {
+            override suspend fun execute(request: olenastudy.app.data.network.HttpRequest): olenastudy.app.data.network.HttpResponse {
+                check(request.method == "GET") { "Diagnostico recusa gravacoes" }
+                return try {
+                    bounded.execute(request).also {
+                        shape = "HTTP=${it.status}, bytes=${it.body.toByteArray(Charsets.UTF_8).size}"
+                    }
+                } catch (failure: olenastudy.app.data.network.NetworkException) {
+                    shape = "transport=${failure.failure}"
+                    throw failure
+                }
+            }
+        }
+        val result = olenastudy.app.data.account.ProfileEditCas(
+            config, transport, session, System::currentTimeMillis,
+        ).update((signedIn as AccountState.SignedIn).uid) { _, _, _ ->
+            // Reject before PUT even when the real queue contains a pending intent. Never read/write/clear that queue.
+            olenastudy.app.data.account.ProfilePatchDecision.Reject(olenastudy.app.data.account.FavoriteEditIssue.Conflict)
+        }
+        report("Favorite retry preflight: failure=${(result as? AccountResult.Err)?.failure}, outcome=${(result as? AccountResult.Ok)?.value}; $shape")
+        val expected = AccountResult.Ok(olenastudy.app.data.account.FavoriteEditStatus.Rejected(olenastudy.app.data.account.FavoriteEditIssue.Conflict))
+        assertTrue("Preflight de favoritos: ${(result as? AccountResult.Err)?.failure}; $shape", result == expected)
+        assertTrue("Conta mudou durante o preflight", session.state.value == signedIn)
+    }
     @Test fun followers_and_following_read_for_the_signed_in_owner() = runBlocking {
         val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as OlenaApplication
         val account = app.account
@@ -105,13 +142,16 @@ class AccountReadDeviceTest {
         )
         for (field in olenastudy.app.data.account.FavoriteField.entries) {
             val result = editor.pending((signedIn as AccountState.SignedIn).uid, field)
+            report("Favorite queue $field: failure=${(result as? AccountResult.Err)?.failure}, pending=${(result as? AccountResult.Ok)?.value != null}")
             assertTrue("Fila local de favoritos, $field: ${(result as? AccountResult.Err)?.failure}", result is AccountResult.Ok)
         }
-        val identity = olenastudy.app.data.account.AccountIdentityEdits.create(
-            context, olenastudy.app.data.account.AccountConfigProvider.fromBuildConfig(),
-            olenastudy.app.data.network.UrlConnectionTransport(), session,
-        ).pending((signedIn as AccountState.SignedIn).uid)
-        assertTrue("Fila local de identidade: ${(identity as? AccountResult.Err)?.failure}", identity is AccountResult.Ok)
+        // AccountIdentityActions uses filesDir, not the factory's noBackupFilesDir queue.
+        val identity = runCatching {
+            olenastudy.app.data.account.FileIdentityEditQueue(java.io.File(context.filesDir, "account-identity-edits"))
+                .read((signedIn as AccountState.SignedIn).uid)
+        }
+        report("Identity queue: readable=${identity.isSuccess}, pending=${identity.getOrNull() != null}")
+        assertTrue("Fila local de identidade nao pode ser lida", identity.isSuccess)
     }
 
     @Test fun encrypted_session_restores_and_profile_sections_load_for_its_owner() = runBlocking {
@@ -133,6 +173,7 @@ class AccountReadDeviceTest {
         val snapshot = (result as AccountResult.Ok).value
         assertTrue("Resposta de outra conta foi recusada", snapshot.uid == (session as AccountState.SignedIn).uid)
         assertTrue("Falha ao ler perfil social: ${(snapshot.profile as? AccountResult.Err)?.failure}", snapshot.profile is AccountResult.Ok)
+        assertTrue("Fonte de identidade privada (nao lista de amigos): ${(snapshot.identity as? AccountResult.Err)?.failure}", snapshot.identity is AccountResult.Ok)
         assertTrue("Falha ao ler XP: ${(snapshot.xp as? AccountResult.Err)?.failure}", snapshot.xp is AccountResult.Ok)
         assertTrue("Falha ao ler inventário: ${(snapshot.cards as? AccountResult.Err)?.failure}", snapshot.cards is AccountResult.Ok)
         assertTrue("Falha ao ler conquistas publicadas: ${(snapshot.achievements as? AccountResult.Err)?.failure}", snapshot.achievements is AccountResult.Ok)

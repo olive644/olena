@@ -41,7 +41,10 @@ interface HttpTransport {
  * abrir a conexão), sem seguir redirecionamentos (um redirecionamento levaria o token para outro endereço),
  * com limite de tamanho da resposta e sem escrever URL, cabeçalho ou corpo em log.
  */
-class UrlConnectionTransport(private val maxResponseBytes: Int = MAX_RESPONSE_BYTES) : HttpTransport {
+class UrlConnectionTransport(
+    private val maxResponseBytes: Int = MAX_RESPONSE_BYTES,
+    private val maxErrorResponseBytes: Int = maxResponseBytes,
+) : HttpTransport {
     override suspend fun execute(request: HttpRequest): HttpResponse =
         withContext(Dispatchers.IO) {
             if (!request.url.startsWith("https://")) throw NetworkException(NetworkFailure.Insecure)
@@ -63,7 +66,8 @@ class UrlConnectionTransport(private val maxResponseBytes: Int = MAX_RESPONSE_BY
                 val stream = if (status in 200..299) connection.inputStream else connection.errorStream
                 // Only the concurrency token is exposed, never cookies or authenticated URLs.
                 val headers = connection.getHeaderField("ETag")?.let { mapOf("ETag" to it) } ?: emptyMap()
-                HttpResponse(status, stream?.use { readLimited(it, maxResponseBytes) } ?: "", headers)
+                val limit = if (status in 200..299) maxResponseBytes else maxErrorResponseBytes
+                HttpResponse(status, stream?.use { readLimited(it, limit) } ?: "", headers)
             } catch (failure: NetworkException) {
                 throw failure
             } catch (failure: SocketTimeoutException) {

@@ -14,7 +14,7 @@ import olenastudy.app.domain.profile.ProfileLook
 /** Liga intenções explícitas de edição à fila por conta e ao CAS existente. */
 class AccountIdentityActions(context: Context, private val account: AccountRuntime, private val scope: CoroutineScope) {
     private val config = AccountConfigProvider.fromBuildConfig()
-    private val transport = UrlConnectionTransport()
+    private val transport = ProfileStateReadTransport(config, UrlConnectionTransport())
     private val handles = ProfileHandleApi(config, transport, account.session)
     private val edits = AccountIdentityEdits(config, transport, account.session,
         FileIdentityEditQueue(File(context.filesDir, "account-identity-edits")),

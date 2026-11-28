@@ -164,7 +164,7 @@ class AccountIdentityEdits(
             verifyReservedUsername: suspend (uid: String, username: String) -> AccountResult<Unit> = { _, _ -> AccountResult.Err(AccountFailure.NeedsHandle) },
         ): AccountIdentityEdits {
             val social = ProfileSocialApi(config, transport, session)
-            return AccountIdentityEdits(config, transport, session,
+            return AccountIdentityEdits(config, ProfileStateReadTransport(config, transport), session,
                 FileIdentityEditQueue(File(context.applicationContext.noBackupFilesDir, "account-identity-edits")),
                 earnedCosmetics = { uid ->
                     if ((session.state.value as? AccountState.SignedIn)?.uid != uid) AccountResult.Err(AccountFailure.AccountChanged)
