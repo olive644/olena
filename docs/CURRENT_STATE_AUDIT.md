@@ -6365,3 +6365,7 @@ Provas: profile-identity-real-final-build.log,40 testes JVM (5 parser,15 CAS de 
 ## Perfil Android, camadas largas, 27/11/2026
 Integrado o ajuste de Andreyna: retrato zIndex1, badge zIndex2. Renderizados18 casos ProfileWideCoverTest; compilação e geração passaram. Inspecionados6 intermediários640/840/1200 claro/escuro e badge expandido840 claro. Camadas corretas; colisão geométrica avatar/nome continua e não constitui paridade aprovada. Andreyna compara web com mesma fixture. Rodapé tinha prova física anterior em profile-google-footer-device.log (4 testes), mas fonte ampliada não comprovada; Samsung desconectado nesta rodada. Nenhuma instalação/publicação nova.
 
+
+## Leitura streaming de streaks Android, 27/11/2026
+
+AccountWorkspaceStreakApi e transporte dedicado projetam somente coleções e campos de streak do workspace, sem modificar o teto geral de 1 MB. Limites separados de bytes, caracteres, projeção, linhas e profundidade recusam excessos sem histórico parcial. Passaram 29 testes JVM, incluindo fluxo sintético de 20 milhões de unidades sob heap de 64 MiB. O download continua integral; integração, build Android e conta/aparelho reais não foram exercitados. API, custos e fronteiras em docs/ANDROID_WORKSPACE_STREAK_STREAM.md.

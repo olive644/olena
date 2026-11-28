@@ -2271,3 +2271,7 @@ Usar EnglishStreakAcceptance::accepted no parâmetro englishAccepted de AccountP
 ## Identidade autenticada no Android, 27/11/2026
 
 AccountSnapshot.identity lê o mesmo item do XP. AccountIdentity converte campos web em ProfileInfo/ProfileLook e mantém baseline somente de identidade. rememberAccountIdentity usa uid da sessão e snapshot correspondente; preferências globais só servem sem conta. AccountIdentityActions é único por processo, reutiliza AccountIdentityEdits/CAS e fila poruid, reserva username antes de mudar, distingue pendência/conflito e expõe retry explícito. Não confundir Sent da gravação privada com publicação social. Teste físico de leitura: AccountIdentityReadDeviceTest; não escreve dados.
+
+## API de workspace para streaks Android, 27/11/2026
+
+AccountWorkspaceStreakApi(config, session).read() retorna AccountResult<String?> com projeção somente para AccountStreakItems.workspace. Não usar para cache/escrita do workspace completo. Autenticação e isolamento continuam em AccountStateApi/withToken; outros itens usam o transporte geral. Limites, prova pura e cuidados de integração em docs/ANDROID_WORKSPACE_STREAK_STREAM.md. Nenhum polling ou wiring de runtime incluído.
