@@ -8,7 +8,10 @@ import android.os.Handler
 import android.os.Looper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
@@ -30,6 +33,9 @@ internal fun collectionAudioAttributes(): AudioAttributes = AudioAttributes.Buil
  * que se libera sozinho depois de tocar.
  */
 class CuePlayer(private val enabled: () -> Boolean) {
+    /** Observável: vira true quando as preferências já foram lidas e o gate de som é confiável. */
+    var ready by mutableStateOf(false)
+        internal set
     private val rendered = ConcurrentHashMap<Cue, ShortArray>()
     private val handler = Handler(Looper.getMainLooper())
     private val live = mutableSetOf<AudioTrack>()
@@ -84,6 +90,8 @@ fun rememberCuePlayer(): CuePlayer {
     val preferences by remember { AppPreferences(context.applicationContext).snapshot }.collectAsStateWithLifecycle(null)
     val on by rememberUpdatedState(preferences?.flag(SettingFlags.SoundEffects) ?: false)
     val player = remember { CuePlayer { on } }
+    val loaded = preferences != null
+    SideEffect { player.ready = loaded }
     DisposableEffect(player) { onDispose { player.release() } }
     return player
 }
