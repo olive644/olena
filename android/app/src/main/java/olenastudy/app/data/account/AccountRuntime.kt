@@ -2,6 +2,9 @@ package olenastudy.app.data.account
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,6 +39,13 @@ sealed interface ActionState {
     data class Failed(val failure: AccountFailure) : ActionState
 }
 
+/** Bind these to the displayed snapshot uid, never retrieve a new uid when an old screen calls back. */
+data class AccountFavoriteCallbacks(
+    val uid: String,
+    val cards: ((List<String>) -> Unit)?,
+    val achievements: ((List<String>) -> Unit)?,
+)
+
 /**
  * Estado da conta para as telas. Fica no processo (um só), escuta a sessão e:
  *  - ao entrar, carrega o perfil (XP, cartas, conquistas publicadas, contagens);
@@ -48,8 +58,10 @@ class AccountRuntime(
     private val social: ProfileSocialApi,
     private val data: AccountDataRepository,
     private val scope: CoroutineScope,
+    private val favoriteEdits: AccountProfileEdits? = null,
+    private val readFavoriteBaseline: (suspend (String) -> AccountResult<AccountFavoriteBaseline>)? = null,
 ) {
-    constructor(services: AccountServices, scope: CoroutineScope) : this(services.session, services.social, services.data, scope)
+    constructor(services: AccountServices, scope: CoroutineScope) : this(services.session, services.social, services.data, scope, services.favoriteEdits, services::readFavoriteBaseline)
 
 
     private val _snapshot = MutableStateFlow<Loadable<AccountSnapshot>>(Loadable.Idle)
@@ -65,6 +77,17 @@ class AccountRuntime(
 
     private val _action = MutableStateFlow<ActionState>(ActionState.Idle)
     val action: StateFlow<ActionState> = _action.asStateFlow()
+
+    /** Missing = idle. Ready(Pending) is durable locally, NOT cloud success. Conflict requires an explicit reload/choice. */
+    private val _favoriteSaves = MutableStateFlow<Map<FavoriteField, Loadable<FavoriteEditStatus>>>(emptyMap())
+    val favoriteSaves: StateFlow<Map<FavoriteField, Loadable<FavoriteEditStatus>>> = _favoriteSaves.asStateFlow()
+    private val _favoriteSource = MutableStateFlow<Loadable<AccountFavoriteBaseline>>(Loadable.Idle)
+    val favoriteSource: StateFlow<Loadable<AccountFavoriteBaseline>> = _favoriteSource.asStateFlow()
+    private val favoriteLock = Mutex()
+    private var favoriteSequence = 0L
+    private var favoriteGeneration = 0L
+    private var favoriteRevision = 0L
+    private val favoriteConfirmations = mutableMapOf<FavoriteField, Pair<Long, List<String>>>()
 
     private var started = false
     private var activeUid: String? = null
@@ -91,13 +114,20 @@ class AccountRuntime(
                     reset()
                     activeUid = state.uid
                     refresh()
+                    retryFavoriteEdits(state.uid)
                 }
         }
     }
 
     private fun reset() {
-        jobs.values.forEach { it.cancel() }
+        // Favorite jobs remove themselves on completion, including immediate cancellation.
+        jobs.values.toList().forEach { it.cancel() }
         jobs.clear()
+        favoriteGeneration++
+        favoriteRevision = 0L
+        favoriteConfirmations.clear()
+        _favoriteSaves.value = emptyMap()
+        _favoriteSource.value = Loadable.Idle
         _snapshot.value = Loadable.Idle
         _lists.value = emptyMap()
         _search.value = Loadable.Idle
@@ -114,16 +144,185 @@ class AccountRuntime(
     /** Recarrega perfil, XP, cartas e conquistas publicadas. */
     fun refresh() {
         val uid = currentUid() ?: return
+        val revision = favoriteRevision
+        val generation = favoriteGeneration
         _snapshot.value = Loadable.Loading
+        if (readFavoriteBaseline != null) _favoriteSource.value = Loadable.Loading
         launchKeyed("snapshot") {
             val result = data.load()
-            if (currentUid() != uid) return@launchKeyed
+            if (currentUid() != uid || generation != favoriteGeneration) return@launchKeyed
+            val sourceRevision = if (readFavoriteBaseline != null) favoriteRevision else revision
+            val source = readFavoriteBaseline?.invoke(uid)
+            if (currentUid() != uid || generation != favoriteGeneration) return@launchKeyed
+            var baseline = (source as? AccountResult.Ok)?.value
+            favoriteConfirmations.filterValues { it.first > sourceRevision }.forEach { (field, confirmed) ->
+                baseline = baseline?.let { withFavoriteBaseline(it, field, confirmed.second) }
+            }
+            if (source != null) _favoriteSource.value = when (source) {
+                is AccountResult.Err -> Loadable.Failed(source.failure)
+                is AccountResult.Ok -> Loadable.Ready(requireNotNull(baseline))
+            }
             _snapshot.value =
                 when (result) {
-                    is AccountResult.Ok -> Loadable.Ready(result.value)
+                    is AccountResult.Ok -> {
+                        // A GET started before a confirmed write must not restore the earlier favorites.
+                        var loaded = result.value
+                        baseline?.let {
+                            loaded = withFavorites(loaded, FavoriteField.Cards, it.cardFavorites)
+                            loaded = withFavorites(loaded, FavoriteField.Achievements, it.achievementFavorites)
+                        }
+                        favoriteConfirmations.filterValues { it.first > sourceRevision }.forEach { (field, confirmed) ->
+                            loaded = withFavorites(loaded, field, confirmed.second)
+                        }
+                        Loadable.Ready(loaded)
+                    }
                     is AccountResult.Err -> Loadable.Failed(result.failure)
                 }
         }
+    }
+
+    private fun ownsFavoriteWork(uid: String, generation: Long = favoriteGeneration): Boolean =
+        currentUid() == uid && activeUid == uid && generation == favoriteGeneration
+
+    private fun favoriteSnapshot(uid: String): AccountSnapshot? =
+        ((_snapshot.value as? Loadable.Ready)?.value)?.takeIf { it.uid == uid && ownsFavoriteWork(uid) }
+
+    /** Null callbacks disable sections with unknown/failed ownership data. [] remains an intentional empty selection. */
+    fun favoriteCallbacks(uid: String, rebasePending: Boolean = false): AccountFavoriteCallbacks? {
+        if (favoriteEdits == null) return null
+        if (readFavoriteBaseline != null && _favoriteSource.value !is Loadable.Ready) return null
+        val ready = favoriteSnapshot(uid) ?: return null
+        if (ready.profile !is AccountResult.Ok) return null
+        val achievements = (ready.achievements as? AccountResult.Ok)?.value
+        val generation = favoriteGeneration
+        return AccountFavoriteCallbacks(uid,
+            cards = if (ready.cards is AccountResult.Ok) ({ ids -> if (ownsFavoriteWork(uid, generation)) saveFavorites(uid, FavoriteField.Cards, ids.toList(), rebasePending) }) else null,
+            achievements = if (achievements?.published == true) ({ ids -> if (ownsFavoriteWork(uid, generation)) saveFavorites(uid, FavoriteField.Achievements, ids.toList(), rebasePending) }) else null,
+        )
+    }
+
+    /** Serialize without cancelling a PUT just because another choice was made. Account reset still cancels ALL jobs. */
+    private fun launchFavoriteWork(uid: String, block: suspend (Long) -> Unit) {
+        val generation = favoriteGeneration
+        val key = "favorite:${favoriteSequence++}"
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            try { favoriteLock.withLock { if (ownsFavoriteWork(uid, generation)) block(generation) } }
+            finally { jobs.remove(key) }
+        }
+        jobs[key] = job
+        job.start()
+    }
+
+    private fun saveFavorites(uid: String, field: FavoriteField, ids: List<String>, rebasePending: Boolean) {
+        val editor = favoriteEdits ?: return
+        if (!ownsFavoriteWork(uid)) return
+        launchFavoriteWork(uid) { generation ->
+            if (readFavoriteBaseline != null && _favoriteSource.value !is Loadable.Ready) {
+                val failure = (_favoriteSource.value as? Loadable.Failed)?.failure ?: AccountFailure.InvalidResponse
+                _favoriteSaves.update { it + (field to Loadable.Failed(failure)) }
+                return@launchFavoriteWork
+            }
+            val ready = favoriteSnapshot(uid)
+            if (ready == null) {
+                _favoriteSaves.update { it + (field to Loadable.Failed(AccountFailure.InvalidResponse)) }
+                return@launchFavoriteWork
+            }
+            val profileResult = ready.profile
+            if (profileResult is AccountResult.Err) {
+                _favoriteSaves.update { it + (field to Loadable.Failed(profileResult.failure)) }
+                return@launchFavoriteWork
+            }
+            val profile = (profileResult as AccountResult.Ok).value
+            val ownershipFailure = when (field) {
+                FavoriteField.Cards -> (ready.cards as? AccountResult.Err)?.failure
+                FavoriteField.Achievements -> (ready.achievements as? AccountResult.Err)?.failure
+            }
+            if (ownershipFailure != null) {
+                _favoriteSaves.update { it + (field to Loadable.Failed(ownershipFailure)) }
+                return@launchFavoriteWork
+            }
+            val owned = when (field) {
+                FavoriteField.Cards -> (ready.cards as? AccountResult.Ok)?.value?.earned?.keys
+                FavoriteField.Achievements -> (ready.achievements as? AccountResult.Ok)?.value?.takeIf { it.published }?.collection?.earnedIds
+            }
+            if (owned == null) {
+                _favoriteSaves.update { it + (field to Loadable.Failed(AccountFailure.InvalidResponse)) }
+                return@launchFavoriteWork
+            }
+            if (ids.size > 3 || ids.distinct().size != ids.size || !owned.containsAll(ids)) {
+                _favoriteSaves.update { it + (field to Loadable.Ready(FavoriteEditStatus.Rejected(FavoriteEditIssue.InvalidIds))) }
+                return@launchFavoriteWork
+            }
+            // The raw nullable stored field is the baseline. Never substitute effective/suggested favorites.
+            val privateBaseline = (_favoriteSource.value as? Loadable.Ready)?.value
+            val baseline = when (field) {
+                FavoriteField.Cards -> if (readFavoriteBaseline != null) requireNotNull(privateBaseline).cardFavorites else profile.cardFavorites
+                FavoriteField.Achievements -> if (readFavoriteBaseline != null) requireNotNull(privateBaseline).achievementFavorites else profile.achievementFavorites
+            }
+            _favoriteSaves.update { it + (field to Loadable.Loading) }
+            val result = editor.save(uid, field, ids, baseline, rebasePending)
+            completeFavorites(uid, generation, field, ids, result)
+        }
+    }
+
+    /** Explicit reconnect/retry signal; also invoked once after restoring/signing into a uid. No timer or polling. */
+    fun retryFavoriteEdits(uid: String) {
+        val editor = favoriteEdits ?: return
+        if (!ownsFavoriteWork(uid)) return
+        launchFavoriteWork(uid) { generation ->
+            for (field in FavoriteField.entries) {
+                if (!ownsFavoriteWork(uid, generation)) return@launchFavoriteWork
+                val pending = editor.pending(uid, field)
+                if (!ownsFavoriteWork(uid, generation)) return@launchFavoriteWork
+                when (pending) {
+                    is AccountResult.Err -> _favoriteSaves.update { it + (field to Loadable.Failed(pending.failure)) }
+                    is AccountResult.Ok -> {
+                        val edit = pending.value ?: continue
+                        _favoriteSaves.update { it + (field to Loadable.Loading) }
+                        val result = editor.flush(uid, field)
+                        completeFavorites(uid, generation, field, edit.ids, result)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun completeFavorites(uid: String, generation: Long, field: FavoriteField, ids: List<String>, result: AccountResult<FavoriteEditStatus>) {
+        if (!ownsFavoriteWork(uid, generation)) return
+        _favoriteSaves.update { it + (field to when (result) {
+            is AccountResult.Err -> Loadable.Failed(result.failure)
+            is AccountResult.Ok -> Loadable.Ready(result.value)
+        }) }
+        if (result is AccountResult.Ok && result.value == FavoriteEditStatus.Sent) {
+            favoriteConfirmations[field] = ++favoriteRevision to ids.toList()
+            _favoriteSource.update { source ->
+                if (source is Loadable.Ready) Loadable.Ready(withFavoriteBaseline(source.value, field, ids)) else source
+            }
+            _snapshot.update { current ->
+                if (current is Loadable.Ready && current.value.uid == uid) Loadable.Ready(withFavorites(current.value, field, ids)) else current
+            }
+        }
+    }
+
+    /** Only acknowledged favorites change. XP, dates, progress, public counts and the other collection stay untouched. */
+    private fun withFavoriteBaseline(baseline: AccountFavoriteBaseline, field: FavoriteField, ids: List<String>) = when (field) {
+        FavoriteField.Cards -> baseline.copy(cardFavorites = ids.toList())
+        FavoriteField.Achievements -> baseline.copy(achievementFavorites = ids.toList())
+    }
+
+    private fun withFavorites(snapshot: AccountSnapshot, field: FavoriteField, ids: List<String>?): AccountSnapshot {
+        val profile = (snapshot.profile as? AccountResult.Ok)?.value
+        val cards = (snapshot.cards as? AccountResult.Ok)?.value
+        val achievements = (snapshot.achievements as? AccountResult.Ok)?.value
+        return snapshot.copy(
+            profile = if (profile == null) snapshot.profile else AccountResult.Ok(when (field) {
+                FavoriteField.Cards -> profile.copy(cardFavorites = ids?.toList())
+                FavoriteField.Achievements -> profile.copy(achievementFavorites = ids?.toList())
+            }),
+            cards = if (field == FavoriteField.Cards && cards != null) AccountResult.Ok(cards.copy(storedFavorites = ids?.toList())) else snapshot.cards,
+            achievements = if (field == FavoriteField.Achievements && achievements != null)
+                AccountResult.Ok(achievements.copy(collection = achievements.collection.copy(storedFavorites = ids?.toList()))) else snapshot.achievements,
+        )
     }
 
     /** Página de seguidores ou seguindo do PRÓPRIO aluno. [more] pede a página seguinte e junta com a atual. */
