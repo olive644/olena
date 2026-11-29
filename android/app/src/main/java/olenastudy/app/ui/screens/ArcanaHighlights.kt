@@ -169,7 +169,8 @@ internal fun ArcanaHighlightSlots(
                     )
                 }
             }
-            if (card != null && onRemove != null) {
+            // Como `open && id` no site: o X só existe com a galeria aberta (drag != null), nunca nos destaques do Perfil.
+            if (card != null && onRemove != null && drag != null) {
                 // `.arcana-feature-remove` do site: botão 44x44 no canto superior direito do espaço, ícone 18x18.
                 val removeLabel = stringResource(R.string.arcana_favorite_remove)
                 Box(
