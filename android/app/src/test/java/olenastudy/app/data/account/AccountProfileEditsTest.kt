@@ -56,6 +56,9 @@ class AccountProfileEditsTest {
                     return HttpResponse(200, state.toString(), etag?.let { mapOf("etag" to it) } ?: emptyMap())
                 }
                 check(request.method == "PUT")
+                // Firebase's real HTTP 400: conditional writes cannot combine If-Match with print=silent.
+                if (request.url.contains("print=silent") && request.headers.containsKey("If-Match"))
+                    return HttpResponse(400, """{"error":"Mixing 'print=silent' and if-match requests is not supported"}""")
                 onPut?.invoke()
                 if (putStatus in 200..299) state = Json.parseToJsonElement(request.body!!)
                 if (timeoutAfterPut) throw NetworkException(NetworkFailure.Timeout)
@@ -78,6 +81,8 @@ class AccountProfileEditsTest {
         val server = Server().apply { etag = hash }
         assertEquals(FavoriteEditStatus.Sent, status(server.edits(server.session()).save("A", field, listOf(card), emptyList())))
         assertEquals(hash, server.writes().single().headers["If-Match"])
+        assertFalse(server.writes().single().url.contains("print="))
+        assertTrue(server.writes().single().discardSuccessfulBody)
     }
 
     @Test fun `unsafe or wildcard ETags cannot authorize PUT or remove queue`() = runBlocking {

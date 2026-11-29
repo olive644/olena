@@ -1,10 +1,16 @@
 # Perfil Android: dois alertas, duas recusas no preflight
 
+Atualização da continuação: após desbloqueio e autorização explícita do
+proprietário, foi encontrado e corrigido também um HTTP 400 no PUT. As duas
+seleções foram salvas e o Perfil ficou aberto mais de 30 segundos sem avisos.
+Os limites de somente leitura descritos abaixo pertencem à primeira rodada.
+
 ## Estado verificado em 29/11/2026
 
 A branch `feat/android-profile-parity` estava em `b09e4540`, com o parser de listas
 `8af32ab8` integrado, mas sem `75f07ab9`. A branch desta entrega deriva de
-`75f07ab9`, que deriva de `b09e4540`. Integrar ambos os commits desta sequência.
+`75f07ab9`, que deriva de `b09e4540`. Integrar os commits desta sequência,
+incluindo os ajustes de ETag e de PUT da continuação autorizada.
 Não foram alterados os arquivos pendentes na worktree de integração.
 
 ## Origem dos avisos
@@ -98,3 +104,61 @@ Perfil, preservando XP e histórico?"
 
 Até essa decisão, não iniciar testes que lancem `MainActivity` no aparelho com
 a correção instalada. A seleção original da conta e as filas foram preservadas.
+
+## Continuação autorizada: incompatibilidade no PUT
+
+O proprietário confirmou no cartão de aprovação o reenvio das duas seleções
+pendentes e a verificação do Perfil. Nenhuma nova seleção foi inventada.
+O app instalado havia sido substituído por uma build sem
+`ProfileStateReadTransport`; a build corrigida foi reinstalada somente com `-r`.
+
+A abertura real ainda mostrou `Resposta inválida de amigos.`. O diagnóstico
+opt-in `ApprovedFavoriteReplayDeviceTest` capturou, nos dois PUTs, HTTP 400 e o
+corpo sanitizado de 130 bytes:
+
+```
+Mixing 'shallow', querying parameters or 'print=silent' and if-match or if-none-match requests is not supported
+```
+
+O CAS usava `If-Match` junto com `print=silent`. Portanto, havia três recusas
+sucessivas: teto de 1 MB no GET, descarte do ETag sem aspas, e opção incompatível
+no PUT. Os testes anteriores não enviavam PUTs reais e não comprovavam essa
+última etapa. Não houve HTTP 412 real; a proteção correspondente continua testada.
+
+### Correção e consumo de memória
+
+O PUT condicional usa somente o parâmetro de autenticação e preserva `If-Match`.
+`HttpRequest.discardSuccessfulBody`, desligado por padrão, é ativado apenas pelo
+CAS para fechar o eco de sucesso sem decodificar/materializar outra cópia do
+estado completo. O servidor ainda pode transmitir esse eco. Não se afirma
+economia de tráfego, nem foi medido o pico de memória no aparelho.
+
+Respostas de erro continuam lidas e limitadas, inclusive 412. Os demais pedidos
+mantêm o comportamento anterior. O GET completo continua com teto de 8 MB,
+outros endpoints/erros com 1 MB. Não há escrita sem `If-Match`, limpeza manual,
+fallback após 412 ou alteração de regras/certificados.
+
+### Provas finais
+
+- 57 JVM passaram: os 52 anteriores e 5 de `HttpTransportTest`. A fixture reproduz
+  a recusa de `print=silent` com `If-Match`. A resposta de sucesso fecha o stream
+  sem lê-lo; erros e leituras normais continuam sujeitos ao teto.
+- O teste de reenvio é ignorado por padrão e exige a opção explícita
+  `approvedFavoriteReplay=true` após aprovação do proprietário. Nunca executar
+  essa opção como parte de uma rodada somente leitura.
+- No Samsung, os dois PUTs retornaram HTTP 200 e `Sent`. Só então o fluxo normal
+  removeu as respectivas intenções confirmadas. Nenhum comando limpou as filas.
+- `AccountReadDeviceTest` passou 6/6 depois do reenvio: ambas as filas vazias,
+  identidade legível/sem pendência e seções da conta carregadas.
+- O Perfil real foi observado desde 16:06:11 UTC por mais de 30 segundos, sem
+  os dois avisos. Capturas locais `profile-after-start.png` e
+  `profile-after-30s.png`; antes, `profile-before-replay-fix.png` mostra o erro.
+  O cabeçalho permaneceu em nível 6, 132/350 XP, 8 seguidores e 10 seguindo.
+- Logs locais: `android/approved-replay-device.log` (400),
+  `android/approved-replay-device-green.log` (200 e Sent),
+  `android/conditional-put-read-device.log` (6 leituras),
+  `android/conditional-put-green.log` e `android/conditional-put-fixture.log`.
+
+As capturas da conta ficam somente no workspace privado do agente, fora do Git.
+Esta rodada valida a conta e o aparelho observados, não todas as contas,
+formatos de ETag futuros, redes, temas ou estados de concorrência reais.

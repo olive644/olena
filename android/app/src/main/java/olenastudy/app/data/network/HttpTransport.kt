@@ -18,6 +18,8 @@ data class HttpRequest(
     val headers: Map<String, String> = emptyMap(),
     val body: String? = null,
     val timeoutMs: Int = 15_000,
+    // A conditional write needs its status, not Firebase's echoed full state. Errors remain bounded/readable.
+    val discardSuccessfulBody: Boolean = false,
 )
 
 data class HttpResponse(val status: Int, val body: String, val headers: Map<String, String> = emptyMap())
@@ -67,7 +69,7 @@ class UrlConnectionTransport(
                 // Only the concurrency token is exposed, never cookies or authenticated URLs.
                 val headers = connection.getHeaderField("ETag")?.let { mapOf("ETag" to it) } ?: emptyMap()
                 val limit = if (status in 200..299) maxResponseBytes else maxErrorResponseBytes
-                HttpResponse(status, stream?.use { readLimited(it, limit) } ?: "", headers)
+                HttpResponse(status, stream?.let { readResponseBody(it, status, limit, request.discardSuccessfulBody) } ?: "", headers)
             } catch (failure: NetworkException) {
                 throw failure
             } catch (failure: SocketTimeoutException) {
@@ -88,6 +90,9 @@ class UrlConnectionTransport(
 
     companion object {
         const val MAX_RESPONSE_BYTES = 1_000_000
+
+        internal fun readResponseBody(input: java.io.InputStream, status: Int, limit: Int, discardSuccessfulBody: Boolean): String =
+            input.use { if (discardSuccessfulBody && status in 200..299) "" else readLimited(it, limit) }
 
         internal fun readLimited(input: java.io.InputStream, limit: Int): String {
             val out = ByteArrayOutputStream()

@@ -234,7 +234,10 @@ internal class ProfileEditCas(
                 if (!isOwner(uid)) return@withToken AccountResult.Err(AccountFailure.AccountChanged)
                 val nextItems = JsonObject(items + (key to JsonPrimitive(nextProfile.toString())))
                 val next = JsonObject(root + mapOf("items" to nextItems, "version" to JsonPrimitive(2), "updatedAt" to JsonPrimitive(maxOf(clock().coerceIn(0, MAX_SAFE), updated + 1))))
-                val write = transport.execute(HttpRequest("PUT", "$url&print=silent", mapOf("Content-Type" to "application/json", "If-Match" to etag), next.toString()))
+                // Firebase rejects print=silent together with If-Match. Acknowledge by status and
+                // close the echoed state without materializing it; error bodies retain their cap.
+                val write = transport.execute(HttpRequest("PUT", url, mapOf("Content-Type" to "application/json", "If-Match" to etag), next.toString(),
+                    discardSuccessfulBody = true))
                 when {
                     write.status in 200..299 -> AccountResult.Ok(FavoriteEditStatus.Sent)
                     write.status == 412 -> rejected(FavoriteEditIssue.Conflict)
