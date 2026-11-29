@@ -223,7 +223,7 @@ internal class ProfileEditCas(
                 val profile = parseObject(text)?.takeIf { it.isNotEmpty() } ?: return@withToken rejected(FavoriteEditIssue.UnknownProfile)
                 if (!isOwner(uid)) return@withToken AccountResult.Err(AccountFailure.AccountChanged)
                 val etag = response.headers.entries.firstOrNull { it.key.equals("ETag", true) }?.value
-                    ?.takeIf { it.startsWith('"') && it.endsWith('"') && it.length > 2 && '\n' !in it && '\r' !in it }
+                    ?.takeIf(::validProfileEtag)
                 val nextProfile = when (val decision = prepare(profile, items, etag)) {
                     is ProfilePatchDecision.Reject -> return@withToken rejected(decision.issue)
                     is ProfilePatchDecision.Failure -> return@withToken AccountResult.Err(decision.failure)
@@ -261,6 +261,17 @@ internal sealed interface ProfilePatchDecision {
     data class Apply(val profile: JsonObject) : ProfilePatchDecision
     data class Reject(val issue: FavoriteEditIssue) : ProfilePatchDecision
     data class Failure(val failure: AccountFailure) : ProfilePatchDecision
+}
+
+/** Echo the server token exactly. Firebase REST also returns bare base64 SHA-1 hashes.
+ * Never admit wildcard conditions, weak tags, lists, control characters or null_etag.
+ */
+private fun validProfileEtag(value: String): Boolean {
+    if (value.length !in 3..1024) return false
+    if (value.startsWith('"') && value.endsWith('"')) {
+        return value.substring(1, value.lastIndex).all { it.code in 33..126 && it != '"' }
+    }
+    return Regex("^[A-Za-z0-9+/]{27}=$").matches(value)
 }
 
 internal fun writeProfileIntent(destination: File, text: String) {

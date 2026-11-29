@@ -19,6 +19,62 @@ class AccountReadDeviceTest {
         InstrumentationRegistry.getInstrumentation().sendStatus(0, android.os.Bundle().apply { putString("stream", "$message\n") })
     }
 
+    @Test fun queued_favorite_baselines_are_compared_without_writes_or_queue_changes() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val session = (context.applicationContext as OlenaApplication).account.session
+        session.restore()
+        val signedIn = session.state.value as? AccountState.SignedIn
+            ?: error("Entre com Google antes desta leitura")
+        val queue = olenastudy.app.data.account.FileFavoriteEditQueue(
+            java.io.File(context.noBackupFilesDir, "account-favorite-edits"),
+        )
+        val before = olenastudy.app.data.account.FavoriteField.entries.associateWith { queue.read(signedIn.uid, it) }
+        val config = olenastudy.app.data.account.AccountConfigProvider.fromBuildConfig()
+        val bounded = olenastudy.app.data.account.ProfileStateReadTransport(config, olenastudy.app.data.network.UrlConnectionTransport())
+        var reads = 0
+        val transport = object : olenastudy.app.data.network.HttpTransport {
+            override suspend fun execute(request: olenastudy.app.data.network.HttpRequest): olenastudy.app.data.network.HttpResponse {
+                check(request.method == "GET") { "Diagnostico recusa gravacoes" }
+                return bounded.execute(request).also {
+                    reads++
+                    report("Queue baseline read: HTTP=${it.status}, bytes=${it.body.toByteArray(Charsets.UTF_8).size}")
+                    val tag = it.headers.entries.firstOrNull { entry -> entry.key.equals("ETag", true) }?.value
+                    report("Queue ETag shape: present=${tag != null}, length=${tag?.length}, " +
+                        "quoted=${tag?.let { value -> value.startsWith('\"') && value.endsWith('\"') }}, " +
+                        "printableAscii=${tag?.all { char -> char.code in 33..126 }}, weak=${tag?.startsWith("W/")}")
+                }
+            }
+        }
+        val result = olenastudy.app.data.account.ProfileEditCas(config, transport, session, System::currentTimeMillis)
+            .update(signedIn.uid) { profile, _, etag ->
+                assertTrue("ETag retornado pelo Firebase foi descartado", etag != null)
+                for ((field, edit) in before) {
+                    if (edit == null) {
+                        report("Queue decision $field: pending=false")
+                        continue
+                    }
+                    fun ids(value: List<String>) = kotlinx.serialization.json.JsonArray(value.map { kotlinx.serialization.json.JsonPrimitive(it) })
+                    val current = profile[field.wire]
+                    val alreadyApplied = current == ids(edit.ids)
+                    val baselineMatches = current == edit.baseline?.let(::ids)
+                    val outcome = when {
+                        alreadyApplied -> "already-applied"
+                        !baselineMatches -> "baseline-conflict-before-PUT"
+                        etag == null -> "missing-etag-before-PUT"
+                        else -> "baseline-matches-eligibility-not-evaluated"
+                    }
+                    report("Queue decision $field: pending=true, desiredCount=${edit.ids.size}, baselineCount=${edit.baseline?.size}, " +
+                        "alreadyApplied=$alreadyApplied, baselineMatches=$baselineMatches, etagPresent=${etag != null}, outcome=$outcome")
+                }
+                // Always stop before PUT. This is a sentinel, not an observed HTTP 412.
+                olenastudy.app.data.account.ProfilePatchDecision.Reject(olenastudy.app.data.account.FavoriteEditIssue.Conflict)
+            }
+        assertTrue("Preflight: $result", result == AccountResult.Ok(olenastudy.app.data.account.FavoriteEditStatus.Rejected(olenastudy.app.data.account.FavoriteEditIssue.Conflict)))
+        assertTrue("Nenhuma leitura feita", reads > 0)
+        assertTrue("Conta mudou", session.state.value == signedIn)
+        assertTrue("Fila mudou durante o diagnostico", before == before.keys.associateWith { queue.read(signedIn.uid, it) })
+    }
+
     @Test fun favorite_retry_preflight_reads_state_without_replaying_writes() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val session = (context.applicationContext as OlenaApplication).account.session

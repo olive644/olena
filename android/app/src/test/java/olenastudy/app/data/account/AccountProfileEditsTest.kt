@@ -73,6 +73,23 @@ class AccountProfileEditsTest {
     private fun status(result: AccountResult<FavoriteEditStatus>) = (result as AccountResult.Ok).value
     private fun stored(root: JsonElement) = Json.parseToJsonElement(root.jsonObject["items"]!!.jsonObject[key]!!.jsonPrimitive.content).jsonObject
 
+    @Test fun `Firebase bare hash ETag is echoed exactly in conditional PUT`() = runBlocking {
+        val hash = "ViJFJowpbyRvgGNPzPJdGeN+mCY="
+        val server = Server().apply { etag = hash }
+        assertEquals(FavoriteEditStatus.Sent, status(server.edits(server.session()).save("A", field, listOf(card), emptyList())))
+        assertEquals(hash, server.writes().single().headers["If-Match"])
+    }
+
+    @Test fun `unsafe or wildcard ETags cannot authorize PUT or remove queue`() = runBlocking {
+        for (tag in listOf("", "*", "null_etag", "W/\"one\"", "one,two", "one\r\nInjected: yes", "\"one\",\"two\"", "\"\"")) {
+            val server = Server().apply { etag = tag }
+            assertEquals(FavoriteEditStatus.Rejected(FavoriteEditIssue.MissingEtag),
+                status(server.edits(server.session()).save("A", field, listOf(card), emptyList())))
+            assertTrue(server.writes().isEmpty())
+            assertNotNull(server.queue().read("A", field))
+        }
+    }
+
     @Test fun `conditional edit preserves XP history unknown profile fields and sibling items`() = runBlocking {
         val server = Server()
         val before = server.state.jsonObject
@@ -90,13 +107,14 @@ class AccountProfileEditsTest {
     }
 
     @Test fun `412 preserves concurrent XP and keeps intent without fallback`() = runBlocking {
-        val server = Server()
+        val server = Server().apply { etag = "ViJFJowpbyRvgGNPzPJdGeN+mCY=" }
         val concurrent = root(JsonObject(profile() + ("xpLedger" to buildJsonObject { put("total", 99999); put("newReceipt", true) })))
         server.onPut = { server.state = concurrent }
         server.putStatus = 412
         assertEquals(FavoriteEditStatus.Rejected(FavoriteEditIssue.Conflict), status(server.edits(server.session()).save("A", field, listOf(card), emptyList())))
         assertEquals(concurrent, server.state)
         assertEquals(1, server.writes().size)
+        assertEquals(server.etag, server.writes().single().headers["If-Match"])
         assertEquals(listOf(card), server.queue().read("A", field)!!.ids)
     }
 
