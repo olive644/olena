@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -99,9 +100,10 @@ internal fun ArcanaHighlightSlots(
             // O espaço sob o dedo sobe 5 dp, como o alvo de destaque do site.
             val targeted = drag?.target == index
             val targetText = stringResource(R.string.arcana_slot_target)
+            Box(Modifier.weight(1f)) {
             Column(
                 Modifier
-                    .weight(1f)
+                    .fillMaxWidth()
                     .then(if (editor) Modifier.height(154.3.dp) else Modifier)
                     // A área do destino é medida antes do deslocamento, para não oscilar quando o espaço sobe.
                     .then(if (drag != null) Modifier.dropSlot(drag, index) else Modifier)
@@ -166,6 +168,22 @@ internal fun ArcanaHighlightSlots(
                         textAlign = TextAlign.Center, maxLines = if (editor) 2 else Int.MAX_VALUE, modifier = Modifier.padding(top = 8.dp),
                     )
                 }
+            }
+            if (card != null && onRemove != null) {
+                // `.arcana-feature-remove` do site: botão 44x44 no canto superior direito do espaço, ícone 18x18.
+                val removeLabel = stringResource(R.string.arcana_favorite_remove)
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .size(44.dp)
+                        .testTag("arcana-slot-remove-$index")
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { onRemove(card.id) }
+                        .semantics { contentDescription = removeLabel },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(painterResource(R.drawable.art_close), null, Modifier.size(18.dp))
+                }
+            }
             }
         }
     }

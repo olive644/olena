@@ -123,7 +123,7 @@ fun ArcanaScreen(
     initialSelected: String? = null,
     ownerName: String = "",
 ) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)) {
         ArcanaContent(onDismiss, collection = collection, onFavoritesChange = onFavoritesChange, initialSelected = initialSelected, ownerName = ownerName)
     }
 }
@@ -251,9 +251,8 @@ fun ArcanaContent(
                         Text(
                             selected?.name ?: stringResource(R.string.profile_arcana),
                             fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 18.4.sp, lineHeight = 26.sp, color = colors.text,
-                            maxLines = 1, modifier = Modifier.weight(1f, fill = false),
+                            maxLines = 1, modifier = Modifier.weight(1f),
                         )
-                        Box(Modifier.weight(1f))
                         Box(
                             Modifier
                                 .size(44.dp)
