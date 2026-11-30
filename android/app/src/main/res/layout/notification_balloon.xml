@@ -2,40 +2,40 @@
 <!-- Conteúdo da notificação do Pomodoro (RemoteViews, dentro do DecoratedCustomViewStyle): tomate + minhoca à
      esquerda, fase e contador no meio e UM botão que alterna Pausar/Play à direita. As cores do texto vêm
      das aparências de notificação do sistema, então servem ao tema claro e ao escuro. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<android.widget.LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="48dp"
     android:gravity="center_vertical"
     android:orientation="horizontal">
 
-    <FrameLayout
+    <android.widget.FrameLayout
         android:layout_width="48dp"
         android:layout_height="46dp"
         android:importantForAccessibility="noHideDescendants">
 
-        <ImageView
+        <android.widget.ImageView
             android:id="@+id/balloon_image"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:importantForAccessibility="no"
             android:scaleType="fitCenter" />
 
-        <ImageView
+        <android.widget.ImageView
             android:id="@+id/balloon_worm"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:importantForAccessibility="no"
             android:scaleType="fitCenter" />
-    </FrameLayout>
+    </android.widget.FrameLayout>
 
-    <LinearLayout
+    <android.widget.LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <TextView
+        <android.widget.TextView
             android:id="@+id/balloon_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -44,7 +44,7 @@
             android:textSize="13sp"
             android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" />
 
-        <Chronometer
+        <android.widget.Chronometer
             android:id="@+id/balloon_chronometer"
             android:singleLine="true"
             android:layout_width="match_parent"
@@ -52,7 +52,7 @@
             android:textSize="12sp"
             android:textAppearance="@android:style/TextAppearance.Material.Notification" />
 
-        <TextView
+        <android.widget.TextView
             android:id="@+id/balloon_clock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -60,10 +60,10 @@
             android:textSize="12sp"
             android:textAppearance="@android:style/TextAppearance.Material.Notification"
             android:visibility="gone" />
-    </LinearLayout>
+    </android.widget.LinearLayout>
 
     <!-- O alvo inteiro continua clicável, mesmo quando o lettering é mais estreito. -->
-    <ImageButton
+    <android.widget.ImageButton
         android:id="@+id/balloon_toggle"
         android:layout_width="88dp"
         android:layout_height="48dp"
@@ -76,4 +76,4 @@
         android:tint="@null"
         android:src="@drawable/art_notification_pausar"
         android:contentDescription="@string/focus_pause" />
-</LinearLayout>
+</android.widget.LinearLayout>
