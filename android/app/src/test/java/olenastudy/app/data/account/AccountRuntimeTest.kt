@@ -98,6 +98,21 @@ class AccountRuntimeTest {
         assertEquals(2, readyProfile(s.runtime)!!.followers)
     }
 
+    @Test fun `visita publica nao substitui dono nem escreve dados da conta`() = runBlocking {
+        val s = setup { request ->
+            if (request.url.contains("username=ana")) feed(self("eu"), ",\"profile\":${person("ana")}")
+            else defaultAnswer(request)
+        }
+        s.runtime.start()
+        until { s.runtime.snapshot.value is Loadable.Ready }
+        val before = s.runtime.snapshot.value
+        val requestsBefore = s.transport.requests.size
+        assertEquals("ana", (s.runtime.readPublicProfile("ana") as AccountResult.Ok).value.username)
+        assertEquals(before, s.runtime.snapshot.value)
+        assertEquals("eu", readyProfile(s.runtime)!!.username)
+        assertTrue(s.transport.requests.drop(requestsBefore).all { it.method == "GET" && it.url.contains("/api/profile-social?") })
+    }
+
     @Test fun `sem conta nada e pedido e nada fica carregado`() = runBlocking {
         val s = setup(vault = MemoryVault()) { error("sem rede") }
         s.runtime.start()

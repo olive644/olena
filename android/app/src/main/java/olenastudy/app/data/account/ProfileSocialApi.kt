@@ -19,6 +19,8 @@ enum class ConnectionActionName(val wire: String) {
     Follow("follow"),
     Unfollow("unfollow"),
     RemoveFollower("remove-follower"),
+    Block("block"),
+    Unblock("unblock"),
 }
 
 /**
@@ -33,6 +35,17 @@ class ProfileSocialApi(
     private val session: AccountSessionManager,
 ) {
     suspend fun feed(): AccountResult<SocialFeedData> = read("")
+
+    /** Apenas o perfil publicado. Nunca consulta o workspace nem o perfil privado de outra conta. */
+    suspend fun profile(username: String): AccountResult<SocialProfileData> {
+        val handle = username.trim().removePrefix("@").lowercase(java.util.Locale.ROOT)
+        if (!Regex("^[a-z0-9._]{1,30}$").matches(handle)) return AccountResult.Err(AccountFailure.InvalidResponse)
+        return when (val result = read("username=${enc(handle)}")) {
+            is AccountResult.Err -> result
+            is AccountResult.Ok -> result.value.profile?.takeIf { it.username == handle }
+                ?.let { AccountResult.Ok(it) } ?: AccountResult.Err(AccountFailure.InvalidResponse)
+        }
+    }
 
     suspend fun connections(kind: String, owner: String, offset: Int = 0): AccountResult<SocialConnectionsPage> {
         if (kind != "followers" && kind != "following") return AccountResult.Err(AccountFailure.InvalidResponse)
@@ -49,7 +62,7 @@ class ProfileSocialApi(
 
     /** Busca por nome ou @. O servidor aceita de 2 a 80 caracteres de letras, números, espaço e `._'-`. */
     suspend fun search(query: String): AccountResult<List<SocialProfileData>> {
-        val text = query.trim()
+        val text = query.trim().removePrefix("@").lowercase(java.util.Locale.ROOT)
         if (!SEARCH.matches(text)) return AccountResult.Err(AccountFailure.InvalidResponse)
         return when (val result = read("search=${enc(text)}")) {
             is AccountResult.Err -> result
@@ -64,6 +77,31 @@ class ProfileSocialApi(
             put("username", username)
         }.toString()
         return session.withToken { token -> send(token, "POST", "rewards=1", body, retry = false) }
+    }
+
+    /** Denuncia explicita, mesma rota de suporte da web. Nao repete POST automaticamente. */
+    suspend fun report(username: String, reason: String, requestId: String): AccountResult<Unit> {
+        if (!Regex("^[a-z0-9._]{1,30}$").matches(username) || reason.trim().length !in 10..1200 ||
+            !Regex("^[0-9a-fA-F-]{36}$").matches(requestId)) return AccountResult.Err(AccountFailure.InvalidResponse)
+        if (!config.isComplete) return AccountResult.Err(AccountFailure.NotConfigured)
+        return session.withToken { token ->
+            val request = HttpRequest("POST", "${config.apiBase.trimEnd('/')}/api/olena?action=support",
+                headers = mapOf("Authorization" to "Bearer ${token.idToken}", "Origin" to config.origin,
+                    "Content-Type" to "application/json", "Accept" to "application/json"),
+                body = buildJsonObject {
+                    put("text", "Denúncia de usuário @$username\n${reason.trim()}")
+                    put("requestId", requestId)
+                }.toString())
+            try {
+                val reply = transport.execute(request)
+                if (reply.status !in 200..299) AccountResult.Err(failureFor(reply.status)) else {
+                    val obj = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(reply.body) }
+                        .getOrNull() as? kotlinx.serialization.json.JsonObject
+                    if ((obj?.get("staff") as? kotlinx.serialization.json.JsonPrimitive)?.content in listOf("true", "false"))
+                        AccountResult.Ok(Unit) else AccountResult.Err(AccountFailure.InvalidResponse)
+                }
+            } catch (failure: NetworkException) { AccountResult.Err(failure.toAccountFailure()) }
+        }
     }
 
     private suspend fun read(query: String): AccountResult<SocialFeedData> =

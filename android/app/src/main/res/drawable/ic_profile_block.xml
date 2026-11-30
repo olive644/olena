@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gerado por scripts/svg-to-android-vector.py a partir de public/navigation-icons/paper/profile-block.svg. Não editar à mão. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FF9F3048"
+        android:pathData="m24 4 18 7v20L24 47 6 31V11Z" />
+    <path
+        android:fillColor="#FFEF6F87"
+        android:pathData="m24 1 18 7v20L24 43 6 28V8Z" />
+    <path
+        android:fillColor="#FFFFC1CC"
+        android:pathData="m24 1 0 42L6 28V8Z" />
+    <path
+        android:fillColor="#FF292432"
+        android:pathData="M14 20h22v16H14Z" />
+    <path
+        android:fillColor="#FFFFF9EF"
+        android:pathData="M12 17h22v16H12Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#51465D"
+        android:strokeWidth="4"
+        android:pathData="M17 18v-6a6 6 0 0 1 12 0v6" />
+    <path
+        android:fillColor="#FF51465D"
+        android:pathData="M21 22h5v7h-5Z" />
+</vector>

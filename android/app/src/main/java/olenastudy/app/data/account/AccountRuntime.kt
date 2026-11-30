@@ -378,6 +378,33 @@ class AccountRuntime(
         }
     }
 
+    suspend fun readPublicProfile(username: String) = social.profile(username)
+
+    suspend fun readPublicDirectory() = social.feed()
+
+    suspend fun readPublicConnections(kind: String, username: String, offset: Int = 0) =
+        social.connections(kind, username, offset)
+
+    suspend fun reportPublicProfile(username: String, reason: String, requestId: String) =
+        social.report(username, reason, requestId)
+
+    /** Acao explicita do dialogo publico; dados do visitante nunca substituem o dono autenticado. */
+    suspend fun publicAction(name: ConnectionActionName, username: String): AccountResult<SocialProfileData> {
+        val uid = currentUid() ?: return AccountResult.Err(AccountFailure.NotSignedIn)
+        return when (val reply = social.act(name, username)) {
+            is AccountResult.Err -> reply
+            is AccountResult.Ok -> {
+                if (currentUid() != uid) return AccountResult.Err(AccountFailure.AccountChanged)
+                _snapshot.update { current ->
+                    if (current is Loadable.Ready && current.value.uid == uid)
+                        Loadable.Ready(current.value.copy(profile = AccountResult.Ok(reply.value.self))) else current
+                }
+                _search.value = Loadable.Idle
+                social.profile(username)
+            }
+        }
+    }
+
     /** Busca por nome ou @ (2 a 80 caracteres). Só leitura. */
     fun search(query: String) {
         currentUid() ?: return

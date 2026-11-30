@@ -1,7 +1,7 @@
 """Converte os ícones de papel do site (SVG de formas preenchidas) em VectorDrawable do Android.
 
 Os ícones de navegação em public/navigation-icons/paper são só <path fill="#RRGGBB" d="...">, sem
-traços, transformações nem opacidade. Isso cabe direto em <path android:fillColor android:pathData>.
+transformações nem opacidade. Preenchimentos e traços simples cabem direto no VectorDrawable.
 O script recusa qualquer elemento ou atributo fora disso, em vez de gerar um ícone diferente do
 original em silêncio.
 
@@ -23,7 +23,7 @@ COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 
 def vector_xml(label: str, source: str, box: list, shapes) -> str:
-    """Monta o VectorDrawable a partir de formas <path fill d>. Recusa qualquer outra coisa."""
+    """Monta paths preenchidos ou com traço simples. Recusa atributos desconhecidos."""
     if box[0] != 0 or box[1] != 0:
         raise ValueError(f"{label}: viewBox inesperado {box}")
     width = int(box[2]) if box[2].is_integer() else box[2]
@@ -32,11 +32,18 @@ def vector_xml(label: str, source: str, box: list, shapes) -> str:
     for node in shapes:
         if node.tag != f"{NS}path":
             raise ValueError(f"{label}: elemento não suportado {node.tag}")
-        extra = set(node.attrib) - {"fill", "d"}
+        extra = set(node.attrib) - {"fill", "d", "stroke", "stroke-width"}
         fill = node.attrib.get("fill", "")
-        if extra or not COLOR.match(fill):
+        stroke = node.attrib.get("stroke")
+        stroke_width = node.attrib.get("stroke-width", "1")
+        if stroke is None and "stroke-width" in node.attrib:
+            raise ValueError(f"{label}: largura de traço sem cor")
+        if extra or not (COLOR.match(fill) or fill == "none" and stroke is not None):
             raise ValueError(f"{label}: atributos não suportados {extra or fill}")
-        paths.append((fill.upper().replace("#", "#FF"), node.attrib["d"]))
+        if stroke is not None and (not COLOR.match(stroke) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", stroke_width)):
+            raise ValueError(f"{label}: traço não suportado")
+        color = "#00000000" if fill == "none" else fill.upper().replace("#", "#FF")
+        paths.append((color, node.attrib["d"], stroke, stroke_width))
     lines = [
         '<?xml version="1.0" encoding="utf-8"?>',
         f"<!-- Gerado por scripts/svg-to-android-vector.py a partir de {source}. Não editar à mão. -->",
@@ -46,8 +53,11 @@ def vector_xml(label: str, source: str, box: list, shapes) -> str:
         f'    android:viewportWidth="{width}"',
         f'    android:viewportHeight="{height}">',
     ]
-    for color, data in paths:
-        lines += ["    <path", f'        android:fillColor="{color}"', f'        android:pathData="{data}" />']
+    for color, data, stroke, stroke_width in paths:
+        lines += ["    <path", f'        android:fillColor="{color}"']
+        if stroke is not None:
+            lines += [f'        android:strokeColor="{stroke}"', f'        android:strokeWidth="{stroke_width}"']
+        lines += [f'        android:pathData="{data}" />']
     lines.append("</vector>")
     return "\n".join(lines) + "\n"
 
@@ -106,6 +116,8 @@ def main() -> int:
         "profile-friend.svg": "ic_profile_friend.xml",
         "profile-followers.svg": "ic_profile_followers.xml",
         "profile-following.svg": "ic_profile_following.xml",
+        "profile-block.svg": "ic_profile_block.xml",
+        "profile-report.svg": "ic_profile_report.xml",
     }
     for source_name, target_name in singles.items():
         (TARGET / target_name).write_text(convert(SOURCE / source_name), encoding="utf-8", newline="\n")

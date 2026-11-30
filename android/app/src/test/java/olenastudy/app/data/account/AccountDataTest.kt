@@ -156,7 +156,7 @@ class AccountDataTest {
     }
 
     private val selfJson = """{"username":"eu","name":"Eu","photoUrl":"/profile-avatars/helena.webp","followers":2,"following":1,"followsYou":false,"followed":false,"shared":true,
-        "achievements":["a1","a2"],"achievementDates":{"a1":"2026-10-01T12:00:00Z"},"achievementFavorites":["a2"],"cardFavorites":["major-00"],"details":{"level":3}}"""
+        "achievements":["a1","a2"],"achievementDates":{"a1":"2026-10-01T12:00:00Z"},"achievementFavorites":["a2"],"cardFavorites":["major-00"],"details":{"level":3,"streaks":{"pomodoro":0,"timer":0,"islands":0},"socialLinks":[]}}"""
 
     private fun repository(readWorkspace: (suspend () -> AccountResult<String?>)? = null, answer: (HttpRequest) -> HttpResponse): Pair<AccountDataRepository, FakeTransport> {
         val transport = FakeTransport { request -> if (request.url.contains("securetoken")) ok(refreshBody("uid1")) else answer(request) }

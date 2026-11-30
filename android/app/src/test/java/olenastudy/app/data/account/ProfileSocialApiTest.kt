@@ -77,7 +77,7 @@ class ProfileSocialApiTest {
         val (api, transport) = setup { feed(""","results":[$person]""") }
         val found = (api.search("  Ana Lima ") as AccountResult.Ok).value
         assertEquals(listOf("ana"), found.map { it.username })
-        assertTrue(transport.requests.last().url.endsWith("search=Ana+Lima&rewards=1"))
+        assertTrue(transport.requests.last().url.endsWith("search=ana+lima&rewards=1"))
     }
 
     @Test fun `seguir envia JSON e nunca repete numa falha de rede`() = runBlocking {

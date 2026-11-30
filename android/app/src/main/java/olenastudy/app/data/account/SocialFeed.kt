@@ -37,16 +37,22 @@ data class SocialProfileData(
     val cardFavorites: List<String>? = null,
     val cardDates: Map<String, Long> = emptyMap(),
     val level: Int? = null,
+    val coverId: String? = null,
+    val details: SocialProfileDetails? = null,
 ) {
-    fun toPerson() = SocialPerson(username, name, avatarId, followsYou, followed)
+    fun toPerson() = SocialPerson(username, name, avatarId, followsYou, followed, details?.frameId ?: "none")
 }
 
 data class SocialConnectionsPage(val kind: String, val owner: String, val people: List<SocialProfileData>, val next: Int?)
+
+data class SocialSuggestion(val person: SocialProfileData, val mutualCount: Int)
 
 data class SocialFeedData(
     val self: SocialProfileData,
     val results: List<SocialProfileData>? = null,
     val connections: SocialConnectionsPage? = null,
+    val profile: SocialProfileData? = null,
+    val suggestions: List<SocialSuggestion>? = null,
 )
 
 /**
@@ -75,7 +81,14 @@ object SocialFeedParser {
             val self = root?.get("self")?.let { profile(it) }
             val results = (root?.get("results") as? JsonArray)?.map { profile(it) ?: return null }
             val connections = (root?.get("connections") as? JsonObject)?.let { connections(it) ?: return null }
-            if (self == null) null else SocialFeedData(self, results, connections)
+            val visited = root?.get("profile")?.let { profile(it) ?: return null }
+            val suggestions = (root?.get("suggestions") as? JsonArray)?.mapNotNull { element ->
+                val person = profile(element) ?: return@mapNotNull null
+                val mutual = ((element as JsonObject)["mutualCount"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
+                    ?.takeIf { it >= 0 } ?: return@mapNotNull null
+                SocialSuggestion(person, mutual)
+            }
+            if (self == null) null else SocialFeedData(self, results, connections, visited, suggestions)
         } catch (_: SerializationException) {
             null
         }
@@ -114,10 +127,12 @@ object SocialFeedParser {
         val cardFavorites = if (item.containsKey("cardFavorites")) idList(item["cardFavorites"], 3) ?: return null else null
         val achievementDates = if (item.containsKey("achievementDates")) dates(item["achievementDates"]) ?: return null else emptyMap()
         val cardDates = if (item.containsKey("cardDates")) dates(item["cardDates"]) ?: return null else emptyMap()
-        val level = (item["details"] as? JsonObject)?.get("level")?.let { (it as? JsonPrimitive)?.intOrNull?.takeIf { value -> value in 1..1_000_000 } ?: return null }
+        val details = item["details"]?.let { SocialProfileDetails.parse(it) ?: return null }
+        val cover = str("cover")?.takeIf { value -> olenastudy.app.domain.profile.ProfileCosmetics.covers.any { it.id == value } }
+        if ("cover" in item && cover == null) return null
         return SocialProfileData(
             username, name, avatar, followers, following, followsYou, followed, shared, blocked,
-            achievements, achievementDates, achievementFavorites, cardFavorites, cardDates, level,
+            achievements, achievementDates, achievementFavorites, cardFavorites, cardDates, details?.level, cover, details,
         )
     }
 

@@ -603,7 +603,7 @@ internal fun CompactProfileHeader(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ProfileNetworks(info: ProfileInfo, modifier: Modifier = Modifier) {
+internal fun ProfileNetworks(info: ProfileInfo, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
     val links = info.socialLinks.mapNotNull { ProfileRules.recognizeSocialLink(it) }
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

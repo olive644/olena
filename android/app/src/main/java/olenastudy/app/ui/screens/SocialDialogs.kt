@@ -185,7 +185,7 @@ private fun Modifier.plainClickable(enabled: Boolean = true, role: Role = Role.B
  * "Realçar seleções" ligado; desligado, quem usa marca a seleção no conteúdo (ver [ButtonLabel]) e em `selected`.
  */
 @Composable
-internal fun SocialButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, selected: Boolean? = null, gap: Dp = 12.dp, content: @Composable RowScope.() -> Unit) {
+internal fun SocialButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, selected: Boolean? = null, gap: Dp = 12.dp, primary: Boolean = false, content: @Composable RowScope.() -> Unit) {
     val p = palette()
     val on = selected == true && LocalHighlightSelections.current
     Row(
@@ -193,11 +193,11 @@ internal fun SocialButton(onClick: () -> Unit, modifier: Modifier = Modifier, en
             .heightIn(min = 44.dp)
             .alpha(if (enabled) 1f else 0.45f)
             .paperPanel(
-                fill = if (on) Color(0xFFFACC15) else p.button,
-                base = if (on) Color(0xFFB88C13) else p.line,
-                facetLight = if (on) Color.Transparent else p.facet,
-                facetDark = Color.Transparent,
-                border = if (on) Color(0xFFB88C13) else p.line,
+                fill = if (primary) Color(0xFF7431E8) else if (on) Color(0xFFFACC15) else p.button,
+                base = if (primary) Color(0xFF52209D) else if (on) Color(0xFFB88C13) else p.line,
+                facetLight = if (primary) Color(0xFF9252F2) else if (on) Color.Transparent else p.facet,
+                facetDark = if (primary) Color(0xFF6323BE) else Color.Transparent,
+                border = if (primary) Color(0xFF7431E8) else if (on) Color(0xFFB88C13) else p.line,
                 shape = ButtonShape,
                 radius = 13.dp,
                 facet = 10.dp,
@@ -248,12 +248,13 @@ fun FriendsContent(
     /** Falso quando o app não tem conta conectada: campo e botão ficam desativados, sem fingir busca. */
     searchEnabled: Boolean = true,
     ownAvatarId: String? = null,
+    onContacts: (() -> Unit)? = null,
 ) {
     val p = palette()
     Column {
         val actions = stringResource(R.string.social_actions)
         Column(Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics { contentDescription = actions }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SocialButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 47.dp)) {
+            SocialButton(onClick = { onContacts?.invoke() }, enabled = searchEnabled && onContacts != null, modifier = Modifier.fillMaxWidth().heightIn(min = 47.dp)) {
                 Image(painterResource(R.drawable.art_friends_contacts), null, Modifier.size(24.dp))
                 ButtonLabel(stringResource(R.string.social_contacts))
             }
@@ -344,6 +345,8 @@ fun ConnectionsContent(
     onSignIn: (() -> Unit)? = null,
     /** Aviso de uma ação que falhou (seguir, remover), mostrado acima da lista. */
     notice: String? = null,
+    ownList: Boolean = true,
+    ownUsername: String? = null,
 ) {
     val p = palette()
     val listLabel = stringResource(R.string.social_list_label)
@@ -390,7 +393,8 @@ fun ConnectionsContent(
                     if (notice != null) SocialAlert(notice)
                     loaded.validPeople().forEach { person ->
                         key(person.username) {
-                            ConnectionPersonRow(person, kind, onVisit, onFollow, onRemoveFollower)
+                            if (person.username == ownUsername) PersonRow(person, onVisit?.let { { it(person) } })
+                            else ConnectionPersonRow(person, kind, onVisit, onFollow, onRemoveFollower, ownList)
                         }
                     }
                     if (loaded.hasMore) SocialButton(onClick = onMore) { ButtonLabel(stringResource(R.string.social_more)) }
@@ -403,8 +407,8 @@ fun ConnectionsContent(
 /** At enlarged text sizes, preserve reading width by moving the action below the person card. */
 @Composable
 private fun ConnectionPersonRow(person: SocialPerson, kind: ConnectionKind, onVisit: ((SocialPerson) -> Unit)?,
-    onFollow: (SocialPerson) -> Unit, onRemoveFollower: (SocialPerson) -> Unit) {
-    val action = connectionAction(kind == ConnectionKind.Followers, person)
+    onFollow: (SocialPerson) -> Unit, onRemoveFollower: (SocialPerson) -> Unit, ownList: Boolean = true) {
+    val action = connectionAction(ownList && kind == ConnectionKind.Followers, person)
     val label = stringResource(when (action) {
         ConnectionAction.RemoveFollower -> R.string.social_remove_follower
         ConnectionAction.Unfollow -> R.string.profile_following
@@ -454,7 +458,10 @@ internal fun PersonRow(person: SocialPerson, onClick: (() -> Unit)?, modifier: M
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Image(painterResource(avatarArt(person.avatarId)), null, Modifier.size(36.dp))
+        Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+            Image(painterResource(avatarArt(person.avatarId)), null, Modifier.size(36.dp))
+            frameArt(person.frameId)?.let { Image(painterResource(it), null, Modifier.size(44.64.dp)) }
+        }
         Column(Modifier.weight(1f)) {
             Text(person.name, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 22.4.sp, color = p.text)
             Text("@${person.username}", fontFamily = ManropeFamily, fontSize = 13.sp, lineHeight = 18.2.sp, color = p.placeholder)

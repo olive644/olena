@@ -52,7 +52,7 @@ class SocialFeedTest {
     }
 
     @Test fun `conquistas e datas seguem o contrato`() {
-        val self = person("eu", "Eu", extra = ""","achievements":["a","b"],"achievementDates":{"a":"2026-10-01T12:00:00.000Z"},"achievementFavorites":["a"],"details":{"level":7}""")
+        val self = person("eu", "Eu", extra = ""","achievements":["a","b"],"achievementDates":{"a":"2026-10-01T12:00:00.000Z"},"achievementFavorites":["a"],"details":{"level":7,"streaks":{"pomodoro":0,"timer":0,"islands":0},"socialLinks":[]}""")
         val data = SocialFeedParser.parseFeed(feed(self))!!.self
         assertEquals(listOf("a", "b"), data.achievements)
         assertEquals(mapOf("a" to 1_790_856_000_000L), data.achievementDates)

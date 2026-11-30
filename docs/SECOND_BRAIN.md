@@ -2228,7 +2228,6 @@ Acervo ampliado para 45 cartões e 498 versões oficiais. Edições 2000–2008 
 
 Redação com a Olena: capacidade essay de /api/helena (helena-essay.ts, essay-output.ts), mesmo orçamento de créditos, nota numérica atrás de OLENA_ESSAY_SCORE (desligada até medir). Ver docs/REDACAO_IA.md.
 
-
 ## 26/11/2026: anima??o da notifica??o do Foco
 
 - BalloonArt.bitmap cont?m s? o tomate. notification_balloon sobrep?e balloon_worm, com notification_worm_motion no Android 28+ e quadro est?tico no modo reduzido/Android 26 e 27. AnimatedImageDrawable anima no host, sem atualizar notifica??es por quadro.
@@ -2236,7 +2235,6 @@ Redação com a Olena: capacidade essay de /api/helena (helena-essay.ts, essay-o
 - Provas focadas: FocusPressEffectTest, FocusBalloonNotificationPreview*, FocusPressDeviceTest e NotificationWormDeviceTest. Os testes de aparelho usam callbacks isolados; n?o alteram sess?es reais.
 
 - ?cone pequeno global: R.drawable.ic_stat_olena, branco com recortes transparentes. BalloonNotification e FocusAlarm compartilham a mesma arte; o sistema aplica a cor adequada da notifica??o.
-
 
 ## 27/11/2026: cron?metro notificado e navega??o persistente
 
@@ -2276,7 +2274,7 @@ AccountSnapshot.identity lê o mesmo item do XP. AccountIdentity converte campos
 
 AccountWorkspaceStreakApi(config, session).read() retorna AccountResult<String?> com projeção somente para AccountStreakItems.workspace. Não usar para cache/escrita do workspace completo. Autenticação e isolamento continuam em AccountStateApi/withToken; outros itens usam o transporte geral. Limites, prova pura e cuidados de integração em docs/ANDROID_WORKSPACE_STREAK_STREAM.md. Nenhum polling ou wiring de runtime incluído.
 
-Perfil Android: AccountServices monta leitor dedicado AccountWorkspaceStreakApi para AccountDataRepository e CAS de favoritos por uid. UI AccountFavoritesUi expõe estado, nova tentativa e rebase por nova escolha explícita. Gates locais: testDebugUnitTest --tests '*data.account.*' --tests '*WorkspaceStreakTransportTest*', assembleDebug e assembleDebugAndroidTest. Prova física pendente: AccountReadDeviceTest, ArcanaInspectionDeviceTest e ProfileCustomizerFooterDeviceTest (inclui fonte200%).
+Perfil Android: AccountServices monta leitor dedicado AccountWorkspaceStreakApi para AccountDataRepository e CAS de favoritos por uid. UI AccountFavoritesUi expõe estado, nova tentativa e rebase por nova escolha explícita. Gates locais: testDebugUnitTest --tests '_data.account._' --tests '_WorkspaceStreakTransportTest_', assembleDebug e assembleDebugAndroidTest. Prova física pendente: AccountReadDeviceTest, ArcanaInspectionDeviceTest e ProfileCustomizerFooterDeviceTest (inclui fonte200%).
 
 Conexoes Android: SocialFeedParser filtra perfis publicos invalidos apenas em connections.people, como requestSocial da web; envelope de ate50 e next0..1000 continua validado. SocialConnectionsReadTest usa fixture sintetica e cobre uid/owner/kind e TooLarge sem elevar1MB. Para distinguir listas, favoritos privados e filas locais no aparelho, executar AccountReadDeviceTest (4 testes). Restauram apenas session, sem AccountRuntime.start e sem replay de edicoes; o repositorio e lido diretamente. A string generica account_err_invalid tambem e usada para favoritos/identidade: sua aparicao no Perfil nao identifica o endpoint que falhou. No Samsung,4/4 passaram no app anterior e no candidato; a causa do alerta da imagem nao se reproduziu. Nao contornar certificado nem ampliar transporte a partir somente do texto do alerta.
 
@@ -2285,6 +2283,7 @@ Preflight Android de favoritos/identidade: ProfileStateReadTransport amplia some
 Preflight de perfil: ETag Firebase pode vir como hash base64 sem aspas. ProfileEditCas aceita esse formato e ETag forte entre aspas, ecoa o valor exato no If-Match e nunca usa wildcard/null_etag ou PUT incondicional. AccountReadDeviceTest tem6casos, incluindo comparacao de baselines e formato do ETag sem PUT nem alteracao das filas. Diagnostico de29/11: ambas as filas combinam com o remoto, mas o parser anterior descartava o ETag, gerando MissingEtag. Nao inferir Conflict pelo texto generico da UI. Nao iniciar MainActivity para uma prova somente leitura: ela tenta reenviar filas. Contrato/provas/limites em docs/ANDROID_PROFILE_ALERT_ETAG.md.
 
 CAS do Perfil: nao combinar If-Match com print=silent, pois Firebase responde400. PUT usa somente auth na query e HttpRequest.discardSuccessfulBody=true para nao materializar o eco; os demais pedidos mantem leitura limitada. Erros412/400 continuam lidos com teto. ApprovedFavoriteReplayDeviceTest e opt-in, requer aprovacao real e approvedFavoriteReplay=true; AccountReadDeviceTest permanece somente leitura. Prova de29/11:2PUT200/Sent, filas vazias,6leituras e Perfil30s sem alertas. Capturas privadas fora do Git.
+
 ## Diagnóstico autorizado das galerias Android
 
 `scripts/android-gallery-window-proof.py` coleta geometria e efeito do X via ADB. Exige janela física atual explicitamente liberada, serial informado e keyguard desativado. Interrompe se outro app estiver à frente; `profile` aceita também o Launcher Samsung. Não executar replay ou controles de favoritas na conta real. Executar uma ação por vez, conferir resultado e parar na primeira falha. Capturas reais em artifacts/arcana-window/real são locais e não devem entrar no Git ou em anexos sem revisão de privacidade. Ver docs/ANDROID_COLLECTIONS_PARITY_AUDIT.md.
@@ -2295,3 +2294,9 @@ CAS do Perfil: nao combinar If-Match com print=silent, pois Firebase responde400
 - AccountProfileVisibleReadDeviceTest: inicia MainActivity, abre Perfil durante carga, confirma nome/contador e navega para Configurações por toque central. Não edita a conta; a inicialização normal do app mantém seu comportamento existente de filas.
 - ProfileHeaderTouchDeviceTest: fixture com toque central na engrenagem expandida/compacta e edição sem salvar. Rodar com am instrument-e class, na ordem teste de fixture e depois os dois testes de conta. Exigir Samsung acordado/desbloqueado e reinstalar somente com-r.
 - Capturas dos testes autenticados ficam no cache do dispositivo; provas locais e logs não entram no Git. Sincronizar Compose com waitForIdle antes de aguardar o estado de conta.
+
+## Visita pública Android, 30/11/2026
+
+AccountFriendsDialog e AccountConnectionsDialog passam a pessoa para AccountPublicProfileDialog. SocialProfileDetails valida a projeção pública; PublicProfileVisitContent reutiliza artes e coleções sem edição. PublicVisitSurface é compartilhada pela visita e pelas fixtures. Contrato e validação: docs/ANDROID_PUBLIC_PROFILES.md. Provas: artifacts/public-profile/RESULTADO.md. Testes de aparelho: PublicProfileTouchDeviceTest e PublicProfileReadFlowDeviceTest. Exigir tela acordada/desbloqueada, instalar com-r e não iniciar filas de gravação nos testes de leitura.
+
+- Segurança pública: ProfileSafetyDialog/ProfileSafetyContent centralizam modal de bloquear, desbloquear e denunciar, sem rede no componente. ProfileSafetyModalDeviceTest valida toques e geometria; PublicProfileReadFlowDeviceTest cancela os dois modais no fluxo real. Cartas públicas: tile até130dp com padding4dp, arte até100dp, gap16dp, três itens na mesma linha, proporção348/598. Provas em artifacts/public-profile/SAFETY-CARDS.md.
