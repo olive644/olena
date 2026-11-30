@@ -30,16 +30,16 @@ histórico vazio para disfarçar uma falha. A projeção é exclusiva de leitura
 
 ## Limites e proteção
 
-| Recurso por leitura | Teto |
-| --- | ---: |
-| Corpo de sucesso recebido, bytes UTF-8 | 120.000.128 |
-| Workspace após desembrulhar a string REST, unidades UTF-16 | 20.000.000 |
-| JSON projetado retido, unidades UTF-16 | 1.000.000 |
-| Linhas de Foco e prática somadas | 20.000 |
-| Texto projetado por linha, unidades UTF-16 | 8.192 |
-| Valores JSON retidos | 100.000 |
-| Profundidade, inclusive conteúdo descartado | 64 |
-| Corpo de erro retido | 1.000.000 bytes |
+| Recurso por leitura                                        |            Teto |
+| ---------------------------------------------------------- | --------------: |
+| Corpo de sucesso recebido, bytes UTF-8                     |     120.000.128 |
+| Workspace após desembrulhar a string REST, unidades UTF-16 |      20.000.000 |
+| JSON projetado retido, unidades UTF-16                     |       1.000.000 |
+| Linhas de Foco e prática somadas                           |          20.000 |
+| Texto projetado por linha, unidades UTF-16                 |           8.192 |
+| Valores JSON retidos                                       |         100.000 |
+| Profundidade, inclusive conteúdo descartado                |              64 |
+| Corpo de erro retido                                       | 1.000.000 bytes |
 
 O teto de bytes acomoda seis bytes por unidade UTF-16, caso o servidor represente
 cada unidade como `\uXXXX`, mais envelope. Não é o tamanho habitual de download.

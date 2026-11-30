@@ -11,6 +11,14 @@ for (const [source, name] of [
   ["public/navigation-icons/paper/streak-flower-active.svg", "timer"],
 ]) {
   const input = fileURLToPath(new URL(`../${source}`, import.meta.url));
-  const output = fileURLToPath(new URL(`../android/app/src/main/res/drawable-nodpi/art_profile_streak_${name}.png`, import.meta.url));
-  await sharp(input, { density: 216 }).resize(84, 84, { fit: "contain", background: "#0000" }).png().toFile(output);
+  const output = fileURLToPath(
+    new URL(
+      `../android/app/src/main/res/drawable-nodpi/art_profile_streak_${name}.png`,
+      import.meta.url,
+    ),
+  );
+  await sharp(input, { density: 216 })
+    .resize(84, 84, { fit: "contain", background: "#0000" })
+    .png()
+    .toFile(output);
 }

@@ -14,12 +14,12 @@ Os caminhos Android abreviados acima são relativos a `android/app/src/main/java
 
 ## Contrato real da web
 
-| Modalidade | Fonte de dias | Corte |
-| --- | --- | --- |
-| Pomodoro | `workspace.focusSessions`, duração positiva e mode pomodoro, somados aos dias salvos em `noteoli.pomodoro-streak.v1` | Dias únicos consecutivos, terminando hoje ou ontem. Não tem expiração de 24h. |
-| Cronômetro | `workspace.focusSessions`, duração positiva e mode diferente de pomodoro | Sequência diária só enquanto a última conclusão válida tiver menos de 24h. A meia-noite não mata a flor. |
-| Math | `workspace.practiceActivities`, islandId que corresponde a `^(math\|mathematics)(:\|$)` e answers positivo | Data finita, não futura; última atividade com menos de 24h, depois sequência diária. Não lê XP, recompensas ou agenda. |
-| English | `englishProgress(workspace.practiceActivities).accepted` | Mesmos dias e corte de 24h da prática, depois de validar currículo e desbloqueios. Nome de ilha e answers positivo são insuficientes. |
+| Modalidade | Fonte de dias                                                                                                        | Corte                                                                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Pomodoro   | `workspace.focusSessions`, duração positiva e mode pomodoro, somados aos dias salvos em `noteoli.pomodoro-streak.v1` | Dias únicos consecutivos, terminando hoje ou ontem. Não tem expiração de 24h.                                                         |
+| Cronômetro | `workspace.focusSessions`, duração positiva e mode diferente de pomodoro                                             | Sequência diária só enquanto a última conclusão válida tiver menos de 24h. A meia-noite não mata a flor.                              |
+| Math       | `workspace.practiceActivities`, islandId que corresponde a `^(math\|mathematics)(:\|$)` e answers positivo           | Data finita, não futura; última atividade com menos de 24h, depois sequência diária. Não lê XP, recompensas ou agenda.                |
+| English    | `englishProgress(workspace.practiceActivities).accepted`                                                             | Mesmos dias e corte de 24h da prática, depois de validar currículo e desbloqueios. Nome de ilha e answers positivo são insuficientes. |
 
 Fontes: `src/domain/profile-streaks.ts:5,15,24,27,55`; `src/domain/focus-flower.ts:32`. O Android existente diverge no Cronômetro: `domain/focus/FocusFlower.kt:37` usa minutos de hoje, cortando na meia-noite. O adaptador novo segue as 24h da web sem alterar a flor/timer existentes.
 

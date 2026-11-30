@@ -8,9 +8,7 @@
     "mark": "0",
     "nameH": 15,
     "meaning": "Começo e curiosidade",
-    "characters": [
-      "Leo"
-    ],
+    "characters": ["Leo"],
     "apiId": "ar00",
     "art": "major-00"
   },
@@ -23,9 +21,7 @@
     "mark": "I",
     "nameH": 15,
     "meaning": "Recursos e iniciativa",
-    "characters": [
-      "Olena"
-    ],
+    "characters": ["Olena"],
     "apiId": "ar01",
     "art": "mago-ink-v1"
   },
@@ -38,9 +34,7 @@
     "mark": "II",
     "nameH": 15,
     "meaning": "Escuta e intuição",
-    "characters": [
-      "Olena"
-    ],
+    "characters": ["Olena"],
     "apiId": "ar02",
     "art": "priestess-ink-v1"
   },
@@ -53,9 +47,7 @@
     "mark": "III",
     "nameH": 15,
     "meaning": "Cuidado e crescimento",
-    "characters": [
-      "Moguel"
-    ],
+    "characters": ["Moguel"],
     "apiId": "ar03",
     "art": "major-03"
   },
@@ -68,9 +60,7 @@
     "mark": "IV",
     "nameH": 15,
     "meaning": "Estrutura e responsabilidade",
-    "characters": [
-      "Ninho"
-    ],
+    "characters": ["Ninho"],
     "apiId": "ar04",
     "art": "major-04"
   },
@@ -83,9 +73,7 @@
     "mark": "V",
     "nameH": 15,
     "meaning": "Conhecimento compartilhado",
-    "characters": [
-      "Anonha"
-    ],
+    "characters": ["Anonha"],
     "apiId": "ar05",
     "art": "major-05"
   },
@@ -98,10 +86,7 @@
     "mark": "VI",
     "nameH": 15,
     "meaning": "Escolha e vínculo",
-    "characters": [
-      "Alice",
-      "Leo"
-    ],
+    "characters": ["Alice", "Leo"],
     "apiId": "ar06",
     "art": "major-06-v4"
   },
@@ -114,9 +99,7 @@
     "mark": "VII",
     "nameH": 15,
     "meaning": "Direção e determinação",
-    "characters": [
-      "Nicolas"
-    ],
+    "characters": ["Nicolas"],
     "apiId": "ar07",
     "art": "major-07"
   },
@@ -129,9 +112,7 @@
     "mark": "VIII",
     "nameH": 15,
     "meaning": "Coragem e autocontrole",
-    "characters": [
-      "Andreyna"
-    ],
+    "characters": ["Andreyna"],
     "apiId": "ar08",
     "art": "major-08"
   },
@@ -144,9 +125,7 @@
     "mark": "IX",
     "nameH": 15,
     "meaning": "Reflexão e orientação",
-    "characters": [
-      "Miau"
-    ],
+    "characters": ["Miau"],
     "apiId": "ar09",
     "art": "major-09"
   },
@@ -159,9 +138,7 @@
     "mark": "X",
     "nameH": 30,
     "meaning": "Ciclos e mudança",
-    "characters": [
-      "Erick"
-    ],
+    "characters": ["Erick"],
     "apiId": "ar10",
     "art": "major-10"
   },
@@ -174,9 +151,7 @@
     "mark": "XI",
     "nameH": 15,
     "meaning": "Equilíbrio e consequência",
-    "characters": [
-      "Guilherme"
-    ],
+    "characters": ["Guilherme"],
     "apiId": "ar11",
     "art": "major-11"
   },
@@ -189,9 +164,7 @@
     "mark": "XII",
     "nameH": 15,
     "meaning": "Pausa e perspectiva",
-    "characters": [
-      "Leo"
-    ],
+    "characters": ["Leo"],
     "apiId": "ar12",
     "art": "major-12"
   },
@@ -204,9 +177,7 @@
     "mark": "XIII",
     "nameH": 15,
     "meaning": "Fim de ciclo e renovação",
-    "characters": [
-      "Luizao"
-    ],
+    "characters": ["Luizao"],
     "apiId": "ar13",
     "art": "major-13"
   },
@@ -219,9 +190,7 @@
     "mark": "XIV",
     "nameH": 15,
     "meaning": "Moderação e integração",
-    "characters": [
-      "Oliver"
-    ],
+    "characters": ["Oliver"],
     "apiId": "ar14",
     "art": "major-14"
   },
@@ -234,9 +203,7 @@
     "mark": "XV",
     "nameH": 15,
     "meaning": "Apego e autonomia",
-    "characters": [
-      "Erick"
-    ],
+    "characters": ["Erick"],
     "apiId": "ar15",
     "art": "major-15"
   },
@@ -249,9 +216,7 @@
     "mark": "XVI",
     "nameH": 15,
     "meaning": "Ruptura e reconstrução",
-    "characters": [
-      "Nicolas"
-    ],
+    "characters": ["Nicolas"],
     "apiId": "ar16",
     "art": "major-16"
   },
@@ -264,9 +229,7 @@
     "mark": "XVII",
     "nameH": 15,
     "meaning": "Esperança e renovação",
-    "characters": [
-      "Oliver"
-    ],
+    "characters": ["Oliver"],
     "apiId": "ar17",
     "art": "major-17"
   },
@@ -279,9 +242,7 @@
     "mark": "XVIII",
     "nameH": 15,
     "meaning": "Mistério e imaginação",
-    "characters": [
-      "Olena"
-    ],
+    "characters": ["Olena"],
     "apiId": "ar18",
     "art": "major-18"
   },
@@ -294,9 +255,7 @@
     "mark": "XIX",
     "nameH": 15,
     "meaning": "Clareza e alegria",
-    "characters": [
-      "Poliana"
-    ],
+    "characters": ["Poliana"],
     "apiId": "ar19",
     "art": "major-19"
   },
@@ -309,9 +268,7 @@
     "mark": "XX",
     "nameH": 15,
     "meaning": "Despertar e recomeço",
-    "characters": [
-      "Soso"
-    ],
+    "characters": ["Soso"],
     "apiId": "ar20",
     "art": "major-20-v3"
   },
@@ -324,9 +281,7 @@
     "mark": "XXI",
     "nameH": 15,
     "meaning": "Integração e conclusão",
-    "characters": [
-      "Leo"
-    ],
+    "characters": ["Leo"],
     "apiId": "ar21",
     "art": "major-21"
   },
@@ -339,9 +294,7 @@
     "mark": "A",
     "nameH": 15,
     "meaning": "Potencial",
-    "characters": [
-      "Nicolas"
-    ],
+    "characters": ["Nicolas"],
     "apiId": "waac",
     "art": "wands-01-anatomy-v2"
   },
@@ -354,9 +307,7 @@
     "mark": "2",
     "nameH": 15,
     "meaning": "Equilíbrio",
-    "characters": [
-      "Andreyna"
-    ],
+    "characters": ["Andreyna"],
     "apiId": "wa02",
     "art": "wands-02"
   },
@@ -369,9 +320,7 @@
     "mark": "3",
     "nameH": 15,
     "meaning": "Cooperação",
-    "characters": [
-      "Poliana"
-    ],
+    "characters": ["Poliana"],
     "apiId": "wa03",
     "art": "wands-03"
   },
@@ -384,9 +333,7 @@
     "mark": "4",
     "nameH": 15,
     "meaning": "Estabilidade",
-    "characters": [
-      "Ninho"
-    ],
+    "characters": ["Ninho"],
     "apiId": "wa04",
     "art": "wands-04"
   },
@@ -399,9 +346,7 @@
     "mark": "5",
     "nameH": 15,
     "meaning": "Desafio",
-    "characters": [
-      "Nicolas"
-    ],
+    "characters": ["Nicolas"],
     "apiId": "wa05",
     "art": "wands-05-count-v3"
   },
@@ -414,9 +359,7 @@
     "mark": "6",
     "nameH": 15,
     "meaning": "Troca",
-    "characters": [
-      "Andreyna"
-    ],
+    "characters": ["Andreyna"],
     "apiId": "wa06",
     "art": "wands-06-count-v3"
   },
@@ -429,9 +372,7 @@
     "mark": "7",
     "nameH": 15,
     "meaning": "Reflexão",
-    "characters": [
-      "Poliana"
-    ],
+    "characters": ["Poliana"],
     "apiId": "wa07",
     "art": "wands-07"
   },
@@ -444,9 +385,7 @@
     "mark": "8",
     "nameH": 15,
     "meaning": "Movimento",
-    "characters": [
-      "Ninho"
-    ],
+    "characters": ["Ninho"],
     "apiId": "wa08",
     "art": "wands-08-count-v3"
   },
@@ -459,9 +398,7 @@
     "mark": "9",
     "nameH": 15,
     "meaning": "Maturidade",
-    "characters": [
-      "Nicolas"
-    ],
+    "characters": ["Nicolas"],
     "apiId": "wa09",
     "art": "wands-09-count-v3"
   },
@@ -474,9 +411,7 @@
     "mark": "10",
     "nameH": 15,
     "meaning": "Conclusão",
-    "characters": [
-      "Andreyna"
-    ],
+    "characters": ["Andreyna"],
     "apiId": "wa10",
     "art": "wands-10-count-v3"
   },
@@ -489,9 +424,7 @@
     "mark": "P",
     "nameH": 15,
     "meaning": "Descoberta",
-    "characters": [
-      "Nicolas"
-    ],
+    "characters": ["Nicolas"],
     "apiId": "wapa",
     "art": "wands-11"
   },
@@ -504,9 +437,7 @@
     "mark": "C",
     "nameH": 30,
     "meaning": "Ação",
-    "characters": [
-      "Andreyna"
-    ],
+    "characters": ["Andreyna"],
     "apiId": "wakn",
     "art": "wands-12"
   },
@@ -519,9 +450,7 @@
     "mark": "Q",
     "nameH": 15,
     "meaning": "Cuidado",
-    "characters": [
-      "Poliana"
-    ],
+    "characters": ["Poliana"],
     "apiId": "waqu",
     "art": "wands-13"
   },
@@ -534,9 +463,7 @@
     "mark": "K",
     "nameH": 15,
     "meaning": "Domínio",
-    "characters": [
-      "Ninho"
-    ],
+    "characters": ["Ninho"],
     "apiId": "waki",
     "art": "wands-14"
   },
@@ -549,9 +476,7 @@
     "mark": "A",
     "nameH": 15,
     "meaning": "Potencial",
-    "characters": [
-      "Alice"
-    ],
+    "characters": ["Alice"],
     "apiId": "cuac",
     "art": "cups-01"
   },
@@ -564,9 +489,7 @@
     "mark": "2",
     "nameH": 15,
     "meaning": "Equilíbrio",
-    "characters": [
-      "Oliver"
-    ],
+    "characters": ["Oliver"],
     "apiId": "cu02",
     "art": "cups-02"
   },
@@ -579,9 +502,7 @@
     "mark": "3",
     "nameH": 15,
     "meaning": "Cooperação",
-    "characters": [
-      "Soso"
-    ],
+    "characters": ["Soso"],
     "apiId": "cu03",
     "art": "cups-03-anatomy-v2"
   },
@@ -594,9 +515,7 @@
     "mark": "4",
     "nameH": 15,
     "meaning": "Estabilidade",
-    "characters": [
-      "Guilherme"
-    ],
+    "characters": ["Guilherme"],
     "apiId": "cu04",
     "art": "cups-04"
   },
@@ -609,9 +528,7 @@
     "mark": "5",
     "nameH": 15,
     "meaning": "Desafio",
-    "characters": [
-      "Alice"
-    ],
+    "characters": ["Alice"],
     "apiId": "cu05",
     "art": "cups-05-anatomy-v2"
   },
@@ -624,9 +541,7 @@
     "mark": "6",
     "nameH": 15,
     "meaning": "Troca",
-    "characters": [
-      "Oliver"
-    ],
+    "characters": ["Oliver"],
     "apiId": "cu06",
     "art": "cups-06"
   },
@@ -639,9 +554,7 @@
     "mark": "7",
     "nameH": 15,
     "meaning": "Reflexão",
-    "characters": [
-      "Soso"
-    ],
+    "characters": ["Soso"],
     "apiId": "cu07",
     "art": "cups-07-anatomy-v2"
   },
@@ -654,9 +567,7 @@
     "mark": "8",
     "nameH": 15,
     "meaning": "Movimento",
-    "characters": [
-      "Guilherme"
-    ],
+    "characters": ["Guilherme"],
     "apiId": "cu08",
     "art": "cups-08"
   },
@@ -669,9 +580,7 @@
     "mark": "9",
     "nameH": 15,
     "meaning": "Maturidade",
-    "characters": [
-      "Alice"
-    ],
+    "characters": ["Alice"],
     "apiId": "cu09",
     "art": "cups-09-detail-v2"
   },
@@ -684,9 +593,7 @@
     "mark": "10",
     "nameH": 15,
     "meaning": "Conclusão",
-    "characters": [
-      "Oliver"
-    ],
+    "characters": ["Oliver"],
     "apiId": "cu10",
     "art": "cups-10-style-v3"
   },
@@ -699,9 +606,7 @@
     "mark": "P",
     "nameH": 15,
     "meaning": "Descoberta",
-    "characters": [
-      "Alice"
-    ],
+    "characters": ["Alice"],
     "apiId": "cupa",
     "art": "cups-11"
   },
@@ -714,9 +619,7 @@
     "mark": "C",
     "nameH": 30,
     "meaning": "Ação",
-    "characters": [
-      "Oliver"
-    ],
+    "characters": ["Oliver"],
     "apiId": "cukn",
     "art": "cups-12"
   },
@@ -729,9 +632,7 @@
     "mark": "Q",
     "nameH": 15,
     "meaning": "Cuidado",
-    "characters": [
-      "Soso"
-    ],
+    "characters": ["Soso"],
     "apiId": "cuqu",
     "art": "cups-13"
   },
@@ -744,9 +645,7 @@
     "mark": "K",
     "nameH": 15,
     "meaning": "Domínio",
-    "characters": [
-      "Guilherme"
-    ],
+    "characters": ["Guilherme"],
     "apiId": "cuki",
     "art": "cups-14"
   },
@@ -759,9 +658,7 @@
     "mark": "A",
     "nameH": 15,
     "meaning": "Potencial",
-    "characters": [
-      "Luizao"
-    ],
+    "characters": ["Luizao"],
     "apiId": "swac",
     "art": "swords-01"
   },
@@ -774,9 +671,7 @@
     "mark": "2",
     "nameH": 15,
     "meaning": "Equilíbrio",
-    "characters": [
-      "Nicolas"
-    ],
+    "characters": ["Nicolas"],
     "apiId": "sw02",
     "art": "swords-02"
   },
@@ -789,9 +684,7 @@
     "mark": "3",
     "nameH": 15,
     "meaning": "Cooperação",
-    "characters": [
-      "Miau"
-    ],
+    "characters": ["Miau"],
     "apiId": "sw03",
     "art": "swords-03-style-v3"
   },
@@ -804,9 +697,7 @@
     "mark": "4",
     "nameH": 30,
     "meaning": "Estabilidade",
-    "characters": [
-      "Anonha"
-    ],
+    "characters": ["Anonha"],
     "apiId": "sw04",
     "art": "swords-04"
   },
@@ -819,9 +710,7 @@
     "mark": "5",
     "nameH": 30,
     "meaning": "Desafio",
-    "characters": [
-      "Luizao"
-    ],
+    "characters": ["Luizao"],
     "apiId": "sw05",
     "art": "swords-05"
   },
@@ -834,9 +723,7 @@
     "mark": "6",
     "nameH": 15,
     "meaning": "Troca",
-    "characters": [
-      "Nicolas"
-    ],
+    "characters": ["Nicolas"],
     "apiId": "sw06",
     "art": "swords-06"
   },
@@ -849,9 +736,7 @@
     "mark": "7",
     "nameH": 15,
     "meaning": "Reflexão",
-    "characters": [
-      "Miau"
-    ],
+    "characters": ["Miau"],
     "apiId": "sw07",
     "art": "swords-07-style-v3"
   },
@@ -864,9 +749,7 @@
     "mark": "8",
     "nameH": 15,
     "meaning": "Movimento",
-    "characters": [
-      "Anonha"
-    ],
+    "characters": ["Anonha"],
     "apiId": "sw08",
     "art": "swords-08-detail-v2"
   },
@@ -879,9 +762,7 @@
     "mark": "9",
     "nameH": 15,
     "meaning": "Maturidade",
-    "characters": [
-      "Luizao"
-    ],
+    "characters": ["Luizao"],
     "apiId": "sw09",
     "art": "swords-09"
   },
@@ -894,9 +775,7 @@
     "mark": "10",
     "nameH": 15,
     "meaning": "Conclusão",
-    "characters": [
-      "Nicolas"
-    ],
+    "characters": ["Nicolas"],
     "apiId": "sw10",
     "art": "swords-10-detail-v2"
   },
@@ -909,9 +788,7 @@
     "mark": "P",
     "nameH": 30,
     "meaning": "Descoberta",
-    "characters": [
-      "Luizao"
-    ],
+    "characters": ["Luizao"],
     "apiId": "swpa",
     "art": "swords-11"
   },
@@ -924,9 +801,7 @@
     "mark": "C",
     "nameH": 30,
     "meaning": "Ação",
-    "characters": [
-      "Nicolas"
-    ],
+    "characters": ["Nicolas"],
     "apiId": "swkn",
     "art": "swords-12"
   },
@@ -939,9 +814,7 @@
     "mark": "Q",
     "nameH": 30,
     "meaning": "Cuidado",
-    "characters": [
-      "Miau"
-    ],
+    "characters": ["Miau"],
     "apiId": "swqu",
     "art": "swords-13-style-v3"
   },
@@ -954,9 +827,7 @@
     "mark": "K",
     "nameH": 15,
     "meaning": "Domínio",
-    "characters": [
-      "Anonha"
-    ],
+    "characters": ["Anonha"],
     "apiId": "swki",
     "art": "swords-14"
   },
@@ -969,9 +840,7 @@
     "mark": "A",
     "nameH": 15,
     "meaning": "Potencial",
-    "characters": [
-      "Leo"
-    ],
+    "characters": ["Leo"],
     "apiId": "peac",
     "art": "pentacles-01"
   },
@@ -984,9 +853,7 @@
     "mark": "2",
     "nameH": 15,
     "meaning": "Equilíbrio",
-    "characters": [
-      "Guilherme"
-    ],
+    "characters": ["Guilherme"],
     "apiId": "pe02",
     "art": "pentacles-02"
   },
@@ -999,9 +866,7 @@
     "mark": "3",
     "nameH": 15,
     "meaning": "Cooperação",
-    "characters": [
-      "Moguel"
-    ],
+    "characters": ["Moguel"],
     "apiId": "pe03",
     "art": "pentacles-03"
   },
@@ -1014,9 +879,7 @@
     "mark": "4",
     "nameH": 15,
     "meaning": "Estabilidade",
-    "characters": [
-      "Ninho"
-    ],
+    "characters": ["Ninho"],
     "apiId": "pe04",
     "art": "pentacles-04"
   },
@@ -1029,9 +892,7 @@
     "mark": "5",
     "nameH": 15,
     "meaning": "Desafio",
-    "characters": [
-      "Leo"
-    ],
+    "characters": ["Leo"],
     "apiId": "pe05",
     "art": "pentacles-05"
   },
@@ -1044,9 +905,7 @@
     "mark": "6",
     "nameH": 15,
     "meaning": "Troca",
-    "characters": [
-      "Guilherme"
-    ],
+    "characters": ["Guilherme"],
     "apiId": "pe06",
     "art": "pentacles-06"
   },
@@ -1059,9 +918,7 @@
     "mark": "7",
     "nameH": 15,
     "meaning": "Reflexão",
-    "characters": [
-      "Moguel"
-    ],
+    "characters": ["Moguel"],
     "apiId": "pe07",
     "art": "pentacles-07"
   },
@@ -1074,9 +931,7 @@
     "mark": "8",
     "nameH": 15,
     "meaning": "Movimento",
-    "characters": [
-      "Ninho"
-    ],
+    "characters": ["Ninho"],
     "apiId": "pe08",
     "art": "pentacles-08"
   },
@@ -1089,9 +944,7 @@
     "mark": "9",
     "nameH": 15,
     "meaning": "Maturidade",
-    "characters": [
-      "Leo"
-    ],
+    "characters": ["Leo"],
     "apiId": "pe09",
     "art": "pentacles-09"
   },
@@ -1104,9 +957,7 @@
     "mark": "10",
     "nameH": 15,
     "meaning": "Conclusão",
-    "characters": [
-      "Guilherme"
-    ],
+    "characters": ["Guilherme"],
     "apiId": "pe10",
     "art": "pentacles-10-detail-v2"
   },
@@ -1119,9 +970,7 @@
     "mark": "P",
     "nameH": 15,
     "meaning": "Descoberta",
-    "characters": [
-      "Leo"
-    ],
+    "characters": ["Leo"],
     "apiId": "pepa",
     "art": "pentacles-11"
   },
@@ -1134,9 +983,7 @@
     "mark": "C",
     "nameH": 30,
     "meaning": "Ação",
-    "characters": [
-      "Guilherme"
-    ],
+    "characters": ["Guilherme"],
     "apiId": "pekn",
     "art": "pentacles-12"
   },
@@ -1149,9 +996,7 @@
     "mark": "Q",
     "nameH": 15,
     "meaning": "Cuidado",
-    "characters": [
-      "Moguel"
-    ],
+    "characters": ["Moguel"],
     "apiId": "pequ",
     "art": "pentacles-13"
   },
@@ -1164,9 +1009,7 @@
     "mark": "K",
     "nameH": 15,
     "meaning": "Domínio",
-    "characters": [
-      "Ninho"
-    ],
+    "characters": ["Ninho"],
     "apiId": "peki",
     "art": "pentacles-14"
   }

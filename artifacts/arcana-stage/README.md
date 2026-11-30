@@ -13,10 +13,10 @@ clicável, não para o Box que tem o detector e a graphicsLayer.
 Isso reproduziu em três larguras no renderer atual, antes de mudar o produto:
 
 | Largura lógica | ID pelo rótulo / ID do palco | Bounds pelo rótulo (px) | Bounds reais do palco (px) |
-|---|---|---|---|
-| 360 | 6 / 27 | 57,48–1023,2352 | 135,465–945,1857 |
-| 411 | 67 / 88 | 57,48–1176,2352 | 212,465–1022,1857 |
-| 840 | 128 / 150 | 57,48–2343,2472 | 165,465–1095,2063 |
+| -------------- | ---------------------------- | ----------------------- | -------------------------- |
+| 360            | 6 / 27                       | 57,48–1023,2352         | 135,465–945,1857           |
+| 411            | 67 / 88                      | 57,48–1176,2352         | 212,465–1022,1857          |
+| 840            | 128 / 150                    | 57,48–2343,2472         | 165,465–1095,2063          |
 
 ArcanaStageTargetTest falhou3/3 ao exigir identidade entre alvo pelo rótulo e
 alvo pela tag. Depois de semantics(mergeDescendants=true) no próprio palco,

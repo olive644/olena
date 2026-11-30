@@ -34,7 +34,7 @@ Todo resultado visual segue para aprovação explícita do proprietário antes d
 ## Verificação concluída nesta retomada
 
 - Antes/depois: 32 pares (360/411dp, claro/escuro, fonte100/200%; perfil, topo/fim Amigos e aviso de erro), manifesto SHA256 e oito pranchas em review/.
-- verifyPaparazziDebug --tests '*ProfileFriendsParityTest*' --no-daemon --max-workers=1: BUILD SUCCESSFUL em59s; XML32 testes,0 falhas,0 erros. Log final-verify-resumed.log. O shell retornou1 por avisos Java em stderr; Gradle e XML concluíram com sucesso.
+- verifyPaparazziDebug --tests '_ProfileFriendsParityTest_' --no-daemon --max-workers=1: BUILD SUCCESSFUL em59s; XML32 testes,0 falhas,0 erros. Log final-verify-resumed.log. O shell retornou1 por avisos Java em stderr; Gradle e XML concluíram com sucesso.
 - Revisão visual final confirmou etiquetas inteiras, nomes das3 cartas no fim da rolagem200%, lista Amigos com texto quebrável e botões abaixo dos cartões200%. Perfil200% mostra o fim rolado; por isso as conquistas saem acima do viewport, não é prova do topo. Capturas adicionais do topo200% em after-profile-top-200/.
 - Largura amarela primeira carta: web28,75% do viewport; Android instalado25,97%; candidato29,20%. Diferença residual0,45 ponto percentual: não afirmar igualdade exata.
 - Caminhos da estrela conferidos contra SVG original por check-art-origin.py:2 caminhos idênticos. Nenhuma arte gerada.

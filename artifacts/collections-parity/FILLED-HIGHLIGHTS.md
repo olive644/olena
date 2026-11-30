@@ -20,10 +20,10 @@ Nenhuma conta, gravação, concessão de item ou callback de persistência.
 Limites calculados do candidato, ainda não medidos em captura:
 
 | Largura dp | Arte conquista por slot, teto dp | Carta por slot, largura dp |
-|---|---|---|
-| 360 | 113,33 | 104,8 |
-| 411 | 116 | 110 |
-| 840 | 140 | 150 |
+| ---------- | -------------------------------- | -------------------------- |
+| 360        | 113,33                           | 104,8                      |
+| 411        | 116                              | 110                        |
+| 840        | 140                              | 150                        |
 
 Conquista: min(teto116 móvel/140 largo, (largura−20)/3).
 Arcano: row máximo700, gap clamp(8, viewport×0,03,24), padding4 por lado,
