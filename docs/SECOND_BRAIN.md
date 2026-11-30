@@ -2288,3 +2288,10 @@ CAS do Perfil: nao combinar If-Match com print=silent, pois Firebase responde400
 ## Diagnóstico autorizado das galerias Android
 
 `scripts/android-gallery-window-proof.py` coleta geometria e efeito do X via ADB. Exige janela física atual explicitamente liberada, serial informado e keyguard desativado. Interrompe se outro app estiver à frente; `profile` aceita também o Launcher Samsung. Não executar replay ou controles de favoritas na conta real. Executar uma ação por vez, conferir resultado e parar na primeira falha. Capturas reais em artifacts/arcana-window/real são locais e não devem entrar no Git ou em anexos sem revisão de privacidade. Ver docs/ANDROID_COLLECTIONS_PARITY_AUDIT.md.
+
+## Diagnóstico e validação do Perfil Android, 30/11/2026
+
+- AccountMissingDataReadDeviceTest: verifica publicação core/final/runtime usando leituras GET, sem iniciar filas de edição; depende de conta autenticada com conquistas publicadas.
+- AccountProfileVisibleReadDeviceTest: inicia MainActivity, abre Perfil durante carga, confirma nome/contador e navega para Configurações por toque central. Não edita a conta; a inicialização normal do app mantém seu comportamento existente de filas.
+- ProfileHeaderTouchDeviceTest: fixture com toque central na engrenagem expandida/compacta e edição sem salvar. Rodar com am instrument-e class, na ordem teste de fixture e depois os dois testes de conta. Exigir Samsung acordado/desbloqueado e reinstalar somente com-r.
+- Capturas dos testes autenticados ficam no cache do dispositivo; provas locais e logs não entram no Git. Sincronizar Compose com waitForIdle antes de aguardar o estado de conta.

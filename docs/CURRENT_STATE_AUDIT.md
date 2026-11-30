@@ -6422,3 +6422,11 @@ Apos autorizacao explicita do dono para reenviar as duas selecoes pendentes, a l
 Base474c4826, branch fix/arcana-window-touch. O deslocamento do X do Arcano não foi reproduzido: no Perfil real instalado, dois toques em906,229 fecharam a galeria, antes de qualquer instalação. Conquistas fechou em966,244. Nenhuma favorita foi alterada. A janela foi devolvida quando outro app assumiu o foco.
 
 Candidato local: destaques do Arcano podem crescer com fonte200%; nomes de Conquistas recebem mais largura e X próprio44dp. Não atribuir essas mudanças à causa do cabeçalho. Testes físicos novos ainda NÃO PROVADO. A matriz completa e diferenças restantes estão em docs/ANDROID_COLLECTIONS_PARITY_AUDIT.md. Capturas da conta real ficam fora do Git.
+
+## Perfil original integrado e conferido, 30/11/2026
+
+Candidato visual de Andreyna integrado em ecddcc03 sobre717e97ee, preservando7142c850. Engrenagem58x44 com facetas, tags no fluxo do @, polígono do brasão e algarismos originais, estrela de XP original. Nenhuma mudança na origem de dados da conta.
+
+Validação integrada: verifyPaparazziDebug46/46; assembleDebug e assembleDebugAndroidTest passaram. SamsungSM-G780G, APK debug reinstalado com-r sem apagar dados. ProfileHeaderTouchDeviceTest3/3 (toque central expandido/compacto e edição sem salvar), AccountProfileVisibleReadDeviceTest e AccountMissingDataReadDeviceTest2/2. Navegação real para Configurações confirmada. Nome, XP, contagens e números dos brasões foram conferidos em captura somente do conteúdo do app, mantida fora do Git.
+
+Limites: sumiço de nome/contador relatado não reproduzido; nenhuma causa atribuída. Corte de textos com fonte200% permanece. Testes de toque da fixture cobrem claro100% e escuro200%; não representam prova visual integral de ambos os temas no app autenticado. Sem push/publicação remota.
