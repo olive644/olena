@@ -3,6 +3,8 @@ package olenastudy.app.data.account
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -149,35 +151,45 @@ class AccountRuntime(
         _snapshot.value = Loadable.Loading
         if (readFavoriteBaseline != null) _favoriteSource.value = Loadable.Loading
         launchKeyed("snapshot") {
-            val result = data.load()
-            if (currentUid() != uid || generation != favoriteGeneration) return@launchKeyed
-            val sourceRevision = if (readFavoriteBaseline != null) favoriteRevision else revision
-            val source = readFavoriteBaseline?.invoke(uid)
-            if (currentUid() != uid || generation != favoriteGeneration) return@launchKeyed
-            var baseline = (source as? AccountResult.Ok)?.value
-            favoriteConfirmations.filterValues { it.first > sourceRevision }.forEach { (field, confirmed) ->
-                baseline = baseline?.let { withFavoriteBaseline(it, field, confirmed.second) }
-            }
-            if (source != null) _favoriteSource.value = when (source) {
-                is AccountResult.Err -> Loadable.Failed(source.failure)
-                is AccountResult.Ok -> Loadable.Ready(requireNotNull(baseline))
-            }
-            _snapshot.value =
-                when (result) {
-                    is AccountResult.Ok -> {
-                        // A GET started before a confirmed write must not restore the earlier favorites.
-                        var loaded = result.value
-                        baseline?.let {
-                            loaded = withFavorites(loaded, FavoriteField.Cards, it.cardFavorites)
-                            loaded = withFavorites(loaded, FavoriteField.Achievements, it.achievementFavorites)
-                        }
-                        favoriteConfirmations.filterValues { it.first > sourceRevision }.forEach { (field, confirmed) ->
-                            loaded = withFavorites(loaded, field, confirmed.second)
-                        }
-                        Loadable.Ready(loaded)
+            coroutineScope {
+                // A leitura privada dos favoritos não depende do load: as duas rodam juntas e o tempo vira o da mais lenta.
+                val sourceRead = async { readFavoriteBaseline?.invoke(uid) }
+                // O corte de revisão é o do início: uma gravação confirmada depois dele vence qualquer leitura anterior.
+                val sourceRevision = revision
+
+                suspend fun publish(result: AccountResult<AccountSnapshot>) {
+                    val source = sourceRead.await()
+                    if (currentUid() != uid || generation != favoriteGeneration) return
+                    var baseline = (source as? AccountResult.Ok)?.value
+                    favoriteConfirmations.filterValues { it.first > sourceRevision }.forEach { (field, confirmed) ->
+                        baseline = baseline?.let { withFavoriteBaseline(it, field, confirmed.second) }
                     }
-                    is AccountResult.Err -> Loadable.Failed(result.failure)
+                    if (source != null) _favoriteSource.value = when (source) {
+                        is AccountResult.Err -> Loadable.Failed(source.failure)
+                        is AccountResult.Ok -> Loadable.Ready(requireNotNull(baseline))
+                    }
+                    _snapshot.value =
+                        when (result) {
+                            is AccountResult.Ok -> {
+                                // A GET started before a confirmed write must not restore the earlier favorites.
+                                var loaded = result.value
+                                baseline?.let {
+                                    loaded = withFavorites(loaded, FavoriteField.Cards, it.cardFavorites)
+                                    loaded = withFavorites(loaded, FavoriteField.Achievements, it.achievementFavorites)
+                                }
+                                favoriteConfirmations.filterValues { it.first > sourceRevision }.forEach { (field, confirmed) ->
+                                    loaded = withFavorites(loaded, field, confirmed.second)
+                                }
+                                Loadable.Ready(loaded)
+                            }
+                            is AccountResult.Err -> Loadable.Failed(result.failure)
+                        }
                 }
+
+                // Perfil, XP e cartas aparecem assim que chegam; as sequências (histórico grande) completam depois.
+                val result = data.load(onCore = { core -> publish(AccountResult.Ok(core)) })
+                publish(result)
+            }
         }
     }
 

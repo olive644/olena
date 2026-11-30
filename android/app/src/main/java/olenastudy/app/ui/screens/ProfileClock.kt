@@ -57,5 +57,5 @@ internal fun accountStreakNotice(): String? {
         else -> null
     }
     if (failure != null) return "Sequências: ${stringResource(failure.messageRes())}"
-    return if (current !is Loadable.Ready || current.value.uid != uid) "Carregando sequências…" else null
+    return if (current !is Loadable.Ready || current.value.uid != uid || current.value.streaksPending) "Carregando sequências…" else null
 }

@@ -181,6 +181,33 @@ class AccountDataTest {
         assertTrue(snapshot.profile is AccountResult.Ok)
     }
 
+    @Test fun `perfil e XP sao publicados sem esperar o historico pesado do workspace`() = runBlocking {
+        val workspaceGate = kotlinx.coroutines.CompletableDeferred<AccountResult<String?>>()
+        var coreWhileWorkspaceBlocked: AccountSnapshot? = null
+        var workspaceStillBlockedAtCore = false
+        val (repo, _) = repository(readWorkspace = { workspaceGate.await() }) { request ->
+            when {
+                request.url.contains("/api/profile-social") -> HttpResponse(200, """{"self":$selfJson,"notifications":[]}""")
+                request.url.contains(AccountStateKeys.wire(AccountStateKeys.XP_LEDGER)) -> HttpResponse(200, "\"{\\\"total\\\":250,\\\"receipts\\\":[]}\"")
+                else -> HttpResponse(200, "null")
+            }
+        }
+        val result = repo.load(onCore = { core ->
+            workspaceStillBlockedAtCore = !workspaceGate.isCompleted
+            coreWhileWorkspaceBlocked = core
+            workspaceGate.complete(AccountResult.Ok(null))
+        })
+        val core = coreWhileWorkspaceBlocked!!
+        assertTrue("o workspace ainda não tinha terminado quando o perfil foi publicado", workspaceStillBlockedAtCore)
+        assertTrue(core.streaksPending)
+        assertEquals("eu", (core.profile as AccountResult.Ok).value.username)
+        assertEquals(250L, (core.xp as AccountResult.Ok).value.total)
+        val full = (result as AccountResult.Ok).value
+        assertFalse(full.streaksPending)
+        assertEquals(core.uid, full.uid)
+        assertTrue(full.streaks is AccountResult.Ok)
+    }
+
     @Test fun `o perfil junta rede e banco e cada secao tem o proprio resultado`() = runBlocking {
         val (repo, _) = repository { request ->
             when {

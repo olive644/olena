@@ -89,6 +89,8 @@ data class AccountSnapshot(
     val achievements: AccountResult<PublishedAchievements>,
     val streaks: AccountResult<AccountStreakData> = AccountResult.Err(AccountFailure.InvalidResponse),
     val identity: AccountResult<AccountIdentity> = AccountResult.Err(AccountFailure.InvalidResponse),
+    /** Verdadeiro na publicação inicial: perfil, XP e cartas já chegaram, mas as sequências (histórico grande) ainda carregam. */
+    val streaksPending: Boolean = false,
 )
 
 class AccountDataRepository(
@@ -97,7 +99,11 @@ class AccountDataRepository(
     private val state: AccountStateApi,
     private val readWorkspace: (suspend () -> AccountResult<String?>)? = null,
 ) {
-    suspend fun load(): AccountResult<AccountSnapshot> {
+    /**
+     * [onCore] recebe perfil, XP, cartas e conquistas assim que chegam (com `streaksPending`), sem esperar o histórico
+     * do workspace, que é a leitura mais pesada. O retorno é o snapshot completo.
+     */
+    suspend fun load(onCore: (suspend (AccountSnapshot) -> Unit)? = null): AccountResult<AccountSnapshot> {
         val uid = (session.state.value as? AccountState.SignedIn)?.uid ?: return AccountResult.Err(AccountFailure.NotSignedIn)
         return coroutineScope {
             val feed = async { social.feed() }
@@ -111,32 +117,32 @@ class AccountDataRepository(
             val feedResult = feed.await()
             val self = (feedResult as? AccountResult.Ok)?.value?.self
             val profileResult = profileRecord.await()
-            AccountResult.Ok(
-                AccountSnapshot(
-                    uid = uid,
-                    profile = when (feedResult) {
-                        is AccountResult.Ok -> AccountResult.Ok(feedResult.value.self)
-                        is AccountResult.Err -> feedResult
-                    },
-                    xp = both(room.await(), profileResult) { a, b ->
-                        val total = AccountXp.total(a, b)
-                        XpSummary(total, AccountXp.level(total))
-                    },
-                    cards = both(math.await(), english.await()) { a, b ->
-                        ArcanaCollection(earned = AccountCards.earned(a, b), storedFavorites = self?.cardFavorites)
-                    },
-                    achievements = when (feedResult) {
-                        is AccountResult.Err -> feedResult
-                        is AccountResult.Ok -> AccountResult.Ok(publishedAchievements(feedResult.value.self))
-                    },
-                    streaks = parseStreaks(uid, workspace.await(), days.await(), zone.await()),
-                    identity = when (profileResult) {
-                        is AccountResult.Err -> profileResult
-                        is AccountResult.Ok -> AccountIdentity.parse(profileResult.value)?.let { AccountResult.Ok(it) }
-                            ?: AccountResult.Err(AccountFailure.InvalidResponse)
-                    },
-                ),
+            val core = AccountSnapshot(
+                uid = uid,
+                profile = when (feedResult) {
+                    is AccountResult.Ok -> AccountResult.Ok(feedResult.value.self)
+                    is AccountResult.Err -> feedResult
+                },
+                xp = both(room.await(), profileResult) { a, b ->
+                    val total = AccountXp.total(a, b)
+                    XpSummary(total, AccountXp.level(total))
+                },
+                cards = both(math.await(), english.await()) { a, b ->
+                    ArcanaCollection(earned = AccountCards.earned(a, b), storedFavorites = self?.cardFavorites)
+                },
+                achievements = when (feedResult) {
+                    is AccountResult.Err -> feedResult
+                    is AccountResult.Ok -> AccountResult.Ok(publishedAchievements(feedResult.value.self))
+                },
+                identity = when (profileResult) {
+                    is AccountResult.Err -> profileResult
+                    is AccountResult.Ok -> AccountIdentity.parse(profileResult.value)?.let { AccountResult.Ok(it) }
+                        ?: AccountResult.Err(AccountFailure.InvalidResponse)
+                },
+                streaksPending = true,
             )
+            onCore?.invoke(core)
+            AccountResult.Ok(core.copy(streaks = parseStreaks(uid, workspace.await(), days.await(), zone.await()), streaksPending = false))
         }
     }
 
