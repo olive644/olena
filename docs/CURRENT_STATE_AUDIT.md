@@ -6460,3 +6460,7 @@ Validação final da visita pública: 77 testes locais de dados, 16 verificaçõ
 ## 30/11/2026: modais originais de segurança e tamanho das cartas públicas
 
 ProfileSafetyDialog substitui o conteúdo genérico de bloquear/desbloquear/denunciar por janela de papel com textos originais, campo e ações roxas. Cartas públicas usam a redução de largura do flex web, sem quebrar três cartas em duas linhas. Bounds físicos confirmam alinhamento, igualdade de largura, proporção348/598 e limite100dp. APK final instalado com-r: 8/8 testes novos e 2/2 fluxos reais, incluindo abertura e cancelamento dos dois modais, sem envio; 19/19 regressões antes do ajuste final dos cantos. Verificação visual32/32. Matriz e limites: artifacts/public-profile/SAFETY-CARDS.md.
+
+## 30/11/2026: fechamento da validacao para publicacao Android
+
+Rodada de publicacao sobre 318eba4c: checkout LF e dependencias isoladas, runner Android com memoria limitada e renovacao dos processos, referencias sinteticas atualizadas e isolamento do mock de fetch no teste de recuperacao do catalogo Enem. Nenhuma mudanca adicional no runtime ou nos dados da conta. Causas, procedimento e limites em docs/ANDROID_PROFILE_PUBLICATION.md.

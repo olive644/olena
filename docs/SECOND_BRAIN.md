@@ -2300,3 +2300,7 @@ CAS do Perfil: nao combinar If-Match com print=silent, pois Firebase responde400
 AccountFriendsDialog e AccountConnectionsDialog passam a pessoa para AccountPublicProfileDialog. SocialProfileDetails valida a projeção pública; PublicProfileVisitContent reutiliza artes e coleções sem edição. PublicVisitSurface é compartilhada pela visita e pelas fixtures. Contrato e validação: docs/ANDROID_PUBLIC_PROFILES.md. Provas: artifacts/public-profile/RESULTADO.md. Testes de aparelho: PublicProfileTouchDeviceTest e PublicProfileReadFlowDeviceTest. Exigir tela acordada/desbloqueada, instalar com-r e não iniciar filas de gravação nos testes de leitura.
 
 - Segurança pública: ProfileSafetyDialog/ProfileSafetyContent centralizam modal de bloquear, desbloquear e denunciar, sem rede no componente. ProfileSafetyModalDeviceTest valida toques e geometria; PublicProfileReadFlowDeviceTest cancela os dois modais no fluxo real. Cartas públicas: tile até130dp com padding4dp, arte até100dp, gap16dp, três itens na mesma linha, proporção348/598. Provas em artifacts/public-profile/SAFETY-CARDS.md.
+
+## Validacao de publicacao no Windows
+
+Criar checkout de validacao com git -c core.autocrlf=false worktree add e instalar dependencias proprias com npm ci. Nao reutilizar node_modules de outra versao. Para Paparazzi completo, usar um worker e renovar o processo entre grupos de classes para limitar memoria, sem alterar assercoes. Protocolo e limites em docs/ANDROID_PROFILE_PUBLICATION.md.

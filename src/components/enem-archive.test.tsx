@@ -201,17 +201,26 @@ it("mostra no cartão a média das áreas e os percentuais no dropdown", async (
 
 it("mostra o carregamento e permite tentar de novo quando o catálogo falha", async () => {
   vi.resetModules();
-  const fetchMock = vi
+  const catalogFetch = vi
     .fn()
     .mockResolvedValueOnce(new Response("erro", { status: 500 }))
     .mockResolvedValueOnce(new Response(JSON.stringify(catalog), { status: 200 }));
-  vi.stubGlobal("fetch", fetchMock);
+  // Buscas de PDF pendentes não devem consumir as respostas do catálogo.
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((input: RequestInfo | URL) =>
+      String(input) === "/enem/catalog.json"
+        ? catalogFetch()
+        : Promise.resolve(new Response("", { status: 404 })),
+    ),
+  );
   const { default: Archive } = await import("./enem-archive");
   render(<Archive scope="retry" onBack={vi.fn()} />);
   expect(await screen.findByRole("alert")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
   await screen.findByLabelText("Ano", { selector: "summary" });
   expect(document.querySelectorAll(".enem-paper-card")).toHaveLength(34);
+  expect(catalogFetch).toHaveBeenCalledTimes(2);
 });
 
 it("fecha o balão anterior ao abrir o progresso de outra prova", async () => {

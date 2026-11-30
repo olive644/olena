@@ -59,7 +59,8 @@ class ProfileCosmeticComponentTest(private val width: Int, private val dark: Boo
     @Test fun customizer_covers() {
         paparazzi.snapshot {
             OlenaTheme(darkTheme = dark, reduceMotion = true) {
-                ProfileAvatarDialog(ProfileLook(frameId = "pride", backgroundId = "trans"), {}, {}, startOnCovers = true)
+                // O conteudo nao depende do foco automatico da janela nativa entre classes.
+                ProfileCustomizerContent(ProfileLook(frameId = "pride", backgroundId = "trans"), {}, {}, {}, startOnCovers = true)
             }
         }
     }
