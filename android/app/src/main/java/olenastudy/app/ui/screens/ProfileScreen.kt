@@ -24,7 +24,9 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -56,6 +58,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -93,9 +98,10 @@ fun ProfileScreen(
     arcanaCollection: olenastudy.app.data.arcana.ArcanaCollection = olenastudy.app.data.arcana.ArcanaCollection.Empty,
     achievementCollection: olenastudy.app.data.achievements.AchievementCollection = olenastudy.app.data.achievements.AchievementCollection.Empty,
     onArcanaFavoritesChange: ((List<String>) -> Unit)? = null,
+    scrollState: ScrollState = rememberScrollState(),
     onAchievementFavoritesChange: ((List<String>) -> Unit)? = null,
 ) {
-    val scroll = rememberScrollState()
+    val scroll = scrollState
     val context = LocalContext.current
     val achievementCount = achievementTotal ?: remember(context) { olenastudy.app.data.achievements.AchievementTotals.total(context) }
     val arcanaTotal = remember(context) { ArcanaCatalog.load(context).size.takeIf { it > 0 } }
@@ -257,7 +263,7 @@ internal fun ProfileHighlights(
 /** Cartão do topo: capa, avatar, nome, nível, XP, amigos e contagens, com as posições do site. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CoverCard(
+internal fun CoverCard(
     look: ProfileLook,
     info: ProfileInfo,
     streaks: List<ProfileStreak>,
@@ -267,6 +273,8 @@ private fun CoverCard(
     onFriends: () -> Unit,
     onQr: () -> Unit,
     onConnections: (ConnectionKind) -> Unit,
+    xp: XpDisplay = rememberXpDisplay(),
+    labels: List<ProfileShareLabel> = rememberConfirmedAccountUsername()?.let(ProfileShareLabel::forAccountUsername).orEmpty(),
 ) {
     val colors = OlenaTheme.colors
     val dark = colors.isDark
@@ -296,7 +304,7 @@ private fun CoverCard(
         ) {
             Image(painterResource(coverArt(look.coverId)), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(coverHeight))
             Box(Modifier.align(Alignment.TopEnd).padding(top = coverHeight - 56.dp, end = 12.dp).size(44.dp).profileAction(onClick = onCover).semantics { contentDescription = "Escolher o header do perfil" }, contentAlignment = Alignment.Center) {
-                Image(painterResource(R.drawable.art_icon_pen), null, Modifier.size(30.dp))
+                Image(painterResource(R.drawable.art_icon_pen), null, Modifier.size(22.dp))
             }
             Box(Modifier.offset(inset, portraitTop).size(avatarSize).profileAction(onClick = onAvatar)) {
                 Image(
@@ -307,9 +315,9 @@ private fun CoverCard(
                 )
                 frameArt(look.frameId)?.let { Image(painterResource(it), null, Modifier.align(Alignment.Center).requiredSize(avatarSize * 1.24f)) }
             }
-            LevelBadge(Modifier.offset(inset + avatarSize - 39.dp, portraitTop + avatarSize - 37.dp))
+            LevelBadge(Modifier.offset(inset + avatarSize - 39.dp, portraitTop + avatarSize - 37.dp), xp)
             Column(Modifier.fillMaxWidth().padding(start = inset, end = inset, top = if (wide) 328.dp else 236.dp)) {
-                Row(Modifier.height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         info.name.ifBlank { stringResource(R.string.profile_title) },
                         fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = colors.text, maxLines = 1,
@@ -320,20 +328,23 @@ private fun CoverCard(
                         Image(painterResource(R.drawable.art_icon_pen), null, Modifier.size(30.dp))
                     }
                 }
-                if (info.username.isNotBlank() || info.pronouns.isNotBlank()) {
-                    Text(
-                        listOfNotNull(info.username.takeIf { it.isNotBlank() }?.let { "@$it" }, info.pronouns.takeIf { it.isNotBlank() }).joinToString("  "),
-                        fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = colors.muted,
-                    )
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    if (info.username.isNotBlank()) {
+                        Text("@${info.username}", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp, color = colors.text)
+                    }
+                    ProfileAccountLabels(labels)
+                    if (info.pronouns.isNotBlank()) {
+                        Text(info.pronouns, fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.muted)
+                    }
                 }
-                ProfileAccountLabels(rememberConfirmedAccountUsername()?.let(ProfileShareLabel::forAccountUsername).orEmpty())
-                val xp = rememberXpDisplay()
                 Row(Modifier.padding(top = 6.dp).fillMaxWidth().semantics(mergeDescendants = true) {
                     stateDescription = xp.description
                 }, verticalAlignment = Alignment.CenterVertically) {
-                    Image(painterResource(R.drawable.art_profile_star), null, Modifier.size(18.dp))
+                    Image(painterResource(R.drawable.ic_profile_xp_star), null, Modifier.size(18.dp))
                     Text(xp.levelLabel, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 10.4.sp,
-                        color = colors.text, modifier = Modifier.padding(start = 6.dp).weight(1f))
+                        color = colors.text, modifier = Modifier.padding(start = 4.dp).weight(1f))
                     Text(xp.xpLabel, fontFamily = ManropeFamily, fontSize = 10.4.sp, color = colors.text)
                 }
                 Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(9.dp)
@@ -366,25 +377,8 @@ private fun CoverCard(
 }
 
 @Composable
-internal fun LevelBadge(modifier: Modifier) {
-    val xp = rememberXpDisplay()
-    Box(
-        modifier = modifier
-            .size(width = 48.dp, height = 42.dp)
-            .semantics { contentDescription = xp.level?.let { "Nível $it" } ?: "Nível indisponível" }
-            .drawBehind {
-                val w = size.width
-                val h = size.height
-                drawPath(
-                    Path().apply { moveTo(0f, 0f); lineTo(w, 0f); lineTo(w, h * 0.72f); lineTo(w / 2, h); lineTo(0f, h * 0.72f); close() },
-                    Color(0xFFFACC15),
-                )
-            },
-    ) {
-        Text("NV", fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 8.8.sp, color = Color(0xFF292432), modifier = Modifier.offset(8.dp, 11.dp))
-        Text(xp.level?.toString() ?: "?", fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 18.sp,
-            color = Color(0xFF292432), modifier = Modifier.offset(24.dp, 9.dp))
-    }
+internal fun LevelBadge(modifier: Modifier, xp: XpDisplay = rememberXpDisplay()) {
+    ProfileLevelBadge(modifier, xp)
 }
 
 /** Botão secundário do site: fundo claro em relevo, base de 4 dp e faceta no canto. */
@@ -586,20 +580,24 @@ internal fun CompactProfileHeader(
                     contentScale = ContentScale.Fit)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(info.name.ifBlank { stringResource(R.string.profile_title) }, fontFamily = ManropeFamily,
-                        fontWeight = FontWeight.Bold, fontSize = 14.4.sp, lineHeight = 17.28.sp, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        modifier = Modifier.height(with(density) { 19.sp.toDp() }).wrapContentHeight(unbounded = true),
+                        style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false),
+                            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)),
+                        fontWeight = FontWeight.Bold, fontSize = 14.4.sp, lineHeight = 19.sp, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (info.username.isNotBlank() || info.pronouns.isNotBlank()) {
                         Text(listOfNotNull(info.username.takeIf { it.isNotBlank() }?.let { "@$it" },
                             info.pronouns.takeIf { it.isNotBlank() }).joinToString("  "), fontFamily = ManropeFamily,
-                            fontSize = 10.4.sp, lineHeight = 12.48.sp, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            modifier = Modifier.height(with(density) { 14.sp.toDp() }).wrapContentHeight(unbounded = true),
+                            style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false),
+                                lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)),
+                            fontWeight = FontWeight.SemiBold, fontSize = 10.4.sp, lineHeight = 14.sp, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     ProfileAccountLabels(labels, compact = true)
                 }
             }
         }
-        SiteTile(onClick = onSettings, description = stringResource(R.string.profile_settings),
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = if (showIdentity) 8.dp else 10.dp, end = endInset).size(44.dp), shift = 0.dp) {
-            Image(painterResource(R.drawable.art_icon_settings), null, Modifier.size(22.dp))
-        }
+        ProfileSettingsButton(onSettings,
+            Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = endInset))
     }
 }
 
@@ -722,7 +720,7 @@ internal fun WideProfileCover(
                         Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
                             contentDescription = xp.description
                         }, verticalAlignment = Alignment.CenterVertically) {
-                            Image(painterResource(R.drawable.art_profile_star), null, Modifier.size(18.dp))
+                            Image(painterResource(R.drawable.ic_profile_xp_star), null, Modifier.size(18.dp))
                             Text(xp.levelLabel, fontFamily = ManropeFamily, fontSize = 10.4.sp, color = colors.text,
                                 modifier = Modifier.padding(start = 4.dp).weight(1f))
                             Text(xp.xpLabel, fontFamily = ManropeFamily, fontSize = 10.4.sp, color = colors.text)
