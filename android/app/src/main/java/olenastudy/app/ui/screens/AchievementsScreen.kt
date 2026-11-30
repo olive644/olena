@@ -539,15 +539,25 @@ private fun AchievementHighlightSlots(
             ) {
                 if (entry != null) {
                     val art = rememberAchievementArt(entry, full = false)
-                    Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         AchievementArtView(entry, art, Modifier.widthIn(max = 64.dp).fillMaxWidth())
                         Text(entry.name, fontFamily = ManropeFamily, fontSize = 11.2.sp,
                             lineHeight = 15.4.sp, color = colors.text, textAlign = TextAlign.Center)
                     }
-                    // O X pertence ao botão-slot inteiro; tocar nele remove a mesma favorita.
-                    Image(painterResource(R.drawable.art_close), null,
-                        Modifier.align(Alignment.TopEnd).padding(3.dp).size(18.dp))
+                    if (onFavoritesChange != null) {
+                        // O X tem alvo próprio; o arrasto do slot não é a ação de remover.
+                        Box(
+                            Modifier.align(Alignment.TopEnd).size(44.dp)
+                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
+                                    onFavoritesChange(AchievementFavorites.remove(favorites, entry.id))
+                                }
+                                .semantics { contentDescription = "$remove: ${achievementTitle(entry)}" },
+                            contentAlignment = Alignment.TopEnd,
+                        ) {
+                            Image(painterResource(R.drawable.art_close), null, Modifier.padding(3.dp).size(18.dp))
+                        }
+                    }
                 } else {
                     Image(painterResource(if (dark) R.drawable.art_profile_plus_dark else R.drawable.art_profile_plus), null, Modifier.size(width = 26.dp, height = 30.dp))
                 }

@@ -6417,3 +6417,8 @@ O GET real do preflight respondeu HTTP200/1.162.617 bytes e ETag base64 de28 car
 ## Perfil Android: PUT condicional e prova visual concluida, 29/11/2026
 
 Apos autorizacao explicita do dono para reenviar as duas selecoes pendentes, a leitura do erro real mostrou HTTP400: Firebase proibe print=silent combinado com If-Match. Removido print=silent; o CAS fecha o eco de sucesso sem materializa-lo, por opcao de HttpRequest desligada por padrao. Erros continuam lidos/limitados; If-Match, uid, certificados e tetos existentes preservados.57JVM verdes. Dois PUTs reais HTTP200/Sent, filas naturalmente vazias depois da confirmacao e6leituras de conta aprovadas. Perfil real ficou mais de30s sem os dois avisos, com os mesmos numeros de XP/nivel/conexoes no cabecalho. Teste de reenvio fisico exige opcao explicita e aprovacao, nunca integra leitura simples. Provas e limites atualizados em docs/ANDROID_PROFILE_ALERT_ETAG.md; capturas privadas fora do Git.
+## Galerias Android, auditoria parcial de 30/11/2026
+
+Base474c4826, branch fix/arcana-window-touch. O deslocamento do X do Arcano não foi reproduzido: no Perfil real instalado, dois toques em906,229 fecharam a galeria, antes de qualquer instalação. Conquistas fechou em966,244. Nenhuma favorita foi alterada. A janela foi devolvida quando outro app assumiu o foco.
+
+Candidato local: destaques do Arcano podem crescer com fonte200%; nomes de Conquistas recebem mais largura e X próprio44dp. Não atribuir essas mudanças à causa do cabeçalho. Testes físicos novos ainda NÃO PROVADO. A matriz completa e diferenças restantes estão em docs/ANDROID_COLLECTIONS_PARITY_AUDIT.md. Capturas da conta real ficam fora do Git.

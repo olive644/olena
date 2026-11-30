@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -104,7 +105,7 @@ internal fun ArcanaHighlightSlots(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .then(if (editor) Modifier.height(154.3.dp) else Modifier)
+                    .then(if (editor) Modifier.heightIn(min = 154.3.dp) else Modifier)
                     // A área do destino é medida antes do deslocamento, para não oscilar quando o espaço sobe.
                     .then(if (drag != null) Modifier.dropSlot(drag, index) else Modifier)
                     .offset(y = if (targeted) (-5).dp else 0.dp)
@@ -165,7 +166,7 @@ internal fun ArcanaHighlightSlots(
                     )
                     Text(
                         card.name, fontFamily = ManropeFamily, fontWeight = FontWeight.Medium, fontSize = 11.52.sp, lineHeight = 15.sp, color = colors.text,
-                        textAlign = TextAlign.Center, maxLines = if (editor) 2 else Int.MAX_VALUE, modifier = Modifier.padding(top = 8.dp),
+                        textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp),
                     )
                 }
             }
