@@ -149,7 +149,7 @@ describe("App", () => {
     fireEvent.click(within(mobileNavigation).getByRole("button", { name: "Biblioteca" }));
     const createNotebook = await screen.findByRole(
       "button",
-      { name: "Crie", exact: true },
+      { name: /^Crie$/ },
       { timeout: 5000 },
     );
     expect(screen.getByRole("main").contains(createNotebook)).toBe(true);
