@@ -147,11 +147,7 @@ describe("App", () => {
       within(mobileNavigation).getByRole("button", { name: "Perfil" }).querySelector("img"),
     ).toBeTruthy();
     fireEvent.click(within(mobileNavigation).getByRole("button", { name: "Biblioteca" }));
-    const createNotebook = await screen.findByRole(
-      "button",
-      { name: /^Crie$/ },
-      { timeout: 5000 },
-    );
+    const createNotebook = await screen.findByRole("button", { name: /^Crie$/ }, { timeout: 5000 });
     expect(screen.getByRole("main").contains(createNotebook)).toBe(true);
     expect(
       within(mobileNavigation)
