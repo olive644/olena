@@ -6467,6 +6467,6 @@ Rodada de publicacao sobre 318eba4c: checkout LF e dependencias isoladas, runner
 
 ## Ícone Android com imagem aprovada, 01/12/2026
 
-O launcher usa exatamente o PNG enviado pelo proprietário, com a cabeça da Olena sobre amarelo, preservado byte a byte em drawable-nodpi/ic_launcher_olena.png. A margem de 18 dp compensa a ampliação do foreground adaptativo. Remover essa margem causa recorte excessivo da cabeça. O fundo permanece amarelo.
+O launcher usa exatamente o PNG enviado pelo proprietário, com a cabeça da Olena sobre amarelo, preservado byte a byte em drawable-nodpi/ic_launcher_olena.png. A margem de 12 dp compensa parcialmente a ampliação do foreground adaptativo para preencher o ícone até a borda inferior, como a referência Knowunity. O recorte final foi conferido no launcher do aparelho, sem faixa amarela abaixo da cabeça. O fundo permanece amarelo.
 
 Validação: hash SHA-256 idêntico ao anexo, :app:assembleDebug concluído e instalação ADB com sucesso. Captura do launcher no Samsung SM-G780G conferida: cabeça inteira, sem o recorte excessivo anterior. Há outro OlenaStudy instalado separadamente; o APK alterado é olenastudy.app.debug. npm run verify não executado.
