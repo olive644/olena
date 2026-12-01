@@ -3,30 +3,42 @@ package olenastudy.app.ui.screens
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -34,29 +46,43 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import olenastudy.app.R
+import olenastudy.app.data.arcana.ArcanaCatalog
+import olenastudy.app.domain.profile.SocialNetwork
 import olenastudy.app.domain.profile.ProfileInfo
 import olenastudy.app.domain.profile.ProfileLook
 import olenastudy.app.domain.profile.ProfileRules
+import olenastudy.app.domain.profile.ProfileStreak
+import olenastudy.app.ui.LocalReduceMotion
+import olenastudy.app.ui.LocalHighlightSelections
 import olenastudy.app.ui.ManropeFamily
 import olenastudy.app.ui.OlenaTheme
-import olenastudy.app.ui.components.paperPanel
 import olenastudy.app.ui.components.paperDigitRes
+import olenastudy.app.ui.components.paperPanel
 
 /** Medidas do site em px CSS (390 de largura): 1 px do site vira 1 dp. Fonte: varredura do /perfil. */
 private val ButtonShape = RoundedCornerShape(topStart = 5.dp, topEnd = 13.dp, bottomEnd = 6.dp, bottomStart = 11.dp)
 private val InnerShape = RoundedCornerShape(topStart = 3.dp, topEnd = 11.dp, bottomEnd = 3.dp, bottomStart = 8.dp)
-private val ProgressShape = RoundedCornerShape(topStart = 2.dp, topEnd = 6.dp, bottomEnd = 2.dp, bottomStart = 4.dp)
 
 @Composable
 fun ProfileScreen(
@@ -66,43 +92,104 @@ fun ProfileScreen(
     onThemeModeChange: (olenastudy.app.data.settings.ThemeMode) -> Unit = {},
     info: ProfileInfo = ProfileInfo(),
     onInfoChange: (ProfileInfo) -> Unit = {},
+    streaks: List<ProfileStreak> = emptyList(),
+    achievementTotal: Int? = null,
     onOpenSettings: () -> Unit = {},
+    arcanaCollection: olenastudy.app.data.arcana.ArcanaCollection = olenastudy.app.data.arcana.ArcanaCollection.Empty,
+    achievementCollection: olenastudy.app.data.achievements.AchievementCollection = olenastudy.app.data.achievements.AchievementCollection.Empty,
+    onArcanaFavoritesChange: ((List<String>) -> Unit)? = null,
+    scrollState: ScrollState = rememberScrollState(),
+    onAchievementFavoritesChange: ((List<String>) -> Unit)? = null,
 ) {
-    val colors = OlenaTheme.colors
+    val scroll = scrollState
+    val context = LocalContext.current
+    val achievementCount = achievementTotal ?: remember(context) { olenastudy.app.data.achievements.AchievementTotals.total(context) }
+    val arcanaTotal = remember(context) { ArcanaCatalog.load(context).size.takeIf { it > 0 } }
+    val reduceMotion = LocalReduceMotion.current
+    val account = rememberAccountCollections()
+    val favorites = rememberAccountFavorites()
+    val arcanaFavoritesChange = onArcanaFavoritesChange ?: favorites.callbacks?.cards
+    val achievementFavoritesChange = onAchievementFavoritesChange ?: favorites.callbacks?.achievements
+    val streakNotice = accountStreakNotice()
+    val identityNotice = accountIdentityNotice()
+    val identityActions = LocalIdentityActions.current
+    val confirmedUsername = rememberConfirmedAccountUsername()
+    val labels = confirmedUsername?.let(ProfileShareLabel::forAccountUsername).orEmpty()
+    val effectiveArcana = if (account.arcanaKnown) account.arcana else arcanaCollection
+    val effectiveAchievements = if (account.achievementsPublished) account.achievements else achievementCollection
     var avatarOpen by rememberSaveable { mutableStateOf(false) }
     var coverTab by rememberSaveable { mutableStateOf(false) }
     var editOpen by rememberSaveable { mutableStateOf(false) }
     var achievementsOpen by rememberSaveable { mutableStateOf(false) }
     var arcanaOpen by rememberSaveable { mutableStateOf(false) }
+    var selectedArcana by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedAchievement by rememberSaveable { mutableStateOf<String?>(null) }
     var friendsOpen by rememberSaveable { mutableStateOf(false) }
     var shareOpen by rememberSaveable { mutableStateOf(false) }
     var connections by rememberSaveable { mutableStateOf<ConnectionKind?>(null) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        CoverCard(look = look, info = info, onAvatar = { coverTab = false; avatarOpen = true }, onCover = { coverTab = true; avatarOpen = true }, onEdit = { editOpen = true }, onSettings = onOpenSettings, onFriends = { friendsOpen = true }, onQr = { shareOpen = true }, onConnections = { connections = it })
-        Column(Modifier.padding(top = 36.dp)) {
-            SectionHeader(title = stringResource(R.string.profile_achievements), titleWidth = 118.dp, count = R.drawable.art_profile_count_a, countDark = R.drawable.art_profile_count_a_dark, countSize = 64.dp to 22.dp, arrowSize = 30.dp, arrowEnd = 6.dp, onClick = { achievementsOpen = true })
-            Row(Modifier.padding(top = 24.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                repeat(3) { AchievementSlot(Modifier.weight(1f).height(110.dp)) }
+    BoxWithConstraints(Modifier.fillMaxSize().profilePageCanvas()) {
+        val profileWidth = maxWidth
+        val wide = profileWidth > 600.dp
+        val progress = profileCollapseProgress(scroll.value, scroll.maxValue, with(LocalDensity.current) { (if (wide) 462.dp else 168.dp).toPx() }, reduceMotion)
+        val opaqueToolbar = scroll.value > with(LocalDensity.current) { 32.dp.toPx() }
+        Column(Modifier.fillMaxSize().verticalScroll(scroll), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxWidth()) {
+                if (wide) {
+                    // CSS: chrome sticky de 136/88px seguido do spacer original de 462px.
+                    Box(Modifier.height(((if (profileWidth <= 1050.dp) 136 else 88) + 462).dp))
+                } else {
+                    CoverCard(look = look, info = info, streaks = streaks, onAvatar = { coverTab = false; avatarOpen = true }, onCover = { coverTab = true; avatarOpen = true }, onEdit = { editOpen = true }, onFriends = { friendsOpen = true }, onQr = { shareOpen = true }, onConnections = { connections = it })
+                }
+                Column(Modifier.fillMaxWidth()) {
+                    favorites.notice?.let { notice ->
+                        ProfileSyncNotice(notice, favorites.actionLabel, favorites.retry)
+                    }
+                    streakNotice?.let { SocialAlert(it) }
+                    identityNotice?.let { notice ->
+                        ProfileSyncNotice(notice, stringResource(R.string.profile_account_retry), identityActions?.let { { it.retry() } })
+                    }
+                    ProfileHighlights(
+                        effectiveAchievements, effectiveArcana, achievementCount,
+                        account.achievements.earnedIds.size.takeIf { account.achievementsPublished },
+                        arcanaTotal, account.arcana.ownedCount.takeIf { account.arcanaKnown },
+                        onOpenAchievements = { achievementsOpen = true },
+                        onInspectAchievement = { selectedAchievement = it; achievementsOpen = true },
+                        achievementFavoritesChange = achievementFavoritesChange,
+                        onOpenArcana = { arcanaOpen = true },
+                        onInspectArcana = { selectedArcana = it; arcanaOpen = true },
+                        arcanaFavoritesChange = arcanaFavoritesChange,
+                    )
+                }
             }
-            Box(Modifier.height(54.dp))
-            SectionHeader(title = stringResource(R.string.profile_arcana), titleWidth = 71.dp, count = R.drawable.art_profile_count_b, countDark = R.drawable.art_profile_count_b_dark, countSize = 50.dp to 22.dp, arrowSize = 32.dp, arrowEnd = 4.dp, onClick = { arcanaOpen = true })
-            Row(Modifier.padding(top = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                repeat(3) { CardSlot(Modifier.weight(1f)) }
-            }
-            Box(Modifier.height(130.dp))
         }
+        if (wide) {
+            WideProfileCover(look, info, streaks, progress,
+                onAvatar = { coverTab = false; avatarOpen = true }, onCover = { coverTab = true; avatarOpen = true },
+                onEdit = { editOpen = true }, onFriends = { friendsOpen = true }, onQr = { shareOpen = true },
+                onConnections = { connections = it })
+        }
+        CompactProfileHeader(info, look, onOpenSettings, progress = progress, opaque = opaqueToolbar && !wide, showIdentity = !wide, labels = labels)
     }
-    if (achievementsOpen) AchievementsScreen(onDismiss = { achievementsOpen = false })
-    if (arcanaOpen) ArcanaScreen(onDismiss = { arcanaOpen = false })
-    if (friendsOpen) FriendsDialog(onDismiss = { friendsOpen = false }, onOpenShare = { friendsOpen = false; shareOpen = true })
+    if (achievementsOpen) AchievementsScreen(onDismiss = { achievementsOpen = false; selectedAchievement = null }, collection = effectiveAchievements, onFavoritesChange = achievementFavoritesChange, initialSelected = selectedAchievement, ownerName = info.name)
+    if (arcanaOpen) ArcanaScreen(onDismiss = { arcanaOpen = false; selectedArcana = null }, collection = effectiveArcana, onFavoritesChange = arcanaFavoritesChange, initialSelected = selectedArcana, ownerName = info.name)
+    if (friendsOpen) AccountFriendsDialog(onDismiss = { friendsOpen = false }, onOpenShare = { friendsOpen = false; shareOpen = true }, ownAvatarId = look.avatarId)
     connections?.let { kind ->
-        ConnectionsDialog(initial = kind, onDismiss = { connections = null }, onBack = { connections = null; friendsOpen = true })
+        AccountConnectionsDialog(initial = kind, onDismiss = { connections = null }, onBack = { connections = null; friendsOpen = true }, onOpenShare = { connections = null; shareOpen = true }, ownAvatarId = look.avatarId)
     }
     if (shareOpen) {
+        val shareDetails = ProfileShareDetails.fromCollections(
+            cards = effectiveArcana,
+            arcanaCatalog = remember(context) { ArcanaCatalog.load(context) },
+            achievements = effectiveAchievements,
+            achievementCatalog = remember(context) { olenastudy.app.data.achievements.AchievementTotals.load(context)?.achievements.orEmpty() },
+            labels = confirmedUsername?.let(ProfileShareLabel::forAccountUsername).orEmpty(),
+            level = rememberXpDisplay().level,
+        )
         ProfileShareDialog(
             name = info.name.ifBlank { stringResource(R.string.profile_title) },
-            username = info.username,
+            username = confirmedUsername ?: info.username,
             look = look,
+            details = shareDetails,
             onBack = { shareOpen = false; friendsOpen = true },
             onDismiss = { shareOpen = false },
         )
@@ -120,6 +207,7 @@ fun ProfileScreen(
     if (avatarOpen) {
         ProfileAvatarDialog(
             current = look,
+            earned = effectiveAchievements.earnedIds,
             startOnCovers = coverTab,
             onDismiss = { avatarOpen = false },
             onSave = { next ->
@@ -130,122 +218,167 @@ fun ProfileScreen(
     }
 }
 
-/** Cartão do topo: capa, avatar, nome, nível, XP, amigos e contagens, com as posições do site. */
+/** Keep the real error and its action together; no orphan retry text under the sticky identity. */
 @Composable
-private fun CoverCard(
+internal fun Modifier.profilePageCanvas(): Modifier = background(OlenaTheme.colors.page)
+
+@Composable
+internal fun ProfileSyncNotice(message: String, actionLabel: String?, onRetry: (() -> Unit)?) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+        SocialAlert(message)
+        if (onRetry != null && !actionLabel.isNullOrBlank()) {
+            SocialButton(onClick = onRetry, modifier = Modifier.padding(top = 8.dp).heightIn(min = 44.dp)) {
+                ButtonLabel(actionLabel)
+            }
+        }
+    }
+}
+
+
+/** Real profile wrappers; collection Rows keep their own art sizing and account callbacks. */
+@Composable
+internal fun ProfileHighlights(
+    effectiveAchievements: olenastudy.app.data.achievements.AchievementCollection,
+    effectiveArcana: olenastudy.app.data.arcana.ArcanaCollection,
+    achievementCount: Int?, achievementOwned: Int?, arcanaTotal: Int?, arcanaOwned: Int?,
+    onOpenAchievements: () -> Unit, onInspectAchievement: (String) -> Unit,
+    achievementFavoritesChange: ((List<String>) -> Unit)? = null,
+    onOpenArcana: () -> Unit, onInspectArcana: (String) -> Unit,
+    arcanaFavoritesChange: ((List<String>) -> Unit)? = null,
+) {
+    Box(Modifier.fillMaxWidth().padding(top = 36.dp)) {
+        Image(painterResource(R.drawable.art_profile_page_star), null,
+            Modifier.offset(x = 58.dp, y = 120.dp).size(90.dp), alpha = if (OlenaTheme.colors.isDark) .12f else .48f)
+        Column {
+        SectionHeader(title = stringResource(R.string.profile_achievements), arrowSize = 30.dp, arrowEnd = 6.dp, total = achievementCount, owned = achievementOwned, onClick = onOpenAchievements)
+        AchievementHighlightsRow(effectiveAchievements, onInspect = onInspectAchievement, modifier = Modifier.padding(top = 20.dp), onFavoritesChange = achievementFavoritesChange, onChooseEmpty = onOpenAchievements)
+        Box(Modifier.height(54.dp))
+        SectionHeader(title = stringResource(R.string.profile_arcana), arrowSize = 32.dp, arrowEnd = 4.dp, total = arcanaTotal, owned = arcanaOwned, onClick = onOpenArcana)
+        ArcanaHighlightsRow(effectiveArcana, onInspect = onInspectArcana, modifier = Modifier.padding(top = 16.dp), onFavoritesChange = arcanaFavoritesChange, onChooseEmpty = onOpenArcana)
+        Box(Modifier.height(118.dp))
+        }
+    }
+}
+
+/** Cartão do topo: capa, avatar, nome, nível, XP, amigos e contagens, com as posições do site. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CoverCard(
     look: ProfileLook,
     info: ProfileInfo,
+    streaks: List<ProfileStreak>,
     onAvatar: () -> Unit,
     onCover: () -> Unit,
     onEdit: () -> Unit,
-    onSettings: () -> Unit,
     onFriends: () -> Unit,
     onQr: () -> Unit,
     onConnections: (ConnectionKind) -> Unit,
+    xp: XpDisplay = rememberXpDisplay(),
+    labels: List<ProfileShareLabel> = rememberConfirmedAccountUsername()?.let(ProfileShareLabel::forAccountUsername).orEmpty(),
 ) {
     val colors = OlenaTheme.colors
     val dark = colors.isDark
     val line = if (dark) Color(0xFF35313E) else Color(0xFFE6DDC9)
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .paperPanel(
-                fill = if (dark) Color(0xFF201D26) else Color.White,
-                base = line,
-                facetLight = Color.Transparent,
-                facetDark = Color.Transparent,
-                border = line,
-                shape = RoundedCornerShape(0.dp),
-                radius = 0.dp,
-                facet = 0.dp,
-                shift = 5.dp,
-            )
-            .profileBackground(look.backgroundId, topDp = 260f),
-    ) {
-        Image(painterResource(coverArt(look.coverId)), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(168.dp))
-        SiteTile(
-            onClick = onSettings,
-            description = stringResource(R.string.profile_settings),
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 8.dp).size(width = 58.dp, height = 44.dp),
-            shift = 3.dp,
-        ) { Image(painterResource(R.drawable.art_icon_settings), null, Modifier.size(22.dp)) }
-        Box(Modifier.align(Alignment.TopEnd).padding(top = 113.dp, end = 12.dp).size(44.dp).clickable(role = Role.Button, onClick = onCover).semantics { contentDescription = "Escolher o header do perfil" }, contentAlignment = Alignment.Center) {
-            Image(painterResource(R.drawable.art_icon_pen), null, Modifier.size(30.dp))
-        }
-        Box(Modifier.offset(16.dp, 116.dp).size(112.dp).clickable(role = Role.Button, onClick = onAvatar)) {
-            Image(
-                painterResource(avatarArt(look.avatarId)),
-                contentDescription = stringResource(R.string.profile_avatar_description),
-                modifier = Modifier.fillMaxSize().then(if (look.frameId != "none") Modifier.clip(androidx.compose.foundation.shape.CircleShape) else Modifier),
-            )
-            frameArt(look.frameId)?.let { Image(painterResource(it), null, Modifier.align(Alignment.Center).requiredSize(138.88.dp)) }
-        }
-        LevelBadge(Modifier.offset(89.dp, 191.dp))
-        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 237.dp)) {
-            Row(Modifier.height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    info.name.ifBlank { stringResource(R.string.profile_title) },
-                    fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = colors.text, maxLines = 1,
-                    modifier = Modifier.padding(top = 4.dp),
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val profileWidth = maxWidth
+        val wide = profileWidth > 600.dp
+        val coverHeight = if (wide) 260.dp else 168.dp
+        val avatarSize = if (wide) 144.dp else 112.dp
+        val portraitTop = if (wide) 174.dp else 116.dp
+        val inset = if (wide) 32.dp else 16.dp
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .paperPanel(
+                    fill = if (dark) Color(0xFF201D26) else Color.White,
+                    base = line,
+                    facetLight = Color.Transparent,
+                    facetDark = Color.Transparent,
+                    border = line,
+                    shape = RoundedCornerShape(0.dp),
+                    radius = 0.dp,
+                    facet = 0.dp,
+                    shift = 5.dp,
                 )
-                Box(Modifier.size(44.dp).clickable(role = Role.Button, onClick = onEdit).semantics { contentDescription = "Editar perfil" }, contentAlignment = Alignment.Center) {
-                    Image(painterResource(R.drawable.art_icon_pen), null, Modifier.size(30.dp))
-                }
+                .profileBackground(look.backgroundId, topDp = coverHeight.value),
+        ) {
+            Image(painterResource(coverArt(look.coverId)), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(coverHeight))
+            Box(Modifier.align(Alignment.TopEnd).padding(top = coverHeight - 56.dp, end = 12.dp).size(44.dp).profileAction(onClick = onCover).semantics { contentDescription = "Escolher o header do perfil" }, contentAlignment = Alignment.Center) {
+                Image(painterResource(R.drawable.art_icon_pen), null, Modifier.size(22.dp))
             }
-            if (info.username.isNotBlank() || info.pronouns.isNotBlank()) {
-                Text(
-                    listOfNotNull(info.username.takeIf { it.isNotBlank() }?.let { "@$it" }, info.pronouns.takeIf { it.isNotBlank() }).joinToString("  "),
-                    fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = colors.muted,
+            Box(Modifier.offset(inset, portraitTop).size(avatarSize).profileAction(onClick = onAvatar)) {
+                Image(
+                    painterResource(avatarArt(look.avatarId)),
+                    contentDescription = profileAvatarDescription(look.avatarId),
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit,
                 )
+                frameArt(look.frameId)?.let { Image(painterResource(it), null, Modifier.align(Alignment.Center).requiredSize(avatarSize * 1.24f)) }
             }
-            if (info.bio.isNotBlank()) {
-                Text(info.bio, fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.text, maxLines = 4, modifier = Modifier.padding(top = 4.dp))
-            }
-            info.socialLinks.mapNotNull { ProfileRules.recognizeSocialLink(it) }.takeIf { it.isNotEmpty() }?.let { found ->
-                Text(found.joinToString("  ") { it.network.label }, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = colors.violet, modifier = Modifier.padding(top = 4.dp))
-            }
-            Row(Modifier.padding(top = 6.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(R.drawable.art_profile_star), null, Modifier.size(18.dp))
-                Text(stringResource(R.string.profile_level), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 10.4.sp, color = colors.text, modifier = Modifier.padding(start = 6.dp).weight(1f))
-                Text(stringResource(R.string.profile_xp), fontFamily = ManropeFamily, fontSize = 10.4.sp, color = colors.text)
-            }
-            Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(9.dp).clip(ProgressShape).background(line))
-            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SiteButton(Modifier.size(width = 150.dp, height = 44.dp), stringResource(R.string.profile_add_friend), onClick = onFriends) {
-                    Row(Modifier.padding(start = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Image(painterResource(R.drawable.ic_profile_friend), null, Modifier.size(24.dp))
-                        Text(stringResource(R.string.profile_add_friend), fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = colors.text, maxLines = 1)
+            LevelBadge(Modifier.offset(inset + avatarSize - 39.dp, portraitTop + avatarSize - 37.dp), xp)
+            Column(Modifier.fillMaxWidth().padding(start = inset, end = inset, top = if (wide) 328.dp else 236.dp)) {
+                Row(Modifier.heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        info.name.ifBlank { stringResource(R.string.profile_title) },
+                        fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = colors.text, maxLines = 1,
+                        modifier = Modifier.weight(1f, fill = false).padding(top = 4.dp),
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Box(Modifier.size(44.dp).profileAction(onClick = onEdit).semantics { contentDescription = "Editar perfil" }, contentAlignment = Alignment.Center) {
+                        Image(painterResource(R.drawable.art_icon_pen), null, Modifier.size(30.dp))
                     }
                 }
-                SiteButton(Modifier.size(44.dp), stringResource(R.string.profile_qr), Alignment.Center, onClick = onQr) {
-                    Image(painterResource(if (colors.isDark) R.drawable.art_icon_qr_dark else R.drawable.art_icon_qr), null, Modifier.size(width = 15.dp, height = 26.dp))
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    if (info.username.isNotBlank()) {
+                        Text("@${info.username}", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp, color = colors.text)
+                    }
+                    ProfileAccountLabels(labels)
+                    if (info.pronouns.isNotBlank()) {
+                        Text(info.pronouns, fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.muted)
+                    }
                 }
-            }
-            Row(Modifier.padding(top = 6.dp, bottom = 21.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                CountChip(Modifier.size(width = 114.dp, height = 44.dp), R.drawable.ic_profile_followers, stringResource(R.string.profile_followers)) { onConnections(ConnectionKind.Followers) }
-                CountChip(Modifier.size(width = 104.dp, height = 44.dp), R.drawable.ic_profile_following, stringResource(R.string.profile_following)) { onConnections(ConnectionKind.Following) }
+                Row(Modifier.padding(top = 6.dp).fillMaxWidth().semantics(mergeDescendants = true) {
+                    stateDescription = xp.description
+                }, verticalAlignment = Alignment.CenterVertically) {
+                    Image(painterResource(R.drawable.ic_profile_xp_star), null, Modifier.size(18.dp))
+                    Text(xp.levelLabel, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 10.4.sp,
+                        color = colors.text, modifier = Modifier.padding(start = 4.dp).weight(1f))
+                    Text(xp.xpLabel, fontFamily = ManropeFamily, fontSize = 10.4.sp, color = colors.text)
+                }
+                Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(9.dp)
+                    .clip(RoundedCornerShape(2.dp, 6.dp, 2.dp, 4.dp)).background(line).xpFill(xp)
+                    .semantics { contentDescription = if (xp.fraction == null) "Experiência indisponível" else xp.description })
+                Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SiteButton(Modifier.size(width = 150.dp, height = 44.dp), stringResource(R.string.profile_add_friend), onClick = onFriends) {
+                        Row(Modifier.padding(start = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Image(painterResource(R.drawable.ic_profile_friend), null, Modifier.size(24.dp))
+                            Text(stringResource(R.string.profile_add_friend), fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = colors.text, maxLines = 1)
+                        }
+                    }
+                    SiteButton(Modifier.size(44.dp), stringResource(R.string.profile_qr), Alignment.Center, onClick = onQr) {
+                        Image(painterResource(if (colors.isDark) R.drawable.art_icon_qr_dark else R.drawable.art_icon_qr), null, Modifier.size(26.dp))
+                    }
+                }
+                FlowRow(Modifier.padding(top = 6.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    CountChip(Modifier.size(width = 114.dp, height = 44.dp), R.drawable.ic_profile_followers, connectionLabel(ConnectionKind.Followers)) { onConnections(ConnectionKind.Followers) }
+                    CountChip(Modifier.size(width = 104.dp, height = 44.dp), R.drawable.ic_profile_following, connectionLabel(ConnectionKind.Following)) { onConnections(ConnectionKind.Following) }
+                    ProfileStreakBadges(streaks)
+                }
+                if (info.bio.isNotBlank()) {
+                    Text(info.bio, fontFamily = ManropeFamily, fontSize = 13.6.sp, color = colors.text, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                }
+                ProfileNetworks(info)
+                Box(Modifier.height(20.dp))
             }
         }
     }
 }
 
 @Composable
-internal fun LevelBadge(modifier: Modifier) {
-    Box(
-        modifier = modifier
-            .size(width = 48.dp, height = 42.dp)
-            .drawBehind {
-                val w = size.width
-                val h = size.height
-                drawPath(
-                    Path().apply { moveTo(0f, 0f); lineTo(w, 0f); lineTo(w, h * 0.72f); lineTo(w / 2, h); lineTo(0f, h * 0.72f); close() },
-                    Color(0xFFFACC15),
-                )
-            },
-    ) {
-        Text("NV", fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 8.8.sp, color = Color(0xFF292432), modifier = Modifier.offset(8.dp, 11.dp))
-        Image(painterResource(paperDigitRes(1, false)), null, Modifier.offset(24.dp, 9.dp).size(width = 16.dp, height = 24.dp))
-    }
+internal fun LevelBadge(modifier: Modifier, xp: XpDisplay = rememberXpDisplay()) {
+    ProfileLevelBadge(modifier, xp)
 }
 
 /** Botão secundário do site: fundo claro em relevo, base de 4 dp e faceta no canto. */
@@ -267,7 +400,7 @@ private fun SiteButton(modifier: Modifier, description: String, align: Alignment
                 facet = 14.dp,
                 shift = 4.dp,
             )
-            .clickable(role = Role.Button, onClick = onClick),
+            .profileAction(onClick = onClick),
         contentAlignment = align,
         content = content,
     )
@@ -290,7 +423,7 @@ private fun SiteTile(onClick: () -> Unit, description: String, modifier: Modifie
                 facet = 16.dp,
                 shift = shift,
             )
-            .clickable(role = Role.Button, onClick = onClick),
+            .profileAction(onClick = onClick),
         contentAlignment = Alignment.Center,
         content = content,
     )
@@ -300,7 +433,7 @@ private fun SiteTile(onClick: () -> Unit, description: String, modifier: Modifie
 private fun CountChip(modifier: Modifier, icon: Int, label: String, onClick: () -> Unit = {}) {
     val colors = OlenaTheme.colors
     Row(
-        modifier.clip(ButtonShape).background(if (colors.isDark) Color(0xFF262230) else Color(0xFFFBF2E2)).clickable(role = Role.Button, onClick = onClick).padding(start = 10.dp),
+        modifier.clip(ButtonShape).background(if (colors.isDark) Color(0xFF262230) else Color(0xFFFBF2E2)).profileAction(onClick = onClick).padding(start = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -309,25 +442,54 @@ private fun CountChip(modifier: Modifier, icon: Int, label: String, onClick: () 
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SectionHeader(title: String, titleWidth: Dp, count: Int, countDark: Int, countSize: Pair<Dp, Dp>, arrowSize: Dp, arrowEnd: Dp, onClick: () -> Unit = {}) {
+internal fun SectionHeader(title: String, arrowSize: Dp, arrowEnd: Dp, total: Int? = null, owned: Int? = null, onClick: () -> Unit = {}) {
     val colors = OlenaTheme.colors
-    Row(Modifier.fillMaxWidth().height(44.dp).clickable(role = Role.Button, onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 18.4.sp, color = colors.text, maxLines = 1, modifier = Modifier.width(titleWidth))
-        Image(painterResource(if (colors.isDark) countDark else count), null, Modifier.size(width = countSize.first, height = countSize.second))
-        Box(Modifier.weight(1f))
-        Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.padding(end = arrowEnd).size(arrowSize))
+    val fontScale = LocalDensity.current.fontScale
+    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).profileAction(onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
+            itemVerticalAlignment = Alignment.CenterVertically) {
+            Text(title, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 18.4.sp, color = colors.text)
+            Row(Modifier.semantics(mergeDescendants = true) {
+                contentDescription = (owned?.let { "Adquiridas: $it. " } ?: "Quantidade adquirida indisponível. ") +
+                    (total?.let { "Total do catálogo: $it" } ?: "Total do catálogo indisponível")
+            }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (owned == null) Text("?", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = colors.muted)
+                else ProfileCounterDigits(owned, fontScale)
+                Text("/", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = colors.muted)
+                if (total == null) Text("?", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = colors.muted)
+                else ProfileCounterDigits(total, fontScale)
+            }
+        }
+        Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+            Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.padding(end = arrowEnd).size(arrowSize))
+        }
+    }
+}
+
+/** .paper-digits at .8rem: width.66em, height.98em and gap.025em, scaled with user text. */
+@Composable
+private fun ProfileCounterDigits(value: Int, fontScale: Float) {
+    val dark = OlenaTheme.colors.isDark
+    Row(horizontalArrangement = Arrangement.spacedBy(.32.dp * fontScale)) {
+        value.toString().forEach { digit ->
+            Image(painterResource(paperDigitRes(digit.digitToInt(), dark)), null,
+                Modifier.size(8.448.dp * fontScale, 12.544.dp * fontScale))
+        }
     }
 }
 
 /** Vaga de conquista vazia: fundo creme, borda e um "+", como no site. */
 @Composable
 private fun AchievementSlot(modifier: Modifier) {
+    val label = stringResource(R.string.profile_achievements)
     val colors = OlenaTheme.colors
     val dark = colors.isDark
     val line = if (dark) Color(0xFF35313E) else Color(0xFFE6DDC9)
     Box(
         modifier
+            .semantics { contentDescription = label }
             .clip(ButtonShape)
             .background(if (dark) Color(0xFF262230) else Color(0xFFFBF2E2))
             .drawBehind {
@@ -341,17 +503,18 @@ private fun AchievementSlot(modifier: Modifier) {
     }
 }
 
-/** Vaga de carta do Arcano: peça de 122 x 220 com o miolo de 110 x 189 e o rótulo "Favorita". */
+/** Vaga de carta responsiva: proporção original 348/598 e limite móvel de 110 dp. */
 @Composable
 private fun CardSlot(modifier: Modifier) {
     val colors = OlenaTheme.colors
     val dark = colors.isDark
     val line = if (dark) Color(0xFF35313E) else Color(0xFFE6DDC9)
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    val label = stringResource(R.string.profile_arcana)
+    Column(modifier.semantics { contentDescription = label }, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier
                 .padding(top = 4.dp)
-                .size(width = 110.dp, height = 189.dp)
+                .widthIn(max = 110.dp).fillMaxWidth().aspectRatio(348f / 598f)
                 .clip(InnerShape)
                 .background(if (dark) Color(0xFF262230) else Color(0xFFFBF2E2))
                 .drawBehind { drawRoundRect(color = line, cornerRadius = CornerRadius(10.dp.toPx()), style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 5f)))) },
@@ -366,5 +529,239 @@ private fun CardSlot(modifier: Modifier) {
             color = colors.text,
             modifier = Modifier.padding(top = 8.dp),
         )
+    }
+}
+
+/** Sem placas automáticas quando o realce está desligado; foco permanece no conteúdo. */
+internal fun Modifier.profileAction(enabled: Boolean = true, role: Role = Role.Button, onClick: () -> Unit): Modifier = composed {
+    val source = remember { MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
+    val highlights = LocalHighlightSelections.current
+    val indication = if (highlights) androidx.compose.foundation.LocalIndication.current else null
+    graphicsLayer { alpha = if (focused && !highlights) 0.8f else 1f }
+        .clickable(enabled = enabled, interactionSource = source, indication = indication, role = role, onClick = onClick)
+}
+
+/** Mesmo progresso da web: distância / min(intervalo, rolagem disponível). */
+internal fun profileCollapseProgress(distancePx: Int, maxScrollPx: Int, rangePx: Float, reduceMotion: Boolean): Float {
+    val range = minOf(rangePx, maxScrollPx.toFloat()).coerceAtLeast(1f)
+    val progress = (distancePx / range).coerceIn(0f, 1f)
+    return if (reduceMotion) if (progress > 0.5f) 1f else 0f else progress
+}
+
+/** Toolbar fixa móvel: settings permanece, identidade segue alpha/scale/translate da web. */
+@Composable
+internal fun CompactProfileHeader(
+    info: ProfileInfo,
+    look: ProfileLook,
+    onSettings: () -> Unit,
+    progress: Float = 1f,
+    opaque: Boolean = true,
+    showIdentity: Boolean = true,
+    labels: List<ProfileShareLabel> = emptyList(),
+) {
+    val colors = OlenaTheme.colors
+    val density = LocalDensity.current
+    BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min = if (showIdentity) compactProfileHeaderMinHeight(density.fontScale) else 72.dp)
+        .then(if (opaque && showIdentity) Modifier.paperPanel(
+            colors.surface, colors.line, Color.Transparent, Color.Transparent, colors.line,
+            RoundedCornerShape(8.dp, 20.dp, 8.dp, 14.dp), 8.dp, 0.dp, 4.dp,
+        ) else Modifier)) {
+        val profileWidth = maxWidth
+        val endInset = if (profileWidth <= 899.dp) 8.dp else 16.dp
+        if (showIdentity && progress > 0f) {
+            Row(Modifier.padding(start = 56.dp, end = 64.dp, top = 10.dp)
+                .graphicsLayer {
+                    alpha = progress
+                    translationY = with(density) { (8.dp * (1f - progress)).toPx() }
+                }, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Image(painterResource(avatarArt(look.avatarId)), null,
+                    Modifier.size(40.dp).graphicsLayer { scaleX = 0.85f + 0.15f * progress; scaleY = scaleX },
+                    contentScale = ContentScale.Fit)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(info.name.ifBlank { stringResource(R.string.profile_title) }, fontFamily = ManropeFamily,
+                        modifier = Modifier.height(with(density) { 19.sp.toDp() }).wrapContentHeight(unbounded = true),
+                        style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false),
+                            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)),
+                        fontWeight = FontWeight.Bold, fontSize = 14.4.sp, lineHeight = 19.sp, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (info.username.isNotBlank() || info.pronouns.isNotBlank()) {
+                        Text(listOfNotNull(info.username.takeIf { it.isNotBlank() }?.let { "@$it" },
+                            info.pronouns.takeIf { it.isNotBlank() }).joinToString("  "), fontFamily = ManropeFamily,
+                            modifier = Modifier.height(with(density) { 14.sp.toDp() }).wrapContentHeight(unbounded = true),
+                            style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false),
+                                lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)),
+                            fontWeight = FontWeight.SemiBold, fontSize = 10.4.sp, lineHeight = 14.sp, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    ProfileAccountLabels(labels, compact = true)
+                }
+            }
+        }
+        ProfileSettingsButton(onSettings,
+            Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = endInset))
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ProfileNetworks(info: ProfileInfo, modifier: Modifier = Modifier) {
+    val uriHandler = LocalUriHandler.current
+    val links = info.socialLinks.mapNotNull { ProfileRules.recognizeSocialLink(it) }
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        links.forEach { link ->
+            val icon = when (link.network) {
+                SocialNetwork.instagram -> R.drawable.art_profile_network_instagram
+                SocialNetwork.facebook -> R.drawable.art_profile_network_facebook
+                SocialNetwork.linkedin -> R.drawable.art_profile_network_linkedin
+                SocialNetwork.github -> R.drawable.art_profile_network_github
+                SocialNetwork.tiktok -> R.drawable.art_profile_network_tiktok
+            }
+            Box(Modifier.size(44.dp).profileAction { uriHandler.openUri(link.url) }
+                .semantics { contentDescription = link.network.label }, contentAlignment = Alignment.Center) {
+                Image(painterResource(icon), null, Modifier.size(32.dp))
+            }
+        }
+    }
+}
+
+/** Geometria derivada das regras finais de profile-view.css e profile-study-widgets.css. */
+internal data class WideProfileGeometry(
+    val coverHeight: Float, val artHeight: Float,
+    val avatarLeft: Float, val avatarTop: Float, val avatarSize: Float,
+    val nameLeft: Float, val nameTop: Float, val handleTop: Float,
+    val bioLeft: Float, val bioTop: Float, val bioWidth: Float,
+    val networksTop: Float, val networksRight: Float, val secondaryAlpha: Float,
+)
+
+internal fun wideProfileGeometry(width: Float, collapse: Float): WideProfileGeometry {
+    val p = collapse.coerceIn(0f, 1f)
+    val tablet = width <= 1050f
+    val avatarEnd = if (width <= 899f) 62f else 24f
+    val nameEnd = if (width <= 899f) 154f else 120f
+    val compactHeight = if (tablet) 136f else 88f
+    return WideProfileGeometry(
+        coverHeight = 560f - (560f - compactHeight) * p,
+        artHeight = 260f * (1f - p),
+        avatarLeft = 32f + (avatarEnd - 32f) * p, avatarTop = 174f - 170f * p, avatarSize = 144f - 64f * p,
+        nameLeft = 32f + (nameEnd - 32f) * p, nameTop = 328f - 314f * p, handleTop = 370f - 330f * p,
+        bioLeft = if (tablet && p >= 1f) 24f else width * 0.42f,
+        bioTop = 328f - (if (tablet) 220f else 310f) * p,
+        bioWidth = (if (p >= 1f) (if (tablet) width - 340f else width * 0.58f - 340f)
+            else width * (0.52f - 0.24f * p)).coerceAtLeast(0f),
+        networksTop = 420f - (if (tablet) 344f else 402f) * p, networksRight = 32f + 48f * p,
+        secondaryAlpha = (1f - minOf(1f, p * 5f)).coerceIn(0f, 1f),
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun WideProfileCover(
+    look: ProfileLook, info: ProfileInfo, streaks: List<ProfileStreak>, collapse: Float,
+    onAvatar: () -> Unit, onCover: () -> Unit, onEdit: () -> Unit,
+    onFriends: () -> Unit, onQr: () -> Unit, onConnections: (ConnectionKind) -> Unit,
+) {
+    val colors = OlenaTheme.colors
+    val density = LocalDensity.current
+    val reduced = LocalReduceMotion.current
+    val shape = RoundedCornerShape(8.dp, 28.dp, 8.dp, 24.dp)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val profileWidth = maxWidth
+        val g = wideProfileGeometry(profileWidth.value, collapse)
+        Box(Modifier.fillMaxWidth().height(g.coverHeight.dp)
+            .paperPanel(colors.surface, colors.line, Color.Transparent, Color.Transparent, colors.line,
+                shape, 8.dp, 0.dp, 5.dp)) {
+            Box(Modifier.fillMaxSize().clip(shape).profileBackground(look.backgroundId, topDp = g.artHeight)) {
+                if (g.artHeight > 0f) {
+                    Image(painterResource(coverArt(look.coverId)), null, contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().height(g.artHeight.dp).graphicsLayer {
+                            alpha = 1f - collapse
+                            translationY = if (reduced) 0f else with(density) { (-24.dp * collapse).toPx() }
+                        })
+                    Box(Modifier.fillMaxWidth().height(g.artHeight.dp)
+                        .graphicsLayer { alpha = 1f - collapse }.background(Color(0x10171224)))
+                }
+                Box(Modifier.offset(g.avatarLeft.dp, g.avatarTop.dp).size(g.avatarSize.dp).zIndex(1f)
+                    .profileAction(enabled = collapse <= 0.2f, onClick = onAvatar)) {
+                    Image(painterResource(avatarArt(look.avatarId)), profileAvatarDescription(look.avatarId),
+                        Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                    frameArt(look.frameId)?.let {
+                        Image(painterResource(it), null, Modifier.align(Alignment.Center).requiredSize((g.avatarSize * 1.24f).dp))
+                    }
+                }
+                if (g.secondaryAlpha > 0f) {
+                    LevelBadge(Modifier.offset((g.avatarLeft + g.avatarSize - 39f).dp, (g.avatarTop + g.avatarSize - 37f).dp)
+                        .zIndex(2f).graphicsLayer { alpha = g.secondaryAlpha })
+                    Box(Modifier.offset(x = profileWidth - 64.dp, y = 196.dp).size(44.dp)
+                        .graphicsLayer { alpha = g.secondaryAlpha }.profileAction(onClick = onCover)
+                        .semantics { contentDescription = "Escolher o header do perfil" }, contentAlignment = Alignment.Center) {
+                        Image(painterResource(R.drawable.art_icon_pen), null, Modifier.size(22.dp))
+                    }
+                }
+                Row(Modifier.offset(g.nameLeft.dp, g.nameTop.dp).width(profileWidth * if (profileWidth <= 1050.dp) 0.65f else 0.34f),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(info.name.ifBlank { stringResource(R.string.profile_title) }, fontFamily = ManropeFamily,
+                        fontWeight = FontWeight.Bold, fontSize = (28f - 12f * collapse).sp, color = colors.text,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    if (g.secondaryAlpha > 0f) {
+                        Box(Modifier.size(44.dp).graphicsLayer { alpha = g.secondaryAlpha }.profileAction(onClick = onEdit)
+                            .semantics { contentDescription = "Editar perfil" }, contentAlignment = Alignment.Center) {
+                            Image(painterResource(R.drawable.art_icon_pen), null, Modifier.size(22.dp))
+                        }
+                    }
+                }
+                Text(listOfNotNull(info.username.takeIf { it.isNotBlank() }?.let { "@$it" },
+                    info.pronouns.takeIf { it.isNotBlank() }).joinToString("  "), fontFamily = ManropeFamily,
+                    fontSize = 12.8.sp, color = colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.offset(g.nameLeft.dp, g.handleTop.dp)
+                        .width(profileWidth * if (profileWidth <= 1050.dp) 0.65f else 0.36f))
+                if (g.secondaryAlpha > 0f) {
+                    Column(Modifier.offset(32.dp, 395.dp).width(minOf(280.dp, profileWidth - 64.dp))
+                        .graphicsLayer { alpha = g.secondaryAlpha }) {
+                        val xp = rememberXpDisplay()
+                        Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+                            contentDescription = xp.description
+                        }, verticalAlignment = Alignment.CenterVertically) {
+                            Image(painterResource(R.drawable.ic_profile_xp_star), null, Modifier.size(18.dp))
+                            Text(xp.levelLabel, fontFamily = ManropeFamily, fontSize = 10.4.sp, color = colors.text,
+                                modifier = Modifier.padding(start = 4.dp).weight(1f))
+                            Text(xp.xpLabel, fontFamily = ManropeFamily, fontSize = 10.4.sp, color = colors.text)
+                        }
+                        Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(9.dp)
+                            .clip(RoundedCornerShape(2.dp, 6.dp, 2.dp, 4.dp)).background(colors.line).xpFill(xp))
+                    }
+                    Row(Modifier.offset(32.dp, 438.dp).graphicsLayer { alpha = g.secondaryAlpha },
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SiteButton(Modifier.size(150.dp, 44.dp), stringResource(R.string.profile_add_friend), onClick = onFriends) {
+                            Row(Modifier.padding(start = 11.dp), verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Image(painterResource(R.drawable.ic_profile_friend), null, Modifier.size(24.dp))
+                                Text(stringResource(R.string.profile_add_friend), fontFamily = ManropeFamily,
+                                    fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = colors.text, maxLines = 1)
+                            }
+                        }
+                        SiteButton(Modifier.size(44.dp), stringResource(R.string.profile_qr), Alignment.Center, onClick = onQr) {
+                            Image(painterResource(if (colors.isDark) R.drawable.art_icon_qr_dark else R.drawable.art_icon_qr), null, Modifier.size(26.dp))
+                        }
+                    }
+                    FlowRow(Modifier.offset(32.dp, (496f - 16f * collapse).dp).width(profileWidth - 64.dp)
+                        .graphicsLayer { alpha = g.secondaryAlpha }, horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        CountChip(Modifier.size(114.dp, 44.dp), R.drawable.ic_profile_followers, connectionLabel(ConnectionKind.Followers)) { onConnections(ConnectionKind.Followers) }
+                        CountChip(Modifier.size(104.dp, 44.dp), R.drawable.ic_profile_following, connectionLabel(ConnectionKind.Following)) { onConnections(ConnectionKind.Following) }
+                        ProfileStreakBadges(streaks)
+                    }
+                }
+                if (info.bio.isNotBlank()) {
+                    Text(info.bio, fontFamily = ManropeFamily, fontSize = (15f - 3f * collapse).sp,
+                        lineHeight = ((15f - 3f * collapse) * 1.5f).sp, color = colors.muted,
+                        maxLines = if (profileWidth <= 1050.dp) 1 else 2, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.offset(g.bioLeft.dp, g.bioTop.dp).width(g.bioWidth.dp))
+                }
+                val links = info.socialLinks.mapNotNull { ProfileRules.recognizeSocialLink(it) }
+                if (links.isNotEmpty()) {
+                    val networkWidth = (links.size * 44 + (links.size - 1) * 6).dp
+                    ProfileNetworks(info, Modifier.offset(profileWidth - g.networksRight.dp - networkWidth, g.networksTop.dp).width(networkWidth))
+                }
+            }
+        }
     }
 }

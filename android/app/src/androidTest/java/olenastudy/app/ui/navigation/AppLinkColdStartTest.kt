@@ -23,17 +23,15 @@ class AppLinkColdStartTest {
     val compose = createEmptyComposeRule()
 
     @Test
-    fun focusLinkStartsAtFocusAndBackReturnsToTheStudentSpace() {
+    fun focusLinkOverridesSavedTabAndReturnKeepsFocus() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.olenastudy.com.br/foco"), context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        ActivityScenario.launch<MainActivity>(intent).use {
+        ActivityScenario.launch<MainActivity>(intent).use { scenario ->
             compose.awaitAppReady()
             compose.onNodeWithText("Foco").assertIsSelected()
-            compose.onNodeWithText("Começar").assertIsDisplayed()
-            compose.waitForIdle()
-            InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-            compose.onNodeWithText("Espaço").assertIsSelected()
+            compose.backgroundAndReturn(scenario)
+            compose.onNodeWithText("Foco").assertIsSelected()
         }
     }
 

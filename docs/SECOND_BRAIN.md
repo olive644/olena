@@ -1,3 +1,9 @@
+## Continuação isolada do Foco, 25/11/2026
+
+Branch local `feat/focus-parity-on704` baseada na PR 704. Preservar ReadState, navegação e armazenamento; não usar o checkout antigo `helenastudy-android` como fonte de produto nem instalar seu APK no aparelho. A cópia de trabalho é `C:/Users/User/.codex/worktrees/android-focus-current/helenastudy-site`.
+
+`FocusModeChange` centraliza o bloqueio de modo e `PomodoroCatchUp` avança fases vencidas apenas pelo callback da tela ativa. O callback de recuperação existente mantém a próxima fase pausada. `FocusTomato` executa o mesmo arquivo Rive da web com a máquina Tomate e entradas instante/etapa; captura e movimento reduzido usam a arte estática. Testes visuais recebem `animateEntrance=false` para não capturar um quadro transparente da entrada. Validação nativa da animação e paridade da rosa/widget continuam pendentes.
+
 ## Migração Android por módulos, 25/11/2026
 
 Etapa 2d, branch `fix/android-focus-read`, sobre o commit local `9a498edb` da 2c: FocusController publica `ReadState<FocusSnapshot>` e bloqueia todos os comandos antes de uma leitura bem-sucedida. `retryRead` só parte de Failed; cliques durante a espera não são enfileirados para aplicar depois. Foco, resumo do Espaço e durações em Estudo e foco aguardam esse estado. FocusPersistence injeta armazenamento nos testes; a implementação do app continua sendo FocusStore.
@@ -2221,3 +2227,80 @@ Acervo ampliado para 45 cartões e 498 versões oficiais. Edições 2000–2008 
 - Abertura das páginas e conteúdo editorial são coberturas diferentes. Pedido do proprietário continua sendo todas as questões. Sem acervo próprio ou banco humano autorizado, a curadoria completa está pendente. Não anunciar o índice de páginas como se fossem 3.145 resoluções comentadas.
 
 Redação com a Olena: capacidade essay de /api/helena (helena-essay.ts, essay-output.ts), mesmo orçamento de créditos, nota numérica atrás de OLENA_ESSAY_SCORE (desligada até medir). Ver docs/REDACAO_IA.md.
+
+## 26/11/2026: anima??o da notifica??o do Foco
+
+- BalloonArt.bitmap cont?m s? o tomate. notification_balloon sobrep?e balloon_worm, com notification_worm_motion no Android 28+ e quadro est?tico no modo reduzido/Android 26 e 27. AnimatedImageDrawable anima no host, sem atualizar notifica??es por quadro.
+- Regenerar arte com node scripts/tomato-rive/notification-worm.cjs (sharp). Movimento e cores v?m de scripts/tomato-rive/worm.cjs e generate.cjs.
+- Provas focadas: FocusPressEffectTest, FocusBalloonNotificationPreview*, FocusPressDeviceTest e NotificationWormDeviceTest. Os testes de aparelho usam callbacks isolados; n?o alteram sess?es reais.
+
+- ?cone pequeno global: R.drawable.ic_stat_olena, branco com recortes transparentes. BalloonNotification e FocusAlarm compartilham a mesma arte; o sistema aplica a cor adequada da notifica??o.
+
+## 27/11/2026: cron?metro notificado e navega??o persistente
+
+- TimerNotificationCoordinator, iniciado pela OlenaApplication, observa FocusController e app resumed. TimerNotificationService mant?m s? notifica??o, sem overlay. TimerActionReceiver usa o mesmo controlador, com guarda para PendingIntent antigo. O cron?metro do sistema conta para cima sem atualizar a notifica??o a cada segundo.
+- focusNotificationBuilder centraliza favicon, abertura do Foco, sil?ncio e exibi??o imediata dos servi?os. Timer e Pomodoro t?m canais/ids distintos e usam o mesmo layout de controles.
+- NavigationTabs persiste a aba principal localmente. O destino inicial do NavHost deve continuar rememberSaveable para n?o quebrar retorno de telas internas ao recriar a atividade. BackHandler da raiz ? registrado depois do NavHost; ao retornar de fora, reabrir pelo lan?ador, n?o apenas pedir ActivityScenario.moveToState(RESUMED) com a tarefa fora de frente.
+- Provas focadas: FocusSwipeDeviceTest, TimerNotificationDeviceTest, TimerLiveNotificationDeviceTest, TabPersistenceDeviceTest, AppNavigationTest e AppLinks/AppLinkColdStart. O teste real exige sess?o zerada e restaura modo/tempo/registros, sem concluir estudo.
+
+## 27/11/2026: preferência global de realces e arte diária da rosa
+
+- LocalRippleConfiguration em OlenaTheme é null quando Realçar seleções está desligado, inclusive para Foundation e Material. Não corrigir cada seta isoladamente nem pintar sublinhado preto como fallback. PaperButton só desenha a linha com a opção ativa. A regra permanente também está em AGENTS.md.
+- FocusFlower usa o dia local para murchar a rosa em 0/60, sem tempo ao vivo; não usa mais 24 horas desde a última sessão.
+- FocusRose.kt possui drawFocusRose compartilhado por tela e bitmap da notificação. Não voltar aos PNGs legados de rosa: as variantes exportadas eram idênticas e não representavam o estado murcho.
+- Provas focadas: FocusFlowerTest, FocusRoseTest/360/411, GlobalHighlightsDeviceTest e FocusTimerNotificationPreview*. O teste de toque em área rolável deve avançar o relógio Compose para respeitar o atraso da indicação; não ampliar o comportamento do produto para contornar esse atraso do teste.
+
+## Perfil Android e conta, integração 27/11/2026
+
+- Coleções: ProfileScreen recebe ArcanaCollection/AchievementCollection, abertura inicial por id e callbacks de favoritos. AccountUi disponibiliza coleções/XP/contagens da conta via LocalAccountRuntime; prévias sem runtime não fazem rede.
+- AccountRuntime é único em OlenaApplication; MainActivity restaura a sessão e oferece o runtime às telas. AccountDialogs implementa entrada por e-mail/senha, listas/busca paginadas e confirmações sociais. Escrita real não foi exercitada.
+- Configuração de build: olena.firebase.apiKey/projectId/databaseUrl no gradle.properties do usuário. Nunca incluir valores no repositório. Modelo de ameaça e limitações em Shared/olenastudy-conta-android.md.
+- Validação local: gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest; :app:testDebugUnitTest com filtros da camada alterada; :app:verifyPaparazziDebug com filtros de ProfileVisualParityTest/ProfileWideCoverTest/ArcanaParity/AchievementsParity.
+- Prova física de coleções: olenastudy.app.ui.collections.CollectionsDeviceTest, fixtures só em memória. O pacote de instrumentação debug é olenastudy.app.debug.test. Escolher espaços de destaque pelo testTag exato, nunca pela ordem dos nós de acessibilidade.
+
+## Fonte dos streaks da conta, 27/11/2026
+
+AccountProfileStreaks projeta workspace, dias Pomodoro legados e fuso de três leituras autenticadas do mesmo uid. valuesFor exige uid atual e relógio; English exige atividades aceitas pelo motor curricular. Integração futura via AccountSnapshot/Runtime, sem unir o FocusStore global à conta. Ver docs/ANDROID_ACCOUNT_STREAK_AUDIT.md para API, isolamento, prova JVM e limites.
+
+## Callback curricular English, 27/11/2026
+
+Usar EnglishStreakAcceptance::accepted no parâmetro englishAccepted de AccountProfileStreaks.parse. O helper mantém ledger vazio, como o Perfil web; não filtra futuro, pois isso pertence ao relógio do adaptador. Corpus diferencial reproduzível por scripts/generate-english-streak-fixtures.mjs, sem instalação/rede. API, fronteira ISO/colação e prova em docs/ANDROID_ENGLISH_STREAK_ACCEPTANCE.md. Integração nas telas/conta ainda separada.
+
+## Identidade autenticada no Android, 27/11/2026
+
+AccountSnapshot.identity lê o mesmo item do XP. AccountIdentity converte campos web em ProfileInfo/ProfileLook e mantém baseline somente de identidade. rememberAccountIdentity usa uid da sessão e snapshot correspondente; preferências globais só servem sem conta. AccountIdentityActions é único por processo, reutiliza AccountIdentityEdits/CAS e fila poruid, reserva username antes de mudar, distingue pendência/conflito e expõe retry explícito. Não confundir Sent da gravação privada com publicação social. Teste físico de leitura: AccountIdentityReadDeviceTest; não escreve dados.
+
+## API de workspace para streaks Android, 27/11/2026
+
+AccountWorkspaceStreakApi(config, session).read() retorna AccountResult<String?> com projeção somente para AccountStreakItems.workspace. Não usar para cache/escrita do workspace completo. Autenticação e isolamento continuam em AccountStateApi/withToken; outros itens usam o transporte geral. Limites, prova pura e cuidados de integração em docs/ANDROID_WORKSPACE_STREAK_STREAM.md. Nenhum polling ou wiring de runtime incluído.
+
+Perfil Android: AccountServices monta leitor dedicado AccountWorkspaceStreakApi para AccountDataRepository e CAS de favoritos por uid. UI AccountFavoritesUi expõe estado, nova tentativa e rebase por nova escolha explícita. Gates locais: testDebugUnitTest --tests '_data.account._' --tests '_WorkspaceStreakTransportTest_', assembleDebug e assembleDebugAndroidTest. Prova física pendente: AccountReadDeviceTest, ArcanaInspectionDeviceTest e ProfileCustomizerFooterDeviceTest (inclui fonte200%).
+
+Conexoes Android: SocialFeedParser filtra perfis publicos invalidos apenas em connections.people, como requestSocial da web; envelope de ate50 e next0..1000 continua validado. SocialConnectionsReadTest usa fixture sintetica e cobre uid/owner/kind e TooLarge sem elevar1MB. Para distinguir listas, favoritos privados e filas locais no aparelho, executar AccountReadDeviceTest (4 testes). Restauram apenas session, sem AccountRuntime.start e sem replay de edicoes; o repositorio e lido diretamente. A string generica account_err_invalid tambem e usada para favoritos/identidade: sua aparicao no Perfil nao identifica o endpoint que falhou. No Samsung,4/4 passaram no app anterior e no candidato; a causa do alerta da imagem nao se reproduziu. Nao contornar certificado nem ampliar transporte a partir somente do texto do alerta.
+
+Preflight Android de favoritos/identidade: ProfileStateReadTransport amplia somente GET HTTPS do stateV2 completo com X-Firebase-ETag:true para 8 MB, necessario ao CAS existente que preserva todos os itens. Outros endpoints e erros permanecem em 1 MB. AccountReadDeviceTest tem 5 casos e o preflight recusa qualquer PUT e para antes de escrever, sem flush/start/limpeza de filas. Diagnostico real: 1.162.617 bytes causavam TooLarge/InvalidResponse no transporte geral, embora listas e fonte privada passassem. 53 JVM e 5 leituras fisicas aprovados. Nao reenviar filas reais para validar este ajuste. Contrato e limites: docs/ANDROID_PROFILE_STATE_READ.md.
+
+Preflight de perfil: ETag Firebase pode vir como hash base64 sem aspas. ProfileEditCas aceita esse formato e ETag forte entre aspas, ecoa o valor exato no If-Match e nunca usa wildcard/null_etag ou PUT incondicional. AccountReadDeviceTest tem6casos, incluindo comparacao de baselines e formato do ETag sem PUT nem alteracao das filas. Diagnostico de29/11: ambas as filas combinam com o remoto, mas o parser anterior descartava o ETag, gerando MissingEtag. Nao inferir Conflict pelo texto generico da UI. Nao iniciar MainActivity para uma prova somente leitura: ela tenta reenviar filas. Contrato/provas/limites em docs/ANDROID_PROFILE_ALERT_ETAG.md.
+
+CAS do Perfil: nao combinar If-Match com print=silent, pois Firebase responde400. PUT usa somente auth na query e HttpRequest.discardSuccessfulBody=true para nao materializar o eco; os demais pedidos mantem leitura limitada. Erros412/400 continuam lidos com teto. ApprovedFavoriteReplayDeviceTest e opt-in, requer aprovacao real e approvedFavoriteReplay=true; AccountReadDeviceTest permanece somente leitura. Prova de29/11:2PUT200/Sent, filas vazias,6leituras e Perfil30s sem alertas. Capturas privadas fora do Git.
+
+## Diagnóstico autorizado das galerias Android
+
+`scripts/android-gallery-window-proof.py` coleta geometria e efeito do X via ADB. Exige janela física atual explicitamente liberada, serial informado e keyguard desativado. Interrompe se outro app estiver à frente; `profile` aceita também o Launcher Samsung. Não executar replay ou controles de favoritas na conta real. Executar uma ação por vez, conferir resultado e parar na primeira falha. Capturas reais em artifacts/arcana-window/real são locais e não devem entrar no Git ou em anexos sem revisão de privacidade. Ver docs/ANDROID_COLLECTIONS_PARITY_AUDIT.md.
+
+## Diagnóstico e validação do Perfil Android, 30/11/2026
+
+- AccountMissingDataReadDeviceTest: verifica publicação core/final/runtime usando leituras GET, sem iniciar filas de edição; depende de conta autenticada com conquistas publicadas.
+- AccountProfileVisibleReadDeviceTest: inicia MainActivity, abre Perfil durante carga, confirma nome/contador e navega para Configurações por toque central. Não edita a conta; a inicialização normal do app mantém seu comportamento existente de filas.
+- ProfileHeaderTouchDeviceTest: fixture com toque central na engrenagem expandida/compacta e edição sem salvar. Rodar com am instrument-e class, na ordem teste de fixture e depois os dois testes de conta. Exigir Samsung acordado/desbloqueado e reinstalar somente com-r.
+- Capturas dos testes autenticados ficam no cache do dispositivo; provas locais e logs não entram no Git. Sincronizar Compose com waitForIdle antes de aguardar o estado de conta.
+
+## Visita pública Android, 30/11/2026
+
+AccountFriendsDialog e AccountConnectionsDialog passam a pessoa para AccountPublicProfileDialog. SocialProfileDetails valida a projeção pública; PublicProfileVisitContent reutiliza artes e coleções sem edição. PublicVisitSurface é compartilhada pela visita e pelas fixtures. Contrato e validação: docs/ANDROID_PUBLIC_PROFILES.md. Provas: artifacts/public-profile/RESULTADO.md. Testes de aparelho: PublicProfileTouchDeviceTest e PublicProfileReadFlowDeviceTest. Exigir tela acordada/desbloqueada, instalar com-r e não iniciar filas de gravação nos testes de leitura.
+
+- Segurança pública: ProfileSafetyDialog/ProfileSafetyContent centralizam modal de bloquear, desbloquear e denunciar, sem rede no componente. ProfileSafetyModalDeviceTest valida toques e geometria; PublicProfileReadFlowDeviceTest cancela os dois modais no fluxo real. Cartas públicas: tile até130dp com padding4dp, arte até100dp, gap16dp, três itens na mesma linha, proporção348/598. Provas em artifacts/public-profile/SAFETY-CARDS.md.
+
+## Validacao de publicacao no Windows
+
+Criar checkout de validacao com git -c core.autocrlf=false worktree add e instalar dependencias proprias com npm ci. Nao reutilizar node_modules de outra versao. Para Paparazzi completo, usar um worker e renovar o processo entre grupos de classes para limitar memoria, sem alterar assercoes. Protocolo e limites em docs/ANDROID_PROFILE_PUBLICATION.md.

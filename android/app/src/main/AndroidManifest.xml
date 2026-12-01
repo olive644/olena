@@ -1,11 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Conta: login com e-mail e senha, amigos e dados do perfil (data/account). Só HTTPS; nada é enviado sem a pessoa entrar. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Alarme exato do fim do foco. Sem a permissão especial o app cai no alarme aproximado. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Balão do Pomodoro sobre outros apps. Só é pedida ao ligar o balão no Foco (tela de permissão do sistema). -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PICK" />
+            <data android:mimeType="vnd.android.cursor.dir/contact" />
+        </intent>
+    </queries>
 
     <application
+        android:name=".OlenaApplication"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -43,6 +57,27 @@
             android:name=".focus.FocusAlarmReceiver"
             android:exported="false" />
         <receiver
+            android:name=".focus.BalloonActionReceiver"
+            android:exported="false" />
+        <receiver android:name=".focus.TimerActionReceiver" android:exported="false" />
+        <service
+            android:name=".focus.TimerNotificationService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-started stopwatch with persistent elapsed time and pause/resume notification controls" />
+        </service>
+        <!-- Nenhum tipo padrão serve a um cronômetro mostrado em balão; specialUse exige a declaração no Play Console. -->
+        <service
+            android:name=".focus.BalloonService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Pomodoro timer bubble drawn over other apps, turned on by the user" />
+        </service>
+        <receiver
             android:name=".widget.AgendaWidgetReceiver"
             android:exported="true">
             <intent-filter>
@@ -52,6 +87,16 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/agenda_widget_info" />
         </receiver>
+        <!-- Imagens de compartilhar (carta do Arcano e conquista): arquivos temporários do cache, entregues por URI só ao app escolhido. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.shareprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
     </application>
 
 </manifest>

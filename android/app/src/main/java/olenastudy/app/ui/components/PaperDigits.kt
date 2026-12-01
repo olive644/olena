@@ -31,10 +31,14 @@ private val DarkDigits = intArrayOf(
 @DrawableRes
 fun paperDigitRes(digit: Int, dark: Boolean): Int = (if (dark) DarkDigits else LightDigits)[digit]
 
-/** Relógio com os dígitos de papel do site. Aceita só dígitos e ":" e ignora o resto. */
+/**
+ * Relógio com os dígitos de papel do site. Aceita só dígitos e ":" e ignora o resto.
+ * [darkDigits] escolhe a variante; o padrão segue o tema. O mini Pomodoro da web força os dígitos
+ * escuros (#292432) nos dois temas, então só a janela flutuante passa false.
+ */
 @Composable
-fun PaperDigits(text: String, modifier: Modifier = Modifier, digitHeight: Dp = 60.dp) {
-    val dark = OlenaTheme.colors.isDark
+fun PaperDigits(text: String, modifier: Modifier = Modifier, digitHeight: Dp = 60.dp, darkDigits: Boolean = OlenaTheme.colors.isDark) {
+    val dark = darkDigits
     val digitWidth = digitHeight * (66f / 98f)
     Row(
         modifier = modifier.clearAndSetSemantics { contentDescription = text },

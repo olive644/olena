@@ -8,13 +8,23 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import olenastudy.app.focus.FocusSound
+import olenastudy.app.focus.biteKey
+import olenastudy.app.olenaApp
 import olenastudy.app.focus.FocusSounds
+import olenastudy.app.focus.soundEffectsEnabled
+import olenastudy.app.data.settings.AppPreferences
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -33,10 +43,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -53,17 +72,19 @@ import olenastudy.app.domain.focus.FocusFlower
 import olenastudy.app.domain.focus.FocusPhase
 import olenastudy.app.domain.focus.FocusWeek
 import olenastudy.app.domain.focus.Pomodoro
+import olenastudy.app.domain.focus.canChangeFocusMode
 import olenastudy.app.focus.FocusController
 import olenastudy.app.ui.ManropeFamily
 import olenastudy.app.ui.OlenaTheme
+import olenastudy.app.ui.LocalReduceMotion
 import olenastudy.app.ui.components.PaperButton
 import olenastudy.app.ui.components.PaperButtonStyle
 import olenastudy.app.ui.components.PaperDigits
 import olenastudy.app.ui.components.ReadStateContent
 
-private val FocusChoices = listOf(15, 25, 45, 60)
 
-private val TomatoStages = intArrayOf(
+
+internal val TomatoStages = intArrayOf(
     R.drawable.art_tomato_0, R.drawable.art_tomato_1, R.drawable.art_tomato_2, R.drawable.art_tomato_3, R.drawable.art_tomato_4,
     R.drawable.art_tomato_5, R.drawable.art_tomato_6, R.drawable.art_tomato_7, R.drawable.art_tomato_8,
 )
@@ -115,7 +136,7 @@ private fun LoadedFocusScreen(controller: FocusController, snapshot: FocusSnapsh
         while (anyRunning) {
             now = System.currentTimeMillis()
             if (pomodoro.isExpiredAt(now)) {
-                controller.onExpired()
+                controller.onForegroundExpired()
                 break
             }
             delay(200)
@@ -125,25 +146,41 @@ private fun LoadedFocusScreen(controller: FocusController, snapshot: FocusSnapsh
 
     // Android 13 pede permissão para mostrar o aviso de fim de fase. Pedimos ao iniciar o Pomodoro.
     val context = LocalContext.current
-    val sounds = remember { FocusSounds(context) }
+    // Efeitos sonoros: respeita a preferência das Configurações, lida a cada toque.
+    val soundPrefs by remember { AppPreferences(context.applicationContext).snapshot }.collectAsStateWithLifecycle(null)
+    val soundsEnabled by rememberUpdatedState(soundEffectsEnabled(soundPrefs))
+    val sounds = remember { FocusSounds(context) { soundsEnabled } }
     DisposableEffect(Unit) { onDispose { sounds.release() } }
     // Mordida: toca quando o tomate avança um estágio com o Pomodoro de foco correndo, como no site.
     val stage =
         if (pomodoro.phase == FocusPhase.Focus) Pomodoro.tomatoStage(pomodoro.remainingAt(now).toDouble() / (pomodoro.durationMinutes * 60_000.0)) else 0
     var lastStage by remember { mutableIntStateOf(stage) }
+    // Livro de mordidas do app, compartilhado com o balão: depois que o balão toca a mordida N, esta tela (que ficou um
+    // estágio atrás enquanto o app estava em segundo plano) não toca a mesma de novo ao voltar.
+    val bites = remember { context.applicationContext.olenaApp.biteLedger }
     LaunchedEffect(stage) {
-        if (pomodoro.running && stage == lastStage + 1) sounds.play(FocusSound.Bite)
+        val key = biteKey(snapshot)
+        bites.observe(key, stage)
+        if (pomodoro.running && stage == lastStage + 1 && bites.tryPlay(key, stage)) sounds.play(FocusSound.Bite)
         lastStage = stage
     }
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val isTimer = snapshot.mode == FocusMode.Timer
+    val balloon = rememberBalloonActivation()
+    val timerNotificationFailed by context.olenaApp.timerNotifications.failed.collectAsStateWithLifecycle()
     FocusContent(
         snapshot = snapshot,
         nowMs = now,
         actions = FocusActions(
             onMode = { controller.setMode(if (isTimer) FocusMode.Pomodoro else FocusMode.Timer) },
             onPrimary = {
-                if (!isTimer && !pomodoro.running && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val startingPomodoro = !isTimer && !pomodoro.running
+                // Iniciar ou retomar a contagem do Pomodoro liga o balão (o gesto explícito é o único gatilho). Sem a
+                // permissão de sobreposição, o gesto abre a tela do sistema uma vez; nesse caso o aviso de notificação
+                // espera o próximo início, para não empilhar dois pedidos.
+                val openedOverlayPermission = startingPomodoro && balloon.onPomodoroStart()
+                val startingTimer = isTimer && !stopwatch.running
+                if ((startingPomodoro || startingTimer) && !openedOverlayPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
                 val wasRunning = if (isTimer) stopwatch.running else pomodoro.running
@@ -154,30 +191,61 @@ private fun LoadedFocusScreen(controller: FocusController, snapshot: FocusSnapsh
                 sounds.play(FocusSound.Restart)
                 controller.resetStopwatch()
             },
-            onStopwatchFinish = controller::finishStopwatch,
+            onStopwatchFinish = {
+                sounds.play(FocusSound.Restart)
+                controller.finishStopwatch()
+            },
             onSkip = controller::skip,
             onRestartPhase = {
                 sounds.play(FocusSound.Restart)
                 controller.restartPhase()
             },
-            onPomodoroFinish = controller::finishPomodoro,
+            onPomodoroFinish = {
+                sounds.play(FocusSound.Restart)
+                controller.finishPomodoro()
+            },
             onFocusMinutes = controller::setFocusMinutes,
         ),
+        balloonMessage = if (isTimer) {
+            if (timerNotificationFailed) R.string.focus_timer_notification_unavailable else null
+        } else balloon.message,
     )
 }
 
 /** Conteúdo do Foco, sem estado: recebe o retrato do relógio e a hora, e devolve ações. */
 @Composable
-fun FocusContent(snapshot: FocusSnapshot, nowMs: Long, actions: FocusActions) {
+fun FocusContent(
+    snapshot: FocusSnapshot,
+    nowMs: Long,
+    actions: FocusActions,
+    animateEntrance: Boolean = true,
+    // Situação do balão do Pomodoro quando algo o impede ou o desfez (negada, revogada, falha): só texto, sem botão.
+    balloonMessage: Int? = null,
+) {
     val pomodoro = snapshot.pomodoro
     val stopwatch = snapshot.stopwatch
     val now = nowMs
-    val anyRunning = pomodoro.running || stopwatch.running
     val colors = OlenaTheme.colors
+    val motion = animateEntrance && !LocalReduceMotion.current
     val isTimer = snapshot.mode == FocusMode.Timer
     val elapsedMs = stopwatch.elapsedAt(now)
     val flower = FocusFlower.state(snapshot.records, now, ZoneId.systemDefault(), if (isTimer && stopwatch.running) elapsedMs / 60000.0 else 0.0)
-    val locked = anyRunning || stopwatch.accumulatedMs > 0
+    val locked = !canChangeFocusMode(pomodoro, stopwatch, now)
+    var direction by remember { mutableIntStateOf(1) }
+    var swipeOffset by remember { mutableFloatStateOf(0f) }
+    val swipeThreshold = with(LocalDensity.current) { 56.dp.toPx() }
+    val latestModeAction by rememberUpdatedState(actions.onMode)
+    // Feedback visual ao apertar os botões do contador (afundar, pulinho do tomate e confete), como na web.
+    val press = remember { FocusPressState() }
+    val entrance = remember { Animatable(1f) }
+    LaunchedEffect(snapshot.mode, motion) {
+        if (motion) {
+            entrance.snapTo(0f)
+            entrance.animateTo(1f, tween(550, easing = CubicBezierEasing(0f, 0f, .58f, 1f)))
+        } else {
+            entrance.snapTo(1f)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -189,45 +257,48 @@ fun FocusContent(snapshot: FocusSnapshot, nowMs: Long, actions: FocusActions) {
     ) {
         Text(
             text = stringResource(if (isTimer) R.string.focus_mode_timer else R.string.focus_mode_pomodoro).uppercase(),
-            style = MaterialTheme.typography.titleMedium,
-            letterSpacing = 1.5.sp,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = .88.sp,
             color = colors.violet,
             modifier = Modifier.padding(top = 8.dp),
         )
+        Box(Modifier.fillMaxWidth().testTag("focus_mode_carousel").pointerInput(locked, swipeThreshold) {
+            if (!locked) detectHorizontalDragGestures(
+                onDragStart = { swipeOffset = 0f },
+                onDragCancel = { swipeOffset = 0f },
+                onDragEnd = {
+                    val nextDirection = focusSwipeDirection(swipeOffset, swipeThreshold, locked)
+                    swipeOffset = 0f
+                    if (nextDirection != 0) {
+                        direction = nextDirection
+                        latestModeAction()
+                    }
+                },
+                onHorizontalDrag = { _, amount -> swipeOffset += amount },
+            )
+        }) {
+        Column(
+            modifier = Modifier.fillMaxWidth().graphicsLayer {
+                alpha = entrance.value
+                translationX = (1f - entrance.value) * 65.dp.toPx() * direction + swipeOffset.coerceIn(-120.dp.toPx(), 120.dp.toPx())
+            },
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            ModeArrow(R.drawable.art_arrow_prev, enabled = !locked, description = stringResource(R.string.focus_mode_previous)) {
-                actions.onMode()
-            }
+            Spacer(Modifier.width(44.dp))
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 if (isTimer) {
-                    val dark = colors.isDark
-                    val rose =
-                        when {
-                            flower.wilted && !dark -> R.drawable.art_rose_wilted
-                            flower.wilted -> R.drawable.art_rose_wilted_dark
-                            flower.progress >= 0.5 -> if (dark) R.drawable.art_rose_bloom_dark else R.drawable.art_rose_bloom
-                            else -> if (dark) R.drawable.art_rose_sleeping_dark else R.drawable.art_rose_sleeping
-                        }
-                    Image(painterResource(rose), null, Modifier.height(220.dp))
+                    FocusRose(flower.progress, flower.wilted, Modifier.width(roseWidth(LocalConfiguration.current.screenWidthDp).dp), animated = motion)
                 } else {
-                    val fraction = pomodoro.remainingAt(now).toDouble() / (pomodoro.durationMinutes * 60_000.0)
-                    val stage = if (pomodoro.phase == FocusPhase.Focus) Pomodoro.tomatoStage(fraction) else 0
-                    // Como no site: o relógio fica sobre a minhoca colada no tomate.
-                    Box(Modifier.size(width = 280.dp, height = 252.dp), contentAlignment = Alignment.Center) {
-                        Image(painterResource(TomatoStages[stage]), null, Modifier.fillMaxSize())
-                        Box(Modifier.align(Alignment.Center).offset(y = 20.dp).width(235.dp).aspectRatio(320f / 120f), contentAlignment = Alignment.Center) {
-                            Image(painterResource(R.drawable.art_pomodoro_worm), null, Modifier.fillMaxSize())
-                            PaperDigits(formatClock(pomodoro.remainingAt(now)), digitHeight = 40.dp, modifier = Modifier.padding(end = 38.dp))
-                        }
-                    }
+                    PomodoroDial(snapshot, now, maxDialWidth = pomodoroScreenDialWidth(LocalConfiguration.current.screenWidthDp).dp, animated = motion, press = press)
                 }
             }
-            ModeArrow(R.drawable.art_arrow_next, enabled = !locked, description = stringResource(R.string.focus_mode_next)) {
-                actions.onMode()
-            }
+            Spacer(Modifier.width(44.dp))
         }
         if (isTimer) {
-            Text(stringResource(R.string.focus_flower_label).uppercase(), style = MaterialTheme.typography.titleMedium, letterSpacing = 1.5.sp, color = colors.violet)
+            Text(stringResource(R.string.focus_flower_label).uppercase(), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .88.sp, color = colors.violet)
             val message =
                 when {
                     !flower.hasHistory && !stopwatch.running -> R.string.focus_flower_sleeping
@@ -242,7 +313,9 @@ fun FocusContent(snapshot: FocusSnapshot, nowMs: Long, actions: FocusActions) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.muted,
             )
-            PaperDigits(formatStopwatch(elapsedMs), digitHeight = 64.dp, modifier = Modifier.padding(top = 4.dp))
+            BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                PaperDigits(formatStopwatch(elapsedMs), digitHeight = minOf(48.dp, maxWidth / 6.2f), modifier = Modifier.padding(top = 4.dp))
+            }
         } else {
             if (pomodoro.phase != FocusPhase.Focus) {
                 Text(
@@ -260,94 +333,64 @@ fun FocusContent(snapshot: FocusSnapshot, nowMs: Long, actions: FocusActions) {
             PomodoroWeek(snapshot, now)
         }
 
-        val label =
-            if (isTimer) {
-                if (stopwatch.running) R.string.focus_pause else if (stopwatch.accumulatedMs > 0) R.string.focus_resume else R.string.focus_start
-            } else {
-                if (pomodoro.running) R.string.focus_pause else R.string.focus_start
-            }
-        if (isTimer) {
-            PaperButton(text = stringResource(label), onClick = actions.onPrimary, modifier = Modifier.fillMaxWidth())
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                PaperButton(stringResource(R.string.focus_restart), actions.onStopwatchReset, Modifier.weight(1f), PaperButtonStyle.Quiet)
-                PaperButton(
-                    stringResource(R.string.focus_finish),
-                    actions.onStopwatchFinish,
-                    Modifier.weight(1f),
-                    if (olenastudy.app.domain.focus.Stopwatch.canFinish(elapsedMs)) PaperButtonStyle.Accent else PaperButtonStyle.Quiet,
-                )
-            }
-        } else {
-            // Como no site: Começar com play, reiniciar só com ícone e Encerrar e registrar.
-            val doneMs = pomodoro.durationMinutes * 60_000L - pomodoro.remainingAt(now)
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                PaperButton(
-                    text = stringResource(label),
-                    onClick = actions.onPrimary,
-                    modifier = Modifier.weight(1f),
-                    leading = { PlayGlyph() },
-                )
-                PaperButton(
-                    text = "",
-                    onClick = actions.onRestartPhase,
-                    leading = {
-                        Image(painterResource(R.drawable.art_icon_reset_light), stringResource(R.string.focus_restart), Modifier.size(26.dp))
-                    },
-                )
-                PaperButton(
-                    text = stringResource(R.string.focus_finish_pomodoro),
-                    onClick = actions.onPomodoroFinish,
-                    modifier = Modifier.weight(1.45f),
-                    enabled = doneMs >= 1000,
-                )
+        FocusControls(snapshot, now, actions, press = press)
+        if (balloonMessage != null) {
+            Text(stringResource(balloonMessage), style = MaterialTheme.typography.bodyMedium, color = colors.muted, textAlign = TextAlign.Center)
+        }
+        }
+        Box(Modifier.align(Alignment.TopStart).offset(y = 96.dp)) {
+            ModeArrow(R.drawable.art_arrow_prev, !locked, stringResource(R.string.focus_mode_previous)) {
+                direction = -1
+                actions.onMode()
             }
         }
-        if (!isTimer && !pomodoro.running && pomodoro.phase == FocusPhase.Focus) {
-            Text(stringResource(R.string.focus_length_title), style = MaterialTheme.typography.titleMedium, color = colors.text)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                FocusChoices.forEach { minutes ->
-                    PaperButton(
-                        text = stringResource(R.string.focus_minutes_short, minutes),
-                        onClick = { actions.onFocusMinutes(minutes) },
-                        modifier = Modifier.weight(1f),
-                        style = PaperButtonStyle.Quiet,
-                        selected = snapshot.config.focusMinutes == minutes,
-                    )
-                }
+        Box(Modifier.align(Alignment.TopEnd).offset(y = 96.dp)) {
+            ModeArrow(R.drawable.art_arrow_next, !locked, stringResource(R.string.focus_mode_next)) {
+                direction = 1
+                actions.onMode()
             }
+        }
         }
     }
 }
-
-/** Triângulo de play de papel: branco com a faceta clara, como o ícone do botão Começar. */
+/** Gesto horizontal intencional; os mesmos bloqueios das setas continuam valendo. */
+internal fun focusSwipeDirection(distance: Float, threshold: Float, locked: Boolean): Int = when {
+    locked || kotlin.math.abs(distance) < threshold -> 0
+    distance < 0f -> 1
+    else -> -1
+}
+/** Mesmos vértices, facetas e cores de FocusPaperControlIcon na web. */
 @Composable
-private fun PlayGlyph() {
-    androidx.compose.foundation.Canvas(Modifier.size(22.dp)) {
-        val body = androidx.compose.ui.graphics.Path().apply {
-            moveTo(size.width * 0.12f, size.height * 0.06f)
-            lineTo(size.width * 0.94f, size.height * 0.5f)
-            lineTo(size.width * 0.12f, size.height * 0.94f)
-            close()
+private fun PlayGlyph(paused: Boolean) {
+    androidx.compose.foundation.Canvas(Modifier.size(25.dp)) {
+        fun polygon(vararg coordinates: Float): androidx.compose.ui.graphics.Path =
+            androidx.compose.ui.graphics.Path().apply {
+                coordinates.toList().chunked(2).forEachIndexed { index, point ->
+                    val x = point[0] * size.width / 48f
+                    val y = point[1] * size.height / 48f
+                    if (index == 0) moveTo(x, y) else lineTo(x, y)
+                }
+                close()
+            }
+        drawPath(polygon(7f, 7f, 42f, 25f, 9f, 44f), Color(if (paused) 0xFF4C1D95 else 0xFFCBBFA9))
+        if (paused) {
+            drawPath(polygon(8f, 5f, 22f, 9f, 20f, 42f, 7f, 40f), Color(0xFFFFF9EF))
+            drawPath(polygon(27f, 8f, 41f, 5f, 40f, 40f, 27f, 43f), Color(0xFFFFF9EF))
+            drawPath(polygon(8f, 5f, 22f, 9f, 16f, 15f, 8f, 13f), Color(0xFFFACC15))
+        } else {
+            drawPath(polygon(5f, 4f, 40f, 22f, 7f, 41f), Color(0xFFFFF9EF))
+            drawPath(polygon(5f, 4f, 40f, 22f, 19f, 23f), Color.White)
         }
-        drawPath(body, Color(0xFFFFF9EF))
-        val facet = androidx.compose.ui.graphics.Path().apply {
-            moveTo(size.width * 0.12f, size.height * 0.06f)
-            lineTo(size.width * 0.94f, size.height * 0.5f)
-            lineTo(size.width * 0.12f, size.height * 0.5f)
-            close()
-        }
-        drawPath(facet, Color(0xFFE6DAF8))
     }
 }
-
 @Composable
 private fun CenterTitle(text: String) {
     Text(
         text = text,
         fontFamily = ManropeFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
         textAlign = TextAlign.Center,
         color = OlenaTheme.colors.text,
         modifier = Modifier.padding(horizontal = 12.dp),
@@ -401,4 +444,105 @@ private fun PomodoroWeek(snapshot: FocusSnapshot, nowMs: Long) {
                 }
         Text(summary, style = MaterialTheme.typography.bodyMedium, color = colors.text, textAlign = TextAlign.Center)
     }
+}
+
+/**
+ * Geometria final do site em mobile (paper-buttons.css, até 899px):
+ * o viewport perde 0,9rem por lado no main, 10px por lado no carrossel e 112px no dial.
+ * Não aplicar à janela do balão, que informa seu próprio maxDialWidth.
+ */
+internal fun pomodoroScreenDialWidth(viewportWidthDp: Int): Float {
+    if (viewportWidthDp > 899) return 250f // Preserva a tela ampla existente.
+    val mainGutters = 2 * .9f * 16f
+    val carouselGutters = 2 * 10f
+    return minOf(280f, (viewportWidthDp - mainGutters - carouselGutters - 112f).coerceAtLeast(0f))
+}
+
+/** Relógio do Pomodoro: tomate, minhoca e dígitos. Só projeta o retrato recebido, sem contador, sessão nem sons. */
+@Composable
+internal fun PomodoroDial(
+    snapshot: FocusSnapshot,
+    nowMs: Long,
+    modifier: Modifier = Modifier,
+    maxDialWidth: androidx.compose.ui.unit.Dp = 250.dp,
+    animated: Boolean = true,
+    darkDigits: Boolean = OlenaTheme.colors.isDark,
+    // Quando passado, o tomate reage ao apertar dos botões do contador (encolhe, pulinho elástico e confete).
+    press: FocusPressState? = null,
+) {
+    val pomodoro = snapshot.pomodoro
+    val fraction = pomodoro.remainingAt(nowMs).toDouble() / (pomodoro.durationMinutes * 60_000.0)
+    val stage = if (pomodoro.phase == FocusPhase.Focus) Pomodoro.tomatoStage(fraction) else 0
+    // Como no site: o relógio fica sobre a minhoca colada no tomate.
+    BoxWithConstraints(modifier.fillMaxWidth().focusPressDial(press), contentAlignment = Alignment.Center) {
+        val dialWidth = minOf(maxDialWidth, maxWidth)
+        var animatedWorm by remember { mutableStateOf(false) }
+        Box(Modifier.width(dialWidth).aspectRatio(454f / 430f), contentAlignment = Alignment.Center) {
+            FocusTomato(stage, TomatoStages[stage], Modifier.fillMaxSize(), animated = animated, onReady = { animatedWorm = it })
+            Box(
+                Modifier.align(Alignment.Center).offset(y = dialWidth * .076f).width(dialWidth * .84f).aspectRatio(320f / 120f),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (!animatedWorm) Image(painterResource(R.drawable.art_pomodoro_worm), null, Modifier.fillMaxSize())
+                PaperDigits(
+                    formatClock(pomodoro.remainingAt(nowMs)),
+                    digitHeight = dialWidth * (if (pomodoro.durationMinutes >= 60) .105f else .14f),
+                    modifier = Modifier.padding(end = dialWidth * .134f),
+                    darkDigits = darkDigits,
+                )
+            }
+            // Confete de papel em volta do tomate (a caixa dele é maior que o tomate: o pai não recorta).
+            if (press != null) FocusPressConfetti(press, Modifier.matchParentSize())
+        }
+    }
+}
+
+/** Começar/pausar, reiniciar e encerrar. Usado pela tela e pela janela flutuante com a mesma instância de [FocusActions]. */
+@Composable
+internal fun FocusControls(snapshot: FocusSnapshot, nowMs: Long, actions: FocusActions, press: FocusPressState? = null) {
+    val isTimer = snapshot.mode == FocusMode.Timer
+    val stopwatch = snapshot.stopwatch
+    val pomodoro = snapshot.pomodoro
+    val modeElapsedMs = if (isTimer) stopwatch.elapsedAt(nowMs) else pomodoro.durationMinutes * 60_000L - pomodoro.remainingAt(nowMs)
+    val running = if (isTimer) stopwatch.running else pomodoro.running
+    val label = if (running) R.string.focus_pause else if (modeElapsedMs > 0) R.string.focus_resume else R.string.focus_start
+    val sources = remember { List(3) { MutableInteractionSource() } }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // O site põe a ação secundária em linha inteira até 420px de viewport (380dp úteis).
+        val separateFinish = isTimer && (maxWidth <= 380.dp || LocalDensity.current.fontScale > 1.2f)
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                PaperButton(
+                    text = stringResource(label), onClick = actions.onPrimary, modifier = Modifier.weight(1.2f).focusPressButton(sources[0], true, press, 0), horizontalPadding = 8.dp,
+                    interactionSource = sources[0], pressFeedback = press == null,
+                    leading = { PlayGlyph(paused = running) },
+                )
+                PaperButton(
+                    text = "", onClick = if (isTimer) actions.onStopwatchReset else actions.onRestartPhase,
+                    modifier = Modifier.width(44.dp).focusPressButton(sources[1], true, press, 1), horizontalPadding = 8.dp,
+                    interactionSource = sources[1], pressFeedback = press == null,
+                    leading = {
+                        Image(painterResource(R.drawable.art_focus_reset), stringResource(R.string.focus_restart), Modifier.size(28.dp))
+                    },
+                )
+                if (!separateFinish) {
+                    FocusFinishButton(isTimer, modeElapsedMs, actions, Modifier.weight(if (isTimer) 1f else 1.45f), press, sources[2])
+                }
+            }
+            if (separateFinish) {
+                FocusFinishButton(isTimer, modeElapsedMs, actions, Modifier.fillMaxWidth(), press, sources[2])
+            }
+        }
+    }
+}
+
+@Composable
+private fun FocusFinishButton(isTimer: Boolean, elapsedMs: Long, actions: FocusActions, modifier: Modifier, press: FocusPressState?, source: MutableInteractionSource) {
+    PaperButton(
+        text = stringResource(R.string.focus_finish_pomodoro),
+        onClick = if (isTimer) actions.onStopwatchFinish else actions.onPomodoroFinish,
+        modifier = modifier.focusPressButton(source, elapsedMs >= 1000, press, 2), horizontalPadding = 8.dp,
+        interactionSource = source, pressFeedback = press == null,
+        style = if (isTimer) PaperButtonStyle.Quiet else PaperButtonStyle.Primary, enabled = elapsedMs >= 1000,
+    )
 }

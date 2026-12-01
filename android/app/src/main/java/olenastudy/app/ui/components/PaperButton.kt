@@ -50,6 +50,10 @@ fun PaperButton(
     enabled: Boolean = true,
     leading: (@Composable () -> Unit)? = null,
     horizontalPadding: androidx.compose.ui.unit.Dp = 20.dp,
+    // Para quem precisa saber quando o botão está apertado (ex.: o feedback visual do Foco). Padrão: um novo, só do botão.
+    interactionSource: MutableInteractionSource? = null,
+    // Falso desliga o encolher .97 deste botão (quem passa um efeito próprio de apertar, como o contador do Foco).
+    pressFeedback: Boolean = true,
 ) {
     val colors = OlenaTheme.colors
     val (base, ink) =
@@ -62,18 +66,19 @@ fun PaperButton(
     val quiet = style == PaperButtonStyle.Quiet && !selected
     val facet = if (primary) Color(0xFF8A4CE5) else if (quiet) (if (colors.isDark) Color(0xFF262230) else Color(0xFFFBF2E2)) else lerp(base, Color.White, 0.28f)
     val edge = if (primary) Color(0xFF4B209B) else if (quiet) (if (colors.isDark) Color(0xFF35313E) else Color(0xFFE6DDC9)) else lerp(base, Color.Black, 0.22f)
-    val source = remember { MutableInteractionSource() }
+    val source = interactionSource ?: remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val focused by source.collectIsFocusedAsState()
-    val focusColor = if (LocalHighlightSelections.current) colors.yellow else ink
+    val highlights = LocalHighlightSelections.current
+    val focusColor = colors.yellow
     val reduceMotion = LocalReduceMotion.current
-    val press by animateFloatAsState(if (pressed && !reduceMotion) 0.97f else 1f, tween(if (reduceMotion) 0 else 120), label = "button-press")
+    val press by animateFloatAsState(if (pressed && !reduceMotion && pressFeedback) 0.97f else 1f, tween(if (reduceMotion) 0 else 120), label = "button-press")
     Box(
         modifier = modifier
             .graphicsLayer {
                 scaleX = press
                 scaleY = press
-                alpha = if (enabled) 1f else 0.45f
+                alpha = if (!enabled) 0.45f else if (focused && !highlights) 0.85f else 1f
             }
             .defaultMinSize(minHeight = 48.dp)
             .clip(ButtonShape)
@@ -97,7 +102,7 @@ fun PaperButton(
                         close()
                     }
                 drawPath(cornerPath, edge)
-                if (focused) {
+                if (focused && highlights) {
                     val inset = 12.dp.toPx()
                     drawLine(focusColor, Offset(inset, size.height - 7.dp.toPx()), Offset(size.width - inset, size.height - 7.dp.toPx()), strokeWidth = 3.dp.toPx())
                 }

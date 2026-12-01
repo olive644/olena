@@ -1,0 +1,19 @@
+<!-- Glifos originais de public/paper-monochrome-alphabet.svg, sem redesenho. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="51.429dp" android:height="20dp" android:viewportWidth="252" android:viewportHeight="98">
+    <group android:translateX="0">
+        <group android:translateX="3" android:translateY="5"><path android:fillColor="#847291" android:fillType="evenOdd" android:pathData="M6 5H44L58 19V43L44 57H22V89H6ZM22 21V41H37L42 36V26L37 21Z" /></group>
+        <path android:fillColor="#FFF9EF" android:fillType="evenOdd" android:pathData="M6 5H44L58 19V43L44 57H22V89H6ZM22 21V41H37L42 36V26L37 21Z" />
+    </group>
+    <group android:translateX="62">
+        <group android:translateX="3" android:translateY="5"><path android:fillColor="#847291" android:fillType="evenOdd" android:pathData="M6 5H22V73H58V89H6Z" /></group>
+        <path android:fillColor="#FFF9EF" android:fillType="evenOdd" android:pathData="M6 5H22V73H58V89H6Z" />
+    </group>
+    <group android:translateX="124">
+        <group android:translateX="3" android:translateY="5"><path android:fillColor="#847291" android:fillType="evenOdd" android:pathData="M20 5H43L60 89H44L40 67H22L18 89H3ZM25 52H37L31 21Z" /></group>
+        <path android:fillColor="#FFF9EF" android:fillType="evenOdd" android:pathData="M20 5H43L60 89H44L40 67H22L18 89H3ZM25 52H37L31 21Z" />
+    </group>
+    <group android:translateX="186">
+        <group android:translateX="3" android:translateY="5"><path android:fillColor="#847291" android:fillType="evenOdd" android:pathData="M2 5H20L32 34L44 5H62L40 52V89H24V52Z" /></group>
+        <path android:fillColor="#FFF9EF" android:fillType="evenOdd" android:pathData="M2 5H20L32 34L44 5H62L40 52V89H24V52Z" />
+    </group>
+</vector>

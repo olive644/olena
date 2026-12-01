@@ -7,7 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Paridade com src/domain/focus-flower.ts e pomodoro-tomato.ts (execução em 25/11/2026). */
+/** Regra diária da rosa e estados do contador. */
 class FocusFlowerTest {
     private val zone = ZoneId.of("America/Sao_Paulo")
     private val now = Instant.parse("2026-11-25T15:00:00Z").toEpochMilli()
@@ -49,7 +49,7 @@ class FocusFlowerTest {
     }
 
     @Test
-    fun `sessao de ontem recente nao murcha mas nao conta hoje`() {
+    fun `sessao de ontem nao conta hoje nem mantem a rosa viva`() {
         assertEquals(FlowerState(0, true, true, 0.0), state(listOf(record("2026-11-24T14:59:00Z", 20))))
     }
 
@@ -61,7 +61,17 @@ class FocusFlowerTest {
     @Test
     fun `o dia vale no fuso de Sao Paulo, nao em UTC`() {
         // 02:30Z ainda e 23:30 do dia 24 em Sao Paulo: nao conta como hoje.
-        assertEquals(FlowerState(0, true, false, 0.0), state(listOf(record("2026-11-25T02:30:00Z", 20))))
+        assertEquals(FlowerState(0, true, true, 0.0), state(listOf(record("2026-11-25T02:30:00Z", 20))))
+    }
+
+    @Test
+    fun `rosa murcha na virada do dia local mesmo com sessao recente`() {
+        val beforeMidnight = Instant.parse("2026-11-26T02:59:00Z").toEpochMilli()
+        val afterMidnight = Instant.parse("2026-11-26T03:01:00Z").toEpochMilli()
+        val records = listOf(FocusRecord(beforeMidnight, 15))
+        assertFalse(FocusFlower.state(records, beforeMidnight, zone).wilted)
+        assertEquals(FlowerState(0, true, true, 0.0), FocusFlower.state(records, afterMidnight, zone))
+        assertFalse(FocusFlower.state(records, afterMidnight, zone, liveMinutes = 1.0).wilted)
     }
 
     @Test

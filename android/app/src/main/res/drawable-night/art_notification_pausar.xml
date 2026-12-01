@@ -1,0 +1,27 @@
+<!-- Glifos originais de public/paper-monochrome-alphabet.svg, sem redesenho. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="76.735dp" android:height="20dp" android:viewportWidth="376" android:viewportHeight="98">
+    <group android:translateX="0">
+        <group android:translateX="3" android:translateY="5"><path android:fillColor="#847291" android:fillType="evenOdd" android:pathData="M6 5H44L58 19V43L44 57H22V89H6ZM22 21V41H37L42 36V26L37 21Z" /></group>
+        <path android:fillColor="#FFF9EF" android:fillType="evenOdd" android:pathData="M6 5H44L58 19V43L44 57H22V89H6ZM22 21V41H37L42 36V26L37 21Z" />
+    </group>
+    <group android:translateX="62">
+        <group android:translateX="3" android:translateY="5"><path android:fillColor="#847291" android:fillType="evenOdd" android:pathData="M20 5H43L60 89H44L40 67H22L18 89H3ZM25 52H37L31 21Z" /></group>
+        <path android:fillColor="#FFF9EF" android:fillType="evenOdd" android:pathData="M20 5H43L60 89H44L40 67H22L18 89H3ZM25 52H37L31 21Z" />
+    </group>
+    <group android:translateX="124">
+        <group android:translateX="3" android:translateY="5"><path android:fillColor="#847291" android:fillType="evenOdd" android:pathData="M6 5H22V68L27 73H37L42 68V5H58V76L45 89H19L6 76Z" /></group>
+        <path android:fillColor="#FFF9EF" android:fillType="evenOdd" android:pathData="M6 5H22V68L27 73H37L42 68V5H58V76L45 89H19L6 76Z" />
+    </group>
+    <group android:translateX="186">
+        <group android:translateX="3" android:translateY="5"><path android:fillColor="#847291" android:fillType="evenOdd" android:pathData="M18 5H45L58 18V31H42V25L38 21H25L21 25V35L26 40H44L58 54V76L45 89H18L5 76V63H21V69L25 73H38L42 69V59L37 54H19L5 40V18Z" /></group>
+        <path android:fillColor="#FFF9EF" android:fillType="evenOdd" android:pathData="M18 5H45L58 18V31H42V25L38 21H25L21 25V35L26 40H44L58 54V76L45 89H18L5 76V63H21V69L25 73H38L42 69V59L37 54H19L5 40V18Z" />
+    </group>
+    <group android:translateX="248">
+        <group android:translateX="3" android:translateY="5"><path android:fillColor="#847291" android:fillType="evenOdd" android:pathData="M20 5H43L60 89H44L40 67H22L18 89H3ZM25 52H37L31 21Z" /></group>
+        <path android:fillColor="#FFF9EF" android:fillType="evenOdd" android:pathData="M20 5H43L60 89H44L40 67H22L18 89H3ZM25 52H37L31 21Z" />
+    </group>
+    <group android:translateX="310">
+        <group android:translateX="3" android:translateY="5"><path android:fillColor="#847291" android:fillType="evenOdd" android:pathData="M6 5H44L58 19V43L44 56L61 89H43L27 57H22V89H6ZM22 21V41H37L42 36V26L37 21Z" /></group>
+        <path android:fillColor="#FFF9EF" android:fillType="evenOdd" android:pathData="M6 5H44L58 19V43L44 56L61 89H43L27 57H22V89H6ZM22 21V41H37L42 36V26L37 21Z" />
+    </group>
+</vector>

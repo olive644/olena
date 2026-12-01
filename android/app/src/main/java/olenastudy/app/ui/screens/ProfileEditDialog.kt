@@ -44,6 +44,7 @@ import olenastudy.app.R
 import olenastudy.app.domain.profile.ProfileInfo
 import olenastudy.app.domain.profile.ProfileRules
 import olenastudy.app.ui.ManropeFamily
+import olenastudy.app.ui.LocalHighlightSelections
 import olenastudy.app.ui.components.PaperButton
 import olenastudy.app.ui.components.PaperButtonStyle
 import olenastudy.app.ui.components.paperPanel
@@ -57,7 +58,14 @@ private const val CUSTOM = "custom"
 
 /** "Editar perfil": nome, @, bio, pronomes e até 5 redes, com os mesmos rótulos, limites e erros do site. */
 @Composable
-fun ProfileEditDialog(current: ProfileInfo, onDismiss: () -> Unit, onSave: (ProfileInfo) -> Unit) {
+fun ProfileEditDialog(
+    current: ProfileInfo,
+    onDismiss: () -> Unit,
+    onSave: (ProfileInfo) -> Unit,
+    authenticated: Boolean = false,
+    saving: Boolean = false,
+    saveError: String? = null,
+) {
     val defaultName = stringResource(R.string.profile_title)
     var name by rememberSaveable { mutableStateOf(current.name.ifBlank { defaultName }) }
     var username by rememberSaveable { mutableStateOf(current.username) }
@@ -69,8 +77,10 @@ fun ProfileEditDialog(current: ProfileInfo, onDismiss: () -> Unit, onSave: (Prof
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
     var links by rememberSaveable { mutableStateOf(if (current.socialLinks.isEmpty()) listOf("") else current.socialLinks) }
     var error by rememberSaveable { mutableStateOf("") }
+    val highlights = LocalHighlightSelections.current
+    val close = { if (!saving) onDismiss() }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
             Modifier
                 .padding(horizontal = 19.dp, vertical = 40.dp)
@@ -83,14 +93,14 @@ fun ProfileEditDialog(current: ProfileInfo, onDismiss: () -> Unit, onSave: (Prof
         ) {
             Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.profile_edit_title), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Ink, modifier = Modifier.weight(1f))
-                Box(Modifier.size(44.dp).clickable(role = Role.Button, onClick = onDismiss).semantics { contentDescription = "Fechar edição de perfil" }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(44.dp).clickable(enabled = !saving, role = Role.Button, onClick = close).semantics { contentDescription = "Fechar edição de perfil" }, contentAlignment = Alignment.Center) {
                     Image(painterResource(R.drawable.art_close), null, Modifier.size(28.dp))
                 }
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(Dlg.line))
 
             Field(stringResource(R.string.profile_field_name), name, { name = it.take(ProfileRules.NAME_MAX) })
-            Field(stringResource(R.string.profile_field_username), username, { }, enabled = false, hint = stringResource(R.string.profile_username_guest))
+            Field(stringResource(R.string.profile_field_username), username, { username = it.lowercase(java.util.Locale.ROOT).take(ProfileRules.USERNAME_MAX) }, enabled = authenticated && !saving, hint = stringResource(if (authenticated) R.string.profile_username_account_hint else R.string.profile_username_guest))
             Field(stringResource(R.string.profile_field_bio), bio, { bio = it.take(ProfileRules.BIO_MAX) }, minHeight = 90.dp, singleLine = false)
             Text("${bio.length}/${ProfileRules.BIO_MAX}", fontFamily = ManropeFamily, fontSize = 11.sp, color = Muted)
 
@@ -119,8 +129,8 @@ fun ProfileEditDialog(current: ProfileInfo, onDismiss: () -> Unit, onSave: (Prof
                     listOf("" to stringResource(R.string.profile_pronouns_none)).plus(ProfileRules.PRONOUN_PRESETS.map { it to it }).plus(CUSTOM to stringResource(R.string.profile_pronouns_custom)).forEach { (value, label) ->
                         Text(
                             label,
-                            fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Ink,
-                            modifier = Modifier.fillMaxWidth().clip(FieldShape).background(if (value == pronounMode) Color(0xFFFACC15) else Dlg.input).clickable(role = Role.RadioButton) {
+                            fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (value == pronounMode && highlights) Color(0xFF292432) else Ink,
+                            modifier = Modifier.fillMaxWidth().clip(FieldShape).background(if (value == pronounMode && highlights) Color(0xFFFACC15) else Dlg.input).clickable(role = Role.RadioButton) {
                                 pronounMode = value
                                 pronouns = if (value == CUSTOM) pronouns else value
                                 pickerOpen = false
@@ -165,18 +175,21 @@ fun ProfileEditDialog(current: ProfileInfo, onDismiss: () -> Unit, onSave: (Prof
                     enabled = links.size < ProfileRules.LINKS_MAX,
                 )
             }
-            Text(stringResource(R.string.profile_guest_hint), fontFamily = ManropeFamily, fontSize = 12.sp, color = Muted)
+            if (!authenticated) Text(stringResource(R.string.profile_guest_hint), fontFamily = ManropeFamily, fontSize = 12.sp, color = Muted)
             if (error.isNotEmpty()) Text(error, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFFB3261E))
+            saveError?.let { Text(it, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Ink) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PaperButton(stringResource(R.string.agenda_cancel), onDismiss, Modifier.weight(1f), PaperButtonStyle.Quiet)
+                PaperButton(stringResource(R.string.agenda_cancel), close, Modifier.weight(1f), PaperButtonStyle.Quiet, enabled = !saving)
                 PaperButton(
-                    stringResource(R.string.profile_save),
+                    stringResource(if (saving) R.string.profile_saving else R.string.profile_save),
                     {
-                        val draft = ProfileInfo(name.trim(), username, bio, pronouns, links.filter { it.isNotBlank() })
+                        val draft = ProfileInfo(name.trim(), username.trim(), bio.trim(), pronouns.trim(), links.filter { it.isNotBlank() }.map { it.trim() })
                         val problem = ProfileRules.validate(draft)
-                        if (problem == null) onSave(draft) else error = problem
+                        error = problem.orEmpty()
+                        if (problem == null) onSave(draft.copy(socialLinks = draft.socialLinks.mapNotNull { ProfileRules.recognizeSocialLink(it)?.url }))
                     },
                     Modifier.weight(1.4f),
+                    enabled = !saving,
                 )
             }
         }
@@ -185,7 +198,7 @@ fun ProfileEditDialog(current: ProfileInfo, onDismiss: () -> Unit, onSave: (Prof
 
 @Composable
 private fun Label(text: String) {
-    Text(text, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = Color(0xFF0F0F14))
+    Text(text, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = Ink)
 }
 
 /** Campo de texto do site: rótulo em cima, caixa branca com base e dica opcional embaixo. */

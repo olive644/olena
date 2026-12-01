@@ -1,15 +1,19 @@
 package olenastudy.app.ui.screens
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
@@ -25,9 +29,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -47,6 +53,7 @@ import olenastudy.app.domain.profile.ProfileAvatars
 import olenastudy.app.domain.profile.ProfileCosmetics
 import olenastudy.app.domain.profile.ProfileCosmetics.Kind
 import olenastudy.app.domain.profile.ProfileLook
+import olenastudy.app.ui.LocalHighlightSelections
 import olenastudy.app.ui.ManropeFamily
 import olenastudy.app.ui.OlenaTheme
 import olenastudy.app.ui.components.PaperButton
@@ -106,36 +113,37 @@ private enum class Tab(val label: Int) {
 @Composable
 fun ProfileAvatarDialog(current: ProfileLook, onDismiss: () -> Unit, onSave: (ProfileLook) -> Unit, earned: Set<String> = emptySet(), startOnCovers: Boolean = false) {
     var look by rememberSaveable(stateSaver = LookSaver) { mutableStateOf(current) }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        ProfileCustomizerContent(look, { look = it }, onDismiss, { onSave(look) }, earned, startOnCovers)
+    }
+}
+
+@Composable
+internal fun ProfileCustomizerContent(
+    look: ProfileLook, onLookChange: (ProfileLook) -> Unit, onDismiss: () -> Unit, onSave: () -> Unit,
+    earned: Set<String> = emptySet(), startOnCovers: Boolean = false,
+    scroll: ScrollState = rememberScrollState(),
+) {
     var tabName by rememberSaveable { mutableStateOf(if (startOnCovers) Tab.Cover.name else Tab.Avatar.name) }
     val tab = Tab.valueOf(tabName)
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    BoxWithConstraints {
         Column(
             Modifier
-                .padding(horizontal = 19.dp, vertical = 40.dp)
-                .fillMaxWidth()
+                .padding(horizontal = 19.dp)
+                .widthIn(max = 760.dp).fillMaxWidth().height(minOf(760.dp, maxHeight * 0.92f))
                 .clip(DialogShape)
                 .background(Dlg.bg)
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 17.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.profile_customize_title), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = OlenaTheme.colors.text, modifier = Modifier.weight(1f))
-                Box(Modifier.size(44.dp).clickable(role = Role.Button, onClick = onDismiss).semantics { contentDescription = "Fechar" }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(44.dp).profileAction(onClick = onDismiss).semantics { contentDescription = "Fechar" }, contentAlignment = Alignment.Center) {
                     Image(painterResource(R.drawable.art_close), null, Modifier.size(28.dp))
                 }
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(Dlg.line))
-            Box(Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(topStart = 4.dp, topEnd = 20.dp, bottomEnd = 4.dp, bottomStart = 12.dp)).background(Color.White).profileBackground(look.backgroundId)) {
-                Image(painterResource(coverArt(look.coverId)), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(64.dp))
-                Box(Modifier.align(Alignment.TopCenter).padding(top = 24.dp).size(64.dp)) {
-                    Image(
-                        painterResource(avatarArt(look.avatarId)), stringResource(R.string.profile_avatar_description),
-                        Modifier.size(64.dp),
-                    )
-                    frameArt(look.frameId)?.let { Image(painterResource(it), null, Modifier.align(Alignment.Center).requiredSize(79.36.dp)) }
-                }
-            }
+            ProfileCosmeticPreview(look, LocalConfiguration.current.screenWidthDp <= 600)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Tab.entries.chunked(2).forEach { pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
@@ -143,15 +151,17 @@ fun ProfileAvatarDialog(current: ProfileLook, onDismiss: () -> Unit, onSave: (Pr
                     }
                 }
             }
-            when (tab) {
-                Tab.Avatar -> AvatarPicker(look.avatarId) { look = look.copy(avatarId = it) }
-                Tab.Frame -> OptionGrid(Kind.Frame, ProfileCosmetics.frames, look, earned) { look = look.copy(frameId = it) }
-                Tab.Cover -> OptionGrid(Kind.Cover, ProfileCosmetics.covers, look, earned) { look = look.copy(coverId = it) }
-                Tab.Background -> OptionGrid(Kind.Background, ProfileCosmetics.backgrounds, look, earned) { look = look.copy(backgroundId = it) }
+            Column(Modifier.weight(1f).fillMaxWidth().testTag("profile-cosmetic-options").verticalScroll(scroll)) {
+                when (tab) {
+                    Tab.Avatar -> AvatarPicker(look.avatarId) { onLookChange(look.copy(avatarId = it)) }
+                    Tab.Frame -> OptionGrid(Kind.Frame, ProfileCosmetics.frames, look, earned) { onLookChange(look.copy(frameId = it)) }
+                    Tab.Cover -> OptionGrid(Kind.Cover, ProfileCosmetics.covers, look, earned) { onLookChange(look.copy(coverId = it)) }
+                    Tab.Background -> OptionGrid(Kind.Background, ProfileCosmetics.backgrounds, look, earned) { onLookChange(look.copy(backgroundId = it)) }
+                }
             }
-            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
+            Row(Modifier.fillMaxWidth().testTag("profile-cosmetic-footer").background(Dlg.bg).padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
                 PaperButton(stringResource(R.string.agenda_cancel), onDismiss, Modifier.weight(1f), PaperButtonStyle.Quiet)
-                PaperButton(stringResource(R.string.profile_use_character), { onSave(look) }, Modifier.weight(1.4f))
+                PaperButton(stringResource(R.string.profile_use_character), onSave, Modifier.weight(1.4f))
             }
         }
     }
@@ -159,78 +169,104 @@ fun ProfileAvatarDialog(current: ProfileLook, onDismiss: () -> Unit, onSave: (Pr
 
 @Composable
 private fun TabButton(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val highlight = selected && LocalHighlightSelections.current
     Box(
         modifier
-            .height(44.dp)
+            .heightIn(min = 44.dp)
             .semantics { this.selected = selected }
             .paperPanel(
-                fill = if (selected) Color(0xFFFACC15) else Dlg.secondary,
-                base = if (selected) Color(0xFFB88C13) else Dlg.line,
-                facetLight = if (selected) Color(0xFFFFE066) else Dlg.secondaryFacet,
+                fill = if (highlight) Color(0xFFFACC15) else Dlg.secondary,
+                base = if (highlight) Color(0xFFB88C13) else Dlg.line,
+                facetLight = if (highlight) Color(0xFFFFE066) else Dlg.secondaryFacet,
                 facetDark = Color.Transparent,
-                border = if (selected) Color(0xFFE4BD35) else Dlg.line,
+                border = if (highlight) Color(0xFFE4BD35) else Dlg.line,
                 shape = CardShape,
                 radius = 13.dp,
                 facet = 14.dp,
                 shift = 4.dp,
             )
-            .clickable(role = Role.Tab, onClick = onClick),
+            .profileAction(role = Role.Tab, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = if (selected) Color(0xFF17151C) else OlenaTheme.colors.text)
+        Text(label + if (selected) " ✓" else "", fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = if (highlight) Color(0xFF17151C) else OlenaTheme.colors.text)
     }
 }
 
-/** Seção creme "Quem está estudando?" com os 16 avatares em 3 colunas de cartões 88 dp. */
+/** Medidas finais de profile-customization.css: desktop 154/100/94; mobile 96/64/64. */
+@Composable
+internal fun ProfileCosmeticPreview(look: ProfileLook, mobile: Boolean) {
+    val coverHeight = if (mobile) 64.dp else 100.dp
+    val avatarSize = if (mobile) 64.dp else 94.dp
+    Box(Modifier.fillMaxWidth().height(if (mobile) 96.dp else 154.dp)
+        .clip(RoundedCornerShape(4.dp, 20.dp, 4.dp, 12.dp))
+        .background(OlenaTheme.colors.surface).profileBackground(look.backgroundId, topDp = coverHeight.value)) {
+        Image(painterResource(coverArt(look.coverId)), null, contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxWidth().height(coverHeight))
+        Box(Modifier.align(Alignment.TopCenter).padding(top = if (mobile) 24.dp else 48.dp).size(avatarSize)) {
+            Image(painterResource(avatarArt(look.avatarId)), profileAvatarDescription(look.avatarId),
+                Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+            frameArt(look.frameId)?.let {
+                Image(painterResource(it), null, Modifier.align(Alignment.Center).requiredSize(avatarSize * 1.24f),
+                    contentScale = ContentScale.Fit)
+            }
+        }
+    }
+}
+
+/** Seção creme "Quem está estudando?" com os avatares oficiais em colunas adaptadas à largura. */
 @Composable
 private fun AvatarPicker(selectedId: String, onPick: (String) -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .paperPanel(
-                fill = Color(0xFFFFF9EF),
-                base = Color.Transparent,
-                facetLight = Color(0xFFEEE5D5),
-                facetDark = Color(0xFFEEE5D5),
-                border = CreamLine,
-                shape = RoundedCornerShape(topStart = 9.dp, topEnd = 22.dp, bottomEnd = 12.dp, bottomStart = 18.dp),
-                radius = 22.dp,
-                facet = 34.dp,
-                shift = 0.dp,
-            )
-            .padding(17.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text(stringResource(R.string.profile_who_studies), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Ink)
-        ProfileAvatars.all.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                row.forEach { avatar ->
-                    val selected = avatar.id == selectedId
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .semantics { contentDescription = avatar.name; this.selected = selected }
-                            .paperPanel(
-                                fill = if (selected) Color(0xFFFACC15) else Color.White,
-                                base = CreamBase,
-                                facetLight = Color.Transparent,
-                                facetDark = Color.Transparent,
-                                border = if (selected) Color(0xFFC9BBA2) else CreamLine,
-                                shape = CardShape,
-                                radius = 13.dp,
-                                facet = 0.dp,
-                                shift = 3.dp,
-                            )
-                            .clickable(role = Role.RadioButton) { onPick(avatar.id) }
-                            .padding(horizontal = 4.dp, vertical = 9.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Image(painterResource(avatarArt(avatar.id)), null, Modifier.size(64.dp))
-                        Text(avatar.name, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 11.52.sp, color = Ink, textAlign = TextAlign.Center, maxLines = 2)
+    val highlights = LocalHighlightSelections.current
+    BoxWithConstraints {
+        val columns = (maxWidth.value / 98f).toInt().coerceIn(3, 7)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .paperPanel(
+                    fill = Color(0xFFFFF9EF),
+                    base = Color.Transparent,
+                    facetLight = Color(0xFFEEE5D5),
+                    facetDark = Color(0xFFEEE5D5),
+                    border = CreamLine,
+                    shape = RoundedCornerShape(topStart = 9.dp, topEnd = 22.dp, bottomEnd = 12.dp, bottomStart = 18.dp),
+                    radius = 22.dp,
+                    facet = 34.dp,
+                    shift = 0.dp,
+                )
+                .padding(17.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(stringResource(R.string.profile_who_studies), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Ink)
+            ProfileAvatars.all.chunked(columns).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    row.forEach { avatar ->
+                        val selected = avatar.id == selectedId
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .semantics { contentDescription = avatar.name; this.selected = selected }
+                                .paperPanel(
+                                    fill = if (selected && highlights) Color(0xFFFACC15) else Color.White,
+                                    base = CreamBase,
+                                    facetLight = Color.Transparent,
+                                    facetDark = Color.Transparent,
+                                    border = if (selected && highlights) Color(0xFFC9BBA2) else CreamLine,
+                                    shape = CardShape,
+                                    radius = 13.dp,
+                                    facet = 0.dp,
+                                    shift = 3.dp,
+                                )
+                                .profileAction(role = Role.RadioButton) { onPick(avatar.id) }
+                                .padding(horizontal = 4.dp, vertical = 9.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Image(painterResource(avatarArt(avatar.id)), null, Modifier.size(64.dp))
+                            Text(avatar.name + if (selected) " ✓" else "", fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 11.52.sp, color = Ink, textAlign = TextAlign.Center, maxLines = 2)
+                        }
                     }
+                    repeat(columns - row.size) { Box(Modifier.weight(1f)) }
                 }
-                repeat(3 - row.size) { Box(Modifier.weight(1f)) }
             }
         }
     }
@@ -239,8 +275,9 @@ private fun AvatarPicker(selectedId: String, onPick: (String) -> Unit) {
 /** Molduras, headers e fundos: cartões brancos de 2 colunas com a arte, o nome e, se travado, a dica. */
 @Composable
 private fun OptionGrid(kind: Kind, items: List<Cosmetic>, look: ProfileLook, earned: Set<String>, onPick: (String) -> Unit) {
+    val highlights = LocalHighlightSelections.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items.chunked(2).forEach { row ->
+        items.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 row.forEach { item ->
                     val unlocked = ProfileCosmetics.unlocked(kind, item.id, earned)
@@ -255,7 +292,7 @@ private fun OptionGrid(kind: Kind, items: List<Cosmetic>, look: ProfileLook, ear
                             .weight(1f)
                             .semantics { contentDescription = item.name; this.selected = selected }
                             .paperPanel(
-                                fill = if (selected) Color(0xFFFACC15) else Dlg.secondary,
+                                fill = if (selected && highlights) Color(0xFFFACC15) else Dlg.secondary,
                                 base = Dlg.line,
                                 facetLight = Color.Transparent,
                                 facetDark = Color.Transparent,
@@ -265,31 +302,31 @@ private fun OptionGrid(kind: Kind, items: List<Cosmetic>, look: ProfileLook, ear
                                 facet = 0.dp,
                                 shift = 3.dp,
                             )
-                            .clickable(enabled = unlocked, role = Role.RadioButton) { onPick(item.id) }
+                            .profileAction(enabled = unlocked, role = Role.RadioButton) { onPick(item.id) }
                             .padding(10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Box(Modifier.fillMaxWidth().height(70.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.fillMaxWidth().height(if (kind == Kind.Frame) 86.dp else 70.dp), contentAlignment = Alignment.Center) {
                             when (kind) {
-                                Kind.Cover -> Image(painterResource(coverArt(item.id)), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(58.dp).clip(RoundedCornerShape(8.dp)))
+                                Kind.Cover -> Image(painterResource(coverArt(item.id)), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(3.dp, 10.dp, 3.dp, 10.dp)))
                                 Kind.Frame -> {
-                                    Image(painterResource(avatarArt(look.avatarId)), null, Modifier.size(56.dp))
-                                    frameArt(item.id)?.let { Image(painterResource(it), null, Modifier.size(70.dp)) }
+                                    Image(painterResource(avatarArt(look.avatarId)), null, Modifier.size(70.dp))
+                                    frameArt(item.id)?.let { Image(painterResource(it), null, Modifier.requiredSize(86.8.dp)) }
                                 }
                                 Kind.Background -> BackgroundSwatch(item.id)
                             }
                         }
                         Text(
                             item.name + if (selected) " ✓" else "",
-                            fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 11.52.sp, color = if (selected) Ink else OlenaTheme.colors.text, textAlign = TextAlign.Center, maxLines = 2,
+                            fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 11.52.sp, color = if (selected && highlights) Ink else OlenaTheme.colors.text, textAlign = TextAlign.Center, maxLines = 2,
                         )
                         if (!unlocked) {
                             Text(ProfileCosmetics.lockedHint(kind, item.id), fontFamily = ManropeFamily, fontSize = 10.sp, color = OlenaTheme.colors.muted, textAlign = TextAlign.Center)
                         }
                     }
                 }
-                repeat(2 - row.size) { Box(Modifier.weight(1f)) }
+                repeat(3 - row.size) { Box(Modifier.weight(1f)) }
             }
         }
     }
@@ -297,9 +334,9 @@ private fun OptionGrid(kind: Kind, items: List<Cosmetic>, look: ProfileLook, ear
 
 /** Amostra de fundo: a arte do site quando existe; "Papel original", "Céu de papel" e "Caderno geométrico" são cores. */
 @Composable
-private fun BackgroundSwatch(id: String) {
-    val shape = RoundedCornerShape(8.dp)
-    Box(Modifier.size(width = 52.dp, height = 62.dp).clip(shape).background(Color(0xFFFFF9EF)).profileBackground(id).paperPanel(Color.Transparent, Color.Transparent, Color.Transparent, Color.Transparent, CreamLine, shape, 8.dp, 0.dp, 0.dp))
+internal fun BackgroundSwatch(id: String) {
+    val shape = RoundedCornerShape(4.dp, 12.dp, 4.dp, 12.dp)
+    Box(Modifier.fillMaxWidth().height(65.dp).clip(shape).background(OlenaTheme.colors.surface).profileBackground(id, repeatPattern = true).paperPanel(Color.Transparent, Color.Transparent, Color.Transparent, Color.Transparent, CreamLine, shape, 8.dp, 0.dp, 0.dp))
 }
 
 private val LookSaver =
@@ -307,3 +344,7 @@ private val LookSaver =
         save = { listOf(it.avatarId, it.frameId, it.coverId, it.backgroundId) },
         restore = { ProfileLook(it[0], it[1], it[2], it[3]) },
     )
+
+internal fun profileAvatarDescription(id: String): String =
+    "Avatar de " + (ProfileAvatars.all.firstOrNull { it.id == id }
+        ?: ProfileAvatars.all.first { it.id == ProfileAvatars.DEFAULT_ID }).name

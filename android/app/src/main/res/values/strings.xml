@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="focus_rose_wilted">Rosa de foco murcha</string>
+    <string name="focus_rose_growing">Rosa de foco crescendo</string>
     <string name="app_name">OlenaStudy</string>
 
     <!-- Navegação principal (mesmos nomes da barra móvel do site) -->
@@ -45,6 +47,16 @@
     <string name="focus_notification_focus_done_text">Hora da pausa. Toque para voltar ao app.</string>
     <string name="focus_notification_break_done_title">Pausa terminou</string>
     <string name="focus_notification_break_done_text">Vamos voltar ao foco?</string>
+    <string name="focus_balloon_channel_name">Pomodoro em andamento</string>
+    <string name="focus_balloon_notification_text">Toque para voltar ao app.</string>
+    <string name="focus_balloon_paused">Pausado: %1$s restantes</string>
+    <string name="focus_balloon_description">Balão do Pomodoro. Toque para abrir o Foco.</string>
+    <string name="focus_balloon_denied">Sem a permissão de sobreposição o balão não pode aparecer. Toque de novo para tentar outra vez.</string>
+    <string name="focus_balloon_revoked">A permissão de sobreposição foi retirada, então o balão foi desligado.</string>
+    <string name="focus_balloon_unsupported">Este aparelho não oferece a tela de permissão de sobreposição, então o balão não está disponível.</string>
+    <string name="focus_balloon_failed">Não foi possível mostrar o balão agora. Toque para tentar outra vez.</string>
+    <string name="focus_balloon_dismiss">Soltar aqui para dispensar o balão</string>
+    <string name="focus_balloon_dismiss_action">Dispensar balão</string>
     <!-- Agenda -->
     <string name="agenda_today">Hoje</string>
     <string name="agenda_empty">Nada marcado para este dia.</string>
@@ -212,6 +224,41 @@
     <string name="social_back">Voltar</string>
     <string name="social_no_followers">Nenhum seguidor ainda.</string>
     <string name="social_no_following">Ainda não segue ninguém.</string>
+    <string name="social_lists_need_account">Entre na conta para ver seus seguidores e quem você segue. Sem conta, o app não sabe essas listas.</string>
+    <string name="social_loading">Consultando amigos</string>
+    <string name="social_list_failed">Não foi possível abrir a lista.</string>
+    <string name="social_retry">Tentar novamente</string>
+    <string name="social_more">Ver mais</string>
+    <string name="social_follows_you">Segue você</string>
+    <string name="social_follow">Seguir</string>
+    <string name="social_remove_follower">Remover</string>
+    <string name="social_visit_person">Visitar perfil de @%1$s</string>
+    <!-- Conta (login, amigos reais): textos do site (public/locales/pt-BR.json) e avisos do app. -->
+    <string name="account_sign_in">Entrar na conta</string>
+    <string name="account_sign_out">Sair da conta</string>
+    <string name="account_close">Fechar</string>
+    <string name="account_email">E-mail</string>
+    <string name="account_password">Senha</string>
+    <string name="account_signing_in">Entrando</string>
+    <string name="account_unavailable">A conta não está disponível nesta versão do app.</string>
+    <string name="account_err_offline">Sem conexão. Confira sua internet e tente novamente.</string>
+    <string name="account_err_timeout">A conexão demorou demais. Tente novamente.</string>
+    <string name="account_err_credentials">Não foi possível entrar. Confira seus dados e tente novamente.</string>
+    <string name="account_err_rate">Muitas tentativas. Aguarde um pouco antes de tentar novamente.</string>
+    <string name="account_err_disabled">Esta conta está desativada.</string>
+    <string name="account_err_session">Sua sessão acabou. Entre novamente.</string>
+    <string name="account_err_server">Não foi possível consultar amigos.</string>
+    <string name="account_err_invalid">Resposta inválida de amigos.</string>
+    <string name="account_err_changed">A conta mudou. Abra o perfil novamente.</string>
+    <string name="account_err_insecure">Conexão não segura. Tente em outra rede.</string>
+    <string name="profile_level_value">Nível %1$d</string>
+    <string name="social_needs_handle">Defina seu Nome de usuário no perfil para usar amigos.</string>
+    <string name="social_cancel">Cancelar</string>
+    <string name="social_confirm_unfollow">Deixar de seguir</string>
+    <string name="social_confirm_remove">Remover dos seus seguidores</string>
+    <string name="social_confirm_remove_action">Remover seguidor</string>
+    <string name="social_follow_back">Seguir de volta</string>
+    <string name="social_search_empty">Nenhuma pessoa encontrada com esse início de @.</string>
     <string name="share_brand">OlenaStudy</string>
     <string name="share_qr_description">QR code do perfil</string>
     <string name="share_tagline">Vamos estudar juntos?</string>
@@ -233,4 +280,8 @@
     <string name="share_save">Salvar cartão</string>
     <string name="share_saved">Cartão salvo.</string>
     <string name="share_save_failed">Não foi possível salvar o cartão. Tente copiar o link.</string>
+    <string name="focus_timer_channel_name">Cronômetro em andamento</string>
+    <string name="focus_timer_running">Contagem em andamento</string>
+    <string name="focus_timer_paused">Cronômetro pausado</string>
+    <string name="focus_timer_notification_unavailable">Não foi possível mostrar a notificação. A contagem continua no app.</string>
 </resources>

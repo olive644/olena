@@ -1,6 +1,6 @@
 package olenastudy.app.ui.screens
 
-import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,12 +19,12 @@ class ArcanaScreenshotTest {
         deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 1170, screenHeight = 2532, xdpi = 480, ydpi = 480, density = Density.XXHIGH, softButtons = false),
     )
 
-    private fun shot(dark: Boolean, scrollDp: Int) {
+    private fun shot(dark: Boolean, firstItem: Int) {
         paparazzi.snapshot {
             OlenaTheme(darkTheme = dark) {
                 // Fundo do Perfil esmaecido, como o escurecimento do diálogo.
                 Box(Modifier.fillMaxSize().background(if (dark) androidx.compose.ui.graphics.Color(0xFF0E0C12) else androidx.compose.ui.graphics.Color(0xFF8F8B84))) {
-                    ArcanaContent(onDismiss = {}, scroll = ScrollState(initial = scrollDp * 3))
+                    ArcanaContent(onDismiss = {}, listState = LazyListState(firstVisibleItemIndex = firstItem))
                 }
             }
         }
@@ -32,6 +32,6 @@ class ArcanaScreenshotTest {
 
     @Test fun arcano_claro() = shot(false, 0)
     @Test fun arcano_escuro() = shot(true, 0)
-    @Test fun arcano_claro_rolado() = shot(false, 684)
-    @Test fun arcano_escuro_rolado() = shot(true, 684)
+    @Test fun arcano_claro_rolado() = shot(false, 6)
+    @Test fun arcano_escuro_rolado() = shot(true, 6)
 }

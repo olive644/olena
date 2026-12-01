@@ -8,17 +8,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import olenastudy.app.ui.screens.LocalAccountRuntime
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.lifecycleScope
 import olenastudy.app.data.agenda.AgendaRepository
 import olenastudy.app.data.agenda.TaskRepository
-import olenastudy.app.focus.FocusController
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
 import olenastudy.app.data.ReadState
@@ -53,7 +54,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val settings = ThemeSettings(applicationContext)
         val preferences = AppPreferences(applicationContext)
-        val focusController = FocusController(applicationContext, lifecycleScope)
+        // Mesmo controlador do serviço do balão e da notificação: uma só sessão por processo.
+        val focusController = olenaApp.focusController
+        val account = olenaApp.account
         val agendaRepository = AgendaRepository(applicationContext)
         val taskRepository = TaskRepository(applicationContext)
         setContent {
@@ -75,20 +78,32 @@ class MainActivity : ComponentActivity() {
                 reduceMotion = appearance?.second?.flag(SettingFlags.ReduceMotion) ?: true,
                 highlightSelections = appearance?.second?.flag(SettingFlags.HighlightSelections) ?: false,
             ) {
-                ReadStateContent(startup.state, startup.retry, stringResource(R.string.loading_app)) { (profile, _) ->
-                    AppShell(
-                        focusController = focusController,
-                        agendaRepository = agendaRepository,
-                        taskRepository = taskRepository,
-                        themeMode = themeMode,
-                        onThemeModeChange = { mode -> scope.launch { settings.setThemeMode(mode) } },
-                        look = profile.look,
-                        onLookChange = { next -> scope.launch { settings.setLook(next) } },
-                        info = profile.info,
-                        onInfoChange = { next -> scope.launch { settings.setInfo(next) } },
-                        appLinkRequest = appLinkRequest,
-                        onAppLinkHandled = { id -> if (appLinkRequest?.id == id) appLinkRequest = null },
-                    )
+                // Conta: lê o cofre uma vez e fica disponível para o Perfil (XP, cartas, amigos) e a tela de entrada.
+                val identityActions = (application as OlenaApplication).identityActions
+                LaunchedEffect(Unit) { account.start(); identityActions.start() }
+                CompositionLocalProvider(LocalAccountRuntime provides account, olenastudy.app.ui.screens.LocalIdentityActions provides identityActions) {
+                    ReadStateContent(startup.state, startup.retry, stringResource(R.string.loading_app)) { (profile, _) ->
+                        val identity = olenastudy.app.ui.screens.rememberAccountIdentity(profile.info, profile.look)
+                        AppShell(
+                            focusController = focusController,
+                            agendaRepository = agendaRepository,
+                            taskRepository = taskRepository,
+                            themeMode = themeMode,
+                            onThemeModeChange = { mode -> scope.launch { settings.setThemeMode(mode) } },
+                            look = identity.look,
+                            onLookChange = { next ->
+                                if (identity.uid != null && identity.identity != null) identityActions.saveLook(identity.uid, identity.identity, next)
+                                else if (identity.local) scope.launch { settings.setLook(next) }
+                            },
+                            info = identity.info,
+                            onInfoChange = { next ->
+                                if (identity.uid != null && identity.identity != null) identityActions.saveInfo(identity.uid, identity.identity.copy(info = identity.info), next)
+                                else if (identity.local) scope.launch { settings.setInfo(next) }
+                            },
+                            appLinkRequest = appLinkRequest,
+                            onAppLinkHandled = { id -> if (appLinkRequest?.id == id) appLinkRequest = null },
+                        )
+                    }
                 }
             }
         }

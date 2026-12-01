@@ -1,5 +1,12 @@
 package olenastudy.app.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import olenastudy.app.ui.navigation.NavigationTabs
+
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
@@ -31,6 +38,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -96,9 +105,18 @@ fun AppShell(
     onAppLinkHandled: (Long) -> Unit = {},
 ) {
     val colors = OlenaTheme.colors
+    val context = LocalContext.current
+    val tabs = remember(context) { NavigationTabs(context) }
+    val initialTabRoute = rememberSaveable { tabs.read().route }
+    val initialTab = AppDestination.fromRoute(initialTabRoute)
+    val activity = LocalActivity.current
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
-    val current = AppDestination.fromRoute(entry?.destination?.route)
+    val current = entry?.destination?.route?.let(AppDestination::fromRoute) ?: initialTab
+    LaunchedEffect(entry?.destination?.route) {
+        val route = entry?.destination?.route
+        AppDestination.entries.firstOrNull { route == it.route || route?.startsWith("${it.route}/") == true }?.let(tabs::save)
+    }
     val focusState by focusController.state.collectAsStateWithLifecycle()
     fun onNavigate(destination: AppDestination) {
         if (destination == current) {
@@ -108,7 +126,7 @@ fun AppShell(
             return
         }
         navController.navigate(destination.route) {
-            popUpTo(AppDestination.start.route) { saveState = true }
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
             restoreState = true
         }
@@ -118,7 +136,7 @@ fun AppShell(
         val request = appLinkRequest ?: return@LaunchedEffect
         navController.clearBackStack(request.destination.route)
         navController.navigate(request.destination.route) {
-            popUpTo(AppDestination.start.route) { saveState = false }
+            popUpTo(navController.graph.findStartDestination().id) { saveState = false }
             launchSingleTop = true
             restoreState = false
         }
@@ -144,7 +162,7 @@ fun AppShell(
             val riseDistance = with(LocalDensity.current) { 8.dp.roundToPx() }
             NavHost(
                 navController = navController,
-                startDestination = AppDestination.start.route,
+                startDestination = initialTab.route,
                 enterTransition = { fadeIn(arrive) + slideInVertically(rise) { riseDistance } },
                 exitTransition = { ExitTransition.None },
                 popEnterTransition = { fadeIn(arrive) + slideInVertically(rise) { riseDistance } },
@@ -154,7 +172,9 @@ fun AppShell(
                     composable(destination.route) {
                         when (destination) {
                             AppDestination.Profile ->
-                                ProfileScreen(themeMode = themeMode, onThemeModeChange = onThemeModeChange, look = look, onLookChange = onLookChange, info = info, onInfoChange = onInfoChange, onOpenSettings = { navController.navigate(AppDestination.SETTINGS_ROUTE) { launchSingleTop = true } })
+                                ReadStateContent(focusState, focusController::retryRead, "Carregando perfil") { snapshot ->
+                                    ProfileScreen(themeMode = themeMode, onThemeModeChange = onThemeModeChange, look = look, onLookChange = onLookChange, info = info, onInfoChange = onInfoChange, streaks = olenastudy.app.ui.screens.rememberProfileStreaks(snapshot.records), onOpenSettings = { navController.navigate(AppDestination.SETTINGS_ROUTE) { launchSingleTop = true } })
+                                }
                             AppDestination.Today -> {
                                 val read = rememberReadState(remember(agendaRepository, taskRepository) { agendaData(agendaRepository, taskRepository) })
                                 ReadStateContent(focusState, focusController::retryRead, stringResource(R.string.loading_space)) { focusSnapshot ->
@@ -206,6 +226,11 @@ fun AppShell(
             onSelect = ::onNavigate,
         )
     }
+    }
+    // Depois do NavHost para ter prioridade sobre o retorno entre abas, somente na raiz.
+    BackHandler(enabled = AppDestination.entries.any { it.route == entry?.destination?.route }) {
+        tabs.save(current)
+        activity?.moveTaskToBack(true)
     }
 }
 

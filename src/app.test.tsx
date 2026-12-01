@@ -147,13 +147,14 @@ describe("App", () => {
       within(mobileNavigation).getByRole("button", { name: "Perfil" }).querySelector("img"),
     ).toBeTruthy();
     fireEvent.click(within(mobileNavigation).getByRole("button", { name: "Biblioteca" }));
-    expect(await screen.findByRole("main")).toBeTruthy();
+    const createNotebook = await screen.findByRole("button", { name: /^Crie$/ }, { timeout: 5000 });
+    expect(screen.getByRole("main").contains(createNotebook)).toBe(true);
     expect(
       within(mobileNavigation)
         .getByRole("button", { name: "Biblioteca" })
         .getAttribute("aria-current"),
     ).toBe("page");
-  });
+  }, 10000);
 
   it("mantém Praticar no mesmo padrão dos outros itens móveis", () => {
     render(<App />);

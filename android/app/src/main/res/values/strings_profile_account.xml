@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_account_loading">Carregando perfil da conta…</string>
+    <string name="profile_account_saving">Salvando perfil na conta…</string>
+    <string name="profile_account_pending">Alterações pendentes de envio à conta.</string>
+    <string name="profile_account_retry">Tentar novamente</string>
+    <string name="profile_account_conflict">Não foi possível aplicar a alteração. Recarregue o perfil e tente novamente.</string>
+</resources>

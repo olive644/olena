@@ -1,0 +1,74 @@
+package olenastudy.app.data.account
+
+import android.content.Context
+import olenastudy.app.BuildConfig
+import olenastudy.app.data.auth.AccountConfig
+import olenastudy.app.data.auth.AccountFailure
+import olenastudy.app.data.auth.AccountResult
+import olenastudy.app.data.auth.AccountState
+import kotlinx.serialization.json.*
+import olenastudy.app.data.auth.AccountSessionManager
+import olenastudy.app.data.auth.DataStoreSessionVault
+import olenastudy.app.data.auth.FirebaseAuthApi
+import olenastudy.app.data.network.HttpTransport
+import olenastudy.app.data.network.UrlConnectionTransport
+
+/** Lê a configuração do build. Sem as propriedades do Gradle, [AccountConfig.isComplete] é falso e a conta não tenta rede. */
+object AccountConfigProvider {
+    fun fromBuildConfig(): AccountConfig =
+        AccountConfig(
+            apiKey = BuildConfig.FIREBASE_API_KEY,
+            projectId = BuildConfig.FIREBASE_PROJECT_ID,
+            databaseUrl = BuildConfig.FIREBASE_DATABASE_URL,
+        )
+}
+
+/**
+ * Ponto único para o app montar a camada de conta: uma instância só por processo (o mesmo
+ * [AccountSessionManager] para todas as telas, para o isolamento por uid valer). Quem integra chama
+ * `services.session.restore()` ao abrir o app e usa `services.data.load()` no Perfil.
+ */
+class AccountServices(
+    context: Context,
+    config: AccountConfig = AccountConfigProvider.fromBuildConfig(),
+    transport: HttpTransport = UrlConnectionTransport(),
+) {
+    val session = AccountSessionManager(config, FirebaseAuthApi(config, transport), DataStoreSessionVault(context.applicationContext))
+    val social = ProfileSocialApi(config, transport, session)
+    private val state = AccountStateApi(config, transport, session)
+    private val workspaceStreaks = AccountWorkspaceStreakApi(config, session)
+    val data = AccountDataRepository(session, social, state, workspaceStreaks::read)
+    val favoriteEdits = AccountProfileEdits.create(context.applicationContext, config, transport, session)
+    suspend fun readFavoriteBaseline(uid: String) = readAccountFavoriteBaseline(uid, session, state)
+}
+
+/** Private stored fields, not effective/suggested favorites or the public social projection. */
+data class AccountFavoriteBaseline(val cardFavorites: List<String>?, val achievementFavorites: List<String>?)
+
+internal suspend fun readAccountFavoriteBaseline(uid: String, session: AccountSessionManager, state: AccountStateApi): AccountResult<AccountFavoriteBaseline> {
+    if ((session.state.value as? AccountState.SignedIn)?.uid != uid) return AccountResult.Err(AccountFailure.AccountChanged)
+    val result = state.readItem(AccountStateKeys.PROFILE)
+    if ((session.state.value as? AccountState.SignedIn)?.uid != uid) return AccountResult.Err(AccountFailure.AccountChanged)
+    if (result is AccountResult.Err) return result
+    return parseAccountFavoriteBaseline((result as AccountResult.Ok).value)
+}
+
+/** Absent field and [] are different; malformed/absent profile never becomes an empty baseline. */
+internal fun parseAccountFavoriteBaseline(text: String?): AccountResult<AccountFavoriteBaseline> {
+    return try {
+        val profile = text?.let { Json.parseToJsonElement(it) as? JsonObject }?.takeIf { it.isNotEmpty() }
+            ?: return AccountResult.Err(AccountFailure.InvalidResponse)
+        fun list(key: String): List<String>? {
+            if (key !in profile) return null
+            val array = profile[key] as? JsonArray ?: error("Invalid favorites")
+            val ids = array.map { (it as? JsonPrimitive)?.takeIf { value -> value.isString }?.content ?: error("Invalid id") }
+            require(ids.size <= 3 && ids.distinct().size == ids.size && ids.all { it.length in 1..128 && Regex("^[A-Za-z0-9_-]+$").matches(it) })
+            return ids
+        }
+        AccountResult.Ok(AccountFavoriteBaseline(list("cardFavorites"), list("achievementFavorites")))
+    } catch (_: IllegalArgumentException) {
+        AccountResult.Err(AccountFailure.InvalidResponse)
+    } catch (_: IllegalStateException) {
+        AccountResult.Err(AccountFailure.InvalidResponse)
+    }
+}

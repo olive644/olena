@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fundo do card de compartilhar do tema (public/achievement-badges/cards/*.svg), 1080 x 1350. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="1080dp"
+    android:height="1350dp"
+    android:viewportWidth="1080"
+    android:viewportHeight="1350">
+    <path android:fillColor="#FFF9EF" android:pathData="M0 0H1080V1350H0Z" />
+    <path android:fillColor="#B67415" android:pathData="M0 0h1080v108L0 200Z" />
+    <path android:fillColor="#765014" android:pathData="m0 200 1080-92v14L0 216Z" />
+    <path android:fillColor="#7433E0" android:fillAlpha="0.45" android:pathData="M0 0h130L0 130Zm1080 0v80l-80-80Z" />
+    <path android:fillColor="#765014" android:fillAlpha="0.16" android:pathData="M0 216h18v1116h1044l18 18H0Z" />
+    <path android:fillColor="#7433E0" android:pathData="m1080 1254-96 96h96Z" />
+    <path android:fillColor="#765014" android:fillAlpha="0.2" android:pathData="m984 1350 96-96v32Z" />
+    <group>
+        <group android:translateX="50" android:translateY="430" android:scaleX="0.9" android:scaleY="0.9">
+            <path android:strokeColor="#B67415" android:strokeWidth="7" android:strokeAlpha="0.17" android:strokeLineJoin="bevel" android:pathData="M10 20h80v70H10ZM25 6v26M75 6v26M10 40h80m-60 18 14 15 29-26" />
+        </group>
+        <group android:translateX="930" android:translateY="570" android:scaleX="0.9" android:scaleY="0.9">
+            <path android:strokeColor="#B67415" android:strokeWidth="7" android:strokeAlpha="0.17" android:strokeLineJoin="bevel" android:pathData="M10 20h80v70H10ZM25 6v26M75 6v26M10 40h80m-60 18 14 15 29-26" />
+        </group>
+    </group>
+    <group>
+        <path android:fillColor="#7433E0" android:pathData="m115 330 22 22-22 22-22-22Zm810 365 30 30-30 30-30-30ZM125 780l13 13-13 13-13-13ZM930 265l14 14-14 14-14-14Z" />
+    </group>
+    <path android:fillColor="#B67415" android:fillAlpha="0.09" android:pathData="m90 1100 40-40h820l40 40-40 32H130Z" />
+    <path android:fillColor="#7433E0" android:fillAlpha="0.28" android:pathData="m90 1100 40-40h820l-40 22H150Z" />
+</vector>

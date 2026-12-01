@@ -2,6 +2,9 @@ package olenastudy.app.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.material3.RippleConfiguration
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -120,6 +123,7 @@ private fun OlenaColors.toMaterial() =
  * explícita. A escolha manual (claro ou escuro) entra junto com as configurações do app.
  */
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun OlenaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     reduceMotion: Boolean = true,
@@ -135,7 +139,11 @@ fun OlenaTheme(
         MaterialTheme(
             colorScheme = colors.toMaterial(),
             typography = OlenaTypography,
-            content = content,
-        )
+        ) {
+            // Vale também para clickable/selectable e controles Material: nenhum estado pintado por padrão.
+            CompositionLocalProvider(
+                LocalRippleConfiguration provides if (highlightSelections) RippleConfiguration(color = colors.yellow) else null,
+            ) { content() }
+        }
     }
 }

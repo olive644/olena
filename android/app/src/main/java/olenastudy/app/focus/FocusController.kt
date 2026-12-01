@@ -18,6 +18,8 @@ import olenastudy.app.domain.focus.Pomodoro
 import olenastudy.app.domain.focus.PomodoroConfig
 import olenastudy.app.domain.focus.Stopwatch
 import olenastudy.app.domain.focus.StopwatchState
+import olenastudy.app.domain.focus.canChangeFocusMode
+import olenastudy.app.domain.focus.catchUpPomodoro
 
 /**
  * Liga os relógios ao armazenamento e aos alarmes. Nenhuma ação usa valores padrão enquanto
@@ -68,7 +70,7 @@ class FocusController internal constructor(
     /** Como no site, só troca de modo com tudo parado e zerado. */
     fun setMode(mode: FocusMode) {
         val s = loaded() ?: return
-        if (s.mode == mode || s.pomodoro.running || s.stopwatch.running || s.stopwatch.accumulatedMs > 0) return
+        if (s.mode == mode || !canChangeFocusMode(s.pomodoro, s.stopwatch, clock())) return
         commit(s.copy(mode = mode))
     }
 
@@ -106,7 +108,16 @@ class FocusController internal constructor(
     /** Chamado pela tela quando o prazo vence com o app aberto, e na abertura se já venceu. */
     fun onExpired() {
         val s = loaded() ?: return
-        if (s.pomodoro.isExpiredAt(clock())) advance(s, recordFocus = true)
+        // A sessão acabou no prazo, não na hora em que o app reabriu: o registro leva o prazo, como a web
+        // (completedAt = deadline) e como catchUpPomodoro, para cair no dia certo da semana e da flor.
+        if (s.pomodoro.isExpiredAt(clock())) advance(s, recordFocus = true, completedAtMs = s.pomodoro.deadlineMs)
+    }
+
+    /** Tela ativa: a próxima fase começa sozinha. A recuperação após fechar continua pausada. */
+    fun onForegroundExpired() {
+        val s = loaded() ?: return
+        val result = catchUpPomodoro(s.pomodoro, s.config, clock())
+        if (result.state != s.pomodoro) commit(s.copy(pomodoro = result.state, records = s.records + result.records))
     }
 
     /** "Pular": vai para a próxima fase. Se era foco, o tempo feito vira uma sessão, como "concluir". */
@@ -161,13 +172,13 @@ class FocusController internal constructor(
         commit(s.copy(config = config, pomodoro = state))
     }
 
-    private fun advance(s: FocusSnapshot, recordFocus: Boolean) {
+    private fun advance(s: FocusSnapshot, recordFocus: Boolean, completedAtMs: Long? = null) {
         val now = clock()
         val state = s.pomodoro
         val doneMs = state.durationMinutes * 60_000L - state.remainingAt(now)
         val records =
             if (recordFocus && state.phase == FocusPhase.Focus && doneMs >= 1000) {
-                s.records + FocusRecord(now, Stopwatch.recordedMinutes(doneMs), "pomodoro")
+                s.records + FocusRecord(completedAtMs ?: now, Stopwatch.recordedMinutes(doneMs), "pomodoro")
             } else {
                 s.records
             }

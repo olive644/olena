@@ -18,6 +18,14 @@ data class ArcanaCard(
     val mark: String = "",
     /** Altura do nome no site em px de CSS (15 por linha); define quantas linhas o nome ocupa. */
     val nameH: Float = 15f,
+    /** Significado curto do catálogo do site ("Começo e curiosidade"). */
+    val meaning: String = "",
+    /** Personagens que aparecem na carta (catálogo do site). */
+    val characters: List<String> = emptyList(),
+    /** Código da carta no texto de Waite (tarot-ptbr.json). */
+    val apiId: String = "",
+    /** Nome-base do arquivo da arte ink atual (assets/arcana-ink e arcana-ink-full). */
+    val art: String = "",
 ) {
     val nameLines: Int get() = if (nameH > 22f) 2 else 1
 }
@@ -55,6 +63,9 @@ object ArcanaCatalog {
             ArcanaCategory.Minor -> all.filter { it.group != "major" }
             else -> all.filter { it.group == category.key }
         }
+
+    /** Arte ink da carta: miniatura de 360 x 540 para a galeria ou a completa de 900 x 1350 para a inspeção. */
+    fun inkPath(card: ArcanaCard, full: Boolean): String = (if (full) "arcana-ink-full/" else "arcana-ink/") + card.art + ".webp"
 
     /** Caminho da arte no estado bloqueado: o site troca o quadro da carta conforme o tema. */
     fun artPath(id: String, dark: Boolean): String = if (dark) "arcana-dark/$id.webp" else "arcana/$id.webp"

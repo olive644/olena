@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_username_account_hint">Use até 30 letras minúsculas, números, ponto ou _.</string>
+    <string name="profile_saving">Salvando…</string>
+    <string name="profile_username_unavailable">Esse @ já está em uso. Escolha outro.</string>
+    <string name="profile_account_save_pending">Alteração pendente de envio à conta.</string>
+    <string name="profile_account_save_conflict">O perfil mudou em outro lugar. Confira a versão atual antes de salvar novamente.</string>
+</resources>

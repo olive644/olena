@@ -1,0 +1,90 @@
+package olenastudy.app
+
+import android.app.Activity
+import android.app.Application
+import android.content.Context
+import android.os.Bundle
+import android.provider.Settings
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.map
+import olenastudy.app.data.ReadState
+import olenastudy.app.data.settings.AppPreferences
+import olenastudy.app.focus.BalloonCoordinator
+import olenastudy.app.focus.BalloonService
+import olenastudy.app.focus.BiteLedger
+import olenastudy.app.focus.FocusController
+import olenastudy.app.focus.PreferencesBalloonFlagStore
+import olenastudy.app.focus.ForegroundTracker
+import olenastudy.app.focus.TimerNotificationCoordinator
+import olenastudy.app.focus.TimerNotificationService
+import android.content.Intent
+
+/**
+ * Runtime único do app. O controlador do Foco vive aqui, no escopo do processo, para que a tela, o
+ * serviço do balão e o receptor da notificação usem a MESMA sessão: nada de segundo contador,
+ * segunda gravação de histórico ou segundo alarme.
+ */
+class OlenaApplication : Application() {
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    val foregroundTracker = ForegroundTracker()
+
+    /** Mordidas já tocadas: um só livro para a tela do Foco e o serviço do balão (sem mordida repetida na troca). */
+    val biteLedger = BiteLedger()
+
+    val focusController: FocusController by lazy { FocusController(this, appScope) }
+
+    /** Conta (login, amigos, XP, cartas): uma só por processo, para o isolamento por uid valer em todas as telas. */
+    val account: olenastudy.app.data.account.AccountRuntime by lazy {
+        olenastudy.app.data.account.AccountRuntime(olenastudy.app.data.account.AccountServices(this), appScope)
+    }
+
+    val identityActions by lazy { olenastudy.app.data.account.AccountIdentityActions(this, account, appScope) }
+
+    internal val timerNotifications by lazy {
+        TimerNotificationCoordinator(
+            scope = appScope,
+            snapshots = focusController.state.map { (it as? ReadState.Ready)?.value },
+            resumed = foregroundTracker.resumed,
+            startService = { TimerNotificationService.start(this) },
+            stopService = { stopService(Intent(this, TimerNotificationService::class.java)) },
+        )
+    }
+
+    /** Balão do Pomodoro: só observa o controlador acima (criado sob demanda, só se o balão estiver ligado). */
+    val balloon: BalloonCoordinator by lazy {
+        BalloonCoordinator(
+            scope = appScope,
+            store = PreferencesBalloonFlagStore(AppPreferences(this)),
+            canDrawOverlays = { Settings.canDrawOverlays(this) },
+            snapshots = { focusController.state.map { (it as? ReadState.Ready)?.value } },
+            appVisible = foregroundTracker.visible,
+            clock = System::currentTimeMillis,
+            startService = { BalloonService.start(this) },
+            appResumed = foregroundTracker.resumed,
+            isServiceAlive = { BalloonService.alive },
+        )
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        balloon.start()
+        timerNotifications.start()
+        registerActivityLifecycleCallbacks(
+            object : ActivityLifecycleCallbacks {
+                override fun onActivityStarted(activity: Activity) = foregroundTracker.onActivityStarted()
+                override fun onActivityStopped(activity: Activity) = foregroundTracker.onActivityStopped()
+                override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+                override fun onActivityResumed(activity: Activity) = foregroundTracker.onActivityResumed()
+                override fun onActivityPaused(activity: Activity) = foregroundTracker.onActivityPaused()
+                override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+                override fun onActivityDestroyed(activity: Activity) = Unit
+            },
+        )
+    }
+}
+
+/** O runtime do app a partir de qualquer contexto (atividade, serviço, receptor). */
+val Context.olenaApp: OlenaApplication get() = applicationContext as OlenaApplication
