@@ -6465,8 +6465,8 @@ ProfileSafetyDialog substitui o conteúdo genérico de bloquear/desbloquear/denu
 
 Rodada de publicacao sobre 318eba4c: checkout LF e dependencias isoladas, runner Android com memoria limitada e renovacao dos processos, referencias sinteticas atualizadas e isolamento do mock de fetch no teste de recuperacao do catalogo Enem. Nenhuma mudanca adicional no runtime ou nos dados da conta. Causas, procedimento e limites em docs/ANDROID_PROFILE_PUBLICATION.md.
 
-## Ícone Android com favicon atual, 01/12/2026
+## Ícone Android com imagem aprovada, 01/12/2026
 
-O launcher adaptativo usa public/olena-favicon-192.png, referenciado pelo index.html, com a Olena sobre fundo amarelo. A cópia em drawable-nodpi/ic_launcher_olena.png é idêntica por SHA-256. O foreground tem margem de 18 dp e o fundo amarelo substitui o creme provisório.
+O launcher usa exatamente o PNG enviado pelo proprietário, com a cabeça da Olena sobre amarelo, preservado byte a byte em drawable-nodpi/ic_launcher_olena.png. A margem de 18 dp compensa a ampliação do foreground adaptativo. Remover essa margem causa recorte excessivo da cabeça. O fundo permanece amarelo.
 
-Validação: hash idêntico, XML analisado e git diff --check sem erros. Após localizar o SDK em C:/Android/Sdk e configurar um JDK 21 completo, :app:assembleDebug passou. APK debug assinado, verificado por apksigner; favicon empacotado idêntico por SHA-256 ao arquivo atual do site. npm run verify e validação no aparelho pendentes. Nenhum dispositivo ADB conectado e nenhum APK instalado nesta alteração.
+Validação: hash SHA-256 idêntico ao anexo, :app:assembleDebug concluído e instalação ADB com sucesso. Captura do launcher no Samsung SM-G780G conferida: cabeça inteira, sem o recorte excessivo anterior. Há outro OlenaStudy instalado separadamente; o APK alterado é olenastudy.app.debug. npm run verify não executado.
