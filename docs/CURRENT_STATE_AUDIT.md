@@ -6465,8 +6465,8 @@ ProfileSafetyDialog substitui o conteúdo genérico de bloquear/desbloquear/denu
 
 Rodada de publicacao sobre 318eba4c: checkout LF e dependencias isoladas, runner Android com memoria limitada e renovacao dos processos, referencias sinteticas atualizadas e isolamento do mock de fetch no teste de recuperacao do catalogo Enem. Nenhuma mudanca adicional no runtime ou nos dados da conta. Causas, procedimento e limites em docs/ANDROID_PROFILE_PUBLICATION.md.
 
-## Ícone Android com favicon original, 01/12/2026
+## Ícone Android com favicon atual, 01/12/2026
 
-O launcher adaptativo usa a imagem original public/olena-favicon.png, preservada byte a byte em drawable-nodpi/ic_launcher_olena.png, sobre o creme existente #FFF9EF. O foreground tem margem de 21 dp para acomodar o recorte do launcher. Substitui apenas o círculo roxo provisório.
+O launcher adaptativo usa public/olena-favicon-192.png, referenciado pelo index.html, com a Olena sobre fundo amarelo. A cópia em drawable-nodpi/ic_launcher_olena.png é idêntica por SHA-256. O foreground tem margem de 18 dp e o fundo amarelo substitui o creme provisório.
 
-Validação: hash SHA-256 idêntico ao favicon, XML analisado e git diff --check sem erros. processDebugResources não iniciou: os caminhos locais configurados de Android SDK e Java não existem. npm run verify e validação no aparelho não executados. Nenhum APK compilado ou instalado nesta alteração.
+Validação: hash idêntico, XML analisado e git diff --check sem erros. processDebugResources não iniciou porque os caminhos configurados de Android SDK e Java não existem. npm run verify e validação no aparelho pendentes. Nenhum APK compilado ou instalado nesta alteração.
