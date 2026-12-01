@@ -6469,4 +6469,4 @@ Rodada de publicacao sobre 318eba4c: checkout LF e dependencias isoladas, runner
 
 O launcher adaptativo usa public/olena-favicon-192.png, referenciado pelo index.html, com a Olena sobre fundo amarelo. A cópia em drawable-nodpi/ic_launcher_olena.png é idêntica por SHA-256. O foreground tem margem de 18 dp e o fundo amarelo substitui o creme provisório.
 
-Validação: hash idêntico, XML analisado e git diff --check sem erros. processDebugResources não iniciou porque os caminhos configurados de Android SDK e Java não existem. npm run verify e validação no aparelho pendentes. Nenhum APK compilado ou instalado nesta alteração.
+Validação: hash idêntico, XML analisado e git diff --check sem erros. Após localizar o SDK em C:/Android/Sdk e configurar um JDK 21 completo, :app:assembleDebug passou. APK debug assinado, verificado por apksigner; favicon empacotado idêntico por SHA-256 ao arquivo atual do site. npm run verify e validação no aparelho pendentes. Nenhum dispositivo ADB conectado e nenhum APK instalado nesta alteração.
