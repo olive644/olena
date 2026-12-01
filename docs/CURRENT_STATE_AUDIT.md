@@ -6470,4 +6470,3 @@ Rodada de publicacao sobre 318eba4c: checkout LF e dependencias isoladas, runner
 O launcher adaptativo usa a imagem original public/olena-favicon.png, preservada byte a byte em drawable-nodpi/ic_launcher_olena.png, sobre o creme existente #FFF9EF. O foreground tem margem de 21 dp para acomodar o recorte do launcher. Substitui apenas o círculo roxo provisório.
 
 Validação: hash SHA-256 idêntico ao favicon, XML analisado e git diff --check sem erros. processDebugResources não iniciou: os caminhos locais configurados de Android SDK e Java não existem. npm run verify e validação no aparelho não executados. Nenhum APK compilado ou instalado nesta alteração.
-
