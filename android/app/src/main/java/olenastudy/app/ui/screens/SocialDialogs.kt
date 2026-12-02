@@ -187,7 +187,8 @@ private fun Modifier.plainClickable(enabled: Boolean = true, role: Role = Role.B
 @Composable
 internal fun SocialButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, selected: Boolean? = null, gap: Dp = 12.dp, primary: Boolean = false, content: @Composable RowScope.() -> Unit) {
     val p = palette()
-    val on = selected == true && LocalHighlightSelections.current
+    // Como o site (`.social-directory button[aria-pressed="true"]`): o escolhido é sempre amarelo, sem depender do realce.
+    val on = selected == true
     Row(
         modifier
             .heightIn(min = 44.dp)
@@ -257,10 +258,6 @@ fun FriendsContent(
             SocialButton(onClick = { onContacts?.invoke() }, enabled = searchEnabled && onContacts != null, modifier = Modifier.fillMaxWidth().heightIn(min = 47.dp)) {
                 Image(painterResource(R.drawable.art_friends_contacts), null, Modifier.size(24.dp))
                 ButtonLabel(stringResource(R.string.social_contacts))
-            }
-            SocialButton(onClick = { searchFocus.requestFocus() }, enabled = searchEnabled, modifier = Modifier.fillMaxWidth().heightIn(min = 47.dp)) {
-                Image(painterResource(R.drawable.art_friends_search), null, Modifier.size(24.dp))
-                ButtonLabel(stringResource(R.string.social_search_by_name))
             }
             SocialButton(onClick = onOpenShare, modifier = Modifier.fillMaxWidth().heightIn(min = 53.dp)) {
                 ownAvatarId?.let { Image(painterResource(avatarArt(it)), null, Modifier.size(32.dp)) }
@@ -353,16 +350,18 @@ fun ConnectionsContent(
     val backLabel = stringResource(R.string.social_back)
     val toggleLabel = stringResource(R.string.social_list_toggle)
     Column(Modifier.semantics { contentDescription = listLabel }) {
-        Box(Modifier.size(44.dp).plainClickable(onClick = onBack).semantics { contentDescription = backLabel }, contentAlignment = Alignment.Center) {
-            Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.size(32.dp).rotate(180f))
-        }
-        FlowRow(
-            Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics { contentDescription = toggleLabel },
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            listOf(ConnectionKind.Following to R.string.profile_following, ConnectionKind.Followers to R.string.profile_followers).forEach { (item, label) ->
-                SocialButton(onClick = { onKind(item) }, enabled = state != ConnectionsState.Loading, selected = kind == item) { ButtonLabel(stringResource(label), marked = kind == item && !LocalHighlightSelections.current, color = if (kind == item && LocalHighlightSelections.current) CardInk else p.text) }
+        // A seta de voltar e os dois botões ficam na mesma linha; o escolhido é amarelo, sem marca no texto.
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).plainClickable(onClick = onBack).semantics { contentDescription = backLabel }, contentAlignment = Alignment.Center) {
+                Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.size(32.dp).rotate(180f))
+            }
+            Row(
+                Modifier.weight(1f).semantics { contentDescription = toggleLabel },
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            ) {
+                listOf(ConnectionKind.Following to R.string.profile_following, ConnectionKind.Followers to R.string.profile_followers).forEach { (item, label) ->
+                    SocialButton(onClick = { onKind(item) }, enabled = state != ConnectionsState.Loading, selected = kind == item) { ButtonLabel(stringResource(label), color = if (kind == item) CardInk else p.text) }
+                }
             }
         }
         when (state.view()) {

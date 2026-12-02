@@ -110,8 +110,15 @@ fun ProfileScreen(
     val favorites = rememberAccountFavorites()
     val arcanaFavoritesChange = onArcanaFavoritesChange ?: favorites.callbacks?.cards
     val achievementFavoritesChange = onAchievementFavoritesChange ?: favorites.callbacks?.achievements
-    val streakNotice = accountStreakNotice()
-    val identityNotice = accountIdentityNotice()
+    // Esperas de leitura não viram texto: o módulo inteiro mostra o loading universal (HelenaLoading) até a conta chegar.
+    // Falhas reais (sem conexão, tempo esgotado) continuam como aviso, com o botão de tentar de novo.
+    val loadingTexts = setOf(stringResource(R.string.profile_account_loading), "Carregando sequências…")
+    val streakRaw = accountStreakNotice()
+    val identityRaw = accountIdentityNotice()
+    val favoritesRaw = favorites.notice
+    val moduleLoading = listOf(streakRaw, identityRaw, favoritesRaw).any { it in loadingTexts }
+    val streakNotice = streakRaw?.takeIf { it !in loadingTexts }
+    val identityNotice = identityRaw?.takeIf { it !in loadingTexts }
     val identityActions = LocalIdentityActions.current
     val confirmedUsername = rememberConfirmedAccountUsername()
     val labels = confirmedUsername?.let(ProfileShareLabel::forAccountUsername).orEmpty()
@@ -141,7 +148,7 @@ fun ProfileScreen(
                     CoverCard(look = look, info = info, streaks = streaks, onAvatar = { coverTab = false; avatarOpen = true }, onCover = { coverTab = true; avatarOpen = true }, onEdit = { editOpen = true }, onFriends = { friendsOpen = true }, onQr = { shareOpen = true }, onConnections = { connections = it })
                 }
                 Column(Modifier.fillMaxWidth()) {
-                    favorites.notice?.let { notice ->
+                    favoritesRaw?.takeIf { it !in loadingTexts }?.let { notice ->
                         ProfileSyncNotice(notice, favorites.actionLabel, favorites.retry)
                     }
                     streakNotice?.let { SocialAlert(it) }
@@ -167,6 +174,9 @@ fun ProfileScreen(
                 onAvatar = { coverTab = false; avatarOpen = true }, onCover = { coverTab = true; avatarOpen = true },
                 onEdit = { editOpen = true }, onFriends = { friendsOpen = true }, onQr = { shareOpen = true },
                 onConnections = { connections = it })
+        }
+        if (moduleLoading) {
+            Box(Modifier.fillMaxSize().background(OlenaTheme.colors.page), contentAlignment = Alignment.Center) { olenastudy.app.ui.components.HelenaLoading() }
         }
         CompactProfileHeader(info, look, onOpenSettings, progress = progress, opaque = opaqueToolbar && !wide, showIdentity = !wide, labels = labels)
     }

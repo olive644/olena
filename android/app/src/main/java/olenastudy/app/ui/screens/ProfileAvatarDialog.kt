@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
@@ -31,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -53,7 +55,6 @@ import olenastudy.app.domain.profile.ProfileAvatars
 import olenastudy.app.domain.profile.ProfileCosmetics
 import olenastudy.app.domain.profile.ProfileCosmetics.Kind
 import olenastudy.app.domain.profile.ProfileLook
-import olenastudy.app.ui.LocalHighlightSelections
 import olenastudy.app.ui.ManropeFamily
 import olenastudy.app.ui.OlenaTheme
 import olenastudy.app.ui.components.PaperButton
@@ -169,7 +170,8 @@ internal fun ProfileCustomizerContent(
 
 @Composable
 private fun TabButton(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val highlight = selected && LocalHighlightSelections.current
+    // Como o site: a aba escolhida é sempre amarela (aria-pressed), sem marca no texto.
+    val highlight = selected
     Box(
         modifier
             .heightIn(min = 44.dp)
@@ -188,7 +190,7 @@ private fun TabButton(label: String, selected: Boolean, modifier: Modifier, onCl
             .profileAction(role = Role.Tab, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label + if (selected) " ✓" else "", fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = if (highlight) Color(0xFF17151C) else OlenaTheme.colors.text)
+        Text(label, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = if (highlight) Color(0xFF17151C) else OlenaTheme.colors.text)
     }
 }
 
@@ -216,7 +218,7 @@ internal fun ProfileCosmeticPreview(look: ProfileLook, mobile: Boolean) {
 /** Seção creme "Quem está estudando?" com os avatares oficiais em colunas adaptadas à largura. */
 @Composable
 private fun AvatarPicker(selectedId: String, onPick: (String) -> Unit) {
-    val highlights = LocalHighlightSelections.current
+    val highlights = true
     BoxWithConstraints {
         val columns = (maxWidth.value / 98f).toInt().coerceIn(3, 7)
         Column(
@@ -262,7 +264,7 @@ private fun AvatarPicker(selectedId: String, onPick: (String) -> Unit) {
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Image(painterResource(avatarArt(avatar.id)), null, Modifier.size(64.dp))
-                            Text(avatar.name + if (selected) " ✓" else "", fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 11.52.sp, color = Ink, textAlign = TextAlign.Center, maxLines = 2)
+                            Text(avatar.name, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 11.52.sp, color = Ink, textAlign = TextAlign.Center, maxLines = 2)
                         }
                     }
                     repeat(columns - row.size) { Box(Modifier.weight(1f)) }
@@ -275,10 +277,21 @@ private fun AvatarPicker(selectedId: String, onPick: (String) -> Unit) {
 /** Molduras, headers e fundos: cartões brancos de 2 colunas com a arte, o nome e, se travado, a dica. */
 @Composable
 private fun OptionGrid(kind: Kind, items: List<Cosmetic>, look: ProfileLook, earned: Set<String>, onPick: (String) -> Unit) {
-    val highlights = LocalHighlightSelections.current
+    // Como o site: o escolhido é sempre amarelo com base dourada e o visto de papel depois do nome.
+    val highlights = true
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        ProfileCosmetics.topics.forEach { topic ->
+            val topicItems = items.filter { ProfileCosmetics.topic(it.id) == topic }
+            if (topicItems.isEmpty()) return@forEach
+            // h3 do tópico: barra de 3 dp roxa à esquerda, recuo de 12 dp e 15 sp, com 8 dp acima.
+            Text(
+                topic, fontFamily = ManropeFamily, fontSize = 15.sp, color = OlenaTheme.colors.text,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    .drawBehind { drawRect(Color(0xFF8033FF), size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height)) }
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            )
+            topicItems.chunked(3).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max)) {
                 row.forEach { item ->
                     val unlocked = ProfileCosmetics.unlocked(kind, item.id, earned)
                     val selected =
@@ -290,17 +303,18 @@ private fun OptionGrid(kind: Kind, items: List<Cosmetic>, look: ProfileLook, ear
                     Column(
                         Modifier
                             .weight(1f)
+                            .fillMaxHeight()
                             .semantics { contentDescription = item.name; this.selected = selected }
                             .paperPanel(
                                 fill = if (selected && highlights) Color(0xFFFACC15) else Dlg.secondary,
-                                base = Dlg.line,
+                                base = if (selected && highlights) Color(0xFFB88C13) else Dlg.line,
                                 facetLight = Color.Transparent,
                                 facetDark = Color.Transparent,
-                                border = Dlg.line,
+                                border = if (selected && highlights) Color(0xFFB88C13) else Dlg.line,
                                 shape = CardShape,
                                 radius = 13.dp,
                                 facet = 0.dp,
-                                shift = 3.dp,
+                                shift = if (selected && highlights) 4.dp else 3.dp,
                             )
                             .profileAction(enabled = unlocked, role = Role.RadioButton) { onPick(item.id) }
                             .padding(10.dp),
@@ -317,16 +331,21 @@ private fun OptionGrid(kind: Kind, items: List<Cosmetic>, look: ProfileLook, ear
                                 Kind.Background -> BackgroundSwatch(item.id)
                             }
                         }
-                        Text(
-                            item.name + if (selected) " ✓" else "",
-                            fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 11.52.sp, color = if (selected && highlights) Ink else OlenaTheme.colors.text, textAlign = TextAlign.Center, maxLines = 2,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally)) {
+                            Text(
+                                item.name,
+                                fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = if (selected && highlights) Color(0xFF17151C) else OlenaTheme.colors.text, textAlign = TextAlign.Center, maxLines = 2,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            if (selected) StCheck()
+                        }
                         if (!unlocked) {
                             Text(ProfileCosmetics.lockedHint(kind, item.id), fontFamily = ManropeFamily, fontSize = 10.sp, color = OlenaTheme.colors.muted, textAlign = TextAlign.Center)
                         }
                     }
                 }
                 repeat(3 - row.size) { Box(Modifier.weight(1f)) }
+            }
             }
         }
     }

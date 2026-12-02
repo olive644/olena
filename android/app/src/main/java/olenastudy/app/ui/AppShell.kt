@@ -172,7 +172,7 @@ fun AppShell(
                     composable(destination.route) {
                         when (destination) {
                             AppDestination.Profile ->
-                                ReadStateContent(focusState, focusController::retryRead, "Carregando perfil") { snapshot ->
+                                ReadStateContent(focusState, focusController::retryRead, "Preparando seu espaço…") { snapshot ->
                                     ProfileScreen(themeMode = themeMode, onThemeModeChange = onThemeModeChange, look = look, onLookChange = onLookChange, info = info, onInfoChange = onInfoChange, streaks = olenastudy.app.ui.screens.rememberProfileStreaks(snapshot.records), onOpenSettings = { navController.navigate(AppDestination.SETTINGS_ROUTE) { launchSingleTop = true } })
                                 }
                             AppDestination.Today -> {
