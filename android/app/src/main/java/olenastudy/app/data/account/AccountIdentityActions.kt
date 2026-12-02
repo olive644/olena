@@ -16,6 +16,9 @@ class AccountIdentityActions(context: Context, private val account: AccountRunti
     private val config = AccountConfigProvider.fromBuildConfig()
     private val transport = ProfileStateReadTransport(config, UrlConnectionTransport())
     private val handles = ProfileHandleApi(config, transport, account.session)
+
+    /** Dispositivos conectados (Configurações > Segurança), como `requestAccountDevices` do site. */
+    val devices = AccountDevicesApi(context.applicationContext, config, transport, account.session)
     private val edits = AccountIdentityEdits(config, transport, account.session,
         FileIdentityEditQueue(File(context.filesDir, "account-identity-edits")),
         earnedCosmetics = { uid ->

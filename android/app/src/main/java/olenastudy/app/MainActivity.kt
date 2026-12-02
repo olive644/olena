@@ -33,7 +33,6 @@ import olenastudy.app.ui.components.ReadStateContent
 import olenastudy.app.ui.components.rememberReadState
 import olenastudy.app.ui.AppShell
 import olenastudy.app.ui.OlenaTheme
-import olenastudy.app.ui.tapHaptics
 import olenastudy.app.ui.navigation.AppDestination
 import olenastudy.app.ui.navigation.AppLinkRequest
 import olenastudy.app.ui.navigation.AppLinkTarget
@@ -68,6 +67,7 @@ class MainActivity : ComponentActivity() {
             var lastLoaded by remember { mutableStateOf(loaded) }
             SideEffect { if (loaded != null) lastLoaded = loaded }
             val appearance = loaded ?: lastLoaded
+            SideEffect { vibrationOn = appearance?.second?.flag(SettingFlags.Vibration) ?: true }
             val themeMode = appearance?.first?.themeMode ?: ThemeMode.System
             val dark =
                 when (themeMode) {
@@ -84,7 +84,6 @@ class MainActivity : ComponentActivity() {
                 val identityActions = (application as OlenaApplication).identityActions
                 LaunchedEffect(Unit) { account.start(); identityActions.start() }
                 CompositionLocalProvider(LocalAccountRuntime provides account, olenastudy.app.ui.screens.LocalIdentityActions provides identityActions) {
-                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().tapHaptics(appearance?.second?.flag(SettingFlags.Vibration) ?: true)) {
                     ReadStateContent(startup.state, startup.retry, stringResource(R.string.loading_app)) { (profile, _) ->
                         val identity = olenastudy.app.ui.screens.rememberAccountIdentity(profile.info, profile.look)
                         AppShell(
@@ -106,7 +105,6 @@ class MainActivity : ComponentActivity() {
                             appLinkRequest = appLinkRequest,
                             onAppLinkHandled = { id -> if (appLinkRequest?.id == id) appLinkRequest = null },
                         )
-                    }
                     }
                 }
             }
@@ -150,5 +148,22 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val PENDING_LINK_ROUTE = "pendingAppLinkRoute"
+    }
+
+    @Volatile private var vibrationOn = true
+    private var downX = 0f
+    private var downY = 0f
+    private var tapCandidate = false
+
+    /** Vibrações (`settings-haptics.ts`): um pulso curto no toque que termina sem arrasto, ligado pela opção Vibrações. */
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        when (event.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> { downX = event.x; downY = event.y; tapCandidate = true }
+            android.view.MotionEvent.ACTION_MOVE -> if (tapCandidate && Math.hypot((event.x - downX).toDouble(), (event.y - downY).toDouble()) > android.view.ViewConfiguration.get(this).scaledTouchSlop) tapCandidate = false
+            android.view.MotionEvent.ACTION_POINTER_DOWN -> tapCandidate = false
+            android.view.MotionEvent.ACTION_UP -> { if (tapCandidate && vibrationOn) olenastudy.app.ui.pulseHaptic(this); tapCandidate = false }
+            android.view.MotionEvent.ACTION_CANCEL -> tapCandidate = false
+        }
+        return super.dispatchTouchEvent(event)
     }
 }

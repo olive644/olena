@@ -169,33 +169,8 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(section.title, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 19.2.sp, color = colors.text)
             when (section) {
-                Section.Account ->
-                    StCard {
-                      Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Text(
-                            "SUA IDENTIDADE", fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, letterSpacing = 1.44.sp,
-                            color = if (colors.isDark) Color(0xFF8B5CF6) else Color(0xFF6D28D9),
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Image(painterResource(avatarArt(LocalProfileLook.current.avatarId)), null, Modifier.size(48.dp))
-                            Text(LocalProfileInfo.current.name.ifBlank { "Seu perfil" }, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = colors.text)
-                        }
-                        Text("Informações", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 15.2.sp, color = colors.text)
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text("E-mail", fontFamily = ManropeFamily, fontSize = 12.8.sp, color = colors.muted, modifier = Modifier.width(90.dp))
-                                Text("Nenhum e-mail conectado", fontFamily = ManropeFamily, fontSize = 12.8.sp, color = colors.text)
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text("Fuso da conta", fontFamily = ManropeFamily, fontSize = 12.8.sp, color = colors.muted, modifier = Modifier.width(90.dp))
-                                Text(java.time.ZoneId.systemDefault().id.replace('_', ' '), fontFamily = ManropeFamily, fontSize = 12.8.sp, color = colors.text)
-                            }
-                        }
-                        StButton("Entrar com Google") { note = "Entrar com a conta chega ao app junto com o login e a sincronização." }
-                      }
-                    }
-                Section.Security ->
-                    Card("SEGURANÇA", "Esta sessão") { Body("Entre na sua conta para consultar e encerrar esta sessão.") }
+                Section.Account -> AccountSettingsContent { note = "Entrar com a conta chega ao app junto com o login e a sincronização." }
+                Section.Security -> SecuritySettingsContent()
                 Section.Support ->
                     Card("ATENDIMENTO HUMANO", "Conversar com o time") {
                         Body("Conte o que aconteceu. Não envie senhas, códigos de acesso ou documentos pessoais. O time responderá nesta conversa.")
