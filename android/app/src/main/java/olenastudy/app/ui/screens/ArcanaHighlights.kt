@@ -1,5 +1,6 @@
 package olenastudy.app.ui.screens
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
