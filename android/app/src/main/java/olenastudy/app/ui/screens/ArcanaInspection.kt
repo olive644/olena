@@ -1,5 +1,6 @@
 package olenastudy.app.ui.screens
 
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
@@ -171,7 +172,8 @@ internal fun ArcanaInspection(
                     // O verso já gira 180° para não aparecer espelhado quando o cartão passa de 90°.
                     ArcanaCardView(
                         card, art,
-                        Modifier.fillMaxWidth().then(if (front) Modifier else Modifier.graphicsLayer { rotationY = 180f }),
+                        // `.arcana-paper`: além da base roxa, sombra suave `0 14px 28px #17151c26`.
+                        Modifier.fillMaxWidth().shadow(14.dp, RoundedCornerShape(3.dp, 11.dp, 3.dp, 8.dp), ambientColor = Color(0x2617151C), spotColor = Color(0x2617151C)).then(if (front) Modifier else Modifier.graphicsLayer { rotationY = 180f }),
                         // OliverCardInspection mostra a arte completa mesmo antes de obter; só a galeria é cinza.
                         muted = false,
                         back = !front,
@@ -180,14 +182,8 @@ internal fun ArcanaInspection(
                     // Brilhos em volta da frente da carta (ArcanaRadiance): 4, 6, 8 ou 12 conforme a raridade.
                     if (front) CardGlints(rank = card.rarity, key = card.id, modifier = Modifier.matchParentSize())
                 }
-                Box(
-                    Modifier.size(44.dp).clickable(
-                        interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button,
-                    ) { setAngle(CardAngle.Centered) }.semantics { contentDescription = recenter },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Image(painterResource(if (colors.isDark) R.drawable.art_icon_reset_light else R.drawable.art_icon_reset), null, Modifier.size(28.dp))
-                }
+                // `<button class="secondary-button">Recentralizar carta</button>` do PaperArtInspection.
+                StButton(recenter) { setAngle(CardAngle.Centered) }
             }
         }
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {

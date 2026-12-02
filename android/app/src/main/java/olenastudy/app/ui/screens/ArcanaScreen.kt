@@ -297,7 +297,8 @@ fun ArcanaContent(
                             Box(Modifier.size(44.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
                                 selectedId = null; sharing = false; notice = null
                             }.semantics { contentDescription = back }, contentAlignment = Alignment.Center) {
-                                Image(painterResource(R.drawable.art_arrow_prev), null, Modifier.size(28.dp))
+                                // `<PaperArrow back />` do site: a seta de papel amarela virada para a esquerda.
+                                Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.size(22.dp).rotate(180f))
                             }
                             Box(Modifier.weight(1f))
                             FavoriteBar(
@@ -479,11 +480,13 @@ private fun Highlights(
 @Composable
 private fun Tabs(selected: ArcanaCategory, line: Color, cream: Color, modifier: Modifier, onSelect: (ArcanaCategory) -> Unit) {
     val colors = OlenaTheme.colors
-    val highlights = LocalHighlightSelections.current
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        ArcanaCategory.entries.chunked(5).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                row.forEach { c ->
+    val highlights = true // Como `.arcana-category-tabs button[aria-pressed="true"]` do site: a aba escolhida é sempre amarela.
+    // `display: flex; flex-wrap: wrap; gap: 6px` no celular: quebra pela largura (4 + 3 em 360 dp), não de 5 em 5.
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    androidx.compose.foundation.layout.FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        run {
+            run {
+                ArcanaCategory.entries.forEach { c ->
                     val on = c == selected
                     val label = stringResource(c.label())
                     // Com "Destacar seleções" desligado, a aba escolhida não ganha fundo amarelo: só a arte fica
