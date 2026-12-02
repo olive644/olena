@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- Conta: login com e-mail e senha, amigos e dados do perfil (data/account). Só HTTPS; nada é enviado sem a pessoa entrar. -->
     <uses-permission android:name="android.permission.INTERNET" />

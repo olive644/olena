@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -104,19 +105,26 @@ fun HomeScreen(summary: HomeSummary, onExploreMath: () -> Unit) {
             }
         }
         // Contadores do dia.
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatCard(R.drawable.ic_student_pending, stringResource(R.string.home_stat_pending), summary.pendingTasks, Modifier.weight(1f))
-            StatCard(R.drawable.ic_student_focus, stringResource(R.string.home_stat_focus), summary.focusMinutesToday, Modifier.weight(1f))
-            StatCard(R.drawable.ic_student_agenda, stringResource(R.string.home_stat_agenda), summary.agendaToday, Modifier.weight(1f))
+        // `today-view.tsx`: com meta diária (Configurações > Estudo e foco) a legenda do Foco vira "X de Y minutos da meta diária".
+        val goalMinutes = rememberSettingsState().choice(olenastudy.app.data.settings.SettingChoices.DailyGoal).toIntOrNull()
+        Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            StatCard(R.drawable.ic_student_pending, stringResource(R.string.home_stat_pending), summary.pendingTasks, "tarefas abertas", Modifier.weight(1f).fillMaxHeight())
+            StatCard(
+                R.drawable.ic_student_focus, stringResource(R.string.home_stat_focus), summary.focusMinutesToday,
+                if (goalMinutes != null && goalMinutes > 0) "${summary.focusMinutesToday} de $goalMinutes minutos da meta diária" else "minutos registrados",
+                Modifier.weight(1f).fillMaxHeight(),
+            )
+            StatCard(R.drawable.ic_student_agenda, stringResource(R.string.home_stat_agenda), summary.agendaToday, "eventos de hoje", Modifier.weight(1f).fillMaxHeight())
         }
     }
 }
 
 @Composable
-private fun StatCard(@DrawableRes icon: Int, label: String, value: Int, modifier: Modifier) {
+private fun StatCard(@DrawableRes icon: Int, label: String, value: Int, hint: String, modifier: Modifier) {
     Column(modifier.panel(20).padding(horizontal = 14.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Image(painterResource(icon), null, Modifier.size(34.dp))
         Text(label.uppercase(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp, fontSize = 11.sp, maxLines = 1, color = OlenaTheme.colors.muted)
         PaperDigits(value.coerceIn(0, 999).toString(), digitHeight = 40.dp)
+        Text(hint, style = MaterialTheme.typography.bodySmall, fontSize = 12.sp, lineHeight = 16.sp, color = OlenaTheme.colors.muted)
     }
 }

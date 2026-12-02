@@ -1,5 +1,6 @@
 package olenastudy.app
 
+import androidx.compose.foundation.layout.fillMaxSize
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
@@ -32,6 +33,7 @@ import olenastudy.app.ui.components.ReadStateContent
 import olenastudy.app.ui.components.rememberReadState
 import olenastudy.app.ui.AppShell
 import olenastudy.app.ui.OlenaTheme
+import olenastudy.app.ui.tapHaptics
 import olenastudy.app.ui.navigation.AppDestination
 import olenastudy.app.ui.navigation.AppLinkRequest
 import olenastudy.app.ui.navigation.AppLinkTarget
@@ -82,6 +84,7 @@ class MainActivity : ComponentActivity() {
                 val identityActions = (application as OlenaApplication).identityActions
                 LaunchedEffect(Unit) { account.start(); identityActions.start() }
                 CompositionLocalProvider(LocalAccountRuntime provides account, olenastudy.app.ui.screens.LocalIdentityActions provides identityActions) {
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().tapHaptics(appearance?.second?.flag(SettingFlags.Vibration) ?: true)) {
                     ReadStateContent(startup.state, startup.retry, stringResource(R.string.loading_app)) { (profile, _) ->
                         val identity = olenastudy.app.ui.screens.rememberAccountIdentity(profile.info, profile.look)
                         AppShell(
@@ -103,6 +106,7 @@ class MainActivity : ComponentActivity() {
                             appLinkRequest = appLinkRequest,
                             onAppLinkHandled = { id -> if (appLinkRequest?.id == id) appLinkRequest = null },
                         )
+                    }
                     }
                 }
             }
