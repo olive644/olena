@@ -52,6 +52,7 @@ internal fun AccountSettingsContent(onSignIn: () -> Unit) {
     val state = rememberSettingsAccountState()
     val signedIn = state as? AccountState.SignedIn
     val info = LocalProfileInfo.current
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
     StCard {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(
@@ -84,6 +85,11 @@ internal fun AccountSettingsContent(onSignIn: () -> Unit) {
             }
             if (signedIn != null) SignOutButton() else StButton("Entrar com Google", onClick = onSignIn)
         }
+    }
+    if (signedIn != null) {
+        AccessCard(signedIn.uid)
+        DeleteAccountCard()
+    }
     }
 }
 
@@ -214,5 +220,80 @@ private fun ConnectedDevicesCard(uid: String) {
                 }
             }
         }
+    }
+}
+
+private const val SITE_ACCOUNT_URL = "https://www.olenastudy.com.br/perfil"
+
+private fun openSite(context: android.content.Context) {
+    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(SITE_ACCOUNT_URL)))
+}
+
+/**
+ * "Segurança e acesso" (`account-access-panel.tsx`): como a conta entra. O app lê os métodos associados (Google, senha) e o
+ * estado do e-mail. Associar, desvincular, redefinir senha e "Sair de todos os aparelhos" mudam o login e continuam no site.
+ */
+@Composable
+private fun AccessCard(uid: String) {
+    val colors = OlenaTheme.colors
+    val actions = LocalIdentityActions.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var providers by remember(uid) { mutableStateOf<olenastudy.app.data.account.AccountProviders?>(null) }
+    var failed by remember(uid) { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(uid) {
+        when (val result = actions?.providers?.read()) {
+            is AccountResult.Ok -> providers = result.value
+            is AccountResult.Err -> failed = true
+            null -> failed = true
+        }
+    }
+    StCard {
+        StTitle("Segurança e acesso")
+        StBody("Adicione um método à conta atual para manter os mesmos estudos e conquistas.", 16f, muted = false)
+        val rows = listOf(
+            "Google" to (providers?.let { if (it.google) (it.googleLabel ?: "Associado") else "Não associado" } ?: if (failed) "Não foi possível conferir a associação." else "Verificando associação…"),
+            "Senha" to (providers?.let { if (it.password) "Senha cadastrada" else "Não cadastrada" } ?: if (failed) "Não foi possível conferir a associação." else "Verificando associação…"),
+            "E-mail" to (providers?.let { if (it.emailVerified) "E-mail confirmado." else "E-mail ainda não confirmado." } ?: if (failed) "Não foi possível conferir a associação." else "Verificando associação…"),
+        )
+        rows.forEach { (name, status) ->
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(name, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = colors.text)
+                Text(status, fontFamily = ManropeFamily, fontSize = 12.8.sp, color = colors.muted)
+            }
+        }
+        StBody("Associar ou desvincular métodos, redefinir a senha e sair de todos os aparelhos são feitos no site, onde confirmamos que é você.", 13.33f)
+        StButton("Gerenciar acesso no site") { openSite(context) }
+    }
+}
+
+/** Zona de perigo "Excluir conta" (`delete-account-panel.tsx`): mesmo aviso; a exclusão em si é concluída no site, com a confirmação de identidade. */
+@Composable
+private fun DeleteAccountCard() {
+    val colors = OlenaTheme.colors
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var open by rememberSaveable { mutableStateOf(false) }
+    StCard {
+        StTitle("Excluir conta")
+        StBody("Apaga para sempre a sua conta e os estudos guardados na nuvem, e limpa os dados deste aparelho. Não dá para desfazer.", 16f, muted = false)
+        StButton("Excluir minha conta") { open = true }
+    }
+    if (open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            containerColor = StSurface,
+            title = { Text("Tem certeza de que quer excluir a conta?", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, color = colors.text) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    StBody("Isto vai apagar para sempre:", 16f, muted = false)
+                    StBody("• a sua conta e o acesso com o Google;", 16f, muted = false)
+                    StBody("• todos os estudos, cadernos e anotações guardados na nuvem;", 16f, muted = false)
+                    StBody("• os dados deste aparelho.", 16f, muted = false)
+                    StBody("Outros aparelhos com esta conta também deixam de ter acesso. Salas e cadernos compartilhados já abertos expiram sozinhos.", 16f, muted = false)
+                    StBody("Por segurança, a exclusão é concluída no site: lá você digita o nome da conta e confirmamos sua identidade novamente antes de apagar.", 13.33f)
+                }
+            },
+            confirmButton = { StButton("Abrir no site") { open = false; openSite(context) } },
+            dismissButton = { StButton("Cancelar") { open = false } },
+        )
     }
 }

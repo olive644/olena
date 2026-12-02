@@ -18,6 +18,9 @@ class AccountIdentityActions(context: Context, private val account: AccountRunti
     private val handles = ProfileHandleApi(config, transport, account.session)
 
     /** Dispositivos conectados (Configurações > Segurança), como `requestAccountDevices` do site. */
+    /** Métodos de acesso da conta (Configurações > Conta > Segurança e acesso). */
+    val providers = AccountProvidersApi(config, UrlConnectionTransport(), account.session)
+
     val devices = AccountDevicesApi(context.applicationContext, config, transport, account.session)
     private val edits = AccountIdentityEdits(config, transport, account.session,
         FileIdentityEditQueue(File(context.filesDir, "account-identity-edits")),
