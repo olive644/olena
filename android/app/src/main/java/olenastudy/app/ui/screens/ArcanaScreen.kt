@@ -504,7 +504,8 @@ private fun Tabs(selected: ArcanaCategory, line: Color, cream: Color, modifier: 
 
 /**
  * Carta da galeria: miniatura (até 150 dp), nome, selo de raridade e, quando ainda não é da pessoa, "Ainda não obtida"
- * com a carta esmaecida (opacidade 0,45 e saturação 0,3). Quando é, a estrela de destaque (se houver onde salvar).
+ * com a carta esmaecida (opacidade 0,45 e saturação 0,3). Quando é, a estrela de destaque (se houver onde salvar) e o
+ * arrasto da própria carta com toque longo.
  */
 @Composable
 private fun CardTile(
@@ -533,6 +534,15 @@ private fun CardTile(
             Modifier
                 .widthIn(max = tileMaxWidth.dp)
                 .fillMaxWidth()
+                // A carta obtida também arrasta pelo corpo (segurar e arrastar, para não competir com a rolagem);
+                // a estrela embaixo continua arrastando na hora.
+                .then(
+                    if (owned && showFavorite && onDrop != null) {
+                        Modifier.dragToHighlight(drag, card.id, enabled = true, allowRemove = favorite, longPress = true) { onDrop(card.id, it) }
+                    } else {
+                        Modifier
+                    },
+                )
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onInspect)
                 .semantics { contentDescription = if (owned) inspect else "$inspect. $notOwned" }
                 .padding(4.dp),
