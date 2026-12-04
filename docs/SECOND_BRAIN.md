@@ -2304,3 +2304,8 @@ AccountFriendsDialog e AccountConnectionsDialog passam a pessoa para AccountPubl
 ## Validacao de publicacao no Windows
 
 Criar checkout de validacao com git -c core.autocrlf=false worktree add e instalar dependencias proprias com npm ci. Nao reutilizar node_modules de outra versao. Para Paparazzi completo, usar um worker e renovar o processo entre grupos de classes para limitar memoria, sem alterar assercoes. Protocolo e limites em docs/ANDROID_PROFILE_PUBLICATION.md.
+
+
+## Avatares, prévia modular
+
+Executar node previews/avatar-editor/server.cjs e abrir http://127.0.0.1:8780/?cabelo=16. Catálogo e composição em previews/avatar-editor/editor.js. Ver detalhes de camadas, correção da coroa e limites em previews/avatar-editor/README.md.
