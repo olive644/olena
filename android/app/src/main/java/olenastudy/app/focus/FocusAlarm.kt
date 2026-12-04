@@ -1,5 +1,6 @@
 package olenastudy.app.focus
 
+import olenastudy.app.olenaStyle
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -69,6 +70,7 @@ class FocusAlarmReceiver : BroadcastReceiver() {
         val notification =
             NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_olena)
+                .olenaStyle(context)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setContentIntent(open)

@@ -111,24 +111,13 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
     fun flag(f: Flag) = prefs?.flag(f) ?: f.default
     fun choice(n: String) = prefs?.choice(n) ?: ""
 
+    Box(Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp).offset(x = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-            SettingsTile(
-                onClick = { note = "O inglês chega ao app junto com a tradução completa das telas." },
-                description = "Mudar idioma para inglês",
-                modifier = Modifier.size(width = 58.dp, height = 44.dp),
-                cream = true,
-            ) { Image(painterResource(R.drawable.art_flag_br), null, Modifier.size(32.dp)) }
-            SettingsTile(
-                onClick = ::goBack,
-                description = stringResource(if (section == null) R.string.settings_back else R.string.settings_back_to_list),
-                modifier = Modifier.size(width = 58.dp, height = 44.dp),
-                cream = true,
-            ) { Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.size(28.dp).scale(scaleX = -1f, scaleY = 1f)) }
-        }
+        // Espaço dos botões fixos (voltar e idioma), que ficam por cima e não rolam com a página.
+        Box(Modifier.height(56.dp))
         Text(
             stringResource(R.string.settings_title),
             fontFamily = ManropeFamily,
@@ -262,6 +251,23 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
             }
         }
         Box(Modifier.height(120.dp))
+    }
+    // Botões fixos no topo, independentes da rolagem: voltar à esquerda, idioma à direita.
+    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        SettingsTile(
+            onClick = ::goBack,
+            description = stringResource(if (section == null) R.string.settings_back else R.string.settings_back_to_list),
+            modifier = Modifier.size(width = 58.dp, height = 44.dp),
+            cream = true,
+        ) { Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.size(28.dp).scale(scaleX = -1f, scaleY = 1f)) }
+        Box(Modifier.weight(1f))
+        SettingsTile(
+            onClick = { note = "O inglês chega ao app junto com a tradução completa das telas." },
+            description = "Mudar idioma para inglês",
+            modifier = Modifier.size(width = 58.dp, height = 44.dp),
+            cream = true,
+        ) { Image(painterResource(R.drawable.art_flag_br), null, Modifier.size(32.dp)) }
+    }
     }
     note?.let {
         AlertDialog(

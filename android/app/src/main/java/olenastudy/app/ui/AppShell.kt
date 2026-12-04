@@ -190,7 +190,7 @@ fun AppShell(
                                     }
                                 }
                             }
-                            AppDestination.Learn -> PracticeScreen()
+                            AppDestination.Learn -> PracticeScreen(look.avatarId)
                             AppDestination.Focus -> FocusScreen(focusController)
                             AppDestination.Planner -> AgendaScreen(agendaRepository, taskRepository)
                             else -> InProgressScreen(destination.titleRes())

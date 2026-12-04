@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
 import olenastudy.app.data.ReadState
 import olenastudy.app.data.settings.AppPreferences
+import olenastudy.app.agenda.AgendaReminderHost
 import olenastudy.app.data.settings.SettingFlags
 import olenastudy.app.data.settings.flag
 import olenastudy.app.data.settings.ThemeMode
@@ -86,6 +87,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalAccountRuntime provides account, olenastudy.app.ui.screens.LocalIdentityActions provides identityActions) {
                     ReadStateContent(startup.state, startup.retry, stringResource(R.string.loading_app)) { (profile, _) ->
                         val identity = olenastudy.app.ui.screens.rememberAccountIdentity(profile.info, profile.look)
+                        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
                         AppShell(
                             focusController = focusController,
                             agendaRepository = agendaRepository,
@@ -105,6 +107,13 @@ class MainActivity : ComponentActivity() {
                             appLinkRequest = appLinkRequest,
                             onAppLinkHandled = { id -> if (appLinkRequest?.id == id) appLinkRequest = null },
                         )
+                        // Lembretes da Agenda enquanto o app está aberto, como AgendaReminders do site.
+                        AgendaReminderHost(
+                            repository = agendaRepository,
+                            enabled = appearance?.second?.flag(SettingFlags.NotifyAgenda) ?: true,
+                            scope = identity.uid ?: "guest",
+                        )
+                        }
                     }
                 }
             }

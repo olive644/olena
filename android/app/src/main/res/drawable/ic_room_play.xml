@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mesmo desenho de public/room-icons/play.svg do site. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#C4B79F" android:pathData="M7,7 L42,25 L9,44Z" />
+    <path android:fillColor="#FFF9EF" android:pathData="M5,4 L40,22 L7,41Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M5,4 l35,18 l-21,1Z" />
+</vector>

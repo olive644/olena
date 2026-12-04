@@ -416,6 +416,7 @@ private fun NewEventDialog(date: String, kind: String, onDismiss: () -> Unit, on
     var minutesOfDay by remember { mutableIntStateOf(9 * 60) }
     var duration by remember { mutableIntStateOf(30) }
     var repeat by remember { mutableStateOf(Recurrence.none) }
+    var reminder by remember { mutableIntStateOf(0) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (kind == "study") R.string.agenda_reserve_study else R.string.agenda_new)) },
@@ -438,6 +439,7 @@ private fun NewEventDialog(date: String, kind: String, onDismiss: () -> Unit, on
                 Chips(Durations, duration, { stringResource(R.string.focus_minutes_short, it) }) { duration = it }
                 Text(stringResource(R.string.agenda_field_repeat), style = MaterialTheme.typography.labelLarge)
                 Chips(Repeats, repeat, { stringResource(repeatLabel(it)) }) { repeat = it }
+                olenastudy.app.agenda.ReminderStepSlider(reminder) { reminder = it }
             }
         },
         confirmButton = {
@@ -453,6 +455,7 @@ private fun NewEventDialog(date: String, kind: String, onDismiss: () -> Unit, on
                             durationMinutes = duration,
                             kind = kind,
                             recurrenceFrequency = repeat,
+                            reminders = if (reminder == 0) listOf(0) else listOf(0, reminder),
                         ),
                     )
                 }

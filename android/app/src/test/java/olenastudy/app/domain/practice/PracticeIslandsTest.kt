@@ -6,27 +6,31 @@ import org.junit.Test
 
 class PracticeIslandsTest {
     @Test
-    fun `sao nove ilhas numeradas em ordem e com ids unicos`() {
-        assertEquals((1..9).toList(), PracticeIslands.all.map { it.number })
-        assertEquals(9, PracticeIslands.all.map { it.id }.toSet().size)
+    fun `o catalogo tem as nove ilhas do site, numeradas e com ids unicos`() {
+        assertEquals((1..9).toList(), PracticeIslands.catalog.map { it.number })
+        assertEquals(9, PracticeIslands.catalog.map { it.id }.toSet().size)
     }
 
     @Test
-    fun `so Ingles e Matematica estao disponiveis, como no site`() {
-        assertEquals(listOf("english", "mathematics"), PracticeIslands.all.filter { it.available }.map { it.id })
+    fun `o carrossel mostra so Ingles e Matematica, nessa ordem`() {
+        assertEquals(listOf("english", "mathematics"), PracticeIslands.all.map { it.id })
     }
 
     @Test
     fun `o carrossel abre em Matematica`() {
         assertEquals("mathematics", PracticeIslands.all[PracticeIslands.startIndex].id)
-        assertEquals(4, PracticeIslands.startIndex)
     }
 
     @Test
-    fun `os textos da ilha de Matematica sao os do site`() {
+    fun `textos e posicao do retrato sao os do site`() {
         val math = PracticeIslands.all[PracticeIslands.startIndex]
         assertEquals("Picos dos Padrões", math.title)
         assertEquals("Das primeiras contas à matemática básica do dia a dia.", math.description)
-        assertTrue(PracticeIslands.all.none { it.title.isBlank() || it.description.isBlank() })
+        assertEquals(0.54f, math.travelerLeft)
+        assertEquals(0.45f, math.travelerTop)
+        val english = PracticeIslands.all.first()
+        assertEquals(0.41f, english.travelerLeft)
+        assertEquals(0.36f, english.travelerTop)
+        assertTrue(PracticeIslands.catalog.none { it.title.isBlank() || it.description.isBlank() })
     }
 }

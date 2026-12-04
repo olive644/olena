@@ -22,6 +22,21 @@ enum class Cue(val frequencies: IntArray) {
 
     /** Colocar ou mudar um destaque do perfil. */
     AchievementPlace(intArrayOf(880, 1175, 1568)),
+
+    // Ilha de Matemática (NOTES de math-sound.ts e a contagem 3, 2, 1).
+    MathStart(intArrayOf(392, 523, 659)),
+    MathCorrect(intArrayOf(659, 988, 1319)),
+    MathWrong(intArrayOf(392, 294, 196)),
+    MathTimeout(intArrayOf(440, 330, 220)),
+    MathFinish(intArrayOf(523, 659, 784, 1046)),
+    MathXp(intArrayOf(784, 1046, 1319)),
+    MathMastery(intArrayOf(523, 659, 784, 1046, 1319, 1568)),
+    ChestUnlock(intArrayOf(196, 294, 392)),
+    ChestOpen(intArrayOf(262, 392, 523, 784)),
+    CosmicTap(intArrayOf(440, 660, 880)),
+    Count3(intArrayOf(440)),
+    Count2(intArrayOf(554)),
+    Count1(intArrayOf(659)),
 }
 
 object CueSynth {
