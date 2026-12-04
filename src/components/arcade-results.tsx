@@ -16,6 +16,7 @@ export function ArcadeResults({
   topic,
   message,
   dust,
+  brightDust = false,
   blockedDust,
   pending = false,
   onRetry,
@@ -27,6 +28,8 @@ export function ArcadeResults({
   topic: string;
   message?: ReactNode;
   dust: boolean;
+  /** Rodada acima de 100 pontos: a Poeira tem mais chance de Épicas e Lendárias. */
+  brightDust?: boolean;
   blockedDust: boolean;
   pending?: boolean;
   onRetry: () => void;
@@ -78,6 +81,7 @@ export function ArcadeResults({
           <span>{uiText(609)}</span>
         </button>
       )}
+      {dust && brightDust && <p className="math-result-topic">{uiText(4097)}</p>}
       {!dust && blockedDust && <p className="math-result-topic">{uiText(610)}</p>}
       <button
         className="primary-button math-start-button"

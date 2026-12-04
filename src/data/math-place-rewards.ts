@@ -1,6 +1,12 @@
 import { isRewardCourse, isEnglishRewardCourse, type RewardCourseId } from "./reward-courses";
 
-import { drawOliverCards, isOliverCard, randomCardRoll, type OliverCardId } from "./oliver-cards";
+import {
+  cardBoost,
+  drawOliverCards,
+  isOliverCard,
+  randomCardRoll,
+  type OliverCardId,
+} from "./oliver-cards";
 import { OLIVER_TAROT, type OliverArtworkId } from "./oliver-tarot";
 import { writeSyncedStorage } from "./synced-storage";
 import { activeArcanaId } from "./arcana-ids";
@@ -13,7 +19,10 @@ export function rewardsStorageKey(course: RewardCourseId) {
 export const COMMON_CHEST_POINTS = 100;
 const COMMON_CHEST_WAIT = 10_000;
 const MAX_MATH_CHESTS = 3;
-const ARCANE_CHEST_CHANCE = 0.05;
+/** Lendária (a Estrela do Oliver): 5% com 100 pontos, subindo até 15% com 700 ou mais. */
+export function arcaneChestChance(points: number) {
+  return 0.05 + 0.1 * cardBoost(points);
+}
 export type MathChest = {
   id: string;
   unlockAt: number | null;
@@ -177,7 +186,7 @@ function settlePlace(
   const roll = eligible ? random() : 1;
   if (!Number.isFinite(roll) || roll < 0 || (eligible && roll >= 1))
     throw new Error("Sorteio inválido.");
-  const arcane = roll < ARCANE_CHEST_CHANCE;
+  const arcane = roll < arcaneChestChance(chestPoints);
   return save(course, {
     points: value.points + points,
     receipts: [...value.receipts, id],
@@ -220,7 +229,9 @@ export function openMathChest(
         ? {
             ...chest,
             opened: true,
-            ...(chest.arcana ? {} : { cards: drawOliverCards(random) }),
+            ...(chest.arcana
+              ? {}
+              : { cards: drawOliverCards(random, cardBoost(value.rounds?.[id] ?? 0)) }),
             revealed: 0,
           }
         : chest,
