@@ -20,3 +20,8 @@ public/data/*-inep-2024.json
 public/enem/stat-map/*.json
 public/enem/tri/*.json
 src/data/fixtures/enem-tri-reference.json
+
+# Banco e amostras de paridade da Matemática no Android, gerados em formato compacto
+# por scripts/android/export-math-bank.mjs (reformatar tira o arquivo de sincronia com o gerador).
+android/app/src/main/assets/math/**/*.json
+android/app/src/test/resources/math/*.json
