@@ -1,0 +1,123 @@
+package olenastudy.app.ui.components
+
+import android.graphics.BitmapFactory
+import android.util.LruCache
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import olenastudy.app.domain.profile.AvatarComposition
+import olenastudy.app.domain.profile.AvatarFraming
+import olenastudy.app.domain.profile.AvatarLayer
+import olenastudy.app.domain.profile.AvatarLayers
+import olenastudy.app.domain.profile.AvatarCatalog
+import olenastudy.app.domain.profile.SkinFilter
+
+/**
+ * Avatar montado por peças, desenhado em camadas como na prévia aprovada (`previews/avatar-editor`).
+ *
+ * O tom de pele é um filtro de cor aplicado, depois de sobrepostas, às camadas de pele seguidas (rosto e nariz),
+ * ao pescoço e às orelhas, como o `filter` de CSS da prévia. Cabelo, roupa e olhos mantêm as próprias cores.
+ * Sem [contentDescription] o desenho é decorativo.
+ */
+@Composable
+fun AvatarView(
+    composition: AvatarComposition,
+    modifier: Modifier = Modifier,
+    framing: AvatarFraming = AvatarFraming.Bust,
+    contentDescription: String? = null,
+) {
+    val context = LocalContext.current
+    val avatar = composition.normalized()
+    val skinMatrix = remember(avatar.skin) { SkinFilter.matrixFor(AvatarCatalog.skins[avatar.skin]) }
+    val plan =
+        remember(avatar, framing) {
+            val head = AvatarLayers.head(avatar)
+            if (framing == AvatarFraming.Bust) AvatarLayers.bustBase(avatar) to head else emptyList<AvatarLayer>() to head
+        }
+    val images = remember(plan) { (plan.first + plan.second).associate { it.path to AvatarArt.load(context, it.path) } }
+    val ratio = if (framing == AvatarFraming.Bust) AvatarLayers.BUST_WIDTH / AvatarLayers.BUST_HEIGHT else 1f
+    val semanticsModifier = if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier
+    Canvas(modifier.aspectRatio(ratio).then(semanticsModifier)) {
+        val width = size.width
+        val height = size.height
+        if (framing == AvatarFraming.Bust) {
+            drawLayers(plan.first, images, skinMatrix, 0f, 0f, width, height)
+            val headSize = height * AvatarLayers.BUST_HEAD_FRACTION
+            drawLayers(plan.second, images, skinMatrix, (width - headSize) / 2f, 0f, headSize, headSize)
+        } else {
+            drawLayers(plan.second, images, skinMatrix, 0f, 0f, width, height)
+        }
+    }
+}
+
+/** Desenha as camadas na caixa dada. Camadas de pele seguidas formam um grupo e recebem o filtro juntas. */
+private fun DrawScope.drawLayers(
+    layers: List<AvatarLayer>,
+    images: Map<String, ImageBitmap?>,
+    skinMatrix: FloatArray,
+    left: Float,
+    top: Float,
+    boxWidth: Float,
+    boxHeight: Float,
+) {
+    val dstOffset = IntOffset(left.toInt(), top.toInt())
+    val dstSize = IntSize(boxWidth.toInt().coerceAtLeast(1), boxHeight.toInt().coerceAtLeast(1))
+    drawIntoCanvas { canvas ->
+        var index = 0
+        while (index < layers.size) {
+            val layer = layers[index]
+            if (!layer.skinTinted) {
+                images[layer.path]?.let { drawAvatarImage(it, dstOffset, dstSize) }
+                index += 1
+                continue
+            }
+            val bounds = Rect(left, top, left + boxWidth, top + boxHeight)
+            val paint = Paint().apply { colorFilter = ColorFilter.colorMatrix(ColorMatrix(skinMatrix)) }
+            canvas.saveLayer(bounds, paint)
+            while (index < layers.size && layers[index].skinTinted) {
+                images[layers[index].path]?.let { drawAvatarImage(it, dstOffset, dstSize) }
+                index += 1
+            }
+            canvas.restore()
+        }
+    }
+}
+
+private fun DrawScope.drawAvatarImage(image: ImageBitmap, offset: IntOffset, size: IntSize) {
+    drawImage(image, dstOffset = offset, dstSize = size, filterQuality = FilterQuality.High)
+}
+
+/**
+ * Peças do avatar guardadas em `assets/avatar/`. A leitura é feita uma vez por arquivo e fica em memória, então
+ * listas com muitos avatares não decodificam a mesma imagem de novo.
+ */
+internal object AvatarArt {
+    // As 149 peças somam cerca de 40 MB decodificadas em RGBA. O cache guarda só o que está em uso, até 24 MB.
+    private val cache = object : LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: ImageBitmap): Int = value.width * value.height * 4
+    }
+
+    fun load(context: android.content.Context, path: String): ImageBitmap? {
+        cache.get(path)?.let { return it }
+        val decoded =
+            runCatching { context.assets.open(path).use { BitmapFactory.decodeStream(it) } }.getOrNull()?.asImageBitmap() ?: return null
+        cache.put(path, decoded)
+        return decoded
+    }
+}

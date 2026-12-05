@@ -104,8 +104,11 @@ object AvatarLayers {
     const val BUST_WIDTH = 296f
     const val BUST_HEIGHT = 382f
 
-    /** Altura da cabeça dentro do busto, em fração da altura do busto (`.bust-head` da prévia). */
-    const val BUST_HEAD_FRACTION = 0.7047619f
+    /**
+     * Altura da cabeça dentro do busto, em fração da altura do busto: 296 de 382, o `.bust-head` do layout de
+     * celular (`.app`) da prévia. A cabeça fica em tamanho natural e ocupa a largura toda do busto.
+     */
+    const val BUST_HEAD_FRACTION = HEAD_SIZE / BUST_HEIGHT
 
     fun head(composition: AvatarComposition): List<AvatarLayer> {
         val a = composition.normalized()
