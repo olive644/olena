@@ -575,6 +575,7 @@ export function MathArcade({
               points={round.points}
               topic={course.topics[masteryCompletion(round.progress).level]!}
               dust={Boolean(earnedChest)}
+              brightDust={round.points > COMMON_CHEST_POINTS}
               blockedDust={round.points >= COMMON_CHEST_POINTS && !storageWarning}
               pending={pending}
               onRetry={() => void start()}

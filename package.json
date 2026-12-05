@@ -45,7 +45,8 @@
     "@firebase/firestore": {
       "@grpc/grpc-js": "1.13.6"
     },
-    "sharp": "^0.35.4"
+    "sharp": "^0.35.4",
+    "tar": "^8.1.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

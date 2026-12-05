@@ -200,3 +200,13 @@ it("removes legacy common ownership while preserving only an earned Star, dates,
   localStorage.setItem(MATH_PLACE_REWARDS_KEY, JSON.stringify(value));
   expect(oliverCollection()).toEqual({});
 });
+it("raises the Legendary chance and Epic odds with the round points", () => {
+  expect(finishMathPlace("school", "low", 100, () => 0.06).chests.at(-1)?.kind).toBeUndefined();
+  expect(finishMathPlace("school", "mid", 400, () => 0.099).chests.at(-1)?.kind).toBe("arcane");
+  expect(finishMathPlace("school", "high", 700, () => 0.149).chests.at(-1)?.kind).toBe("arcane");
+  finishMathPlace("foundations", "big", 700, () => 0.5);
+  unlockMathChest("foundations", "big", 0);
+  const rolls = [0, 0.45];
+  openMathChest("foundations", "big", 60000, () => rolls.shift()!);
+  expect(mathPlaceRewards("foundations").chests[0]!.cards?.[0]).toMatch(/^major-/);
+});

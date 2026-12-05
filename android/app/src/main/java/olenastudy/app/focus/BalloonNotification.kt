@@ -1,5 +1,6 @@
 package olenastudy.app.focus
 
+import olenastudy.app.olenaStyle
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -116,6 +117,7 @@ internal fun focusNotificationBuilder(context: Context, channelId: String): Noti
     return NotificationCompat.Builder(context, channelId)
         // Favicon monocromático compartilhado por todas as notificações do app.
         .setSmallIcon(R.drawable.ic_stat_olena)
+        .olenaStyle(context)
         .setContentIntent(open)
         .setOngoing(true)
         .setOnlyAlertOnce(true)

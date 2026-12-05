@@ -14,7 +14,7 @@ enum class Recurrence { none, daily, weekly, monthly, yearly }
  * Compromisso da Agenda. Os nomes e o formato dos campos seguem `StudyEvent` do site
  * (src/domain/workspace.ts), para o app e o site poderem trocar dados pela conta depois.
  * Datas são "AAAA-MM-DD" e horas "HH:mm". Campos do site que o app ainda não usa (convidados,
- * lembretes, fuso) ficam de fora, e o decodificador ignora o que não conhece.
+ * fuso) ficam de fora, e o decodificador ignora o que não conhece.
  */
 @Serializable
 data class StudyEvent(
@@ -33,6 +33,8 @@ data class StudyEvent(
     val description: String = "",
     /** "appointment" (compromisso) ou "study" (estudo reservado), como no site. */
     val kind: String = "appointment",
+    /** Minutos antes do início em que o lembrete toca (`reminders` do site). Padrão do site: [0], na hora. */
+    val reminders: List<Int> = listOf(0),
 )
 
 /**

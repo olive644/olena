@@ -23,10 +23,34 @@ function roll(random: () => number) {
   if (!Number.isFinite(value) || value < 0 || value >= 1) throw new Error("Sorteio inválido.");
   return value;
 }
-export function drawOliverCards(random = randomCardRoll): ArcanaId[] {
-  const count = roll(random) < 0.8 ? 1 : 2;
-  return Array.from(
-    { length: count },
-    () => OLIVER_CARDS[Math.floor(roll(random) * OLIVER_CARDS.length)]!.id,
+/** Rodadas com mais pontos deixam a Poeira mais brilhante: 0 até 100 pontos, 1 a partir de 700. */
+export const BOOST_START_POINTS = 100;
+export const BOOST_FULL_POINTS = 700;
+export function cardBoost(points: number) {
+  if (!Number.isFinite(points)) return 0;
+  return Math.min(
+    1,
+    Math.max(0, (points - BOOST_START_POINTS) / (BOOST_FULL_POINTS - BOOST_START_POINTS)),
   );
+}
+/** As 21 Épicas (arcanos maiores sem a Estrela) vêm primeiro em OLIVER_CARDS. */
+const EPIC_COUNT = OLIVER_CARDS.filter((card) => card.id.startsWith("major-")).length;
+const BASE_EPIC = EPIC_COUNT / OLIVER_CARDS.length;
+/**
+ * Sem bônus, cada carta sai com a mesma chance (Épica 21/77) e 2 cartas em 20%. Com bônus máximo,
+ * Épica 50% e 2 cartas 40%. Um só sorteio por carta: com bônus 0 o resultado é o mesmo de antes.
+ */
+export function drawOliverCards(random = randomCardRoll, boost = 0): ArcanaId[] {
+  const level = Math.min(1, Math.max(0, Number.isFinite(boost) ? boost : 0));
+  const count = roll(random) < 0.8 - 0.2 * level ? 1 : 2;
+  const epic = BASE_EPIC + (0.5 - BASE_EPIC) * level;
+  return Array.from({ length: count }, () => {
+    const value = roll(random);
+    const index =
+      value < epic
+        ? Math.floor((value / epic) * EPIC_COUNT)
+        : EPIC_COUNT +
+          Math.floor(((value - epic) / (1 - epic)) * (OLIVER_CARDS.length - EPIC_COUNT));
+    return OLIVER_CARDS[Math.min(OLIVER_CARDS.length - 1, index)]!.id;
+  });
 }

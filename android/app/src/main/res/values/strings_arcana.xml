@@ -17,6 +17,7 @@
     <string name="arcana_favorite_remove">Remover carta dos destaques</string>
     <string name="arcana_favorite_locked">Só cartas obtidas podem ser destacadas.</string>
     <string name="arcana_favorite_limit">Escolha no máximo três cartas favoritas.</string>
+    <string name="arcana_favorite_already">Esta carta já está nos destaques do perfil.</string>
     <string name="arcana_move_left">Mover destaque para a esquerda</string>
     <string name="arcana_move_right">Mover destaque para a direita</string>
     <string name="arcana_characters">Personagens</string>

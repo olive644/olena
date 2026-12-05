@@ -51,6 +51,16 @@ object ProfileCosmetics {
                 Cosmetic("geometry", "Caderno geométrico"),
             )
 
+    /** Tópicos da personalização, na ordem do site (profile-avatar-dialog.tsx): Padrões, Orgulho gay e Matérias. */
+    val topics: List<String> = listOf("Padrões", "Orgulho gay", "Matérias")
+
+    fun topic(id: String): String =
+        when {
+            pride.any { it.id == id } -> "Orgulho gay"
+            id == "mathematics" || id == "english" -> "Matérias"
+            else -> "Padrões"
+        }
+
     fun frame(id: String?): String = frames.firstOrNull { it.id == id }?.id ?: "none"
 
     fun cover(id: String?): String = covers.firstOrNull { it.id == id }?.id ?: "helena"

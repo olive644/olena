@@ -1,5 +1,9 @@
 package olenastudy.app.ui.screens
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -100,6 +104,7 @@ internal fun ArcanaHighlightSlots(
             val card = favorites.getOrNull(index)?.let { id -> all.firstOrNull { it.id == id } }
             // O espaço sob o dedo sobe 5 dp, como o alvo de destaque do site.
             val targeted = drag?.target == index
+            val targetAmount by androidx.compose.animation.core.animateFloatAsState(if (targeted) 1f else 0f, androidx.compose.animation.core.tween(180), label = "slot-target")
             val targetText = stringResource(R.string.arcana_slot_target)
             Box(Modifier.weight(1f)) {
             Column(
@@ -108,7 +113,14 @@ internal fun ArcanaHighlightSlots(
                     .then(if (editor) Modifier.heightIn(min = 154.3.dp) else Modifier)
                     // A área do destino é medida antes do deslocamento, para não oscilar quando o espaço sobe.
                     .then(if (drag != null) Modifier.dropSlot(drag, index) else Modifier)
-                    .offset(y = if (targeted) (-5).dp else 0.dp)
+                    // `.arcana-feature-slot.is-target`: fundo #facc1533, base de 3 dp #facc15 e translateY(-5px), com transição de 180 ms.
+                    .offset(y = androidx.compose.animation.core.animateDpAsState(if (targeted) (-5).dp else 0.dp, androidx.compose.animation.core.tween(180), label = "slot-lift").value)
+                    .drawBehind {
+                        if (targetAmount > 0f) {
+                            drawRect(Color(0xFFFACC15).copy(alpha = 0.2f * targetAmount))
+                            drawRect(Color(0xFFFACC15).copy(alpha = targetAmount), Offset(0f, size.height - 3.dp.toPx()), androidx.compose.ui.geometry.Size(size.width, 3.dp.toPx()))
+                        }
+                    }
                     .testTag("arcana-slot-$index")
                     .semantics { if (targeted) stateDescription = targetText },
                 horizontalAlignment = Alignment.CenterHorizontally,

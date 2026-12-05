@@ -1,5 +1,6 @@
 package olenastudy.app
 
+import androidx.compose.foundation.layout.fillMaxSize
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
@@ -24,6 +25,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
 import olenastudy.app.data.ReadState
 import olenastudy.app.data.settings.AppPreferences
+import olenastudy.app.agenda.AgendaReminderHost
 import olenastudy.app.data.settings.SettingFlags
 import olenastudy.app.data.settings.flag
 import olenastudy.app.data.settings.ThemeMode
@@ -66,6 +68,7 @@ class MainActivity : ComponentActivity() {
             var lastLoaded by remember { mutableStateOf(loaded) }
             SideEffect { if (loaded != null) lastLoaded = loaded }
             val appearance = loaded ?: lastLoaded
+            SideEffect { vibrationOn = appearance?.second?.flag(SettingFlags.Vibration) ?: true }
             val themeMode = appearance?.first?.themeMode ?: ThemeMode.System
             val dark =
                 when (themeMode) {
@@ -84,6 +87,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalAccountRuntime provides account, olenastudy.app.ui.screens.LocalIdentityActions provides identityActions) {
                     ReadStateContent(startup.state, startup.retry, stringResource(R.string.loading_app)) { (profile, _) ->
                         val identity = olenastudy.app.ui.screens.rememberAccountIdentity(profile.info, profile.look)
+                        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
                         AppShell(
                             focusController = focusController,
                             agendaRepository = agendaRepository,
@@ -103,6 +107,13 @@ class MainActivity : ComponentActivity() {
                             appLinkRequest = appLinkRequest,
                             onAppLinkHandled = { id -> if (appLinkRequest?.id == id) appLinkRequest = null },
                         )
+                        // Lembretes da Agenda enquanto o app está aberto, como AgendaReminders do site.
+                        AgendaReminderHost(
+                            repository = agendaRepository,
+                            enabled = appearance?.second?.flag(SettingFlags.NotifyAgenda) ?: true,
+                            scope = identity.uid ?: "guest",
+                        )
+                        }
                     }
                 }
             }
@@ -146,5 +157,22 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val PENDING_LINK_ROUTE = "pendingAppLinkRoute"
+    }
+
+    @Volatile private var vibrationOn = true
+    private var downX = 0f
+    private var downY = 0f
+    private var tapCandidate = false
+
+    /** Vibrações (`settings-haptics.ts`): um pulso curto no toque que termina sem arrasto, ligado pela opção Vibrações. */
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        when (event.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> { downX = event.x; downY = event.y; tapCandidate = true }
+            android.view.MotionEvent.ACTION_MOVE -> if (tapCandidate && Math.hypot((event.x - downX).toDouble(), (event.y - downY).toDouble()) > android.view.ViewConfiguration.get(this).scaledTouchSlop) tapCandidate = false
+            android.view.MotionEvent.ACTION_POINTER_DOWN -> tapCandidate = false
+            android.view.MotionEvent.ACTION_UP -> { if (tapCandidate && vibrationOn) olenastudy.app.ui.pulseHaptic(this); tapCandidate = false }
+            android.view.MotionEvent.ACTION_CANCEL -> tapCandidate = false
+        }
+        return super.dispatchTouchEvent(event)
     }
 }

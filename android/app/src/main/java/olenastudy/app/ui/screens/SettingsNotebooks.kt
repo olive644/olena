@@ -68,66 +68,93 @@ private val Shortcuts =
 internal fun NotebookSettingsContent() {
     val st = rememberSettingsState()
     val colors = OlenaTheme.colors
-    fun row(f: Flag, title: String, hint: String): @Composable () -> Unit = { NbToggle(title, hint, st.flag(f)) { st.setFlag(f, it) } }
+    fun row(f: Flag, title: String, hint: String, first: Boolean = false): @Composable () -> Unit = { NbToggle(title, hint, st.flag(f), first) { st.setFlag(f, it) } }
     StCard {
         StEyebrow("Cadernos")
         Image(painterResource(if (colors.isDark) R.drawable.art_nb_title_dark else R.drawable.art_nb_title), "Escrita e ferramentas", Modifier.size(width = 203.dp, height = 24.dp))
-        NbGroup(R.drawable.art_nb_icon_0, "Escrita e toque") {
-            row(SettingFlags.SmartAdjust, "Ajuste inteligente", "Suaviza o movimento e endireita linhas quase retas.")()
+        NbGroup(R.drawable.art_nb_group_pen, "Escrita e toque") {
+            row(SettingFlags.SmartAdjust, "Ajuste inteligente", "Suaviza o movimento e endireita linhas quase retas.", first = true)()
             row(SettingFlags.ShapeHold, "Formas ao segurar", "Segure a caneta parada no fim do traço para acertar retas, elipses, retângulos e triângulos.")()
             row(SettingFlags.ScribbleErase, "Rabiscar para apagar", "Risque a escrita em zigue-zague com a caneta para apagar os traços que ficam por baixo. Se apagar sem querer, desfaça.")()
             row(SettingFlags.PredictPen, "Prever a ponta da caneta", "Desenha um pedacinho à frente da caneta para a tinta parecer sair com menos atraso.")()
             row(SettingFlags.HoverPreview, "Prévia ao pairar a caneta", "Mostra onde a ponta vai pousar antes de tocar a folha, em canetas que avisam isso.")()
             row(SettingFlags.PenMeter, "Medidor da caneta", "Mostra na tela a entrada da caneta e o tempo de cada quadro enquanto você escreve, para achar travadas. Nada sai do aparelho.")()
         }
-        NbGroup(R.drawable.art_nb_icon_1, "Seleção e organização") {
-            row(SettingFlags.SnapObjects, "Encaixar objetos", "Aproxima os objetos das bordas e dos centros de outros itens ao arrastar.")()
+        NbGroup(R.drawable.art_nb_group_select, "Seleção e organização") {
+            row(SettingFlags.SnapObjects, "Encaixar objetos", "Aproxima os objetos das bordas e dos centros de outros itens ao arrastar.", first = true)()
             row(SettingFlags.AlignGuides, "Guias de alinhamento", "Mostra guias ao alinhar textos, tabelas, post-its e outros itens.")()
         }
-        NbGroup(R.drawable.art_nb_icon_2, "Caneta e toque") {
-            row(SettingFlags.PenOnly, "Só caneta, dedo move", "Use os dedos para navegar e a caneta para escrever.")()
+        NbGroup(R.drawable.art_nb_group_hand, "Caneta e toque") {
+            row(SettingFlags.PenOnly, "Só caneta, dedo move", "Use os dedos para navegar e a caneta para escrever.", first = true)()
         }
-        NbGroup(R.drawable.art_nb_icon_3, "Texto") {
-            row(SettingFlags.AutoCorrect, "Correção automática de texto", "Revisa acentos e início das frases.")()
+        NbGroup(R.drawable.art_nb_group_text, "Texto") {
+            row(SettingFlags.AutoCorrect, "Correção automática de texto", "Revisa acentos e início das frases.", first = true)()
         }
-        NbGroup(R.drawable.art_nb_icon_4, "Coordenadas") {
-            row(SettingFlags.AxisValues, "Medições nos eixos", "Mostra valores nas divisões dos eixos.")()
+        NbGroup(R.drawable.art_nb_group_layers, "Coordenadas") {
+            row(SettingFlags.AxisValues, "Medições nos eixos", "Mostra valores nas divisões dos eixos.", first = true)()
             row(SettingFlags.AxisEqual, "Eixos com o mesmo tamanho", "Mantém a mesma extensão horizontal e vertical.")()
         }
         ShortcutsSection()
         PenShortcutsSection(st)
+        // `Restaurar atalhos padrão`: botão secundário com o ícone de restaurar do site; volta os botões da caneta ao padrão.
+        Box(
+            Modifier.heightIn(min = 44.dp)
+                .paperPanel(StSurface, StLine, if (colors.isDark) Color(0xFF262230) else Color(0xFFFBF2E2), Color.Transparent, StLine, StButtonShape, 13.dp, 14.dp, 4.dp)
+                .clickable(role = Role.Button) {
+                    st.setChoice(SettingChoices.PenSideButton, "tool")
+                    st.setChoice(SettingChoices.PenSecondButton, "tool")
+                    st.setChoice(SettingChoices.PenEraserTip, "tool")
+                }
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Image(painterResource(R.drawable.art_nb_reset), null, Modifier.size(width = 30.dp, height = 22.dp))
+                Text("Restaurar atalhos padrão", fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.16.sp, color = colors.text)
+            }
+        }
     }
 }
 
+/**
+ * Grupo (`fieldset.notebook-preference-section`): cartão 5/18/6/12 com borda, base de 4 e o canto cortado em creme; o ícone
+ * de 25 e o título de 14 ficam sobre a borda de cima (o `legend`), e a borda continua à direita do título.
+ */
 @Composable
 private fun NbGroup(@DrawableRes icon: Int, title: String, content: @Composable () -> Unit) {
     val line = StLine
-    Column(
-        Modifier.fillMaxWidth().paperPanel(StSurface, line, Color.Transparent, Color.Transparent, line, GroupShape, 12.dp, 0.dp, 4.dp).padding(horizontal = 12.dp, vertical = 8.dp),
-    ) {
-        Row(Modifier.padding(top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val cream = if (OlenaTheme.colors.isDark) Color(0xFF262230) else Color(0xFFFBF2E2)
+    Box(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxWidth().padding(top = 12.5.dp)
+                .paperPanel(StSurface, line, cream, Color.Transparent, line, GroupShape, 12.dp, 22.dp, 4.dp)
+                .padding(start = 12.dp, end = 12.dp, top = 20.dp, bottom = 8.dp),
+        ) { content() }
+        Row(
+            Modifier.padding(start = 21.dp).background(StSurface).padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Image(painterResource(icon), null, Modifier.size(25.dp))
-            Text(title, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = OlenaTheme.colors.text)
+            Text(title, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, lineHeight = 19.sp, color = OlenaTheme.colors.text)
         }
-        content()
     }
 }
 
-/** Linha de ajuste: título, texto de apoio e a caixa amarela de marcar de 22 dp. */
+/** Linha de ajuste (`label.notebook-preference-row`): 14/700 sobre 12 com 18 de linha; borda em cima a partir da segunda. */
 @Composable
-private fun NbToggle(title: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun NbToggle(title: String, hint: String, checked: Boolean, first: Boolean, onChange: (Boolean) -> Unit) {
     val colors = OlenaTheme.colors
     val line = StLine
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Switch) { onChange(!checked) }.semantics { stateDescription = if (checked) "Ligado" else "Desligado" }
-            .drawBehind { drawLine(line, androidx.compose.ui.geometry.Offset(0f, size.height), androidx.compose.ui.geometry.Offset(size.width, size.height), 1.dp.toPx()) }
+            .drawBehind { if (!first) drawLine(line, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), 1.dp.toPx()) }
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = colors.text)
-            Text(hint, fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.muted)
+            Text(title, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp, color = colors.text)
+            Text(hint, fontFamily = ManropeFamily, fontSize = 12.sp, lineHeight = 18.sp, color = colors.muted)
         }
         Box(
             Modifier.size(22.dp).paperPanel(
@@ -146,34 +173,52 @@ private fun NbToggle(title: String, hint: String, checked: Boolean, onChange: (B
     }
 }
 
-/** "Atalhos de teclado": lista de nome e tecla, aberta por padrão como no site. Em toque os atalhos só são mostrados. */
+/** Cabeçalho de seção recolhível (`details > summary`): ícone, título de 14/700 e a seta roxa dupla, fechada por padrão. */
+@Composable
+private fun NbDetails(@DrawableRes icon: Int, title: String, content: @Composable () -> Unit) {
+    val colors = OlenaTheme.colors
+    val line = StLine
+    val cream = if (colors.isDark) Color(0xFF262230) else Color(0xFFFBF2E2)
+    var open by remember { mutableStateOf(false) }
+    Column(
+        Modifier.fillMaxWidth().paperPanel(StSurface, line, cream, Color.Transparent, line, GroupShape, 12.dp, 22.dp, 4.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(role = Role.Button) { open = !open }.semantics { stateDescription = if (open) "Aberto" else "Fechado" },
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Image(painterResource(icon), null, Modifier.size(25.dp))
+            Text(title, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 19.sp, color = colors.text, modifier = Modifier.weight(1f))
+            Image(painterResource(if (open) R.drawable.art_nb_chevron_open else R.drawable.art_nb_chevron_closed), null, Modifier.size(18.dp))
+        }
+        if (open) content()
+    }
+}
+
+/** "Atalhos de teclado": nome à esquerda e, à direita, o botão creme com a tecla e o lápis de editar (`notebook-shortcut-binding`). */
 @Composable
 private fun ShortcutsSection() {
     val colors = OlenaTheme.colors
     val line = StLine
-    var open by remember { mutableStateOf(true) }
-    Column(
-        Modifier.fillMaxWidth().paperPanel(StSurface, line, Color.Transparent, Color.Transparent, line, GroupShape, 12.dp, 0.dp, 4.dp).padding(horizontal = 16.dp, vertical = 10.dp),
-    ) {
-        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Image(painterResource(R.drawable.art_nb_icon_5), null, Modifier.size(25.dp))
-            Text("Atalhos de teclado", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = colors.text, modifier = Modifier.weight(1f))
-            Text(if (open) "⌃" else "⌄", fontSize = 16.sp, color = colors.text)
-        }
-        if (open) {
-            Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Use fora dos campos de texto. No Mac, ⌘ também funciona no lugar de Ctrl. Tab percorre os itens quando a folha está com foco.", fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.muted)
-                Shortcuts.forEach { (name, keys) ->
+    NbDetails(R.drawable.art_nb_shortcuts_text, "Atalhos de teclado") {
+        Text("Use fora dos campos de texto. No Mac, ⌘ também funciona no lugar de Ctrl. Tab percorre os itens quando a folha está com foco.", fontFamily = ManropeFamily, fontSize = 12.sp, lineHeight = 18.sp, color = colors.muted)
+        Text("Clique em um atalho e pressione a nova combinação. Esc cancela; Backspace remove o atalho.", fontFamily = ManropeFamily, fontSize = 12.sp, lineHeight = 18.sp, color = colors.muted)
+        Column {
+            Shortcuts.forEach { (name, keys) ->
+                Row(
+                    Modifier.fillMaxWidth().drawBehind { drawLine(line, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), 1.dp.toPx()) }.padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(name, fontFamily = ManropeFamily, fontSize = 12.sp, lineHeight = 18.sp, color = colors.text, modifier = Modifier.weight(1f))
                     Row(
-                        Modifier.fillMaxWidth().drawBehind { drawLine(line, androidx.compose.ui.geometry.Offset(0f, size.height), androidx.compose.ui.geometry.Offset(size.width, size.height), 1.dp.toPx()) }.padding(vertical = 10.dp),
+                        Modifier.heightIn(min = 44.dp).paperPanel(if (colors.isDark) Color(0xFF262230) else Color(0xFFFBF2E2), line, Color.Transparent, Color.Transparent, line, StButtonShape, 13.dp, 0.dp, 3.dp).padding(horizontal = 8.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text(name, fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.text, modifier = Modifier.weight(1f))
-                        Box(
-                            Modifier.heightIn(min = 30.dp).paperPanel(if (colors.isDark) Color(0xFF262230) else Color(0xFFFBF2E2), line, Color.Transparent, Color.Transparent, line, StButtonShape, 13.dp, 0.dp, 3.dp).padding(horizontal = 8.dp, vertical = 5.dp),
-                            contentAlignment = Alignment.Center,
-                        ) { Text(keys, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = colors.text) }
+                        Text(keys, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = colors.text)
+                        Image(painterResource(R.drawable.art_nb_binding_pen), null, Modifier.size(18.dp))
                     }
                 }
             }
@@ -181,19 +226,11 @@ private fun ShortcutsSection() {
     }
 }
 
-/** "Atalhos de caneta e mesa": o que cada botão da caneta faz e o teste de caneta. */
+/** "Atalhos de caneta e mesa": o que cada botão da caneta faz e o teste de caneta, recolhido por padrão como no site. */
 @Composable
 private fun PenShortcutsSection(st: SettingsState) {
     val colors = OlenaTheme.colors
-    val line = StLine
-    Column(
-        Modifier.fillMaxWidth().paperPanel(StSurface, line, Color.Transparent, Color.Transparent, line, GroupShape, 12.dp, 0.dp, 4.dp).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Image(painterResource(R.drawable.art_nb_icon_7), null, Modifier.size(25.dp))
-            Text("Atalhos de caneta e mesa", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = colors.text)
-        }
+    NbDetails(R.drawable.art_nb_shortcuts_pen, "Atalhos de caneta e mesa") {
         PenSelect("Botão lateral", SettingChoices.PenSideButton, st)
         PenSelect("Segundo botão", SettingChoices.PenSecondButton, st, "Segundo botão lateral, comum em canetas de mesa digitalizadora. Alguns aparelhos o enviam como botão do meio.")
         PenSelect("Ponta traseira", SettingChoices.PenEraserTip, st)
@@ -201,7 +238,7 @@ private fun PenShortcutsSection(st: SettingsState) {
         InfoRow("Dois dedos", "Faça uma pinça para ajustar o zoom, quando o dispositivo enviar gestos de toque.")
         InfoRow("Botões da mesa", "No aplicativo do fabricante, atribua aos botões os atalhos de teclado desta lista.")
         Text("Testar caneta e mesa", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = colors.text, modifier = Modifier.padding(top = 6.dp))
-        Text("Encoste a caneta aqui e aperte os botões. Mostra o que o aparelho recebe de verdade.", fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.muted)
+        Text("Encoste a caneta aqui e aperte os botões. Mostra o que o aparelho recebe de verdade.", fontFamily = ManropeFamily, fontSize = 12.sp, lineHeight = 18.sp, color = colors.muted)
         PenTestPad()
     }
 }

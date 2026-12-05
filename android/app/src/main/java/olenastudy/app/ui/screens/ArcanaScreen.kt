@@ -158,10 +158,17 @@ fun ArcanaContent(
     val category = ArcanaCategory.entries.first { it.key == categoryKey }
     val selected = all.firstOrNull { it.id == selectedId }
     val owned = collection.earned.keys
-    val favorites = collection.favorites(all.map { it.id })
+    val serverFavorites = collection.favorites(all.map { it.id })
+    // Otimista: a mudança aparece na hora e o servidor confirma depois (se não chegar em 15 s, volta ao que o servidor tem).
+    var optimistic by remember { mutableStateOf<List<String>?>(null) }
+    LaunchedEffect(serverFavorites) { optimistic = null }
+    LaunchedEffect(optimistic) { if (optimistic != null) { kotlinx.coroutines.delay(15_000); optimistic = null } }
+    val favorites = optimistic ?: serverFavorites
+    val commit = onFavoritesChange?.let { raw -> { ids: List<String> -> optimistic = ids; raw(ids) } }
     val line = if (dark) Color(0xFF35313E) else Color(0xFFE6DDC9)
     val cream = if (dark) Color(0xFF262230) else Color(0xFFFBF2E2)
     val limitText = stringResource(R.string.arcana_favorite_limit)
+    val alreadyText = stringResource(R.string.arcana_favorite_already)
     val lockedText = stringResource(R.string.arcana_favorite_locked)
     LaunchedEffect(selectedId, cues.ready) {
         if (selected != null && cues.ready) cues.play(Cue.CardReveal)
@@ -169,7 +176,7 @@ fun ArcanaContent(
     BackHandler(enabled = selected != null) { selectedId = null; sharing = false; notice = null }
 
     fun toggle(id: String) {
-        val save = onFavoritesChange ?: return
+        val save = commit ?: return
         when (val result = ArcanaFavorites.toggle(favorites, id, owned)) {
             is FavoriteChange.Updated -> {
                 notice = null
@@ -182,13 +189,13 @@ fun ArcanaContent(
     }
 
     // Remover e reordenar só existem quando há onde salvar as favoritas.
-    val removeFavorite: ((String) -> Unit)? = onFavoritesChange?.let { save ->
+    val removeFavorite: ((String) -> Unit)? = commit?.let { save ->
         { id: String ->
             save(ArcanaFavorites.remove(favorites, id))
             cues.play(Cue.AchievementPlace)
         }
     }
-    val moveFavorite: ((String, Int) -> Unit)? = onFavoritesChange?.let { save ->
+    val moveFavorite: ((String, Int) -> Unit)? = commit?.let { save ->
         { id: String, to: Int ->
             val change = ArcanaFavorites.place(favorites, id, to, owned)
             if (change is FavoriteChange.Updated) {
@@ -201,7 +208,7 @@ fun ArcanaContent(
     // Soltar uma carta (ou um espaço) no destino: coloca num espaço (trocando o que lá estava se os três estão cheios)
     // ou remove. Só existe com onde salvar as favoritas e só cartas obtidas entram.
     fun dropOnHighlights(id: String, destination: Int?) {
-        val save = onFavoritesChange ?: return
+        val save = commit ?: return
         when (destination) {
             null -> Unit
             HighlightDrop.REMOVE -> {
@@ -290,7 +297,8 @@ fun ArcanaContent(
                             Box(Modifier.size(44.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
                                 selectedId = null; sharing = false; notice = null
                             }.semantics { contentDescription = back }, contentAlignment = Alignment.Center) {
-                                Image(painterResource(R.drawable.art_arrow_prev), null, Modifier.size(28.dp))
+                                // `<PaperArrow back />` do site: a seta de papel amarela virada para a esquerda.
+                                Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.size(22.dp).rotate(180f))
                             }
                             Box(Modifier.weight(1f))
                             FavoriteBar(
@@ -351,7 +359,16 @@ fun ArcanaContent(
                                         wide = grid.columns > 3,
                                         entered = entered,
                                         drag = drag,
-                                        onDrop = onDrop,
+                                        // Soltar num espaço uma carta que já está nos destaques avisa, em vez de só reordenar em silêncio.
+                                        onDrop = onDrop?.let { base ->
+                                            { id: String, destination: Int? ->
+                                                if (id in favorites && destination != null && destination != HighlightDrop.REMOVE) {
+                                                    android.widget.Toast.makeText(context, alreadyText, android.widget.Toast.LENGTH_SHORT).show()
+                                                } else {
+                                                    base(id, destination)
+                                                }
+                                            }
+                                        },
                                         tileMaxWidth = grid.tileMaxWidthDp,
                                         onInspect = {
                                             selectedId = card.id
@@ -463,11 +480,13 @@ private fun Highlights(
 @Composable
 private fun Tabs(selected: ArcanaCategory, line: Color, cream: Color, modifier: Modifier, onSelect: (ArcanaCategory) -> Unit) {
     val colors = OlenaTheme.colors
-    val highlights = LocalHighlightSelections.current
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        ArcanaCategory.entries.chunked(5).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                row.forEach { c ->
+    val highlights = true // Como `.arcana-category-tabs button[aria-pressed="true"]` do site: a aba escolhida é sempre amarela.
+    // `display: flex; flex-wrap: wrap; gap: 6px` no celular: quebra pela largura (4 + 3 em 360 dp), não de 5 em 5.
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    androidx.compose.foundation.layout.FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        run {
+            run {
+                ArcanaCategory.entries.forEach { c ->
                     val on = c == selected
                     val label = stringResource(c.label())
                     // Com "Destacar seleções" desligado, a aba escolhida não ganha fundo amarelo: só a arte fica
@@ -504,7 +523,8 @@ private fun Tabs(selected: ArcanaCategory, line: Color, cream: Color, modifier: 
 
 /**
  * Carta da galeria: miniatura (até 150 dp), nome, selo de raridade e, quando ainda não é da pessoa, "Ainda não obtida"
- * com a carta esmaecida (opacidade 0,45 e saturação 0,3). Quando é, a estrela de destaque (se houver onde salvar).
+ * com a carta esmaecida (opacidade 0,45 e saturação 0,3). Quando é, a estrela de destaque (se houver onde salvar) e o
+ * arrasto da própria carta com toque longo.
  */
 @Composable
 private fun CardTile(
@@ -533,6 +553,15 @@ private fun CardTile(
             Modifier
                 .widthIn(max = tileMaxWidth.dp)
                 .fillMaxWidth()
+                // A carta obtida também arrasta pelo corpo (segurar e arrastar, para não competir com a rolagem);
+                // a estrela embaixo continua arrastando na hora.
+                .then(
+                    if (owned && showFavorite && onDrop != null) {
+                        Modifier.dragToHighlight(drag, card.id, enabled = true, allowRemove = favorite, longPress = true) { onDrop(card.id, it) }
+                    } else {
+                        Modifier
+                    },
+                )
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onInspect)
                 .semantics { contentDescription = if (owned) inspect else "$inspect. $notOwned" }
                 .padding(4.dp),

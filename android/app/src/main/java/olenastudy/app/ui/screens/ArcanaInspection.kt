@@ -1,10 +1,15 @@
 package olenastudy.app.ui.screens
 
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.drag
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -108,7 +113,8 @@ internal fun ArcanaInspection(
     val art = rememberArcanaArt(card, full = true)
     var angleX by rememberSaveable { mutableFloatStateOf(initialAngle.x) }
     var angleY by rememberSaveable { mutableFloatStateOf(initialAngle.y) }
-    val angle = CardAngle(angleX, angleY)
+    // Só a troca frente/verso recompõe; o giro em si roda na camada gráfica, sem recompor o texto a cada quadro.
+    val front by remember { derivedStateOf { CardAngle(angleX, angleY).front } }
     fun setAngle(next: CardAngle) {
         angleX = next.x
         angleY = next.y
@@ -124,8 +130,6 @@ internal fun ArcanaInspection(
         val up = stringResource(R.string.arcana_tilt_up)
         val down = stringResource(R.string.arcana_tilt_down)
         val recenter = stringResource(R.string.arcana_recenter)
-        // Giro atual lido pelo leitor de tela e pelos testes de aparelho (a imagem sozinha não prova o gesto).
-        val stageState = stringResource(R.string.arcana_stage_state, angle.y.roundToInt(), angle.x.roundToInt())
         val density = LocalDensity.current.density
         val stage: @Composable () -> Unit = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -137,19 +141,26 @@ internal fun ArcanaInspection(
                         .semantics(mergeDescendants = true) {
                             role = Role.Button
                             contentDescription = stageLabel
-                            stateDescription = stageState
+                            // Giro atual lido pelo leitor de tela e pelos testes; lido aqui para não recompor a cada quadro.
+                            stateDescription = context.getString(R.string.arcana_stage_state, angleY.roundToInt(), angleX.roundToInt())
                             customActions = listOf(
-                                CustomAccessibilityAction(left) { setAngle(angle.nudged(-1, 0)); true },
-                                CustomAccessibilityAction(right) { setAngle(angle.nudged(1, 0)); true },
-                                CustomAccessibilityAction(up) { setAngle(angle.nudged(0, -1)); true },
-                                CustomAccessibilityAction(down) { setAngle(angle.nudged(0, 1)); true },
+                                CustomAccessibilityAction(left) { setAngle(CardAngle(angleX, angleY).nudged(-1, 0)); true },
+                                CustomAccessibilityAction(right) { setAngle(CardAngle(angleX, angleY).nudged(1, 0)); true },
+                                CustomAccessibilityAction(up) { setAngle(CardAngle(angleX, angleY).nudged(0, -1)); true },
+                                CustomAccessibilityAction(down) { setAngle(CardAngle(angleX, angleY).nudged(0, 1)); true },
                                 CustomAccessibilityAction(recenter) { setAngle(CardAngle.Centered); true },
                             )
                         }
                         .pointerInput(Unit) {
-                            detectDragGestures { change, drag ->
-                                change.consume()
-                                setAngle(CardAngle(angleX, angleY).dragged(drag.x, drag.y))
+                            // Sem folga de toque: o giro segue o dedo desde o primeiro pixel, como o pointermove do site.
+                            awaitEachGesture {
+                                val down = awaitFirstDown(requireUnconsumed = false)
+                                down.consume()
+                                drag(down.id) { change ->
+                                    val delta = change.positionChange()
+                                    change.consume()
+                                    setAngle(CardAngle(angleX, angleY).dragged(delta.x, delta.y))
+                                }
                             }
                         }
                         .graphicsLayer {
@@ -161,23 +172,18 @@ internal fun ArcanaInspection(
                     // O verso já gira 180° para não aparecer espelhado quando o cartão passa de 90°.
                     ArcanaCardView(
                         card, art,
-                        Modifier.fillMaxWidth().then(if (angle.front) Modifier else Modifier.graphicsLayer { rotationY = 180f }),
+                        // `.arcana-paper`: além da base roxa, sombra suave `0 14px 28px #17151c26`.
+                        Modifier.fillMaxWidth().shadow(14.dp, RoundedCornerShape(3.dp, 11.dp, 3.dp, 8.dp), ambientColor = Color(0x2617151C), spotColor = Color(0x2617151C)).then(if (front) Modifier else Modifier.graphicsLayer { rotationY = 180f }),
                         // OliverCardInspection mostra a arte completa mesmo antes de obter; só a galeria é cinza.
                         muted = false,
-                        back = !angle.front,
+                        back = !front,
                         describe = false,
                     )
                     // Brilhos em volta da frente da carta (ArcanaRadiance): 4, 6, 8 ou 12 conforme a raridade.
-                    if (angle.front) CardGlints(rank = card.rarity, key = card.id, modifier = Modifier.matchParentSize())
+                    if (front) CardGlints(rank = card.rarity, key = card.id, modifier = Modifier.matchParentSize())
                 }
-                Box(
-                    Modifier.size(44.dp).clickable(
-                        interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button,
-                    ) { setAngle(CardAngle.Centered) }.semantics { contentDescription = recenter },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Image(painterResource(if (colors.isDark) R.drawable.art_icon_reset_light else R.drawable.art_icon_reset), null, Modifier.size(28.dp))
-                }
+                // `<button class="secondary-button">Recentralizar carta</button>` do PaperArtInspection.
+                StButton(recenter) { setAngle(CardAngle.Centered) }
             }
         }
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
