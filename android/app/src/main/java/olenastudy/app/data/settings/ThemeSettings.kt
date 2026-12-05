@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import olenastudy.app.domain.profile.AvatarComposition
 import olenastudy.app.domain.profile.ProfileAvatars
 import olenastudy.app.domain.profile.ProfileCosmetics
 import olenastudy.app.domain.profile.ProfileInfo
@@ -28,6 +29,7 @@ enum class ThemeMode {
 private val Context.settingsStore by preferencesDataStore(name = "settings")
 private val ThemeKey = stringPreferencesKey("theme_mode")
 private val AvatarKey = stringPreferencesKey("avatar_id")
+private val AvatarCompositionKey = stringPreferencesKey("avatar_composition")
 private val FrameKey = stringPreferencesKey("profile_frame")
 private val NameKey = stringPreferencesKey("profile_name")
 private val UsernameKey = stringPreferencesKey("profile_username")
@@ -37,7 +39,11 @@ private val LinksKey = stringPreferencesKey("profile_links")
 private val CoverKey = stringPreferencesKey("profile_cover")
 private val BackgroundKey = stringPreferencesKey("profile_background")
 
-data class SettingsSnapshot(val themeMode: ThemeMode, val look: ProfileLook, val info: ProfileInfo)
+/**
+ * `avatar` é o avatar montado por peças, guardado só neste aparelho. `null` quando nunca foi escolhido ou o texto
+ * guardado não vale: quem lê decide o padrão. O perfil da conta continua com os 16 avatares antigos em `look`.
+ */
+data class SettingsSnapshot(val themeMode: ThemeMode, val look: ProfileLook, val info: ProfileInfo, val avatar: AvatarComposition? = null)
 
 /** Uma única versão do arquivo, sem combinar partes de leituras diferentes do perfil. */
 internal fun readSettings(values: Preferences) = SettingsSnapshot(
@@ -55,6 +61,7 @@ internal fun readSettings(values: Preferences) = SettingsSnapshot(
         pronouns = values[PronounsKey] ?: "",
         socialLinks = (values[LinksKey] ?: "").split('\n').filter { it.isNotBlank() },
     ),
+    avatar = AvatarComposition.decode(values[AvatarCompositionKey]),
 )
 
 /**
@@ -91,6 +98,11 @@ class ThemeSettings(private val context: Context) {
             it[CoverKey] = look.coverId
             it[BackgroundKey] = look.backgroundId
         }
+    }
+
+    /** Guarda o avatar montado por peças, só neste aparelho. Nada é enviado à conta. */
+    suspend fun setAvatar(avatar: AvatarComposition) {
+        context.settingsStore.edit { it[AvatarCompositionKey] = avatar.encode() }
     }
 
     suspend fun setAvatarId(id: String) {

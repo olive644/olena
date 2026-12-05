@@ -87,6 +87,11 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalAccountRuntime provides account, olenastudy.app.ui.screens.LocalIdentityActions provides identityActions) {
                     ReadStateContent(startup.state, startup.retry, stringResource(R.string.loading_app)) { (profile, _) ->
                         val identity = olenastudy.app.ui.screens.rememberAccountIdentity(profile.info, profile.look)
+                        // O avatar montado por peças fica só neste aparelho. Nada dele vai para a conta, que ainda guarda os 16 antigos.
+                        CompositionLocalProvider(
+                            olenastudy.app.ui.components.LocalOwnAvatar provides (profile.avatar ?: olenastudy.app.domain.profile.AvatarComposition.Default),
+                            olenastudy.app.ui.components.LocalOwnAvatarSetter provides { next -> scope.launch { settings.setAvatar(next) } },
+                        ) {
                         androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
                         AppShell(
                             focusController = focusController,
@@ -113,6 +118,7 @@ class MainActivity : ComponentActivity() {
                             enabled = appearance?.second?.flag(SettingFlags.NotifyAgenda) ?: true,
                             scope = identity.uid ?: "guest",
                         )
+                        }
                         }
                     }
                 }

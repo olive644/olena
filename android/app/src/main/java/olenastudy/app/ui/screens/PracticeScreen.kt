@@ -249,7 +249,7 @@ private fun PracticePortrait(avatarId: String) {
             drawPath(tip, Color(0xFFF8D34B))
         }
         Box(Modifier.size(PortraitSize).clip(CircleShape).background(Color(0xFFFFF7DF)).border(2.dp, Color(0xFFF8D34B), CircleShape).padding(6.dp)) {
-            Image(painterResource(avatarArt(avatarId)), contentDescription = null, modifier = Modifier.fillMaxSize().clip(CircleShape))
+            OwnAvatarImage(avatarId, Modifier.fillMaxSize().clip(CircleShape))
         }
     }
 }

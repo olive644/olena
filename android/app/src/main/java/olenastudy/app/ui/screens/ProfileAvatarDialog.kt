@@ -52,6 +52,10 @@ import androidx.compose.ui.window.DialogProperties
 import olenastudy.app.R
 import olenastudy.app.domain.profile.Cosmetic
 import olenastudy.app.domain.profile.ProfileAvatars
+import olenastudy.app.ui.components.LocalOwnAvatarSetter
+import olenastudy.app.ui.components.LocalOwnAvatar
+import olenastudy.app.domain.profile.AvatarComposition
+import androidx.compose.runtime.CompositionLocalProvider
 import olenastudy.app.domain.profile.ProfileCosmetics
 import olenastudy.app.domain.profile.ProfileCosmetics.Kind
 import olenastudy.app.domain.profile.ProfileLook
@@ -114,8 +118,19 @@ private enum class Tab(val label: Int) {
 @Composable
 fun ProfileAvatarDialog(current: ProfileLook, onDismiss: () -> Unit, onSave: (ProfileLook) -> Unit, earned: Set<String> = emptySet(), startOnCovers: Boolean = false) {
     var look by rememberSaveable(stateSaver = LookSaver) { mutableStateOf(current) }
+    // O avatar montado por peças fica só neste aparelho. Sem ele fornecido (testes), o seletor antigo continua.
+    val ownAvatar = LocalOwnAvatar.current
+    val saveOwnAvatar = LocalOwnAvatarSetter.current
+    var avatarText by rememberSaveable { mutableStateOf((ownAvatar ?: AvatarComposition.Default).encode()) }
+    val avatar = AvatarComposition.decodeOrDefault(avatarText)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        ProfileCustomizerContent(look, { look = it }, onDismiss, { onSave(look) }, earned, startOnCovers)
+        ProfileCustomizerContent(
+            look, { look = it }, onDismiss,
+            { if (ownAvatar != null) saveOwnAvatar(avatar); onSave(look) },
+            earned, startOnCovers,
+            avatar = if (ownAvatar != null) avatar else null,
+            onAvatarChange = { avatarText = it.encode() },
+        )
     }
 }
 
@@ -124,6 +139,20 @@ internal fun ProfileCustomizerContent(
     look: ProfileLook, onLookChange: (ProfileLook) -> Unit, onDismiss: () -> Unit, onSave: () -> Unit,
     earned: Set<String> = emptySet(), startOnCovers: Boolean = false,
     scroll: ScrollState = rememberScrollState(),
+    avatar: AvatarComposition? = null, onAvatarChange: (AvatarComposition) -> Unit = {},
+) {
+    // Prévia e grades mostram o avatar que está sendo montado, não o já salvo.
+    CompositionLocalProvider(LocalOwnAvatar provides (avatar ?: LocalOwnAvatar.current)) {
+        ProfileCustomizerBody(look, onLookChange, onDismiss, onSave, earned, startOnCovers, scroll, avatar, onAvatarChange)
+    }
+}
+
+@Composable
+private fun ProfileCustomizerBody(
+    look: ProfileLook, onLookChange: (ProfileLook) -> Unit, onDismiss: () -> Unit, onSave: () -> Unit,
+    earned: Set<String>, startOnCovers: Boolean,
+    scroll: ScrollState,
+    avatar: AvatarComposition?, onAvatarChange: (AvatarComposition) -> Unit,
 ) {
     var tabName by rememberSaveable { mutableStateOf(if (startOnCovers) Tab.Cover.name else Tab.Avatar.name) }
     val tab = Tab.valueOf(tabName)
@@ -154,7 +183,7 @@ internal fun ProfileCustomizerContent(
             }
             Column(Modifier.weight(1f).fillMaxWidth().testTag("profile-cosmetic-options").verticalScroll(scroll)) {
                 when (tab) {
-                    Tab.Avatar -> AvatarPicker(look.avatarId) { onLookChange(look.copy(avatarId = it)) }
+                    Tab.Avatar -> if (avatar != null) AvatarEditor(avatar, onAvatarChange) else AvatarPicker(look.avatarId) { onLookChange(look.copy(avatarId = it)) }
                     Tab.Frame -> OptionGrid(Kind.Frame, ProfileCosmetics.frames, look, earned) { onLookChange(look.copy(frameId = it)) }
                     Tab.Cover -> OptionGrid(Kind.Cover, ProfileCosmetics.covers, look, earned) { onLookChange(look.copy(coverId = it)) }
                     Tab.Background -> OptionGrid(Kind.Background, ProfileCosmetics.backgrounds, look, earned) { onLookChange(look.copy(backgroundId = it)) }
@@ -169,7 +198,7 @@ internal fun ProfileCustomizerContent(
 }
 
 @Composable
-private fun TabButton(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun TabButton(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     // Como o site: a aba escolhida é sempre amarela (aria-pressed), sem marca no texto.
     val highlight = selected
     Box(
@@ -205,8 +234,7 @@ internal fun ProfileCosmeticPreview(look: ProfileLook, mobile: Boolean) {
         Image(painterResource(coverArt(look.coverId)), null, contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxWidth().height(coverHeight))
         Box(Modifier.align(Alignment.TopCenter).padding(top = if (mobile) 24.dp else 48.dp).size(avatarSize)) {
-            Image(painterResource(avatarArt(look.avatarId)), profileAvatarDescription(look.avatarId),
-                Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+            OwnAvatarImage(look.avatarId, Modifier.fillMaxSize(), profileAvatarDescription(look.avatarId))
             frameArt(look.frameId)?.let {
                 Image(painterResource(it), null, Modifier.align(Alignment.Center).requiredSize(avatarSize * 1.24f),
                     contentScale = ContentScale.Fit)
@@ -325,7 +353,7 @@ private fun OptionGrid(kind: Kind, items: List<Cosmetic>, look: ProfileLook, ear
                             when (kind) {
                                 Kind.Cover -> Image(painterResource(coverArt(item.id)), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(3.dp, 10.dp, 3.dp, 10.dp)))
                                 Kind.Frame -> {
-                                    Image(painterResource(avatarArt(look.avatarId)), null, Modifier.size(70.dp))
+                                    OwnAvatarImage(look.avatarId, Modifier.size(70.dp))
                                     frameArt(item.id)?.let { Image(painterResource(it), null, Modifier.requiredSize(86.8.dp)) }
                                 }
                                 Kind.Background -> BackgroundSwatch(item.id)

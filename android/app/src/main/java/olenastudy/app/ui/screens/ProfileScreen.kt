@@ -317,12 +317,7 @@ internal fun CoverCard(
                 Image(painterResource(R.drawable.art_icon_pen), null, Modifier.size(22.dp))
             }
             Box(Modifier.offset(inset, portraitTop).size(avatarSize).profileAction(onClick = onAvatar)) {
-                Image(
-                    painterResource(avatarArt(look.avatarId)),
-                    contentDescription = profileAvatarDescription(look.avatarId),
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Fit,
-                )
+                OwnAvatarImage(look.avatarId, Modifier.fillMaxSize(), profileAvatarDescription(look.avatarId))
                 frameArt(look.frameId)?.let { Image(painterResource(it), null, Modifier.align(Alignment.Center).requiredSize(avatarSize * 1.24f)) }
             }
             LevelBadge(Modifier.offset(inset + avatarSize - 39.dp, portraitTop + avatarSize - 37.dp), xp)
@@ -585,9 +580,7 @@ internal fun CompactProfileHeader(
                     alpha = progress
                     translationY = with(density) { (8.dp * (1f - progress)).toPx() }
                 }, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Image(painterResource(avatarArt(look.avatarId)), null,
-                    Modifier.size(40.dp).graphicsLayer { scaleX = 0.85f + 0.15f * progress; scaleY = scaleX },
-                    contentScale = ContentScale.Fit)
+                OwnAvatarImage(look.avatarId, Modifier.size(40.dp).graphicsLayer { scaleX = 0.85f + 0.15f * progress; scaleY = scaleX })
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(info.name.ifBlank { stringResource(R.string.profile_title) }, fontFamily = ManropeFamily,
                         modifier = Modifier.height(with(density) { 19.sp.toDp() }).wrapContentHeight(unbounded = true),
@@ -691,8 +684,7 @@ internal fun WideProfileCover(
                 }
                 Box(Modifier.offset(g.avatarLeft.dp, g.avatarTop.dp).size(g.avatarSize.dp).zIndex(1f)
                     .profileAction(enabled = collapse <= 0.2f, onClick = onAvatar)) {
-                    Image(painterResource(avatarArt(look.avatarId)), profileAvatarDescription(look.avatarId),
-                        Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                    OwnAvatarImage(look.avatarId, Modifier.fillMaxSize(), profileAvatarDescription(look.avatarId))
                     frameArt(look.frameId)?.let {
                         Image(painterResource(it), null, Modifier.align(Alignment.Center).requiredSize((g.avatarSize * 1.24f).dp))
                     }

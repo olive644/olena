@@ -284,4 +284,15 @@
     <string name="focus_timer_running">Contagem em andamento</string>
     <string name="focus_timer_paused">Cronômetro pausado</string>
     <string name="focus_timer_notification_unavailable">Não foi possível mostrar a notificação. A contagem continua no app.</string>
+    <string name="avatar_editor_title">Monte o seu avatar, uma parte de cada vez.</string>
+    <string name="avatar_editor_random">Aleatório</string>
+    <string name="avatar_editor_reset">Padrão</string>
+    <string name="avatar_part_clothes">Roupas</string>
+    <string name="avatar_part_skin">Tom de pele</string>
+    <string name="avatar_part_hair">Cabelo</string>
+    <string name="avatar_part_eyes">Olhos</string>
+    <string name="avatar_part_brows">Sobrancelhas</string>
+    <string name="avatar_part_nose">Nariz</string>
+    <string name="avatar_part_mouth">Boca</string>
+    <string name="avatar_part_accessory">Acessórios</string>
 </resources>

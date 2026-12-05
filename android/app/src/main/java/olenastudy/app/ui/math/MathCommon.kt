@@ -69,7 +69,7 @@ internal fun MathPortrait(avatarId: String, size: Dp, modifier: Modifier = Modif
             drawCircle(Color(0xFFFACC15), r + 3.dp.toPx(), Offset(r, r))
         }
         Box(Modifier.size(size).clip(CircleShape).background(Color(0xFFFFF7DF)).border(4.dp, border, CircleShape), contentAlignment = Alignment.Center) {
-            Image(painterResource(avatarArt(avatarId)), null, Modifier.fillMaxSize().padding(size * 0.1f))
+            olenastudy.app.ui.screens.OwnAvatarImage(avatarId, Modifier.fillMaxSize().padding(size * 0.1f))
         }
     }
 }

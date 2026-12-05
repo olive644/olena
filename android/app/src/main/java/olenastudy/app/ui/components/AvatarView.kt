@@ -5,6 +5,7 @@ import android.util.LruCache
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -54,14 +55,20 @@ fun AvatarView(
     val ratio = if (framing == AvatarFraming.Bust) AvatarLayers.BUST_WIDTH / AvatarLayers.BUST_HEIGHT else 1f
     val semanticsModifier = if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier
     Canvas(modifier.aspectRatio(ratio).then(semanticsModifier)) {
-        val width = size.width
-        val height = size.height
+        // O desenho cabe inteiro e centralizado na caixa recebida, sem distorcer, mesmo se ela não for da proporção certa.
+        val designWidth = AvatarLayers.BUST_WIDTH
+        val designHeight = if (framing == AvatarFraming.Bust) AvatarLayers.BUST_HEIGHT else AvatarLayers.HEAD_SIZE
+        val scale = minOf(size.width / designWidth, size.height / designHeight)
+        val width = designWidth * scale
+        val height = designHeight * scale
+        val left = (size.width - width) / 2f
+        val top = (size.height - height) / 2f
         if (framing == AvatarFraming.Bust) {
-            drawLayers(plan.first, images, skinMatrix, 0f, 0f, width, height)
+            drawLayers(plan.first, images, skinMatrix, left, top, width, height)
             val headSize = height * AvatarLayers.BUST_HEAD_FRACTION
-            drawLayers(plan.second, images, skinMatrix, (width - headSize) / 2f, 0f, headSize, headSize)
+            drawLayers(plan.second, images, skinMatrix, left + (width - headSize) / 2f, top, headSize, headSize)
         } else {
-            drawLayers(plan.second, images, skinMatrix, 0f, 0f, width, height)
+            drawLayers(plan.second, images, skinMatrix, left, top, width, height)
         }
     }
 }
@@ -121,3 +128,12 @@ internal object AvatarArt {
         return decoded
     }
 }
+
+/**
+ * Avatar montado do próprio usuário, escolhido neste aparelho. `null` é o que as telas e testes veem quando ninguém
+ * forneceu um: aí elas continuam mostrando a arte de personagem de antes. O app real sempre fornece um valor.
+ */
+val LocalOwnAvatar = staticCompositionLocalOf<AvatarComposition?> { null }
+
+/** Como salvar o avatar do próprio usuário. Fica só no aparelho: o perfil da conta ainda só guarda os 16 antigos. */
+val LocalOwnAvatarSetter = staticCompositionLocalOf<(AvatarComposition) -> Unit> { {} }

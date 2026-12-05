@@ -260,7 +260,7 @@ fun FriendsContent(
                 ButtonLabel(stringResource(R.string.social_contacts))
             }
             SocialButton(onClick = onOpenShare, modifier = Modifier.fillMaxWidth().heightIn(min = 53.dp)) {
-                ownAvatarId?.let { Image(painterResource(avatarArt(it)), null, Modifier.size(32.dp)) }
+                ownAvatarId?.let { OwnAvatarImage(it, Modifier.size(32.dp)) }
                 Image(painterResource(if (p.dark) R.drawable.art_friends_share_dark else R.drawable.art_friends_share_light), null, Modifier.size(24.dp))
                 ButtonLabel(stringResource(R.string.social_share_profile))
             }
@@ -590,7 +590,7 @@ fun ShareCardContent(
                         )
                         Spacer(Modifier.height(16.dp))
                         Box(Modifier.size(160.dp)) {
-                            Image(painterResource(avatarArt(look.avatarId)), contentDescription = null, modifier = Modifier.fillMaxSize())
+                            OwnAvatarImage(look.avatarId, Modifier.fillMaxSize())
                             frameArt(look.frameId)?.let { Image(painterResource(it), null, Modifier.align(Alignment.Center).requiredSize(198.4.dp)) }
                             details.level?.let { ShareProfileLevel(it, Modifier.align(Alignment.BottomEnd)) }
                         }

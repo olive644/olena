@@ -295,7 +295,7 @@ private fun NavigationItem(destination: AppDestination, selected: Boolean, avata
             contentAlignment = Alignment.Center,
         ) {
             if (destination == AppDestination.Profile) {
-                Image(painter = painterResource(avatarArt(avatarId)), contentDescription = null, modifier = Modifier.size(24.dp).clip(CircleShape))
+                olenastudy.app.ui.screens.OwnAvatarImage(avatarId, Modifier.size(24.dp).clip(CircleShape))
             } else {
                 Image(painter = painterResource(iconRes), contentDescription = null, modifier = Modifier.size(width = 32.dp, height = 28.dp))
             }

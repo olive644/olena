@@ -88,7 +88,7 @@ internal fun AccountSettingsContent(onSignIn: () -> Unit) {
                     color = if (colors.isDark) Color(0xFF8B5CF6) else Color(0xFF6D28D9),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Image(painterResource(avatarArt(LocalProfileLook.current.avatarId)), null, Modifier.size(48.dp))
+                    OwnAvatarImage(LocalProfileLook.current.avatarId, Modifier.size(48.dp))
                     Text(
                         if (signedIn == null) "Guest" else info.name.ifBlank { "Seu perfil" },
                         fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = colors.text,
