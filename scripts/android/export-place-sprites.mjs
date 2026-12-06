@@ -30,7 +30,11 @@ const png = (dir, name, canvas) => writeFileSync(`${dir}/${name}.png`, canvas.en
 
 // Os seis lugares (com as partes móveis) e a ilha do carrossel de Praticar, inteira (sem rig: a ilha toda balança).
 const entries = [
-  ...Object.entries(PLACE_RIGS).map(([course, rig]) => [course, `public/math-islands/places/${course}.webp`, rig]),
+  ...Object.entries(PLACE_RIGS).map(([course, rig]) => [
+    course,
+    `public/math-islands/places/${course}.webp`,
+    rig,
+  ]),
   ["carousel-mathematics", "public/practice-islands/mathematics.webp", undefined],
 ];
 for (const [course, source, rig] of entries) {

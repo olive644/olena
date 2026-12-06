@@ -44,11 +44,27 @@ writeFileSync(`${dir}/rules.json`, JSON.stringify(rules));
 for (const [from, to] of [
   ["public/languages/en/english-v4.json", "english-v4.json"],
   ["public/languages/en/english-a1-v1.json", "english-a1-v1.json"],
-]) copyFileSync(from, `${dir}/${to}`);
+])
+  copyFileSync(from, `${dir}/${to}`);
 
 // Amostras para o teste de paridade.
-const phrases = ["I am a student", "She likes tea", "We read books every day", "Where is the station", "Do you like it", "Yes", "a a b a"];
-const answers = ["I'm here.", "Isn’t it?", "They'll go, won't they!", "  It  IS  fine ", "Can't stop", "We've done it"];
+const phrases = [
+  "I am a student",
+  "She likes tea",
+  "We read books every day",
+  "Where is the station",
+  "Do you like it",
+  "Yes",
+  "a a b a",
+];
+const answers = [
+  "I'm here.",
+  "Isn’t it?",
+  "They'll go, won't they!",
+  "  It  IS  fine ",
+  "Can't stop",
+  "We've done it",
+];
 const samples = {
   confirmations: Array.from({ length: PARTS }, (_, part) =>
     Array.from({ length: 12 }, (_, seed) => learning.englishConfirmation(part, seed)),
@@ -66,10 +82,16 @@ const samples = {
   unlock: [0, 1, 2, 3, 4, 5, 6, 7].map((part) => ({
     part,
     open: Array.from({ length: PARTS }, (_, previous) =>
-      order.englishPartUnlocked(Array.from({ length: PARTS }, (_, index) => ({ confirmed: index === previous })), part),
+      order.englishPartUnlocked(
+        Array.from({ length: PARTS }, (_, index) => ({ confirmed: index === previous })),
+        part,
+      ),
     ),
   })),
-  a1Coverage: [a1.a1Coverage(Array.from({ length: 240 }, (_, id) => id)), a1.a1Coverage([0, 1, 2, 130])],
+  a1Coverage: [
+    a1.a1Coverage(Array.from({ length: 240 }, (_, id) => id)),
+    a1.a1Coverage([0, 1, 2, 130]),
+  ],
 };
 // Questões montadas e seleção adaptativa, para o teste de paridade.
 const journey = await load("/src/data/english-journey.ts");
@@ -79,7 +101,9 @@ const course = JSON.parse(readFileSync("public/languages/en/english-v4.json", "u
 course.a1 = JSON.parse(readFileSync("public/languages/en/english-a1-v1.json", "utf8"));
 const questionIds = (part) => {
   const bank = diff.englishBankSize(part);
-  const ids = Array.from({ length: bank }, (_, id) => id).filter((id) => id % 7 === 0 || id >= bank - 4);
+  const ids = Array.from({ length: bank }, (_, id) => id).filter(
+    (id) => id % 7 === 0 || id >= bank - 4,
+  );
   return part === 0 ? [...ids, ...Array.from({ length: 24 }, (_, i) => 120 + i * 5)] : ids;
 };
 samples.questions = Array.from({ length: PARTS }, (_, part) =>
@@ -97,14 +121,19 @@ for (let part = 0; part < PARTS; part++) {
   for (const curriculum of part === 0 ? [4, 5] : [4]) {
     const total = curriculum === 5 ? a1.A1_BANK : bank;
     const solved = [...new Set(pick(30, total))];
-    const recent = (flags, from) => flags.map((correct, i) => ({ id: (from + i * 7) % total, correct }));
+    const recent = (flags, from) =>
+      flags.map((correct, i) => ({ id: (from + i * 7) % total, correct }));
     const cases = [
       { solved: [], recent: [], exclude: [] },
       { solved: solved.slice(0, 8), recent: recent([true, true, false], 2), exclude: [5, 9, 13] },
       { solved, recent: recent([true, true, true, true, true, true], 4), exclude: pick(6, total) },
       { solved, recent: recent([true, true, true, true, true, false], 9), exclude: pick(5, total) },
       { solved: solved.slice(0, 20), recent: recent([false, false], 1), exclude: [] },
-      { solved: pick(80, total), recent: recent([true, false, true, true, false, true], 6), exclude: pick(12, total) },
+      {
+        solved: pick(80, total),
+        recent: recent([true, false, true, true, false, true], 6),
+        exclude: pick(12, total),
+      },
     ];
     for (const input of cases) {
       const request = { curriculum, part, ...input };
