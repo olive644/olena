@@ -197,7 +197,6 @@ A web retirou a captura de microfone e o download de modelo em 05/11/2026 (commi
 - **Medições (protótipo, 12 frases em duas vozes sintéticas do Windows, modelo e preparo reais):** no SM-G780G uma frase de cerca de 3 s leva 0,3 a 0,5 s (fração 0,09 a 0,16 do áudio, com 2 a 4 threads) e o modelo carrega em 0,9 a 1,2 s. Acertos literais: voz americana 8 de 12 (os 4 erros eram só dígito contra palavra, que o porte trata), voz brasileira com sotaque forte 3 de 12 no celular e 5 de 12 no PC. Isso mostra a ordem de grandeza e o ponto fraco do tiny.en com sotaque forte, não a taxa real: fala sintética não é microfone real, e o teste com voz humana foi só o da responsável com o protótipo.
 - **Não verificado:** precisão com vozes e sotaques reais, aparelhos de 32 bits, a captura pelo microfone dentro do app (o protótipo usou o mesmo AudioRecord e o mesmo preparo) e o carregamento do modelo a partir dos assets em aparelhos de pouca memória (o leitor de assets lê o arquivo de 90 MB para a memória; medir o pico em um aparelho de entrada).
 
-
 ### Modelo dentro do app e só frases curtas, 06/12/2026
 
 - **Pedido:** o tamanho do modelo local deve ficar incluído no app, sem o aviso de download quando aparece uma atividade com microfone; atividades de Inglês com microfone não devem ser complexas (a pontuação de pronúncia não é foco agora, e a API da OpenAI fica para depois).

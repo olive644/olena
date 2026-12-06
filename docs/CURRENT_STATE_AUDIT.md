@@ -132,6 +132,7 @@ Escopo: só o registro `helena.mathPlaceRewards.v1`. Antes, pontos, Poeira e car
 - Honestidade na tela: sem login a tela diz que a Poeira e as cartas ficam só neste aparelho; sem conexão, que o envio à conta está pendente; conta recusando, que é preciso entrar de novo; conflito, que uma cópia dos dois lados ficou guardada. Nada diz "salvo" antes de a conta ter o registro.
 
 Modelo de ameaça:
+
 - Outra conta não recebe dados desta. O registro do aparelho tem dono (uid). Ao entrar em outra conta ou sair, o que ainda não foi para a conta anterior fica reservado para ela (`sync.mathRewards.stash.<uid>`) e o aparelho passa a mostrar só a conta nova (ou nada, sem login). O uid do token é conferido contra a sessão ativa a cada passo e uma troca no meio devolve `AccountChanged`. O que foi jogado sem login vai só para a primeira conta que entrar.
 - Não apaga o que a conta já tem: a mesclagem é por união e a gravação é condicional; cópia antiga ou vazia nunca substitui registro concluído.
 - Valores recebidos não são confiáveis: só objeto JSON com matérias conhecidas; tamanho até 5 000 000 caracteres (teto das regras); ETag repetida como veio, sem curingas.
