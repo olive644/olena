@@ -159,3 +159,11 @@ fun Modifier.xpFill(xp: XpDisplay): Modifier {
         drawRect(Color(0xFF51259B), topLeft = Offset(0f, size.height - 3.dp.toPx()), size = Size(width, 3.dp.toPx()))
     }
 }
+
+/** O @ da conta conectada neste aparelho, ou nulo sem conta ou enquanto o perfil não chegou. */
+@Composable
+fun ownAccountUsername(): String? {
+    val runtime = LocalAccountRuntime.current ?: return null
+    val snapshot by runtime.snapshot.collectAsStateWithLifecycle()
+    return (((snapshot as? Loadable.Ready)?.value?.profile) as? AccountResult.Ok)?.value?.username
+}

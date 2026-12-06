@@ -158,7 +158,7 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(section.title, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 19.2.sp, color = colors.text)
             when (section) {
-                Section.Account -> AccountSettingsContent { note = "Entrar com a conta chega ao app junto com o login e a sincronização." }
+                Section.Account -> AccountSettingsContent()
                 Section.Security -> SecuritySettingsContent()
                 Section.Support ->
                     Card("ATENDIMENTO HUMANO", "Conversar com o time") {

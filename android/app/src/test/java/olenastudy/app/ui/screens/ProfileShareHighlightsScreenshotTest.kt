@@ -42,7 +42,7 @@ class ProfileShareHighlightsScreenshotTest(private val width: Int, private val d
                     )
                 }
                 ShareCardContent("Example fixture", "example.fixture", ProfileLook(frameId = "pride"),
-                    ProfileShare.link("example.fixture"), null, {}, {}, {}, details = details)
+                    ProfileShare.link("example.fixture"), null, {}, {}, details = details)
             }
         }
     }

@@ -126,6 +126,7 @@ fun PracticeScreen(avatarId: String = "helena") {
         }
     }
     var mathOpen by remember { mutableStateOf(false) }
+    var englishOpen by remember { mutableStateOf(false) }
     // enterMath da web: guarda o centro e a largura do retrato para o avatar sair voando dele.
     var portrait by remember { mutableStateOf<olenastudy.app.ui.math.MathEntryOrigin?>(null) }
     var entryOrigin by remember { mutableStateOf<olenastudy.app.ui.math.MathEntryOrigin?>(null) }
@@ -133,7 +134,8 @@ fun PracticeScreen(avatarId: String = "helena") {
         if (current.id == "mathematics") {
             entryOrigin = portrait
             mathOpen = true
-        } else notice = current
+        } else if (current.id == "english") englishOpen = true
+        else notice = current
     }
 
     Column(
@@ -144,6 +146,7 @@ fun PracticeScreen(avatarId: String = "helena") {
         WorldCard(current, onExplore = enter)
     }
     if (mathOpen) MathIslandDialog(avatarId, entryOrigin) { mathOpen = false }
+    if (englishOpen) EnglishIslandDialog(avatarId) { englishOpen = false }
     notice?.let { island ->
         AlertDialog(
             onDismissRequest = { notice = null },
@@ -167,7 +170,10 @@ private fun IslandCarousel(
     val density = LocalDensity.current
     val position by animateFloatAsState(index.toFloat(), tween(if (reduceMotion) 0 else 550, easing = SlideEasing), label = "island-slide")
     var drag by remember { mutableFloatStateOf(0f) }
-    val float = rememberInfiniteTransition(label = "portrait-float")
+    // Ilha de Matemática animada: a imagem parada some quando o primeiro quadro existe, e o retrato acompanha o balanço (em dp).
+    var mathReady by remember { mutableStateOf(false) }
+    var mathShift by remember { mutableStateOf(Offset.Zero) }
+    val float =rememberInfiniteTransition(label = "portrait-float")
     val lift by float.animateFloat(0f, -6f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "portrait-lift")
 
     BoxWithConstraints(
@@ -201,10 +207,9 @@ private fun IslandCarousel(
             val x = center + PreviewStep * offset + drag.dp - IslandSize / 2
             val y = IslandTop - PreviewRise * distance
             val isCurrent = i == index
-            Image(
-                painterResource(art(island.id)),
-                contentDescription = if (isCurrent) stringResource(R.string.practice_enter, island.title) else null,
-                modifier = Modifier
+            val animated = island.id == "mathematics"
+            Box(
+                Modifier
                     .offset(x, y)
                     .size(IslandSize)
                     .graphicsLayer { scaleX = scale; scaleY = scale; alpha = opacity }
@@ -212,7 +217,24 @@ private fun IslandCarousel(
                         if (isCurrent) it.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onEnter)
                             .semantics { role = Role.Button } else it
                     },
-            )
+            ) {
+                Image(
+                    painterResource(art(island.id)),
+                    contentDescription = if (isCurrent) stringResource(R.string.practice_enter, island.title) else null,
+                    modifier = Modifier.fillMaxSize().alpha(if (animated && mathReady) 0f else 1f),
+                )
+                // AnimatedIsland da web: só a ilha de Matemática se mexe, e o avatar acompanha o balanço.
+                if (animated) {
+                    olenastudy.app.ui.math.AnimatedPracticeIsland(
+                        key = "carousel-mathematics",
+                        active = isCurrent,
+                        anchor = Pair(island.travelerLeft.toDouble(), island.travelerTop.toDouble()),
+                        modifier = Modifier.fillMaxSize(),
+                        onReady = { mathReady = it },
+                        onShift = { dx, dy -> if (isCurrent) mathShift = Offset((dx * IslandSize.value / 800.0).toFloat(), (dy * IslandSize.value / 800.0).toFloat()) },
+                    )
+                }
+            }
         }
         // Retrato do aluno: acompanha o ponto `traveler` da ilha, e passa de uma ilha à outra durante a troca.
         val low = floor(position).toInt().coerceIn(0, islands.lastIndex)
@@ -223,7 +245,15 @@ private fun IslandCarousel(
         val portraitX = center + IslandSize * (left - 0.5f) + drag.dp - PortraitSize / 2
         val portraitY = IslandTop + IslandSize * top - 13.dp - PortraitSize / 2 + if (reduceMotion) 0.dp else lift.dp
         Box(
-            Modifier.offset(portraitX, portraitY).onGloballyPositioned {
+            Modifier.offset(portraitX, portraitY)
+                .graphicsLayer {
+                    // Só acompanha a ilha de Matemática enquanto ela é a atual.
+                    if (islands[index].id == "mathematics") {
+                        translationX = mathShift.x * density.density
+                        translationY = mathShift.y * density.density
+                    }
+                }
+                .onGloballyPositioned {
                 val at = it.positionOnScreen()
                 onPortrait(olenastudy.app.ui.math.MathEntryOrigin(at.x + it.size.width / 2f, at.y + it.size.height / 2f, it.size.width.toFloat()))
             },
@@ -249,7 +279,7 @@ private fun PracticePortrait(avatarId: String) {
             drawPath(tip, Color(0xFFF8D34B))
         }
         Box(Modifier.size(PortraitSize).clip(CircleShape).background(Color(0xFFFFF7DF)).border(2.dp, Color(0xFFF8D34B), CircleShape).padding(6.dp)) {
-            Image(painterResource(avatarArt(avatarId)), contentDescription = null, modifier = Modifier.fillMaxSize().clip(CircleShape))
+            OwnAvatarImage(avatarId, Modifier.fillMaxSize().clip(CircleShape))
         }
     }
 }
@@ -323,6 +353,52 @@ private fun MathIslandDialog(avatarId: String, entryOrigin: olenastudy.app.ui.ma
                 olenastudy.app.ui.math.MathIslandJourney(loaded, store, avatarId, entryOrigin, onBack = onClose)
             }
         }
+        }
+    }
+}
+
+/** Mapa das oito partes do Cais dos Encontros em tela cheia. As regras carregam fora da tela. */
+@Composable
+private fun EnglishIslandDialog(avatarId: String, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val store = remember { olenastudy.app.data.math.MathLocalStore(context) }
+    var rules by remember { mutableStateOf<olenastudy.app.domain.english.EnglishRules?>(null) }
+    var playing by remember { mutableStateOf<Int?>(null) }
+    var lastPart by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) {
+        rules = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            olenastudy.app.domain.english.EnglishRules(context.assets.open("english/rules.json").bufferedReader().use { it.readText() })
+        }
+    }
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onClose,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        val view = androidx.compose.ui.platform.LocalView.current
+        val window = (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+        window?.let { w ->
+            LaunchedEffect(w) {
+                w.setDimAmount(0f)
+                w.setWindowAnimations(0)
+            }
+        }
+        val icons: (Boolean) -> Unit = remember(window) {
+            { dark -> window?.let { androidx.core.view.WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = dark } }
+        }
+        androidx.compose.runtime.CompositionLocalProvider(olenastudy.app.ui.math.LocalMathStatusIcons provides icons) {
+            Box(Modifier.fillMaxSize().background(OlenaTheme.colors.page)) {
+                val loaded = rules
+                if (loaded == null) {
+                    olenastudy.app.ui.components.HelenaLoading("Preparando conta", Modifier.align(Alignment.Center))
+                } else {
+                    val active = playing
+                    if (active != null) {
+                        olenastudy.app.ui.english.EnglishArcade(loaded, store, active, avatarId, onBack = { lastPart = active; playing = null })
+                    } else {
+                        olenastudy.app.ui.english.EnglishIslandJourney(loaded, store, avatarId, onSelect = { playing = it }, onBack = onClose, initialPart = lastPart)
+                    }
+                }
+            }
         }
     }
 }

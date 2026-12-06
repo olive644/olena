@@ -74,6 +74,17 @@ describe("regras de /users/<uid>", () => {
       expect(pattern.test(key)).toBe(true);
     expect(pattern.test("helenastudy.workspace.v1")).toBe(false);
   });
+  it("aceita a chave só do aplicativo Android (revisão, histórico e contadores de Inglês) com teto somado", () => {
+    // Só o app Android usa esta chave; o site a ignora. Ela precisa estar no regex e na soma do stateV2.
+    const wire = "k_" + Buffer.from("olena.english.device.v1").toString("base64url");
+    const modern = rules.rules.users.$uid["stateV2"] as {
+      items: { ".validate": string; $key: { ".validate": string } };
+    };
+    const pattern = new RegExp(/matches\(\/(.+?)\/\)/.exec(modern.items.$key[".validate"])![1]!);
+    expect(pattern.test(wire)).toBe(true);
+    expect(modern.items[".validate"]).toContain(`'${wire}'`);
+    expect(pattern.test(wire + "x")).toBe(false);
+  });
   it("continuam limitando leitura e escrita ao próprio usuário autenticado", () => {
     expect(user[".read"]).toBe("auth != null && auth.uid === $uid");
     expect(user[".write"]).toBe(

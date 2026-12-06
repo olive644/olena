@@ -9,6 +9,9 @@ import olenastudy.app.ui.navigation.NavigationTabs
 
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.ui.platform.LocalDensity
@@ -16,7 +19,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
-import olenastudy.app.ui.screens.avatarArt
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -157,16 +159,32 @@ fun AppShell(
             if (current != AppDestination.Profile) PageHeader(Modifier.padding(start = 14.4.dp, end = 14.4.dp, bottom = 16.dp))
             Box(Modifier.weight(1f).fillMaxWidth()) {
             // Mesma chegada de tela do site no celular: surge em 280 ms subindo 8 px, e a tela anterior some sem saída.
-            val arrive = tween<Float>(280, easing = CubicBezierEasing(0.2f, 0.75f, 0.25f, 1f))
-            val rise = tween<IntOffset>(280, easing = CubicBezierEasing(0.2f, 0.75f, 0.25f, 1f))
+            // Configurações entram deslizando da direita e saem para a direita, com a aba de baixo esmaecendo e voltando.
+            val reduceMotion = LocalReduceMotion.current
+            val arrive = tween<Float>(if (reduceMotion) 0 else 280, easing = CubicBezierEasing(0.2f, 0.75f, 0.25f, 1f))
+            val rise = tween<IntOffset>(if (reduceMotion) 0 else 280, easing = CubicBezierEasing(0.2f, 0.75f, 0.25f, 1f))
             val riseDistance = with(LocalDensity.current) { 8.dp.roundToPx() }
+            val sheetIn = tween<IntOffset>(if (reduceMotion) 0 else 320, easing = CubicBezierEasing(0.2f, 0.75f, 0.25f, 1f))
+            val sheetOut = tween<IntOffset>(if (reduceMotion) 0 else 260, easing = CubicBezierEasing(0.4f, 0f, 0.8f, 0.6f))
+            val sheetFade = tween<Float>(if (reduceMotion) 0 else 260)
+            val toSettings: androidx.compose.animation.AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>.() -> Boolean =
+                { targetState.destination.route == AppDestination.SETTINGS_ROUTE }
+            val fromSettings: androidx.compose.animation.AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>.() -> Boolean =
+                { initialState.destination.route == AppDestination.SETTINGS_ROUTE }
             NavHost(
                 navController = navController,
                 startDestination = initialTab.route,
-                enterTransition = { fadeIn(arrive) + slideInVertically(rise) { riseDistance } },
-                exitTransition = { ExitTransition.None },
-                popEnterTransition = { fadeIn(arrive) + slideInVertically(rise) { riseDistance } },
-                popExitTransition = { ExitTransition.None },
+                enterTransition = {
+                    if (toSettings()) slideInHorizontally(sheetIn) { it } + fadeIn(sheetFade)
+                    else fadeIn(arrive) + slideInVertically(rise) { riseDistance }
+                },
+                exitTransition = { if (toSettings()) fadeOut(sheetFade) else ExitTransition.None },
+                popEnterTransition = {
+                    if (fromSettings()) fadeIn(sheetFade) else fadeIn(arrive) + slideInVertically(rise) { riseDistance }
+                },
+                popExitTransition = {
+                    if (fromSettings()) slideOutHorizontally(sheetOut) { it } + fadeOut(sheetFade) else ExitTransition.None
+                },
             ) {
                 AppDestination.entries.forEach { destination ->
                     composable(destination.route) {
@@ -295,7 +313,7 @@ private fun NavigationItem(destination: AppDestination, selected: Boolean, avata
             contentAlignment = Alignment.Center,
         ) {
             if (destination == AppDestination.Profile) {
-                Image(painter = painterResource(avatarArt(avatarId)), contentDescription = null, modifier = Modifier.size(24.dp).clip(CircleShape))
+                olenastudy.app.ui.screens.OwnAvatarImage(avatarId, Modifier.size(24.dp).clip(CircleShape))
             } else {
                 Image(painter = painterResource(iconRes), contentDescription = null, modifier = Modifier.size(width = 32.dp, height = 28.dp))
             }

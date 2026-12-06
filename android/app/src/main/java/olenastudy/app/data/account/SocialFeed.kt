@@ -67,7 +67,7 @@ object SocialFeedParser {
     private const val MAX_PAGE = 50
 
     /** `photoUrl` da web (/profile-avatars/arquivo) para o id do avatar do app. Desconhecido invalida o perfil, como na web. */
-    private val avatarByFile =
+    internal val avatarByFile =
         mapOf(
             "poliana.webp" to "poliana", "oliver.webp" to "oliver", "andreyna.webp" to "andreyna", "jairo.webp" to "jairo",
             "helena.webp" to "helena", "alice.svg" to "alice", "soso-estrelinha.svg" to "soso", "nicolas.svg" to "nicolas",

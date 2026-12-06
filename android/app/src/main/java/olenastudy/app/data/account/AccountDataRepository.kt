@@ -91,6 +91,8 @@ data class AccountSnapshot(
     val identity: AccountResult<AccountIdentity> = AccountResult.Err(AccountFailure.InvalidResponse),
     /** Verdadeiro na publicação inicial: perfil, XP e cartas já chegaram, mas as sequências (histórico grande) ainda carregam. */
     val streaksPending: Boolean = false,
+    /** XP e rodadas por matéria, da maior para a menor; chega junto com as sequências (usa o mesmo workspace). */
+    val practiceXp: AccountResult<List<PracticeXpEntry>> = AccountResult.Err(AccountFailure.InvalidResponse),
 )
 
 class AccountDataRepository(
@@ -142,7 +144,16 @@ class AccountDataRepository(
                 streaksPending = true,
             )
             onCore?.invoke(core)
-            AccountResult.Ok(core.copy(streaks = parseStreaks(uid, workspace.await(), days.await(), zone.await()), streaksPending = false))
+            val workspaceResult = workspace.await()
+            val computed = both(both(room.await(), profileResult) { a, b -> AccountXp.ledger(a, b)?.rewards.orEmpty() }, workspaceResult) { rewards, text ->
+                AccountPracticeXp.compute(rewards, text)
+            }
+            val practiceXp: AccountResult<List<PracticeXpEntry>> = when (computed) {
+                is AccountResult.Err -> computed
+                is AccountResult.Ok -> computed.value?.let { AccountResult.Ok(it) } ?: AccountResult.Err(AccountFailure.InvalidResponse)
+            }
+            AccountResult.Ok(core.copy(streaks = parseStreaks(uid, workspaceResult, days.await(), zone.await()), streaksPending = false,
+                practiceXp = practiceXp))
         }
     }
 

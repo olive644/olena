@@ -3,6 +3,8 @@ import { expect, it } from "vitest";
 import { SYNCED_STORAGE_KEYS } from "./synced-storage";
 
 const rules = readFileSync("firebase-room.rules.json", "utf8");
+// Chave que só o app Android sincroniza (revisão, histórico e contadores de Inglês): vale no v2 e fica de fora do site e do formato antigo.
+const APP_ONLY_KEYS = ["olena.english.device.v1"];
 const sorted = (values: readonly string[]) => [...values].sort();
 
 function patterns(): { legacy: string[]; encoded: string[] } {
@@ -19,7 +21,7 @@ it("as regras do banco aceitam exatamente as chaves sincronizadas, no formato an
   const { legacy, encoded } = patterns();
   const decoded = encoded.map((key) => Buffer.from(key.slice(2), "base64").toString("utf8"));
   expect(sorted(legacy)).toEqual(sorted(SYNCED_STORAGE_KEYS));
-  expect(sorted(decoded)).toEqual(sorted(SYNCED_STORAGE_KEYS));
+  expect(sorted(decoded)).toEqual(sorted([...SYNCED_STORAGE_KEYS, ...APP_ONLY_KEYS]));
 });
 
 it("o teto de tamanho do v2 soma todas as chaves, menos a do caderno, que tem limite próprio", () => {
@@ -31,6 +33,9 @@ it("o teto de tamanho do v2 soma todas as chaves, menos a do caderno, que tem li
     ),
   ];
   expect(sorted(counted)).toEqual(
-    sorted(SYNCED_STORAGE_KEYS.filter((key) => key !== "helenastudy.workspace.v1")),
+    sorted([
+      ...SYNCED_STORAGE_KEYS.filter((key) => key !== "helenastudy.workspace.v1"),
+      ...APP_ONLY_KEYS,
+    ]),
   );
 });

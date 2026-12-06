@@ -18,12 +18,18 @@ class PublicProfileReadTest {
         return ProfileSocialApi(testConfig, transport, session) to transport
     }
 
+    @Test fun `fundo antigo publicado nao derruba o perfil visitado`() {
+        val details = kotlinx.serialization.json.Json.parseToJsonElement(
+            """{"level":3,"background":"trans","streaks":{"pomodoro":1,"timer":0,"islands":2}}""")
+        assertEquals(3, SocialProfileDetails.parse(details)!!.level)
+    }
+
     @Test fun `public envelope keeps appearance streaks and highlighted items`() {
         val visited = SocialFeedParser.parseFeed(body())!!.profile!!
         assertEquals("anonha", visited.avatarId)
         assertEquals("pride", visited.coverId)
         assertEquals("pride", visited.details!!.frameId)
-        assertEquals("paper", visited.details.backgroundId)
+        assertEquals("pride", visited.details.frameId)
         assertEquals(6, visited.level)
         assertEquals(4, visited.details.streaks.english)
         assertEquals(listOf("major-00"), visited.cardFavorites)

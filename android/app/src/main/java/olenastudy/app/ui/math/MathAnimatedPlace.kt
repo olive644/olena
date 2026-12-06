@@ -16,6 +16,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
@@ -100,10 +101,53 @@ internal fun MathPlaceScene(
     }
 }
 
+/**
+ * `AnimatedIsland` do carrossel de Praticar: anima a ilha inteira sobre a própria arte (camadas exportadas em
+ * `math/places/<chave>`). [onReady] avisa quando o primeiro quadro existe (a imagem parada fica transparente) e
+ * [onShift] devolve, em pixels da arte (800), quanto o ponto [anchor] (0 a 1) anda neste quadro. Com
+ * "Reduzir movimento" nada é carregado nem desenhado.
+ */
+@Composable
+internal fun AnimatedPracticeIsland(
+    key: String,
+    active: Boolean,
+    anchor: Pair<Double, Double>,
+    modifier: Modifier = Modifier,
+    onReady: (Boolean) -> Unit = {},
+    onShift: (dx: Double, dy: Double) -> Unit = { _, _ -> },
+) {
+    val reduce = LocalReduceMotion.current
+    val context = LocalContext.current
+    var sprites by remember(key) { mutableStateOf(PlaceSpriteCache.peek(key)) }
+    if (!reduce) {
+        LaunchedEffect(key) {
+            if (sprites == null) {
+                delay(250)
+                sprites = PlaceSpriteCache.load(context, key)
+            }
+        }
+    }
+    val loaded = sprites
+    val shown = !reduce && loaded != null
+    val ready by rememberUpdatedState(onReady)
+    DisposableEffect(shown) {
+        ready(shown)
+        onDispose { ready(false) }
+    }
+    if (shown) Box(modifier) { AnimatedPlaceCanvas(loaded!!, active, anchor, onShift) }
+}
+
 /** AnimatedIsland: canvas de 110% da arte (margem de 5% para o brilho), um quadro por frame enquanto ativo. */
 @Composable
-private fun AnimatedPlaceCanvas(sprites: PlaceSprites, active: Boolean) {
+private fun AnimatedPlaceCanvas(
+    sprites: PlaceSprites,
+    active: Boolean,
+    anchor: Pair<Double, Double>? = null,
+    onShift: ((dx: Double, dy: Double) -> Unit)? = null,
+) {
     val activeNow by rememberUpdatedState(active)
+    val shiftNow by rememberUpdatedState(onShift)
+    DisposableEffect(sprites) { onDispose { shiftNow?.invoke(0.0, 0.0) } }
     var seconds by remember { mutableDoubleStateOf(System.nanoTime() / 1e9) }
     var envelope by remember { mutableDoubleStateOf(0.0) }
     LaunchedEffect(sprites) {
@@ -119,6 +163,12 @@ private fun AnimatedPlaceCanvas(sprites: PlaceSprites, active: Boolean) {
                 last = now
                 envelope = PlaceMotion.stepEnvelope(envelope, activeNow, delta)
                 seconds = now / 1e9
+                // Só a ilha inteira balança: o avatar que pousa nela acompanha (groupDelta da web).
+                if (sprites.group && anchor != null) {
+                    val eased = envelope * envelope * (3 - 2 * envelope)
+                    val (dx, dy) = PlaceMotion.groupDelta(seconds, eased, sprites.size.toDouble(), anchor.first * sprites.size, anchor.second * sprites.size)
+                    shiftNow?.invoke(dx, dy)
+                }
             }
         }
     }
@@ -229,9 +279,9 @@ internal object PlaceSpriteCache {
             main = bitmap("main"),
             gold = bitmap("gold"),
             glow = bitmap("glow"),
-            // Máscaras: só a transparência importa.
-            outline = if (exists("outline")) bitmap("outline").let { full -> full.extractAlpha().also { full.recycle() } } else null,
-            water = if (water != null) bitmap("water").let { full -> full.extractAlpha().also { full.recycle() } } else null,
+            // Máscaras em ARGB: um ALPHA_8 em DST_IN só age onde há cobertura e deixaria o reflexo quadrado fora da silhueta.
+            outline = if (exists("outline")) bitmap("outline") else null,
+            water = if (water != null) bitmap("water") else null,
             waterBox = water,
             parts = parts,
             pieces = pieces,

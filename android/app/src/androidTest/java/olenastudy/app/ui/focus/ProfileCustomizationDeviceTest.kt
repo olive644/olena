@@ -8,7 +8,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import olenastudy.app.MainActivity
 import olenastudy.app.R
@@ -36,15 +35,19 @@ class ProfileCustomizationDeviceTest {
                 }
             }
         }
-        compose.onNodeWithContentDescription("Avatar de Olena").performClick()
-        compose.onNodeWithContentDescription("Poliana").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Seu avatar").performClick()
+        // Os personagens antigos saíram; a escolha conferida agora é um header.
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.profile_tab_headers)).performClick()
+        compose.onNodeWithText("Bosque").performClick()
         compose.runOnIdle { assertEquals(ProfileLook(), look.value); assertEquals(0, saves) }
-        compose.onNodeWithText(compose.activity.getString(R.string.agenda_cancel)).performScrollTo().performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.agenda_cancel)).performClick()
         compose.runOnIdle { assertEquals(ProfileLook(), look.value); assertEquals(0, saves) }
-        compose.onNodeWithContentDescription("Avatar de Olena").performClick()
-        compose.onNodeWithContentDescription("Poliana").performScrollTo().performClick()
-        compose.onNodeWithText(compose.activity.getString(R.string.profile_use_character)).performScrollTo().performClick()
-        compose.runOnIdle { assertEquals("poliana", look.value.avatarId); assertEquals(1, saves) }
+        compose.onNodeWithContentDescription("Seu avatar").performClick()
+        // Os personagens antigos saíram; a escolha conferida agora é um header.
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.profile_tab_headers)).performClick()
+        compose.onNodeWithText("Bosque").performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.profile_use_character)).performClick()
+        compose.runOnIdle { assertEquals("forest", look.value.coverId); assertEquals(1, saves) }
         compose.onNodeWithText(compose.activity.getString(R.string.profile_customize_title)).assertDoesNotExist()
     }
 }

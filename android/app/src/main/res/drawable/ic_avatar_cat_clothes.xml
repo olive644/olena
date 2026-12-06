@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <!-- Categoria Roupa: camiseta roxa recortada. -->
+    <path android:fillColor="#FF7C3AED" android:pathData="M17 7 21 9 27 9 31 7 43 13 39 22 34 20 35 42 13 42 14 20 9 22 5 13Z" />
+    <path android:fillColor="#FFA879F5" android:pathData="M17 7 21 9 27 9 31 7 24 15Z M5 13 17 7 14 20 9 22Z" />
+    <path android:fillColor="#FF51219E" android:pathData="M31 7 43 13 39 22 34 20 35 42 29 42 30 14Z" />
+    <path android:fillColor="#FFFFF9EF" android:pathData="M21 9 27 9 24 13Z" />
+</vector>

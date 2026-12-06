@@ -10,11 +10,10 @@ class ProfileCosmeticsTest {
     @Test
     fun `listas na ordem e nos tamanhos do site`() {
         assertEquals(15, ProfileCosmetics.frames.size)
-        assertEquals(19, ProfileCosmetics.covers.size)
-        assertEquals(17, ProfileCosmetics.backgrounds.size)
+        assertEquals(22, ProfileCosmetics.covers.size)
+        assertEquals(listOf("paper"), ProfileCosmetics.backgrounds.map { it.id })
         assertEquals("none", ProfileCosmetics.frames.first().id)
         assertEquals("Noite da Olena", ProfileCosmetics.covers.first().name)
-        assertEquals("geometry", ProfileCosmetics.backgrounds.last().id)
     }
 
     @Test
@@ -22,6 +21,9 @@ class ProfileCosmeticsTest {
         assertEquals("none", ProfileCosmetics.frame("x"))
         assertEquals("helena", ProfileCosmetics.cover(null))
         assertEquals("paper", ProfileCosmetics.background("x"))
+        // Fundos antigos saíram do app: quem usava volta ao papel.
+        assertEquals("paper", ProfileCosmetics.background("trans"))
+        assertEquals("paper", ProfileCosmetics.background("night"))
         assertEquals("pan", ProfileCosmetics.frame("pan"))
     }
 
@@ -32,7 +34,5 @@ class ProfileCosmeticsTest {
         assertTrue(ProfileCosmetics.unlocked(Kind.Frame, "mathematics", setOf("islands-1")))
         assertFalse(ProfileCosmetics.unlocked(Kind.Cover, "mathematics", setOf("islands-1")))
         assertTrue(ProfileCosmetics.unlocked(Kind.Cover, "mathematics", setOf("correct-100")))
-        assertFalse(ProfileCosmetics.unlocked(Kind.Background, "english", emptySet()))
-        assertTrue(ProfileCosmetics.unlocked(Kind.Background, "english", setOf("english-correct-100")))
     }
 }

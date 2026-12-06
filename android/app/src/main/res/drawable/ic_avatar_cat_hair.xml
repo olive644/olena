@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <!-- Categoria Cabelo: rosto de papel com o cabelo recortado em mechas angulares. -->
+    <path android:fillColor="#FFEFAA89" android:pathData="M14 20 34 19 35 33 28 41 19 41 13 33Z" />
+    <path android:fillColor="#FFC9805F" android:pathData="M28 41 35 33 34 27Z" />
+    <path android:fillColor="#FF3B2A45" android:pathData="M8 25 10 12 20 6 33 6 41 13 41 27 36 30 35 19 26 22 17 18 14 27Z" />
+    <path android:fillColor="#FF6B4A84" android:pathData="M10 12 20 6 33 6 26 12 17 13Z" />
+    <path android:fillColor="#FF241A2C" android:pathData="M36 30 41 27 41 13 37 17Z" />
+</vector>

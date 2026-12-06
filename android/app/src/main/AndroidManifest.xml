@@ -5,6 +5,9 @@
     <!-- Conta: login com e-mail e senha, amigos e dados do perfil (data/account). Só HTTPS; nada é enviado sem a pessoa entrar. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Só a prática de fala de Inglês, pedida ao tocar no microfone. O áudio fica em memória e nunca sai do aparelho. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- Alarme exato do fim do foco. Sem a permissão especial o app cai no alarme aproximado. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- Balão do Pomodoro sobre outros apps. Só é pedida ao ligar o balão no Foco (tela de permissão do sistema). -->
@@ -13,6 +16,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <queries>
+        <!-- Apps oferecidos direto na folha de compartilhar o cartão do perfil (ShareTargets). -->
+        <package android:name="com.instagram.android" />
+        <package android:name="com.twitter.android" />
+        <package android:name="com.whatsapp" />
+        <package android:name="com.facebook.katana" />
         <intent>
             <action android:name="android.intent.action.PICK" />
             <data android:mimeType="vnd.android.cursor.dir/contact" />

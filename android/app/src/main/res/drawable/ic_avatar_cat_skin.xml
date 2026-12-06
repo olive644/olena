@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <!-- Categoria Pele: três amostras de tom recortadas em oito lados. -->
+    <path android:fillColor="#FFC9805F" android:pathData="M11 7 19 7 25 13 25 21 19 27 11 27 5 21 5 13Z" />
+    <path android:fillColor="#FFEFAA89" android:pathData="M11 5 19 5 25 11 25 19 19 25 11 25 5 19 5 11Z" />
+    <path android:fillColor="#FFF7C9AD" android:pathData="M11 5 19 5 25 11 5 11Z" />
+    <path android:fillColor="#FF8E5A40" android:pathData="M29 9 37 9 43 15 43 23 37 29 29 29 23 23 23 15Z" />
+    <path android:fillColor="#FFB97958" android:pathData="M29 7 37 7 43 13 43 21 37 27 29 27 23 21 23 13Z" />
+    <path android:fillColor="#FFD9A16D" android:pathData="M29 7 37 7 43 13 23 13Z" />
+    <path android:fillColor="#FF3A2820" android:pathData="M20 24 28 24 34 30 34 38 28 44 20 44 14 38 14 30Z" />
+    <path android:fillColor="#FF60412F" android:pathData="M20 22 28 22 34 28 34 36 28 42 20 42 14 36 14 28Z" />
+    <path android:fillColor="#FF80523B" android:pathData="M20 22 28 22 34 28 14 28Z" />
+</vector>

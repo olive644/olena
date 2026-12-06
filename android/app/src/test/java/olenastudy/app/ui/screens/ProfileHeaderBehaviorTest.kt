@@ -23,9 +23,7 @@ class ProfileHeaderBehaviorTest {
     }
 
     @Test fun descriptions_follow_selected_character_and_fallback() {
-        assertEquals("Avatar de Poliana", profileAvatarDescription("poliana"))
-        assertEquals("Avatar de Ninho", profileAvatarDescription("jairo"))
-        assertEquals("Avatar de Olena", profileAvatarDescription("unknown"))
+        assertEquals("Seu avatar", profileAvatarDescription("poliana"))
     }
 
     @Test fun tablet_geometry_matches_css_endpoints_and_midpoint() {

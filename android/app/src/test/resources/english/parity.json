@@ -1,0 +1,4275 @@
+{
+  "confirmations": [
+    [
+      [0, 13, 26, 67, 88],
+      [5, 14, 27, 64, 89],
+      [10, 15, 24, 65, 90],
+      [15, 20, 25, 66, 91],
+      [16, 21, 26, 67, 88],
+      [21, 26, 67, 80, 89],
+      [26, 31, 64, 81, 90],
+      [31, 32, 65, 82, 91],
+      [32, 65, 74, 83, 88],
+      [37, 66, 75, 80, 89],
+      [42, 67, 72, 81, 90],
+      [47, 64, 73, 82, 91]
+    ],
+    [
+      [0, 5, 22, 47, 52],
+      [5, 14, 23, 44, 53],
+      [10, 15, 20, 45, 54],
+      [15, 16, 21, 46, 55],
+      [16, 21, 30, 47, 52],
+      [21, 26, 31, 44, 53],
+      [26, 31, 44, 53, 66],
+      [31, 44, 53, 66, 83],
+      [32, 45, 54, 67, 80],
+      [37, 46, 55, 64, 81],
+      [42, 47, 52, 65, 82],
+      [47, 52, 65, 82, 91]
+    ],
+    [
+      [0, 5, 10, 15, 20],
+      [5, 10, 15, 16, 21],
+      [10, 15, 16, 21, 42],
+      [15, 16, 21, 42, 59],
+      [16, 21, 42, 59, 64],
+      [21, 26, 43, 56, 65],
+      [26, 43, 56, 65, 74],
+      [31, 40, 57, 66, 75],
+      [32, 41, 58, 67, 72],
+      [37, 42, 59, 64, 73],
+      [42, 59, 64, 73, 90],
+      [47, 56, 65, 74, 91]
+    ],
+    [
+      [0, 5, 14, 19, 52],
+      [5, 10, 15, 16, 53],
+      [10, 15, 16, 21, 54],
+      [15, 16, 21, 42, 55],
+      [16, 21, 30, 43, 52],
+      [21, 30, 43, 52, 57],
+      [26, 31, 40, 53, 58],
+      [31, 32, 41, 54, 59],
+      [32, 41, 54, 59, 60],
+      [37, 42, 55, 56, 61],
+      [42, 55, 56, 61, 66],
+      [47, 52, 57, 62, 67]
+    ],
+    [
+      [0, 5, 14, 19, 24],
+      [5, 10, 15, 16, 25],
+      [10, 15, 16, 21, 26],
+      [15, 16, 21, 26, 31],
+      [16, 21, 26, 31, 32],
+      [21, 26, 31, 32, 37],
+      [26, 31, 32, 37, 46],
+      [31, 32, 37, 46, 55],
+      [32, 37, 46, 51, 52],
+      [37, 46, 51, 52, 57],
+      [42, 47, 48, 53, 58],
+      [47, 48, 53, 58, 67]
+    ],
+    [
+      [0, 25, 30, 35, 44],
+      [5, 26, 31, 32, 45],
+      [10, 27, 28, 33, 46],
+      [15, 24, 29, 34, 47],
+      [16, 25, 30, 35, 44],
+      [21, 26, 31, 32, 45],
+      [26, 31, 32, 45, 2],
+      [31, 32, 45, 50, 3],
+      [32, 37, 46, 51, 0],
+      [37, 46, 51, 52, 1],
+      [42, 47, 48, 53, 2],
+      [47, 48, 53, 114, 3]
+    ],
+    [
+      [0, 5, 18, 27, 32],
+      [5, 10, 19, 24, 33],
+      [10, 19, 20, 25, 34],
+      [15, 16, 21, 26, 35],
+      [16, 21, 26, 31, 32],
+      [21, 26, 31, 32, 45],
+      [26, 31, 32, 45, 50],
+      [31, 32, 45, 50, 63],
+      [32, 45, 50, 63, 68],
+      [37, 46, 51, 60, 69],
+      [42, 47, 48, 61, 70],
+      [47, 48, 61, 70, 75]
+    ],
+    [
+      [0, 17, 22, 47, 68],
+      [5, 18, 23, 44, 69],
+      [10, 19, 20, 45, 70],
+      [15, 16, 21, 46, 71],
+      [16, 21, 46, 71, 80],
+      [21, 26, 47, 68, 81],
+      [26, 31, 44, 69, 82],
+      [31, 40, 45, 70, 83],
+      [32, 41, 46, 71, 80],
+      [37, 42, 47, 68, 81],
+      [42, 47, 68, 77, 82],
+      [47, 68, 77, 82, 19]
+    ]
+  ],
+  "ready": [
+    [true, false, false],
+    [true, false, false],
+    [true, false, false],
+    [true, false, false],
+    [true, false, false],
+    [true, false, false],
+    [true, false, false],
+    [true, false, false]
+  ],
+  "scrambles": [
+    { "phrase": "I am a student", "order": [0, 3, 2, 1] },
+    { "phrase": "She likes tea", "order": [1, 0, 2] },
+    { "phrase": "We read books every day", "order": [0, 1, 4, 3, 2] },
+    { "phrase": "Where is the station", "order": [1, 0, 3, 2] },
+    { "phrase": "Do you like it", "order": [1, 2, 0, 3] },
+    { "phrase": "Yes", "order": [0] },
+    { "phrase": "a a b a", "order": [3, 0, 1, 2] }
+  ],
+  "keys": [
+    { "value": "I'm here.", "key": "i am here" },
+    { "value": "Isn’t it?", "key": "is not it" },
+    { "value": "They'll go, won't they!", "key": "they will go will not they" },
+    { "value": "  It  IS  fine ", "key": "it is fine" },
+    { "value": "Can't stop", "key": "cannot stop" },
+    { "value": "We've done it", "key": "we have done it" }
+  ],
+  "unlock": [
+    { "part": 0, "open": [true, true, true, true, true, true, true, true] },
+    { "part": 1, "open": [true, true, false, false, false, false, false, false] },
+    { "part": 2, "open": [false, true, true, false, false, false, false, false] },
+    { "part": 3, "open": [false, false, true, true, false, false, false, false] },
+    { "part": 4, "open": [false, false, false, true, true, false, false, false] },
+    { "part": 5, "open": [false, false, false, false, true, true, false, false] },
+    { "part": 6, "open": [false, false, false, true, false, false, true, false] },
+    { "part": 7, "open": [false, false, false, false, true, false, false, true] }
+  ],
+  "a1Coverage": [
+    { "units": [72, 60, 28, 20, 28, 32], "ready": true },
+    { "units": [4, 0, 0, 0, 0, 0], "ready": false }
+  ],
+  "questions": [
+    [
+      {
+        "id": 0,
+        "kind": "meaning",
+        "phrase": "Hello! My name is Olena.",
+        "meaning": "Olá! Meu nome é Olena.",
+        "replyMeaning": "Oi, Olena! Eu sou Oliver.",
+        "explanation": "Apresenta o próprio nome; não pergunta o nome de outra pessoa.",
+        "focus": "My name is",
+        "level": 0,
+        "answer": "Olá! Meu nome é Olena.",
+        "options": ["Olá! Meu nome é Olena.", "Qual é o seu nome?", "Prazer em conhecer você."],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 7,
+        "kind": "order",
+        "phrase": "What is your name?",
+        "meaning": "Qual é o seu nome?",
+        "replyMeaning": "Meu nome é Oliver.",
+        "explanation": "Pergunta o nome da outra pessoa; your aponta para quem está ouvindo.",
+        "focus": "What is your name",
+        "level": 1,
+        "answer": "What is your name?",
+        "options": ["Nice to meet you too.", "I'm from Brazil.", "What is your name?"],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 14,
+        "kind": "reply",
+        "phrase": "Where are you from?",
+        "meaning": "De onde você é?",
+        "replyMeaning": "Eu sou do Brasil.",
+        "explanation": "Pergunta a origem; from introduz o lugar de onde alguém vem.",
+        "focus": "Where ... from",
+        "level": 1,
+        "answer": "I'm from Brazil.",
+        "options": ["See you!", "I'm from Brazil.", "I'm fine, thanks."],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 21,
+        "kind": "gap",
+        "phrase": "See you tomorrow!",
+        "meaning": "Até amanhã!",
+        "replyMeaning": "Até mais!",
+        "explanation": "Marca uma despedida com reencontro amanhã, não agora.",
+        "focus": "See you tomorrow",
+        "level": 0,
+        "answer": "tomorrow",
+        "options": ["tomorrow", "student", "welcome"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 28,
+        "kind": "meaning",
+        "phrase": "You are welcome here.",
+        "meaning": "Você é bem-vindo aqui.",
+        "replyMeaning": "Obrigado, Olena.",
+        "explanation": "Dá boas-vindas neste lugar; aqui welcome descreve quem é bem-vindo.",
+        "focus": "welcome here",
+        "level": 1,
+        "answer": "Você é bem-vindo aqui.",
+        "options": ["Ele é meu amigo.", "Ela é nossa professora.", "Você é bem-vindo aqui."],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 35,
+        "kind": "order",
+        "phrase": "He is my friend.",
+        "meaning": "Ele é meu amigo.",
+        "replyMeaning": "Prazer em conhecê-lo.",
+        "explanation": "Usa he para ele e is para ligar essa pessoa a my friend.",
+        "focus": "He is",
+        "level": 1,
+        "answer": "He is my friend.",
+        "options": ["Let's begin.", "He is my friend.", "Good morning, teacher."],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 42,
+        "kind": "reply",
+        "phrase": "We are ready.",
+        "meaning": "Nós estamos prontos.",
+        "replyMeaning": "Vamos começar.",
+        "explanation": "Usa are com we; ready descreve que nós estamos prontos.",
+        "focus": "We are ready",
+        "level": 1,
+        "answer": "Let's begin.",
+        "options": ["Let's begin.", "Let's meet them there.", "Good! Let's study."],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 49,
+        "kind": "gap",
+        "phrase": "I am not tired.",
+        "meaning": "Eu não estou cansada.",
+        "replyMeaning": "Ótimo! Vamos estudar.",
+        "explanation": "Nega o estado; not transforma estar cansado em não estar cansado.",
+        "focus": "am not",
+        "level": 2,
+        "answer": "tired",
+        "options": ["student", "Oliver", "tired"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 56,
+        "kind": "meaning",
+        "phrase": "Is he Oliver?",
+        "meaning": "Ele é Oliver?",
+        "replyMeaning": "Sim, é.",
+        "explanation": "Inverte he is para perguntar a identidade de uma pessoa.",
+        "focus": "Is he",
+        "level": 2,
+        "answer": "Ele é Oliver?",
+        "options": ["Este é meu livro.", "Ele é Oliver?", "Eles são seus amigos?"],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 63,
+        "kind": "order",
+        "phrase": "Are they your friends?",
+        "meaning": "Eles são seus amigos?",
+        "replyMeaning": "Sim, são.",
+        "explanation": "Pergunta sobre várias pessoas; they exige are e your indica os amigos de quem ouve.",
+        "focus": "Are they your friends",
+        "level": 2,
+        "answer": "Are they your friends?",
+        "options": ["Are they your friends?", "It's a nice book.", "Thank you for finding it."],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 70,
+        "kind": "reply",
+        "phrase": "That is your bag.",
+        "meaning": "Aquela é sua bolsa.",
+        "replyMeaning": "Obrigado por encontrá-la.",
+        "explanation": "Mostra algo mais afastado; your indica que a bolsa pertence a quem ouve.",
+        "focus": "That is your",
+        "level": 2,
+        "answer": "Thank you for finding it.",
+        "options": ["Hello, Alice.", "It is a pencil.", "Thank you for finding it."],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 77,
+        "kind": "gap",
+        "phrase": "What is this?",
+        "meaning": "O que é isto?",
+        "replyMeaning": "É um lápis.",
+        "explanation": "Pergunta o que é um objeto próximo, não quem é uma pessoa.",
+        "focus": "What is this",
+        "level": 2,
+        "answer": "this",
+        "options": ["café", "this", "old"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 84,
+        "kind": "meaning",
+        "phrase": "Where is the café?",
+        "meaning": "Onde fica o café?",
+        "replyMeaning": "Fica perto da ponte.",
+        "explanation": "Pergunta localização; a resposta precisa indicar onde fica o café.",
+        "focus": "Where is",
+        "level": 3,
+        "answer": "Onde fica o café?",
+        "options": [
+          "Onde fica o café?",
+          "Eu gostaria de um café, por favor.",
+          "Um chá, por favor."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 91,
+        "kind": "order",
+        "phrase": "I'd like a coffee, please.",
+        "meaning": "Eu gostaria de um café, por favor.",
+        "replyMeaning": "Claro. Aqui está.",
+        "explanation": "Faz um pedido educado; coffee é o item pedido e please acrescenta por favor.",
+        "focus": "I’d like",
+        "level": 3,
+        "answer": "I'd like a coffee, please.",
+        "options": ["Here is your tea.", "Yes, it is mine.", "I'd like a coffee, please."],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 98,
+        "kind": "reply",
+        "phrase": "Is this your cup?",
+        "meaning": "Esta é sua xícara?",
+        "replyMeaning": "Sim, é minha.",
+        "explanation": "Pergunta se esta xícara pertence a você; não afirma que pertence.",
+        "focus": "Is this your cup",
+        "level": 3,
+        "answer": "Yes, it is mine.",
+        "options": ["Would you like some warm water?", "Yes, it is mine.", "Let's get a sandwich."],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 105,
+        "kind": "gap",
+        "phrase": "The water is cold.",
+        "meaning": "A água está fria.",
+        "replyMeaning": "Você gostaria de água morna?",
+        "explanation": "Descreve a temperatura da água; cold é fria e não quente.",
+        "focus": "The water is cold",
+        "level": 3,
+        "answer": "cold",
+        "options": ["cold", "slowly", "understand"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 112,
+        "kind": "meaning",
+        "phrase": "I don't understand.",
+        "meaning": "Eu não entendo.",
+        "replyMeaning": "Deixe-me explicar de novo.",
+        "explanation": "Expressa falta de compreensão; don’t nega understand.",
+        "focus": "don’t understand",
+        "level": 4,
+        "answer": "Eu não entendo.",
+        "options": ["Você poderia repetir isso?", "Olá! Meu nome é Olena.", "Eu não entendo."],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 116,
+        "kind": "meaning",
+        "phrase": "Could you repeat that?",
+        "meaning": "Você poderia repetir isso?",
+        "replyMeaning": "Sim, claro.",
+        "explanation": "Pede repetição de modo educado; repeat é dizer outra vez, não traduzir.",
+        "focus": "Could you repeat",
+        "level": 5,
+        "answer": "Você poderia repetir isso?",
+        "options": ["Qual é o seu nome?", "Você poderia repetir isso?", "Olá! Meu nome é Olena."],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 117,
+        "kind": "gap",
+        "phrase": "Could you repeat that?",
+        "meaning": "Você poderia repetir isso?",
+        "replyMeaning": "Sim, claro.",
+        "explanation": "Pede repetição de modo educado; repeat é dizer outra vez, não traduzir.",
+        "focus": "Could you repeat",
+        "level": 5,
+        "answer": "repeat",
+        "options": ["repeat", "name", "your"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 118,
+        "kind": "reply",
+        "phrase": "Could you repeat that?",
+        "meaning": "Você poderia repetir isso?",
+        "replyMeaning": "Sim, claro.",
+        "explanation": "Pede repetição de modo educado; repeat é dizer outra vez, não traduzir.",
+        "focus": "Could you repeat",
+        "level": 5,
+        "answer": "Yes, of course.",
+        "options": ["Hi, Olena! I'm Oliver.", "My name is Oliver.", "Yes, of course."],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 119,
+        "kind": "order",
+        "phrase": "Could you repeat that?",
+        "meaning": "Você poderia repetir isso?",
+        "replyMeaning": "Sim, claro.",
+        "explanation": "Pede repetição de modo educado; repeat é dizer outra vez, não traduzir.",
+        "focus": "Could you repeat",
+        "level": 5,
+        "answer": "Could you repeat that?",
+        "options": ["My name is Oliver.", "Could you repeat that?", "Hi, Olena! I'm Oliver."],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 120,
+        "kind": "meaning",
+        "phrase": "Good morning, everyone!",
+        "meaning": "Bom dia a todos!",
+        "replyMeaning": "Bom dia a todos!",
+        "answer": "Bom dia a todos!",
+        "options": ["Bom dia a todos!", "Boa noite a todos!", "Boa tarde a todos!"],
+        "explanation": "Morning é manhã. Good morning cumprimenta no começo do dia; não é uma despedida.",
+        "focus": "morning",
+        "level": 0,
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 125,
+        "kind": "gap",
+        "phrase": "You are my neighbour.",
+        "meaning": "Você é meu vizinho.",
+        "replyMeaning": "Você é meu vizinho.",
+        "answer": "are",
+        "options": ["is", "are", "am"],
+        "explanation": "You usa are mesmo quando falamos com uma pessoa só. Não use am com you.",
+        "focus": "you are",
+        "level": 0,
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 130,
+        "kind": "reply",
+        "phrase": "How do you spell your name?",
+        "meaning": "Como se soletra seu nome?",
+        "replyMeaning": "L-E-O.",
+        "answer": "L-E-O.",
+        "options": ["I live near the park.", "I am fine, thank you.", "L-E-O."],
+        "explanation": "Spell pede as letras em ordem. Dizer onde mora ou como está não soletra o nome.",
+        "focus": "spell",
+        "level": 1,
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 135,
+        "kind": "order",
+        "phrase": "They are not from France.",
+        "meaning": "Eles não são da França.",
+        "replyMeaning": "Eles não são da França.",
+        "answer": "They are not from France.",
+        "options": [],
+        "explanation": "Not vem depois de are para negar a origem de they. Não mova not para o começo.",
+        "focus": "are not",
+        "level": 2,
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 140,
+        "kind": "meaning",
+        "phrase": "This is an orange bag.",
+        "meaning": "Esta é uma bolsa laranja.",
+        "replyMeaning": "Esta é uma bolsa laranja.",
+        "answer": "Esta é uma bolsa laranja.",
+        "options": [
+          "Estas são bolsas laranja.",
+          "Esta é uma bolsa laranja.",
+          "Esta é uma bolsa azul."
+        ],
+        "explanation": "An vem antes do som de vogal de orange. A cor vem antes de bag em inglês.",
+        "focus": "an orange bag",
+        "level": 0,
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 145,
+        "kind": "gap",
+        "phrase": "It is a small table.",
+        "meaning": "É uma mesa pequena.",
+        "replyMeaning": "É uma mesa pequena.",
+        "answer": "a",
+        "options": ["an", "are", "a"],
+        "explanation": "Small começa com som de consoante, então usamos a antes do grupo small table.",
+        "focus": "a small table",
+        "level": 0,
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 150,
+        "kind": "reply",
+        "phrase": "Do you have a pen?",
+        "meaning": "Você tem uma caneta?",
+        "replyMeaning": "Sim, tenho.",
+        "answer": "Yes, I do.",
+        "options": ["Yes, I do.", "Yes, I am.", "Yes, she does."],
+        "explanation": "A pergunta usa do para have. A resposta curta retoma do, e I representa quem responde.",
+        "focus": "do you have",
+        "level": 1,
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 155,
+        "kind": "order",
+        "phrase": "My parents are at home.",
+        "meaning": "Meus pais estão em casa.",
+        "replyMeaning": "Meus pais estão em casa.",
+        "answer": "My parents are at home.",
+        "options": [],
+        "explanation": "Parents indica mais de uma pessoa, por isso usa are. At home é o bloco de localização.",
+        "focus": "parents are",
+        "level": 2,
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 160,
+        "kind": "meaning",
+        "phrase": "The café is next to the library.",
+        "meaning": "O café fica ao lado da biblioteca.",
+        "replyMeaning": "O café fica ao lado da biblioteca.",
+        "answer": "O café fica ao lado da biblioteca.",
+        "options": [
+          "O café fica dentro da biblioteca.",
+          "O café fica atrás da biblioteca.",
+          "O café fica ao lado da biblioteca."
+        ],
+        "explanation": "Next to significa ao lado. Behind é atrás e inside é dentro, posições diferentes.",
+        "focus": "next to",
+        "level": 0,
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 165,
+        "kind": "gap",
+        "phrase": "There are two windows.",
+        "meaning": "Há duas janelas.",
+        "replyMeaning": "Há duas janelas.",
+        "answer": "are",
+        "options": ["are", "is", "am"],
+        "explanation": "Two windows é plural. Use there are para dizer que há mais de uma janela.",
+        "focus": "there are",
+        "level": 0,
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 170,
+        "kind": "reply",
+        "phrase": "How can I get to the museum?",
+        "meaning": "Como chego ao museu?",
+        "replyMeaning": "Siga em frente e vire à direita.",
+        "answer": "Go straight and turn right.",
+        "options": ["I like the museum.", "Go straight and turn right.", "It is an old museum."],
+        "explanation": "Go e turn são instruções de trajeto. Descrever a idade do museu ou gostar dele não explica como chegar.",
+        "focus": "directions",
+        "level": 1,
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 175,
+        "kind": "order",
+        "phrase": "Do not cross the road here.",
+        "meaning": "Não atravesse a rua aqui.",
+        "replyMeaning": "Não atravesse a rua aqui.",
+        "answer": "Do not cross the road here.",
+        "options": [],
+        "explanation": "Para proibir uma ação, comece com do not seguido do verbo base cross. Here indica onde vale o aviso.",
+        "focus": "do not",
+        "level": 2,
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 180,
+        "kind": "meaning",
+        "phrase": "I get up at half past seven.",
+        "meaning": "Eu me levanto às sete e meia.",
+        "replyMeaning": "Eu me levanto às sete e meia.",
+        "answer": "Eu me levanto às sete e meia.",
+        "options": [
+          "Eu me levanto às sete e meia.",
+          "Eu me levanto às seis e meia.",
+          "Eu me levanto às sete em ponto."
+        ],
+        "explanation": "Half past seven é meia hora depois das sete: 7:30. Não significa 6:30 nem 7:00.",
+        "focus": "half past seven",
+        "level": 0,
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 185,
+        "kind": "gap",
+        "phrase": "They play tennis after school.",
+        "meaning": "Eles jogam tênis depois da escola.",
+        "replyMeaning": "Eles jogam tênis depois da escola.",
+        "answer": "play",
+        "options": ["is", "play", "plays"],
+        "explanation": "Com they, use play sem s. After school situa a atividade depois das aulas.",
+        "focus": "they play",
+        "level": 0,
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 190,
+        "kind": "reply",
+        "phrase": "How often do you visit your grandmother?",
+        "meaning": "Com que frequência você visita sua avó?",
+        "replyMeaning": "Todo domingo.",
+        "answer": "Every Sunday.",
+        "options": ["At her house.", "She is sixty.", "Every Sunday."],
+        "explanation": "How often pede frequência. Every Sunday informa repetição semanal; endereço e idade não respondem.",
+        "focus": "how often",
+        "level": 1,
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 195,
+        "kind": "order",
+        "phrase": "I can swim but I cannot drive.",
+        "meaning": "Eu sei nadar, mas não sei dirigir.",
+        "replyMeaning": "Eu sei nadar, mas não sei dirigir.",
+        "answer": "I can swim but I cannot drive.",
+        "options": [],
+        "explanation": "Can indica capacidade e vem antes do verbo base swim. Cannot nega a capacidade de dirigir.",
+        "focus": "can and cannot",
+        "level": 2,
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 200,
+        "kind": "meaning",
+        "phrase": "The soup is three pounds.",
+        "meaning": "A sopa custa três libras.",
+        "replyMeaning": "A sopa custa três libras.",
+        "answer": "A sopa custa três libras.",
+        "options": ["Há três sopas.", "A sopa custa três libras.", "A sopa custa treze libras."],
+        "explanation": "Pounds depois de um número indica preço em libras. A frase não conta quantas sopas existem.",
+        "focus": "price",
+        "level": 0,
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 205,
+        "kind": "gap",
+        "phrase": "There is some rice.",
+        "meaning": "Há um pouco de arroz.",
+        "replyMeaning": "Há um pouco de arroz.",
+        "answer": "some",
+        "options": ["a", "many", "some"],
+        "explanation": "Rice é usado como quantidade não contável aqui. Some indica uma quantidade sem precisar dizer a rice.",
+        "focus": "some rice",
+        "level": 0,
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 210,
+        "kind": "reply",
+        "phrase": "Anything else?",
+        "meaning": "Mais alguma coisa?",
+        "replyMeaning": "Não, obrigado. É só isso.",
+        "answer": "No, thank you. That is all.",
+        "options": ["No, thank you. That is all.", "My name is Ben.", "It is next to the door."],
+        "explanation": "No atendimento, anything else pergunta se o pedido terminou. That is all informa que não falta nada.",
+        "focus": "anything else",
+        "level": 1,
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 215,
+        "kind": "order",
+        "phrase": "I would like two tickets, please.",
+        "meaning": "Eu gostaria de duas passagens, por favor.",
+        "replyMeaning": "Eu gostaria de duas passagens, por favor.",
+        "answer": "I would like two tickets, please.",
+        "options": [],
+        "explanation": "Two vem antes de tickets e exige o s do plural. Would like mantém o pedido educado.",
+        "focus": "two tickets",
+        "level": 2,
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 220,
+        "kind": "meaning",
+        "phrase": "Please write your address here.",
+        "meaning": "Por favor, escreva seu endereço aqui.",
+        "replyMeaning": "Por favor, escreva seu endereço aqui.",
+        "answer": "Por favor, escreva seu endereço aqui.",
+        "options": [
+          "Por favor, diga seu nome aqui.",
+          "Por favor, escreva a data ali.",
+          "Por favor, escreva seu endereço aqui."
+        ],
+        "explanation": "Address é endereço. Write pede registrar por escrito, não apenas falar a informação.",
+        "focus": "address",
+        "level": 0,
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 225,
+        "kind": "gap",
+        "phrase": "I am reading a message now.",
+        "meaning": "Eu estou lendo uma mensagem agora.",
+        "replyMeaning": "Eu estou lendo uma mensagem agora.",
+        "answer": "reading",
+        "options": ["reading", "read", "reads"],
+        "explanation": "Am seguido de reading descreve uma ação em andamento agora. Read sozinho indicaria outra estrutura.",
+        "focus": "am reading",
+        "level": 0,
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 230,
+        "kind": "reply",
+        "phrase": "Would you like to sit down?",
+        "meaning": "Você gostaria de se sentar?",
+        "replyMeaning": "Sim, obrigado.",
+        "answer": "Yes, thank you.",
+        "options": ["It is next Tuesday.", "Yes, thank you.", "Yes, I am standing yesterday."],
+        "explanation": "Would you like oferece algo de forma educada. Yes, thank you aceita a oferta.",
+        "focus": "invitation",
+        "level": 1,
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 235,
+        "kind": "order",
+        "phrase": "Please do not take photos here.",
+        "meaning": "Por favor, não tire fotos aqui.",
+        "replyMeaning": "Por favor, não tire fotos aqui.",
+        "answer": "Please do not take photos here.",
+        "options": [],
+        "explanation": "Do not antes de take proíbe a ação. Photos é o que não se pode tirar neste local.",
+        "focus": "do not take",
+        "level": 2,
+        "prompt": "Monte a fala em inglês."
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "kind": "meaning",
+        "phrase": "I study in the morning.",
+        "meaning": "Eu estudo de manhã.",
+        "replyMeaning": "Eu estudo à tarde.",
+        "explanation": "Situa o hábito na manhã; study descreve a rotina, não uma ação só de agora.",
+        "focus": "in the morning",
+        "level": 0,
+        "answer": "Eu estudo de manhã.",
+        "options": ["Que horas são?", "A aula começa às dez.", "Eu estudo de manhã."],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 7,
+        "kind": "order",
+        "phrase": "What time is it?",
+        "meaning": "Que horas são?",
+        "replyMeaning": "São nove horas.",
+        "explanation": "Pergunta as horas; a resposta precisa ser um horário.",
+        "focus": "What time",
+        "level": 1,
+        "answer": "What time is it?",
+        "options": ["I walk to school too.", "What time is it?", "Let's get ready."],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 14,
+        "kind": "reply",
+        "phrase": "I walk to school every day.",
+        "meaning": "Eu vou a pé para a escola todos os dias.",
+        "replyMeaning": "Eu também vou a pé para a escola.",
+        "explanation": "Indica repetição diária; walk descreve um hábito.",
+        "focus": "every day",
+        "level": 0,
+        "answer": "I walk to school too.",
+        "options": ["I walk to school too.", "Let's meet at noon.", "What do you like to read?"],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 21,
+        "kind": "gap",
+        "phrase": "I read before bed.",
+        "meaning": "Eu leio antes de dormir.",
+        "replyMeaning": "O que você gosta de ler?",
+        "explanation": "Situa a leitura antes de dormir; before não significa depois.",
+        "focus": "before bed",
+        "level": 0,
+        "answer": "read",
+        "options": ["seven", "studies", "read"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 28,
+        "kind": "meaning",
+        "phrase": "She studies every morning.",
+        "meaning": "Ela estuda toda manhã.",
+        "replyMeaning": "Eu estudo à tarde.",
+        "explanation": "Troca y por ies em study com she; o sujeito é uma pessoa.",
+        "focus": "She studies",
+        "level": 1,
+        "answer": "Ela estuda toda manhã.",
+        "options": [
+          "Nós caminhamos até o porto.",
+          "Ela estuda toda manhã.",
+          "Ele trabalha no café."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 35,
+        "kind": "order",
+        "phrase": "He works at the café.",
+        "meaning": "Ele trabalha no café.",
+        "replyMeaning": "Ele faz um bom café.",
+        "explanation": "Acrescenta s ao verbo com he no presente simples.",
+        "focus": "He works",
+        "level": 1,
+        "answer": "He works at the café.",
+        "options": ["He works at the café.", "Let's walk together.", "That sounds fun."],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 42,
+        "kind": "reply",
+        "phrase": "They play after school.",
+        "meaning": "Eles brincam depois da escola.",
+        "replyMeaning": "Parece divertido.",
+        "explanation": "Usa play sem s com they; after situa a ação depois da escola.",
+        "focus": "They play after",
+        "level": 1,
+        "answer": "That sounds fun.",
+        "options": [
+          "Would you like tea instead?",
+          "Let's choose a vegetable dish.",
+          "That sounds fun."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 49,
+        "kind": "gap",
+        "phrase": "She doesn't eat meat.",
+        "meaning": "Ela não come carne.",
+        "replyMeaning": "Vamos escolher um prato de legumes.",
+        "explanation": "Usa doesn’t com she; o verbo eat fica sem s depois do auxiliar.",
+        "focus": "She doesn’t eat",
+        "level": 2,
+        "answer": "doesn't",
+        "options": ["speak", "doesn't", "tea"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 56,
+        "kind": "meaning",
+        "phrase": "Does he speak English?",
+        "meaning": "Ele fala inglês?",
+        "replyMeaning": "Sim, fala.",
+        "explanation": "Usa does com he; speak fica sem s porque does já marca a pessoa.",
+        "focus": "Does he speak",
+        "level": 2,
+        "answer": "Ele fala inglês?",
+        "options": ["Ele fala inglês?", "A que horas você começa?", "Eu geralmente estudo aqui."],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 63,
+        "kind": "order",
+        "phrase": "What time do you start?",
+        "meaning": "A que horas você começa?",
+        "replyMeaning": "Eu começo às nove.",
+        "explanation": "Pede o horário de uma rotina; do auxilia a pergunta sobre start.",
+        "focus": "What time do you",
+        "level": 3,
+        "answer": "What time do you start?",
+        "options": ["This is a quiet place.", "She loves reading.", "What time do you start?"],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 70,
+        "kind": "reply",
+        "phrase": "She always brings a book.",
+        "meaning": "Ela sempre traz um livro.",
+        "replyMeaning": "Ela adora ler.",
+        "explanation": "Indica que algo acontece sempre e vem antes do verbo principal brings.",
+        "focus": "always",
+        "level": 3,
+        "answer": "She loves reading.",
+        "options": ["He plans his journey.", "She loves reading.", "Only when it is sunny."],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 77,
+        "kind": "gap",
+        "phrase": "He never arrives late.",
+        "meaning": "Ele nunca chega atrasado.",
+        "replyMeaning": "Ele planeja o trajeto.",
+        "explanation": "Já dá sentido negativo; não acrescente don’t para negar novamente.",
+        "focus": "never",
+        "level": 3,
+        "answer": "never",
+        "options": ["never", "opens", "leaves"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 84,
+        "kind": "meaning",
+        "phrase": "The bus leaves at ten.",
+        "meaning": "O ônibus sai às dez.",
+        "replyMeaning": "Temos tempo suficiente.",
+        "explanation": "Descreve a partida regular de um ônibus, não sua chegada.",
+        "focus": "leaves at ten",
+        "level": 1,
+        "answer": "O ônibus sai às dez.",
+        "options": [
+          "Eu estou lendo agora.",
+          "Ela está preparando o almoço.",
+          "O ônibus sai às dez."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 91,
+        "kind": "order",
+        "phrase": "I am reading now.",
+        "meaning": "Eu estou lendo agora.",
+        "replyMeaning": "Vou esperar você terminar.",
+        "explanation": "Combina am com reading para uma ação em andamento agora.",
+        "focus": "am reading now",
+        "level": 4,
+        "answer": "I am reading now.",
+        "options": ["Let's invite them in.", "I am reading now.", "It smells delicious."],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 98,
+        "kind": "reply",
+        "phrase": "They are waiting outside.",
+        "meaning": "Eles estão esperando lá fora.",
+        "replyMeaning": "Vamos convidá-los para entrar.",
+        "explanation": "Usa are com they e waiting para uma espera em andamento.",
+        "focus": "are waiting",
+        "level": 4,
+        "answer": "Let's invite them in.",
+        "options": ["Let's invite them in.", "Yes, I am listening.", "So do I."],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 105,
+        "kind": "gap",
+        "phrase": "I have breakfast before school.",
+        "meaning": "Eu tomo café da manhã antes da escola.",
+        "replyMeaning": "Eu também.",
+        "explanation": "Significa tomar café da manhã; breakfast não é a bebida coffee.",
+        "focus": "have breakfast",
+        "level": 2,
+        "answer": "before",
+        "options": ["after", "often", "before"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 112,
+        "kind": "meaning",
+        "phrase": "How often do you practise?",
+        "meaning": "Com que frequência você pratica?",
+        "replyMeaning": "Eu pratico todos os dias.",
+        "explanation": "Pergunta frequência; responder um lugar não responde quantas vezes.",
+        "focus": "How often",
+        "level": 5,
+        "answer": "Com que frequência você pratica?",
+        "options": [
+          "Eu estudo de manhã.",
+          "Com que frequência você pratica?",
+          "Aos domingos, eu descanso."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 119,
+        "kind": "order",
+        "phrase": "On Sundays, I rest.",
+        "meaning": "Aos domingos, eu descanso.",
+        "replyMeaning": "Descansar também é importante.",
+        "explanation": "Usa on com dias e o plural Sundays para um hábito aos domingos.",
+        "focus": "On Sundays",
+        "level": 2,
+        "answer": "On Sundays, I rest.",
+        "options": ["On Sundays, I rest.", "I study in the afternoon.", "It is nine o'clock."],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 126,
+        "kind": "reply",
+        "phrase": "The library closes at six.",
+        "meaning": "A biblioteca fecha às seis.",
+        "replyMeaning": "Vamos às cinco.",
+        "explanation": "Closes concorda com the library. At six indica a hora exata.",
+        "focus": "six",
+        "level": 1,
+        "answer": "Let's go at five.",
+        "options": ["I go on Thursdays.", "Yes, he does.", "Let's go at five."],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 133,
+        "kind": "gap",
+        "phrase": "Does your brother cook on weekends?",
+        "meaning": "Seu irmão cozinha nos fins de semana?",
+        "replyMeaning": "Sim, ele cozinha.",
+        "explanation": "Does marca a pergunta no presente. O verbo principal fica na forma cook.",
+        "focus": "cook",
+        "level": 2,
+        "answer": "cook",
+        "options": ["hardly ever", "cook", "twice"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 140,
+        "kind": "meaning",
+        "phrase": "We hardly ever order pizza.",
+        "meaning": "Nós quase nunca pedimos pizza.",
+        "replyMeaning": "Nós costumamos cozinhar em casa.",
+        "explanation": "Hardly ever indica frequência muito baixa e vem antes de order.",
+        "focus": "hardly ever",
+        "level": 3,
+        "answer": "Nós quase nunca pedimos pizza.",
+        "options": [
+          "Nós quase nunca pedimos pizza.",
+          "Ele geralmente vai de bicicleta, mas hoje está indo a pé.",
+          "Com que frequência passa o ônibus noturno?"
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 147,
+        "kind": "order",
+        "phrase": "He usually cycles, but today he is walking.",
+        "meaning": "Ele geralmente vai de bicicleta, mas hoje está indo a pé.",
+        "replyMeaning": "A bicicleta dele está em casa?",
+        "explanation": "Usually cycles descreve o hábito. Is walking mostra a ação de hoje.",
+        "focus": "walking",
+        "level": 4,
+        "answer": "He usually cycles, but today he is walking.",
+        "options": [
+          "It runs every half hour.",
+          "She buys it at the market.",
+          "He usually cycles, but today he is walking."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 154,
+        "kind": "reply",
+        "phrase": "Where does your aunt buy bread?",
+        "meaning": "Onde sua tia compra pão?",
+        "replyMeaning": "Ela compra no mercado.",
+        "explanation": "Depois de does, use buy. Na resposta afirmativa, she buys leva s.",
+        "focus": "buy",
+        "level": 2,
+        "answer": "She buys it at the market.",
+        "options": [
+          "Let's go in the morning.",
+          "She buys it at the market.",
+          "No, it opens on Tuesdays."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 161,
+        "kind": "gap",
+        "phrase": "The bakery doesn't sell bread after noon.",
+        "meaning": "A padaria não vende pão depois do meio-dia.",
+        "replyMeaning": "Vamos de manhã.",
+        "explanation": "Depois de doesn't, use sell. A negação já está no auxiliar.",
+        "focus": "sell",
+        "level": 2,
+        "answer": "sell",
+        "options": ["sell", "check", "every other week"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 168,
+        "kind": "meaning",
+        "phrase": "Our neighbours put out the bins every other week.",
+        "meaning": "Nossos vizinhos colocam as lixeiras para fora a cada duas semanas.",
+        "replyMeaning": "É a semana deles?",
+        "explanation": "Every other week alterna uma semana com atividade e outra sem.",
+        "focus": "every other week",
+        "level": 3,
+        "answer": "Nossos vizinhos colocam as lixeiras para fora a cada duas semanas.",
+        "options": [
+          "Normalmente como em casa, mas hoje estou almoçando no café.",
+          "Eu estudo de manhã.",
+          "Nossos vizinhos colocam as lixeiras para fora a cada duas semanas."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 172,
+        "kind": "meaning",
+        "phrase": "I normally eat at home, but I am having lunch at the café today.",
+        "meaning": "Normalmente como em casa, mas hoje estou almoçando no café.",
+        "replyMeaning": "A comida está boa?",
+        "explanation": "Normally eat descreve o hábito. Am having lunch indica o que está acontecendo hoje.",
+        "focus": "having",
+        "level": 4,
+        "answer": "Normalmente como em casa, mas hoje estou almoçando no café.",
+        "options": [
+          "Que horas são?",
+          "Normalmente como em casa, mas hoje estou almoçando no café.",
+          "Eu estudo de manhã."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 173,
+        "kind": "gap",
+        "phrase": "I normally eat at home, but I am having lunch at the café today.",
+        "meaning": "Normalmente como em casa, mas hoje estou almoçando no café.",
+        "replyMeaning": "A comida está boa?",
+        "explanation": "Normally eat descreve o hábito. Am having lunch indica o que está acontecendo hoje.",
+        "focus": "having",
+        "level": 4,
+        "answer": "having",
+        "options": ["having", "morning", "time"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 174,
+        "kind": "reply",
+        "phrase": "I normally eat at home, but I am having lunch at the café today.",
+        "meaning": "Normalmente como em casa, mas hoje estou almoçando no café.",
+        "replyMeaning": "A comida está boa?",
+        "explanation": "Normally eat descreve o hábito. Am having lunch indica o que está acontecendo hoje.",
+        "focus": "having",
+        "level": 4,
+        "answer": "Is the food good?",
+        "options": ["I study in the afternoon.", "It is nine o'clock.", "Is the food good?"],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 175,
+        "kind": "order",
+        "phrase": "I normally eat at home, but I am having lunch at the café today.",
+        "meaning": "Normalmente como em casa, mas hoje estou almoçando no café.",
+        "replyMeaning": "A comida está boa?",
+        "explanation": "Normally eat descreve o hábito. Am having lunch indica o que está acontecendo hoje.",
+        "focus": "having",
+        "level": 4,
+        "answer": "I normally eat at home, but I am having lunch at the café today.",
+        "options": [
+          "It is nine o'clock.",
+          "I normally eat at home, but I am having lunch at the café today.",
+          "I study in the afternoon."
+        ],
+        "prompt": "Monte a fala em inglês."
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "kind": "meaning",
+        "phrase": "I visited the harbor yesterday.",
+        "meaning": "Eu visitei o porto ontem.",
+        "replyMeaning": "Você gostou da visita?",
+        "explanation": "Marca uma visita concluída ontem; ed indica passado regular.",
+        "focus": "visited ... yesterday",
+        "level": 0,
+        "answer": "Eu visitei o porto ontem.",
+        "options": [
+          "Nós não perdemos o trem.",
+          "Eu visitei o porto ontem.",
+          "Oliver comprou um caderno novo."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 7,
+        "kind": "order",
+        "phrase": "Oliver bought a new notebook.",
+        "meaning": "Oliver comprou um caderno novo.",
+        "replyMeaning": "De que cor ele era?",
+        "explanation": "É o passado irregular de buy; a compra já aconteceu.",
+        "focus": "bought",
+        "level": 1,
+        "answer": "Oliver bought a new notebook.",
+        "options": ["Oliver bought a new notebook.", "That's a relief!", "Yes, she was reading."],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 14,
+        "kind": "reply",
+        "phrase": "Did you see Olena at the cafe?",
+        "meaning": "Você viu Olena no café?",
+        "replyMeaning": "Sim, ela estava lendo.",
+        "explanation": "Pergunta sobre o passado; see fica na forma base depois de did.",
+        "focus": "Did you see",
+        "level": 2,
+        "answer": "Yes, she was reading.",
+        "options": [
+          "Let's go earlier tomorrow.",
+          "Have a rest before dinner.",
+          "Yes, she was reading."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 21,
+        "kind": "gap",
+        "phrase": "I was tired after the walk.",
+        "meaning": "Eu estava cansado depois da caminhada.",
+        "replyMeaning": "Descanse antes do jantar.",
+        "explanation": "Usa was com I para um estado no passado, depois da caminhada.",
+        "focus": "was tired",
+        "level": 1,
+        "answer": "tired",
+        "options": ["walked", "tired", "visited"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 28,
+        "kind": "meaning",
+        "phrase": "She walked across the bridge.",
+        "meaning": "Ela atravessou a ponte a pé.",
+        "replyMeaning": "Foi uma caminhada bonita.",
+        "explanation": "Combina o passado walked com atravessar de um lado ao outro.",
+        "focus": "walked across",
+        "level": 0,
+        "answer": "Ela atravessou a ponte a pé.",
+        "options": [
+          "Ela atravessou a ponte a pé.",
+          "Nós assistimos a um filme ontem à noite.",
+          "Eles brincaram na praça."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 35,
+        "kind": "order",
+        "phrase": "We watched a film last night.",
+        "meaning": "Nós assistimos a um filme ontem à noite.",
+        "replyMeaning": "Sobre o que era?",
+        "explanation": "Situa um filme na noite passada; watched não é uma intenção futura.",
+        "focus": "watched ... last night",
+        "level": 0,
+        "answer": "We watched a film last night.",
+        "options": [
+          "They had a great time.",
+          "What did you order?",
+          "We watched a film last night."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 42,
+        "kind": "reply",
+        "phrase": "I went to the café.",
+        "meaning": "Eu fui ao café.",
+        "replyMeaning": "O que você pediu?",
+        "explanation": "É o passado irregular de go; não se forma como goed.",
+        "focus": "went",
+        "level": 1,
+        "answer": "What did you order?",
+        "options": ["That was lovely.", "What did you order?", "Which book did he buy?"],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 49,
+        "kind": "gap",
+        "phrase": "We ate lunch together.",
+        "meaning": "Nós almoçamos juntos.",
+        "replyMeaning": "Foi muito bom.",
+        "explanation": "É o passado irregular de eat; together indica que comeram juntos.",
+        "focus": "ate",
+        "level": 1,
+        "answer": "ate",
+        "options": ["ate", "saw", "didn't"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 56,
+        "kind": "meaning",
+        "phrase": "I didn't understand the question.",
+        "meaning": "Eu não entendi a pergunta.",
+        "replyMeaning": "Vamos lê-la juntos.",
+        "explanation": "Nega compreensão no passado; não use understood depois de didn’t.",
+        "focus": "didn’t understand",
+        "level": 2,
+        "answer": "Eu não entendi a pergunta.",
+        "options": [
+          "Ele não foi à escola ontem.",
+          "Você terminou a tarefa?",
+          "Eu não entendi a pergunta."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 63,
+        "kind": "order",
+        "phrase": "He didn't go to school yesterday.",
+        "meaning": "Ele não foi à escola ontem.",
+        "replyMeaning": "Ele estava doente?",
+        "explanation": "Usa go sem passado depois de didn’t; yesterday marca ontem.",
+        "focus": "didn’t go",
+        "level": 2,
+        "answer": "He didn't go to school yesterday.",
+        "options": [
+          "They went to the library.",
+          "He didn't go to school yesterday.",
+          "Yes, I finished it."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 70,
+        "kind": "reply",
+        "phrase": "Where did they go?",
+        "meaning": "Aonde eles foram?",
+        "replyMeaning": "Eles foram à biblioteca.",
+        "explanation": "Pede o destino de uma ação passada; where pede lugar.",
+        "focus": "Where did they go",
+        "level": 3,
+        "answer": "They went to the library.",
+        "options": ["They went to the library.", "I was there too.", "We needed some rest."],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 77,
+        "kind": "gap",
+        "phrase": "We were tired after the trip.",
+        "meaning": "Nós estávamos cansados depois da viagem.",
+        "replyMeaning": "Precisávamos descansar.",
+        "explanation": "Usa were com we para estado passado de várias pessoas.",
+        "focus": "We were",
+        "level": 1,
+        "answer": "were",
+        "options": ["open", "weren't", "were"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 84,
+        "kind": "meaning",
+        "phrase": "They weren't ready.",
+        "meaning": "Eles não estavam prontos.",
+        "replyMeaning": "Nós esperamos por eles.",
+        "explanation": "Nega estar pronto no passado com they; weren’t junta were e not.",
+        "focus": "weren’t ready",
+        "level": 2,
+        "answer": "Eles não estavam prontos.",
+        "options": [
+          "Ela estava cozinhando às seis.",
+          "Eles não estavam prontos.",
+          "Eu estava lendo quando você ligou."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 91,
+        "kind": "order",
+        "phrase": "I was reading when you called.",
+        "meaning": "Eu estava lendo quando você ligou.",
+        "replyMeaning": "Desculpe por interromper.",
+        "explanation": "Mostra leitura em andamento interrompida pela ligação.",
+        "focus": "was reading when",
+        "level": 4,
+        "answer": "I was reading when you called.",
+        "options": [
+          "I was reading when you called.",
+          "I helped with the dishes.",
+          "We found shelter."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 98,
+        "kind": "reply",
+        "phrase": "While we were walking, it rained.",
+        "meaning": "Enquanto caminhávamos, choveu.",
+        "replyMeaning": "Nós encontramos abrigo.",
+        "explanation": "Apresenta uma ação em andamento durante a qual começou a chover.",
+        "focus": "While ... walking",
+        "level": 5,
+        "answer": "We found shelter.",
+        "options": ["Then what happened?", "Did he answer?", "We found shelter."],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 105,
+        "kind": "gap",
+        "phrase": "Then, I called Oliver.",
+        "meaning": "Depois, eu liguei para Oliver.",
+        "replyMeaning": "Ele atendeu?",
+        "explanation": "Liga o telefonema à ação anterior; significa depois ou em seguida.",
+        "focus": "Then",
+        "level": 3,
+        "answer": "Then",
+        "options": ["ago", "Then", "Finally"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 112,
+        "kind": "meaning",
+        "phrase": "Two days ago, I lost my map.",
+        "meaning": "Há dois dias, eu perdi meu mapa.",
+        "replyMeaning": "Vamos procurá-lo.",
+        "explanation": "Conta dois dias para trás a partir de agora; lost é passado de lose.",
+        "focus": "Two days ago",
+        "level": 3,
+        "answer": "Há dois dias, eu perdi meu mapa.",
+        "options": [
+          "Há dois dias, eu perdi meu mapa.",
+          "Quando eu era criança, morava aqui.",
+          "Eu visitei o porto ontem."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 119,
+        "kind": "order",
+        "phrase": "When I was a child, I lived here.",
+        "meaning": "Quando eu era criança, morava aqui.",
+        "replyMeaning": "Conte-me mais sobre isso.",
+        "explanation": "Situa lived em um período passado da vida, não na infância de outra pessoa.",
+        "focus": "When I was a child",
+        "level": 5,
+        "answer": "When I was a child, I lived here.",
+        "options": [
+          "Did you enjoy the visit?",
+          "What color was it?",
+          "When I was a child, I lived here."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 126,
+        "kind": "reply",
+        "phrase": "I lost my keys on the bridge.",
+        "meaning": "Eu perdi minhas chaves na ponte.",
+        "replyMeaning": "Vamos procurar perto do corrimão.",
+        "explanation": "Lost é o passado irregular de lose. On the bridge indica onde a perda aconteceu.",
+        "focus": "lost",
+        "level": 1,
+        "answer": "Let's look by the railing.",
+        "options": [
+          "Did she check the drawer?",
+          "Let's look by the railing.",
+          "Yes, I caught it at nine."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 133,
+        "kind": "gap",
+        "phrase": "She didn't find her old notebook.",
+        "meaning": "Ela não encontrou seu caderno antigo.",
+        "replyMeaning": "Ela olhou na gaveta?",
+        "explanation": "Didn't já marca o passado e a negação. Por isso o verbo principal é find.",
+        "focus": "find",
+        "level": 2,
+        "answer": "find",
+        "options": ["find", "boarded", "were"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 140,
+        "kind": "meaning",
+        "phrase": "There were three letters in the box.",
+        "meaning": "Havia três cartas na caixa.",
+        "replyMeaning": "Quem as escreveu?",
+        "explanation": "There were indica existência no passado com plural. Para uma carta, seria there was.",
+        "focus": "were",
+        "level": 3,
+        "answer": "Havia três cartas na caixa.",
+        "options": [
+          "Eu estava lendo quando as luzes se apagaram.",
+          "Quando chegamos, a balsa já tinha partido.",
+          "Havia três cartas na caixa."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 147,
+        "kind": "order",
+        "phrase": "I was reading when the lights went out.",
+        "meaning": "Eu estava lendo quando as luzes se apagaram.",
+        "replyMeaning": "Você encontrou uma lanterna?",
+        "explanation": "Was reading é a ação em andamento. Went out é o evento que ocorreu durante a leitura.",
+        "focus": "reading",
+        "level": 4,
+        "answer": "I was reading when the lights went out.",
+        "options": [
+          "How long did they stay?",
+          "I was reading when the lights went out.",
+          "When was the next one?"
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 154,
+        "kind": "reply",
+        "phrase": "My cousins stayed with us last weekend.",
+        "meaning": "Meus primos ficaram conosco no último fim de semana.",
+        "replyMeaning": "Quanto tempo eles ficaram?",
+        "explanation": "Stayed é o passado regular de stay. Last weekend situa a visita.",
+        "focus": "stayed",
+        "level": 1,
+        "answer": "How long did they stay?",
+        "options": [
+          "How long did they stay?",
+          "Yes, it arrived this morning.",
+          "Were cameras allowed?"
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 161,
+        "kind": "gap",
+        "phrase": "We didn't take any photos inside the gallery.",
+        "meaning": "Não tiramos nenhuma foto dentro da galeria.",
+        "replyMeaning": "Câmeras eram permitidas?",
+        "explanation": "Depois de didn't, use take. Took é a forma do passado afirmativo.",
+        "focus": "take",
+        "level": 2,
+        "answer": "take",
+        "options": ["gave", "packing", "take"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 168,
+        "kind": "meaning",
+        "phrase": "While I was packing my bag, the phone rang.",
+        "meaning": "Enquanto eu arrumava minha bolsa, o telefone tocou.",
+        "replyMeaning": "Quem estava ligando?",
+        "explanation": "Was packing descreve a ação em andamento. Rang marca o toque ocorrido durante essa ação.",
+        "focus": "packing",
+        "level": 4,
+        "answer": "Enquanto eu arrumava minha bolsa, o telefone tocou.",
+        "options": [
+          "Eu visitei o porto ontem.",
+          "Enquanto eu arrumava minha bolsa, o telefone tocou.",
+          "Os convidados já tinham comido antes de o concerto começar."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 172,
+        "kind": "meaning",
+        "phrase": "The guests had eaten before the concert began.",
+        "meaning": "Os convidados já tinham comido antes de o concerto começar.",
+        "replyMeaning": "Eles comeram no hotel?",
+        "explanation": "Had eaten marca o fato anterior. A refeição aconteceu antes de o concerto começar.",
+        "focus": "had eaten",
+        "level": 5,
+        "answer": "Os convidados já tinham comido antes de o concerto começar.",
+        "options": [
+          "Os convidados já tinham comido antes de o concerto começar.",
+          "Eu visitei o porto ontem.",
+          "Oliver comprou um caderno novo."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 173,
+        "kind": "gap",
+        "phrase": "The guests had eaten before the concert began.",
+        "meaning": "Os convidados já tinham comido antes de o concerto começar.",
+        "replyMeaning": "Eles comeram no hotel?",
+        "explanation": "Had eaten marca o fato anterior. A refeição aconteceu antes de o concerto começar.",
+        "focus": "had eaten",
+        "level": 5,
+        "answer": "had eaten",
+        "options": ["visited", "bought", "had eaten"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 174,
+        "kind": "reply",
+        "phrase": "The guests had eaten before the concert began.",
+        "meaning": "Os convidados já tinham comido antes de o concerto começar.",
+        "replyMeaning": "Eles comeram no hotel?",
+        "explanation": "Had eaten marca o fato anterior. A refeição aconteceu antes de o concerto começar.",
+        "focus": "had eaten",
+        "level": 5,
+        "answer": "Did they eat at the hotel?",
+        "options": ["What color was it?", "Did they eat at the hotel?", "Did you enjoy the visit?"],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 175,
+        "kind": "order",
+        "phrase": "The guests had eaten before the concert began.",
+        "meaning": "Os convidados já tinham comido antes de o concerto começar.",
+        "replyMeaning": "Eles comeram no hotel?",
+        "explanation": "Had eaten marca o fato anterior. A refeição aconteceu antes de o concerto começar.",
+        "focus": "had eaten",
+        "level": 5,
+        "answer": "The guests had eaten before the concert began.",
+        "options": [
+          "The guests had eaten before the concert began.",
+          "Did you enjoy the visit?",
+          "What color was it?"
+        ],
+        "prompt": "Monte a fala em inglês."
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "kind": "meaning",
+        "phrase": "I'm going to visit the museum.",
+        "meaning": "Eu vou visitar o museu.",
+        "replyMeaning": "Você gostaria de companhia?",
+        "explanation": "Apresenta uma visita planejada; visit permanece na forma base.",
+        "focus": "going to visit",
+        "level": 1,
+        "answer": "Eu vou visitar o museu.",
+        "options": [
+          "Eu vou visitar o museu.",
+          "Nós pegaremos o próximo ônibus.",
+          "Você vai estudar hoje à noite?"
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 7,
+        "kind": "order",
+        "phrase": "We'll take the next bus.",
+        "meaning": "Nós pegaremos o próximo ônibus.",
+        "replyMeaning": "Ele chega em dez minutos.",
+        "explanation": "Contrai we will; next bus indica o próximo ônibus.",
+        "focus": "We’ll take",
+        "level": 0,
+        "answer": "We'll take the next bus.",
+        "options": [
+          "Yes, after dinner.",
+          "Then we can walk to the beach.",
+          "We'll take the next bus."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 14,
+        "kind": "reply",
+        "phrase": "I think the weather will improve.",
+        "meaning": "Acho que o tempo vai melhorar.",
+        "replyMeaning": "Então podemos ir a pé até a praia.",
+        "explanation": "Expressa uma previsão ou opinião sobre o futuro, não certeza absoluta.",
+        "focus": "I think ... will",
+        "level": 0,
+        "answer": "Then we can walk to the beach.",
+        "options": [
+          "I'll save you a seat.",
+          "Then we can walk to the beach.",
+          "I'll be there at nine."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 21,
+        "kind": "gap",
+        "phrase": "I won't be late this time.",
+        "meaning": "Não vou me atrasar desta vez.",
+        "replyMeaning": "Vou guardar um lugar para você.",
+        "explanation": "Nega um atraso futuro; won’t é will not.",
+        "focus": "won’t be late",
+        "level": 0,
+        "answer": "late",
+        "options": ["late", "will", "rain"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 28,
+        "kind": "meaning",
+        "phrase": "It will rain tomorrow.",
+        "meaning": "Vai chover amanhã.",
+        "replyMeaning": "Vamos levar um guarda-chuva.",
+        "explanation": "Prevê chuva amanhã; tomorrow aponta para o futuro.",
+        "focus": "will rain tomorrow",
+        "level": 0,
+        "answer": "Vai chover amanhã.",
+        "options": [
+          "Nós não vamos nos atrasar.",
+          "Você vai se juntar a nós?",
+          "Vai chover amanhã."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 35,
+        "kind": "order",
+        "phrase": "We won't be late.",
+        "meaning": "Nós não vamos nos atrasar.",
+        "replyMeaning": "Ótimo, o barco sai logo.",
+        "explanation": "Nega uma previsão sobre nós; não significa que já chegamos atrasados.",
+        "focus": "We won’t",
+        "level": 0,
+        "answer": "We won't be late.",
+        "options": ["Which subject will you study?", "We won't be late.", "Yes, I'd love to."],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 42,
+        "kind": "reply",
+        "phrase": "I am going to study tonight.",
+        "meaning": "Eu vou estudar hoje à noite.",
+        "replyMeaning": "Qual matéria você vai estudar?",
+        "explanation": "Expressa um plano de estudo para esta noite, não estudo acontecendo agora.",
+        "focus": "am going to study",
+        "level": 1,
+        "answer": "Which subject will you study?",
+        "options": ["Which subject will you study?", "Let's show her around.", "Yes, next week."],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 49,
+        "kind": "gap",
+        "phrase": "Are they going to travel?",
+        "meaning": "Eles vão viajar?",
+        "replyMeaning": "Sim, na semana que vem.",
+        "explanation": "Pergunta se várias pessoas pretendem viajar; are concorda com they.",
+        "focus": "Are they going to",
+        "level": 2,
+        "answer": "travel",
+        "options": ["clouds", "meeting", "travel"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 56,
+        "kind": "meaning",
+        "phrase": "We are meeting Oliver at five.",
+        "meaning": "Nós vamos encontrar Oliver às cinco.",
+        "replyMeaning": "Estarei lá.",
+        "explanation": "Usa presente contínuo para um compromisso futuro já combinado.",
+        "focus": "are meeting ... at five",
+        "level": 3,
+        "answer": "Nós vamos encontrar Oliver às cinco.",
+        "options": [
+          "Eu gostaria de aprender outro idioma.",
+          "Nós vamos encontrar Oliver às cinco.",
+          "O trem sai às seis amanhã."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 63,
+        "kind": "order",
+        "phrase": "The train leaves at six tomorrow.",
+        "meaning": "O trem sai às seis amanhã.",
+        "replyMeaning": "Vamos chegar cedo.",
+        "explanation": "Usa presente simples para horário fixo de transporte no futuro.",
+        "focus": "leaves ... tomorrow",
+        "level": 3,
+        "answer": "The train leaves at six tomorrow.",
+        "options": [
+          "The train leaves at six tomorrow.",
+          "Which one interests you?",
+          "Yes, thank you."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 70,
+        "kind": "reply",
+        "phrase": "Would you like to come?",
+        "meaning": "Você gostaria de vir?",
+        "replyMeaning": "Sim, obrigado.",
+        "explanation": "Faz um convite educado, sem obrigar a pessoa a aceitar.",
+        "focus": "Would you like",
+        "level": 2,
+        "answer": "Yes, thank you.",
+        "options": ["How about four o'clock?", "That's a good idea.", "Yes, thank you."],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 77,
+        "kind": "gap",
+        "phrase": "Shall we take the boat?",
+        "meaning": "Vamos pegar o barco?",
+        "replyMeaning": "É uma boa ideia.",
+        "explanation": "Propõe decidir algo juntos, como pegar o barco.",
+        "focus": "Shall we",
+        "level": 2,
+        "answer": "boat",
+        "options": ["ticket", "boat", "should"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 84,
+        "kind": "meaning",
+        "phrase": "You must bring your ticket.",
+        "meaning": "Você deve trazer seu ingresso.",
+        "replyMeaning": "Eu o tenho aqui.",
+        "explanation": "Expressa uma obrigação; ticket é o item obrigatório.",
+        "focus": "must bring",
+        "level": 3,
+        "answer": "Você deve trazer seu ingresso.",
+        "options": [
+          "Você deve trazer seu ingresso.",
+          "Você não precisa pagar hoje.",
+          "Se chover, vamos ficar dentro."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 91,
+        "kind": "order",
+        "phrase": "You don't have to pay today.",
+        "meaning": "Você não precisa pagar hoje.",
+        "replyMeaning": "Posso pagar amanhã?",
+        "explanation": "Indica ausência de obrigação; não significa proibição de pagar.",
+        "focus": "don’t have to",
+        "level": 4,
+        "answer": "You don't have to pay today.",
+        "options": [
+          "We can read together.",
+          "I'll practise a little every day.",
+          "You don't have to pay today."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 98,
+        "kind": "reply",
+        "phrase": "If you practise, you will improve.",
+        "meaning": "Se você praticar, vai melhorar.",
+        "replyMeaning": "Vou praticar um pouco todos os dias.",
+        "explanation": "Condiciona a melhora à prática; não promete melhora sem praticar.",
+        "focus": "If you practise",
+        "level": 4,
+        "answer": "I'll practise a little every day.",
+        "options": [
+          "Saturday works for me.",
+          "I'll practise a little every day.",
+          "Send me a message when you arrive."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 105,
+        "kind": "gap",
+        "phrase": "Perhaps we can go on Saturday.",
+        "meaning": "Talvez possamos ir no sábado.",
+        "replyMeaning": "Sábado funciona para mim.",
+        "explanation": "Oferece uma possibilidade para sábado, aberta à combinação.",
+        "focus": "Perhaps we can",
+        "level": 4,
+        "answer": "Saturday",
+        "options": ["Saturday", "promise", "month"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 112,
+        "kind": "meaning",
+        "phrase": "Next month, we are moving.",
+        "meaning": "No mês que vem, nós vamos nos mudar.",
+        "replyMeaning": "Para onde vocês vão se mudar?",
+        "explanation": "Apresenta uma mudança futura já organizada com presente contínuo.",
+        "focus": "Next month ... moving",
+        "level": 3,
+        "answer": "No mês que vem, nós vamos nos mudar.",
+        "options": [
+          "Até sexta-feira, eu terei terminado.",
+          "Eu vou visitar o museu.",
+          "No mês que vem, nós vamos nos mudar."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 119,
+        "kind": "order",
+        "phrase": "By Friday, I will have finished.",
+        "meaning": "Até sexta-feira, eu terei terminado.",
+        "replyMeaning": "Então podemos revisar.",
+        "explanation": "Indica que a ação estará concluída até sexta, não que começará na sexta.",
+        "focus": "will have finished",
+        "level": 5,
+        "answer": "By Friday, I will have finished.",
+        "options": [
+          "It arrives in ten minutes.",
+          "By Friday, I will have finished.",
+          "Would you like some company?"
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 126,
+        "kind": "reply",
+        "phrase": "The kettle is boiling. I will turn it off.",
+        "meaning": "A chaleira está fervendo. Vou desligá-la.",
+        "replyMeaning": "Obrigado, eu não percebi.",
+        "explanation": "Will expressa uma decisão tomada ao perceber a chaleira fervendo.",
+        "focus": "turn",
+        "level": 2,
+        "answer": "Thanks, I didn't notice.",
+        "options": [
+          "Thanks, I didn't notice.",
+          "Have you booked a table?",
+          "Can we go after work?"
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 133,
+        "kind": "gap",
+        "phrase": "The exhibition opens next Thursday.",
+        "meaning": "A exposição abre na próxima quinta-feira.",
+        "replyMeaning": "Podemos ir depois do trabalho?",
+        "explanation": "Opens está no presente simples porque a data faz parte da programação.",
+        "focus": "opens",
+        "level": 3,
+        "answer": "opens",
+        "options": ["popular", "fall", "opens"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 140,
+        "kind": "meaning",
+        "phrase": "Look at that loose shelf. It is going to fall.",
+        "meaning": "Olhe aquela prateleira solta. Ela vai cair.",
+        "replyMeaning": "Vou tirar os livros.",
+        "explanation": "Going to indica uma previsão apoiada numa evidência visível.",
+        "focus": "fall",
+        "level": 3,
+        "answer": "Olhe aquela prateleira solta. Ela vai cair.",
+        "options": [
+          "Vamos dividir um táxi depois do concerto?",
+          "Olhe aquela prateleira solta. Ela vai cair.",
+          "Você gostaria de assistir ao jogo com a gente?"
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 147,
+        "kind": "order",
+        "phrase": "Would you like to watch the match with us?",
+        "meaning": "Você gostaria de assistir ao jogo com a gente?",
+        "replyMeaning": "Adoraria. A que horas é?",
+        "explanation": "Would you like to introduz um convite educado, seguido do verbo watch.",
+        "focus": "watch",
+        "level": 2,
+        "answer": "Would you like to watch the match with us?",
+        "options": [
+          "Would you like to watch the match with us?",
+          "Good idea. The buses stop early.",
+          "I'll plug it in now."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 154,
+        "kind": "reply",
+        "phrase": "You should charge your phone before the trip.",
+        "meaning": "Você deveria carregar o celular antes da viagem.",
+        "replyMeaning": "Vou colocá-lo para carregar agora.",
+        "explanation": "Should apresenta um conselho sobre o que seria sensato fazer.",
+        "focus": "charge",
+        "level": 3,
+        "answer": "I'll plug it in now.",
+        "options": [
+          "I'll show it on my phone.",
+          "I can check the opening hours.",
+          "I'll plug it in now."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 161,
+        "kind": "gap",
+        "phrase": "If the shop is closed, we will order online.",
+        "meaning": "Se a loja estiver fechada, vamos pedir pela internet.",
+        "replyMeaning": "Posso conferir o horário de funcionamento.",
+        "explanation": "Use presente na condição com if e will para o possível resultado.",
+        "focus": "closed",
+        "level": 4,
+        "answer": "closed",
+        "options": ["return", "closed", "later"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 168,
+        "kind": "meaning",
+        "phrase": "I promise I will return the keys tonight.",
+        "meaning": "Prometo que vou devolver as chaves hoje à noite.",
+        "replyMeaning": "Por favor, deixe-as na recepção.",
+        "explanation": "I promise com will assume um compromisso futuro.",
+        "focus": "return",
+        "level": 3,
+        "answer": "Prometo que vou devolver as chaves hoje à noite.",
+        "options": [
+          "Prometo que vou devolver as chaves hoje à noite.",
+          "Até o meio-dia, eles já terão entregado os móveis.",
+          "Eu vou visitar o museu."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 172,
+        "kind": "meaning",
+        "phrase": "By noon, they will have delivered the furniture.",
+        "meaning": "Até o meio-dia, eles já terão entregado os móveis.",
+        "replyMeaning": "Então podemos desempacotar esta tarde.",
+        "explanation": "Will have delivered mostra que a entrega estará concluída até o horário indicado.",
+        "focus": "delivered",
+        "level": 5,
+        "answer": "Até o meio-dia, eles já terão entregado os móveis.",
+        "options": [
+          "Eu vou visitar o museu.",
+          "Nós pegaremos o próximo ônibus.",
+          "Até o meio-dia, eles já terão entregado os móveis."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 173,
+        "kind": "gap",
+        "phrase": "By noon, they will have delivered the furniture.",
+        "meaning": "Até o meio-dia, eles já terão entregado os móveis.",
+        "replyMeaning": "Então podemos desempacotar esta tarde.",
+        "explanation": "Will have delivered mostra que a entrega estará concluída até o horário indicado.",
+        "focus": "delivered",
+        "level": 5,
+        "answer": "delivered",
+        "options": ["next", "delivered", "museum"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 174,
+        "kind": "reply",
+        "phrase": "By noon, they will have delivered the furniture.",
+        "meaning": "Até o meio-dia, eles já terão entregado os móveis.",
+        "replyMeaning": "Então podemos desempacotar esta tarde.",
+        "explanation": "Will have delivered mostra que a entrega estará concluída até o horário indicado.",
+        "focus": "delivered",
+        "level": 5,
+        "answer": "Then we can unpack this afternoon.",
+        "options": [
+          "Then we can unpack this afternoon.",
+          "Would you like some company?",
+          "It arrives in ten minutes."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 175,
+        "kind": "order",
+        "phrase": "By noon, they will have delivered the furniture.",
+        "meaning": "Até o meio-dia, eles já terão entregado os móveis.",
+        "replyMeaning": "Então podemos desempacotar esta tarde.",
+        "explanation": "Will have delivered mostra que a entrega estará concluída até o horário indicado.",
+        "focus": "delivered",
+        "level": 5,
+        "answer": "By noon, they will have delivered the furniture.",
+        "options": [
+          "Would you like some company?",
+          "It arrives in ten minutes.",
+          "By noon, they will have delivered the furniture."
+        ],
+        "prompt": "Monte a fala em inglês."
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "kind": "meaning",
+        "phrase": "While the proposal has merit, it overlooks accessibility.",
+        "meaning": "Embora a proposta tenha valor, ela ignora a acessibilidade.",
+        "replyMeaning": "Devemos tratar disso antes da votação.",
+        "explanation": "Reconhece uma qualidade antes de apontar uma limitação de acessibilidade.",
+        "focus": "While ... merit",
+        "level": 4,
+        "answer": "Embora a proposta tenha valor, ela ignora a acessibilidade.",
+        "options": [
+          "Os benefícios superam o inconveniente inicial.",
+          "Entendo seu argumento; ainda assim, as evidências são limitadas.",
+          "Embora a proposta tenha valor, ela ignora a acessibilidade."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 7,
+        "kind": "order",
+        "phrase": "The benefits outweigh the initial inconvenience.",
+        "meaning": "Os benefícios superam o inconveniente inicial.",
+        "replyMeaning": "Você poderia dar um exemplo concreto?",
+        "explanation": "Compara importância: os benefícios pesam mais que o inconveniente inicial.",
+        "focus": "outweigh",
+        "level": 4,
+        "answer": "The benefits outweigh the initial inconvenience.",
+        "options": [
+          "Students would have more time to study.",
+          "The benefits outweigh the initial inconvenience.",
+          "Let's gather more data."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 14,
+        "kind": "reply",
+        "phrase": "There is a strong case for extending the opening hours.",
+        "meaning": "Há bons argumentos para ampliar o horário de funcionamento.",
+        "replyMeaning": "Os estudantes teriam mais tempo para estudar.",
+        "explanation": "Indica bons argumentos a favor, não uma caixa ou processo físico.",
+        "focus": "a strong case for",
+        "level": 4,
+        "answer": "Students would have more time to study.",
+        "options": [
+          "Students would have more time to study.",
+          "We need to examine the assumptions.",
+          "We can review it after a month."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 21,
+        "kind": "gap",
+        "phrase": "On balance, a small trial seems the most sensible option.",
+        "meaning": "No conjunto, um teste pequeno parece a opção mais sensata.",
+        "replyMeaning": "Podemos revisá-lo depois de um mês.",
+        "explanation": "Pesa prós e contras antes de recomendar uma experiência pequena.",
+        "focus": "On balance",
+        "level": 5,
+        "answer": "balance",
+        "options": ["agree", "disagree", "balance"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 28,
+        "kind": "meaning",
+        "phrase": "I see your point, but I disagree.",
+        "meaning": "Eu entendo seu argumento, mas discordo.",
+        "replyMeaning": "O que você sugeriria?",
+        "explanation": "Mantém respeito ao reconhecer o ponto, mas informa discordância.",
+        "focus": "but I disagree",
+        "level": 0,
+        "answer": "Eu entendo seu argumento, mas discordo.",
+        "options": [
+          "Como está chovendo, ficaremos dentro.",
+          "Eu entendo seu argumento, mas discordo.",
+          "Na minha opinião, precisamos de mais tempo."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 35,
+        "kind": "order",
+        "phrase": "In my opinion, we need more time.",
+        "meaning": "Na minha opinião, precisamos de mais tempo.",
+        "replyMeaning": "Quanto tempo a mais?",
+        "explanation": "Sinaliza um ponto de vista pessoal, não um fato comprovado.",
+        "focus": "In my opinion",
+        "level": 0,
+        "answer": "In my opinion, we need more time.",
+        "options": [
+          "In my opinion, we need more time.",
+          "That makes sense.",
+          "I hope you feel better."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 42,
+        "kind": "reply",
+        "phrase": "I stayed home because I was ill.",
+        "meaning": "Eu fiquei em casa porque estava doente.",
+        "replyMeaning": "Espero que você melhore.",
+        "explanation": "Explica por que a pessoa ficou em casa usando um estado passado.",
+        "focus": "because I was ill",
+        "level": 1,
+        "answer": "I hope you feel better.",
+        "options": ["Did you wear a coat?", "Tell me about it.", "I hope you feel better."],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 49,
+        "kind": "gap",
+        "phrase": "However, there is another option.",
+        "meaning": "No entanto, há outra opção.",
+        "replyMeaning": "Conte-me sobre ela.",
+        "explanation": "Introduz uma alternativa que contrasta com a ideia anterior.",
+        "focus": "However",
+        "level": 2,
+        "answer": "However",
+        "options": ["Therefore", "However", "example"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 56,
+        "kind": "meaning",
+        "phrase": "Therefore, we need a new plan.",
+        "meaning": "Portanto, precisamos de um plano novo.",
+        "replyMeaning": "Vamos fazer um agora.",
+        "explanation": "Marca uma consequência lógica: por isso é preciso outro plano.",
+        "focus": "Therefore",
+        "level": 2,
+        "answer": "Portanto, precisamos de um plano novo.",
+        "options": [
+          "Portanto, precisamos de um plano novo.",
+          "Por outro lado, custa menos.",
+          "Você poderia explicar o que quer dizer?"
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 63,
+        "kind": "order",
+        "phrase": "On the other hand, it costs less.",
+        "meaning": "Por outro lado, custa menos.",
+        "replyMeaning": "Devemos comparar as duas opções.",
+        "explanation": "Apresenta outro lado da comparação, aqui o custo menor.",
+        "focus": "On the other hand",
+        "level": 2,
+        "answer": "On the other hand, it costs less.",
+        "options": [
+          "Of course. Let me give an example.",
+          "We can check the results.",
+          "On the other hand, it costs less."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 70,
+        "kind": "reply",
+        "phrase": "What evidence supports that idea?",
+        "meaning": "Que evidência apoia essa ideia?",
+        "replyMeaning": "Podemos conferir os resultados.",
+        "explanation": "Pede apoio verificável para uma ideia, não apenas outra opinião.",
+        "focus": "What evidence",
+        "level": 3,
+        "answer": "We can check the results.",
+        "options": [
+          "Let's check the forecast.",
+          "We can check the results.",
+          "Safety should come first."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 77,
+        "kind": "gap",
+        "phrase": "It depends on the weather.",
+        "meaning": "Depende do tempo.",
+        "replyMeaning": "Vamos conferir a previsão.",
+        "explanation": "Indica que a decisão varia conforme o clima.",
+        "focus": "depends on",
+        "level": 1,
+        "answer": "depends",
+        "options": ["depends", "Both", "Neither"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 84,
+        "kind": "meaning",
+        "phrase": "Neither answer is complete.",
+        "meaning": "Nenhuma das duas respostas está completa.",
+        "replyMeaning": "O que está faltando?",
+        "explanation": "Nega as duas respostas; não significa ambas completas.",
+        "focus": "Neither",
+        "level": 2,
+        "answer": "Nenhuma das duas respostas está completa.",
+        "options": [
+          "Mesmo sendo difícil, vou tentar.",
+          "Apesar da chuva, o evento continuou.",
+          "Nenhuma das duas respostas está completa."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 91,
+        "kind": "order",
+        "phrase": "Even though it is difficult, I'll try.",
+        "meaning": "Mesmo sendo difícil, vou tentar.",
+        "replyMeaning": "Vou apoiar você.",
+        "explanation": "Reforça a concessão: tentar apesar da dificuldade.",
+        "focus": "Even though",
+        "level": 3,
+        "answer": "Even though it is difficult, I'll try.",
+        "options": [
+          "That sounds worth trying.",
+          "Even though it is difficult, I'll try.",
+          "Everyone stayed under cover."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 98,
+        "kind": "reply",
+        "phrase": "Not only is it useful, but it is also fun.",
+        "meaning": "Não só é útil, como também é divertido.",
+        "replyMeaning": "Parece valer a tentativa.",
+        "explanation": "Inverte is it após not only no início; acrescenta uma segunda qualidade.",
+        "focus": "Not only is it",
+        "level": 4,
+        "answer": "That sounds worth trying.",
+        "options": [
+          "That sounds worth trying.",
+          "Which book shall we read?",
+          "Let's ask for their opinions."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 105,
+        "kind": "gap",
+        "phrase": "We ought to consider everyone.",
+        "meaning": "Nós deveríamos considerar todas as pessoas.",
+        "replyMeaning": "Vamos pedir suas opiniões.",
+        "explanation": "Recomenda considerar todos; funciona como conselho ou dever moral.",
+        "focus": "ought to",
+        "level": 3,
+        "answer": "consider",
+        "options": ["were", "sum", "consider"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 112,
+        "kind": "meaning",
+        "phrase": "To sum up, practice takes time.",
+        "meaning": "Resumindo, praticar leva tempo.",
+        "replyMeaning": "Pequenos passos ajudam.",
+        "explanation": "Avisa que vem um resumo das ideias anteriores.",
+        "focus": "To sum up",
+        "level": 2,
+        "answer": "Resumindo, praticar leva tempo.",
+        "options": [
+          "Embora a proposta tenha valor, ela ignora a acessibilidade.",
+          "Resumindo, praticar leva tempo.",
+          "Vamos encontrar uma solução juntos."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 119,
+        "kind": "order",
+        "phrase": "Let's find a solution together.",
+        "meaning": "Vamos encontrar uma solução juntos.",
+        "replyMeaning": "Podemos combinar nossas ideias.",
+        "explanation": "Convida à solução conjunta; together reforça cooperação.",
+        "focus": "Let’s find",
+        "level": 0,
+        "answer": "Let's find a solution together.",
+        "options": [
+          "Let's find a solution together.",
+          "We should address that before voting.",
+          "Could you give a concrete example?"
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 126,
+        "kind": "reply",
+        "phrase": "I agree that the park should stay open.",
+        "meaning": "Concordo que o parque deveria continuar aberto.",
+        "replyMeaning": "Isso dá às pessoas um lugar para se exercitar.",
+        "explanation": "Agree that introduz a ideia com que você concorda.",
+        "focus": "agree",
+        "level": 0,
+        "answer": "It gives people a place to exercise.",
+        "options": [
+          "How much would we save?",
+          "That will make it easier to get inside.",
+          "It gives people a place to exercise."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 133,
+        "kind": "gap",
+        "phrase": "We chose the hall because it has a ramp.",
+        "meaning": "Escolhemos o salão porque ele tem uma rampa.",
+        "replyMeaning": "Isso vai facilitar a entrada.",
+        "explanation": "Because introduz o motivo da escolha do salão.",
+        "focus": "because",
+        "level": 1,
+        "answer": "because",
+        "options": ["instance", "because", "Although"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 140,
+        "kind": "meaning",
+        "phrase": "For instance, we could lend tools to neighbours.",
+        "meaning": "Por exemplo, poderíamos emprestar ferramentas aos vizinhos.",
+        "replyMeaning": "Poderíamos começar com uma pequena coleção.",
+        "explanation": "For instance introduz um exemplo concreto da proposta.",
+        "focus": "instance",
+        "level": 2,
+        "answer": "Por exemplo, poderíamos emprestar ferramentas aos vizinhos.",
+        "options": [
+          "Por exemplo, poderíamos emprestar ferramentas aos vizinhos.",
+          "O que você quer dizer com acessível?",
+          "Qual pesquisa sustenta sua afirmação sobre o uso de bicicletas?"
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 147,
+        "kind": "order",
+        "phrase": "What do you mean by affordable?",
+        "meaning": "O que você quer dizer com acessível?",
+        "replyMeaning": "Quero dizer um ingresso de menos de cinco libras.",
+        "explanation": "What do you mean by pede que a pessoa esclareça um termo.",
+        "focus": "affordable",
+        "level": 2,
+        "answer": "What do you mean by affordable?",
+        "options": [
+          "The council surveyed commuters last month.",
+          "Please send me the link.",
+          "What do you mean by affordable?"
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 154,
+        "kind": "reply",
+        "phrase": "The printer is broken, so we will share the notes online.",
+        "meaning": "A impressora está quebrada, então vamos compartilhar as anotações pela internet.",
+        "replyMeaning": "Por favor, me mande o link.",
+        "explanation": "So apresenta a consequência do problema com a impressora.",
+        "focus": "so",
+        "level": 3,
+        "answer": "Please send me the link.",
+        "options": [
+          "Can we compare the guarantees?",
+          "Please send me the link.",
+          "Let's take the shaded route at noon."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 161,
+        "kind": "gap",
+        "phrase": "Despite the extra cost, the repair may last longer.",
+        "meaning": "Apesar do custo extra, o conserto pode durar mais.",
+        "replyMeaning": "Podemos comparar as garantias?",
+        "explanation": "Despite vem antes do grupo nominal the extra cost e introduz um contraste.",
+        "focus": "Despite",
+        "level": 4,
+        "answer": "Despite",
+        "options": ["Despite", "borrow", "necessarily"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 168,
+        "kind": "meaning",
+        "phrase": "Fewer complaints do not necessarily mean better service.",
+        "meaning": "Menos reclamações não significam necessariamente um atendimento melhor.",
+        "replyMeaning": "Talvez tenha ficado mais difícil relatar problemas.",
+        "explanation": "Not necessarily questiona a ligação automática entre o indicador e a conclusão.",
+        "focus": "necessarily",
+        "level": 5,
+        "answer": "Menos reclamações não significam necessariamente um atendimento melhor.",
+        "options": [
+          "Pesando os prós e contras, vale a pena testar por um fim de semana.",
+          "Embora a proposta tenha valor, ela ignora a acessibilidade.",
+          "Menos reclamações não significam necessariamente um atendimento melhor."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 172,
+        "kind": "meaning",
+        "phrase": "On balance, a weekend trial seems worth trying.",
+        "meaning": "Pesando os prós e contras, vale a pena testar por um fim de semana.",
+        "replyMeaning": "Como vamos decidir se funcionou?",
+        "explanation": "On balance apresenta uma conclusão depois de pesar argumentos a favor e contra.",
+        "focus": "balance",
+        "level": 4,
+        "answer": "Pesando os prós e contras, vale a pena testar por um fim de semana.",
+        "options": [
+          "Os benefícios superam o inconveniente inicial.",
+          "Pesando os prós e contras, vale a pena testar por um fim de semana.",
+          "Embora a proposta tenha valor, ela ignora a acessibilidade."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 173,
+        "kind": "gap",
+        "phrase": "On balance, a weekend trial seems worth trying.",
+        "meaning": "Pesando os prós e contras, vale a pena testar por um fim de semana.",
+        "replyMeaning": "Como vamos decidir se funcionou?",
+        "explanation": "On balance apresenta uma conclusão depois de pesar argumentos a favor e contra.",
+        "focus": "balance",
+        "level": 4,
+        "answer": "balance",
+        "options": ["balance", "overlooks", "outweigh"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 174,
+        "kind": "reply",
+        "phrase": "On balance, a weekend trial seems worth trying.",
+        "meaning": "Pesando os prós e contras, vale a pena testar por um fim de semana.",
+        "replyMeaning": "Como vamos decidir se funcionou?",
+        "explanation": "On balance apresenta uma conclusão depois de pesar argumentos a favor e contra.",
+        "focus": "balance",
+        "level": 4,
+        "answer": "How will we decide whether it worked?",
+        "options": [
+          "We should address that before voting.",
+          "Could you give a concrete example?",
+          "How will we decide whether it worked?"
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 175,
+        "kind": "order",
+        "phrase": "On balance, a weekend trial seems worth trying.",
+        "meaning": "Pesando os prós e contras, vale a pena testar por um fim de semana.",
+        "replyMeaning": "Como vamos decidir se funcionou?",
+        "explanation": "On balance apresenta uma conclusão depois de pesar argumentos a favor e contra.",
+        "focus": "balance",
+        "level": 4,
+        "answer": "On balance, a weekend trial seems worth trying.",
+        "options": [
+          "Could you give a concrete example?",
+          "On balance, a weekend trial seems worth trying.",
+          "We should address that before voting."
+        ],
+        "prompt": "Monte a fala em inglês."
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "kind": "meaning",
+        "phrase": "Calling that meeting brief would be a remarkable feat of optimism.",
+        "meaning": "Dizer que aquela reunião foi breve seria um otimismo extraordinário.",
+        "replyMeaning": "Então ela durou bem mais do que o esperado.",
+        "explanation": "Ironiza a duração: chamar a reunião de breve exigiria muito otimismo.",
+        "focus": "feat of optimism",
+        "level": 5,
+        "answer": "Dizer que aquela reunião foi breve seria um otimismo extraordinário.",
+        "options": [
+          "Essa é uma interpretação possível, mas a fala pode sinalizar discordância contida.",
+          "Dizer que aquela reunião foi breve seria um otimismo extraordinário.",
+          "Eu não descreveria o resultado como um sucesso sem ressalvas."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 7,
+        "kind": "order",
+        "phrase": "I wouldn't describe the outcome as an unqualified success.",
+        "meaning": "Eu não descreveria o resultado como um sucesso sem ressalvas.",
+        "replyMeaning": "Há claramente ressalvas que merecem discussão.",
+        "explanation": "É sucesso sem ressalvas; a negação suavizada mostra reservas sobre o resultado.",
+        "focus": "unqualified success",
+        "level": 5,
+        "answer": "I wouldn't describe the outcome as an unqualified success.",
+        "options": [
+          "I wouldn't describe the outcome as an unqualified success.",
+          "You sound unconvinced. What would you add?",
+          "The description understated its impact."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 14,
+        "kind": "reply",
+        "phrase": "For a supposedly minor adjustment, it has caused quite a stir.",
+        "meaning": "Para uma mudança supostamente pequena, ela causou bastante agitação.",
+        "replyMeaning": "A descrição minimizou seu impacto.",
+        "explanation": "Contrasta a alegação de mudança pequena com a grande reação causada.",
+        "focus": "supposedly minor",
+        "level": 5,
+        "answer": "The description understated its impact.",
+        "options": [
+          "Nobody seemed willing to endorse the proposal.",
+          "He may have concerns he hasn't voiced.",
+          "The description understated its impact."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 21,
+        "kind": "gap",
+        "phrase": "His enthusiasm was conspicuous by its absence.",
+        "meaning": "A falta de entusiasmo dele era muito evidente.",
+        "replyMeaning": "Talvez ele tenha preocupações que ainda não expressou.",
+        "explanation": "Destaca justamente o que faltou; a falta de entusiasmo era perceptível.",
+        "focus": "conspicuous by its absence",
+        "level": 5,
+        "answer": "absence",
+        "options": ["cake", "absence", "hand"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 28,
+        "kind": "meaning",
+        "phrase": "It is a piece of cake.",
+        "meaning": "É muito fácil.",
+        "replyMeaning": "Então vamos tentar.",
+        "explanation": "Descreve algo muito fácil; neste uso não se refere a comida.",
+        "focus": "a piece of cake",
+        "level": 0,
+        "answer": "É muito fácil.",
+        "options": ["É muito fácil.", "Vamos quebrar o gelo.", "Eu estou me sentindo indisposto."],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 35,
+        "kind": "order",
+        "phrase": "Let's break the ice.",
+        "meaning": "Vamos quebrar o gelo.",
+        "replyMeaning": "Vou me apresentar primeiro.",
+        "explanation": "Propõe reduzir o constrangimento inicial de uma conversa.",
+        "focus": "break the ice",
+        "level": 1,
+        "answer": "Let's break the ice.",
+        "options": [
+          "You should get some rest.",
+          "Maybe you've heard it before.",
+          "Let's break the ice."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 42,
+        "kind": "reply",
+        "phrase": "That rings a bell.",
+        "meaning": "Isso me parece familiar.",
+        "replyMeaning": "Talvez você já tenha ouvido isso.",
+        "explanation": "Expressa lembrança vaga ou familiaridade, não um sino real.",
+        "focus": "rings a bell",
+        "level": 1,
+        "answer": "Maybe you've heard it before.",
+        "options": [
+          "I'll watch it carefully.",
+          "Maybe you've heard it before.",
+          "Thank you. I need a moment."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 49,
+        "kind": "gap",
+        "phrase": "Keep an eye on the boat.",
+        "meaning": "Fique de olho no barco.",
+        "replyMeaning": "Vou observá-lo com atenção.",
+        "explanation": "Pede atenção ou vigilância ao barco, não mover um olho.",
+        "focus": "Keep an eye on",
+        "level": 1,
+        "answer": "eye",
+        "options": ["eye", "page", "mind"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 56,
+        "kind": "meaning",
+        "phrase": "I changed my mind.",
+        "meaning": "Eu mudei de ideia.",
+        "replyMeaning": "O que você prefere agora?",
+        "explanation": "Informa mudança de opinião, não troca literal da mente.",
+        "focus": "changed my mind",
+        "level": 0,
+        "answer": "Eu mudei de ideia.",
+        "options": ["Vamos encerrar por hoje.", "Estou animado para isso.", "Eu mudei de ideia."],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 63,
+        "kind": "order",
+        "phrase": "Let's call it a day.",
+        "meaning": "Vamos encerrar por hoje.",
+        "replyMeaning": "Podemos continuar amanhã.",
+        "explanation": "Propõe encerrar o trabalho por hoje, não dar nome ao dia.",
+        "focus": "call it a day",
+        "level": 1,
+        "answer": "Let's call it a day.",
+        "options": ["I'd choose the café.", "Let's call it a day.", "So am I!"],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 70,
+        "kind": "reply",
+        "phrase": "It's up to you.",
+        "meaning": "A decisão é sua.",
+        "replyMeaning": "Eu escolheria o café.",
+        "explanation": "Deixa a decisão para quem ouve; não indica altura.",
+        "focus": "up to you",
+        "level": 0,
+        "answer": "I'd choose the café.",
+        "options": ["I'd choose the café.", "I'm glad I finally started.", "I'll keep trying."],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 77,
+        "kind": "gap",
+        "phrase": "Don't give up.",
+        "meaning": "Não desista.",
+        "replyMeaning": "Vou continuar tentando.",
+        "explanation": "Significa desistir; don’t transforma a fala em incentivo para continuar.",
+        "focus": "give up",
+        "level": 0,
+        "answer": "up",
+        "options": ["down", "after", "up"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 84,
+        "kind": "meaning",
+        "phrase": "Please look after the books.",
+        "meaning": "Por favor, cuide dos livros.",
+        "replyMeaning": "Vou mantê-los seguros.",
+        "explanation": "Significa cuidar dos livros; não significa olhar depois deles.",
+        "focus": "look after",
+        "level": 2,
+        "answer": "Por favor, cuide dos livros.",
+        "options": [
+          "Eu descobri a resposta.",
+          "Por favor, cuide dos livros.",
+          "Nós ficamos sem água."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 91,
+        "kind": "order",
+        "phrase": "We ran out of water.",
+        "meaning": "Nós ficamos sem água.",
+        "replyMeaning": "Vamos buscar mais um pouco.",
+        "explanation": "Indica que a água acabou; run out tem sentido diferente de correr.",
+        "focus": "ran out of",
+        "level": 3,
+        "answer": "We ran out of water.",
+        "options": ["We ran out of water.", "How did you find it?", "Shall we meet tomorrow?"],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 98,
+        "kind": "reply",
+        "phrase": "Let's put off the meeting.",
+        "meaning": "Vamos adiar a reunião.",
+        "replyMeaning": "Vamos nos reunir amanhã?",
+        "explanation": "Significa adiar a reunião para outro momento, não cancelá-la necessariamente.",
+        "focus": "put off",
+        "level": 3,
+        "answer": "Shall we meet tomorrow?",
+        "options": [
+          "She wanted another option.",
+          "Let me explain it another way.",
+          "Shall we meet tomorrow?"
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 105,
+        "kind": "gap",
+        "phrase": "What do you mean by that?",
+        "meaning": "O que você quer dizer com isso?",
+        "replyMeaning": "Deixe-me explicar de outra forma.",
+        "explanation": "Pede que a outra pessoa esclareça sua intenção.",
+        "focus": "What do you mean",
+        "level": 3,
+        "answer": "mean",
+        "options": ["tea", "mean", "follow"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 112,
+        "kind": "meaning",
+        "phrase": "It's not my cup of tea.",
+        "meaning": "Não é algo de que eu goste.",
+        "replyMeaning": "Do que você gosta, então?",
+        "explanation": "Expressa que algo não agrada ou não combina com a pessoa.",
+        "focus": "not my cup of tea",
+        "level": 4,
+        "answer": "Não é algo de que eu goste.",
+        "options": [
+          "Não é algo de que eu goste.",
+          "Há algo de bom mesmo numa situação difícil.",
+          "Dizer que aquela reunião foi breve seria um otimismo extraordinário."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 116,
+        "kind": "meaning",
+        "phrase": "Every cloud has a silver lining.",
+        "meaning": "Há algo de bom mesmo numa situação difícil.",
+        "replyMeaning": "Vamos procurar essa possibilidade.",
+        "explanation": "Representa um aspecto positivo em uma situação difícil.",
+        "focus": "silver lining",
+        "level": 4,
+        "answer": "Há algo de bom mesmo numa situação difícil.",
+        "options": [
+          "Dizer que aquela reunião foi breve seria um otimismo extraordinário.",
+          "Eu não descreveria o resultado como um sucesso sem ressalvas.",
+          "Há algo de bom mesmo numa situação difícil."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 117,
+        "kind": "gap",
+        "phrase": "Every cloud has a silver lining.",
+        "meaning": "Há algo de bom mesmo numa situação difícil.",
+        "replyMeaning": "Vamos procurar essa possibilidade.",
+        "explanation": "Representa um aspecto positivo em uma situação difícil.",
+        "focus": "silver lining",
+        "level": 4,
+        "answer": "silver",
+        "options": ["unqualified", "silver", "optimism"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 118,
+        "kind": "reply",
+        "phrase": "Every cloud has a silver lining.",
+        "meaning": "Há algo de bom mesmo numa situação difícil.",
+        "replyMeaning": "Vamos procurar essa possibilidade.",
+        "explanation": "Representa um aspecto positivo em uma situação difícil.",
+        "focus": "silver lining",
+        "level": 4,
+        "answer": "Let's look for that possibility.",
+        "options": [
+          "Let's look for that possibility.",
+          "So it lasted rather longer than expected.",
+          "There are clearly reservations worth discussing."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 119,
+        "kind": "order",
+        "phrase": "Every cloud has a silver lining.",
+        "meaning": "Há algo de bom mesmo numa situação difícil.",
+        "replyMeaning": "Vamos procurar essa possibilidade.",
+        "explanation": "Representa um aspecto positivo em uma situação difícil.",
+        "focus": "silver lining",
+        "level": 4,
+        "answer": "Every cloud has a silver lining.",
+        "options": [
+          "So it lasted rather longer than expected.",
+          "There are clearly reservations worth discussing.",
+          "Every cloud has a silver lining."
+        ],
+        "prompt": "Monte a fala em inglês."
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "kind": "meaning",
+        "phrase": "Could I exchange this shirt for a larger size?",
+        "meaning": "O cliente quer substituir o produto por outro tamanho.",
+        "replyMeaning": "Você está com o recibo?",
+        "explanation": "Exchange pede uma troca de produto, em vez de uma compra nova.",
+        "focus": "exchange",
+        "level": 0,
+        "answer": "O cliente quer substituir o produto por outro tamanho.",
+        "options": [
+          "O cliente quer substituir o produto por outro tamanho.",
+          "O item apresentou defeito depois de pouco uso.",
+          "Os produtos recebidos diferem dos que foram pedidos."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 7,
+        "kind": "order",
+        "phrase": "The zip broke after I wore it once.",
+        "meaning": "O item apresentou defeito depois de pouco uso.",
+        "replyMeaning": "Podemos oferecer um reembolso.",
+        "explanation": "Broke conta o defeito no passado. After situa o momento em que ele apareceu.",
+        "focus": "broke",
+        "level": 0,
+        "answer": "The zip broke after I wore it once.",
+        "options": [
+          "I'll check the order for you.",
+          "We can arrange a morning delivery.",
+          "The zip broke after I wore it once."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 14,
+        "kind": "reply",
+        "phrase": "Would it be possible to deliver it on Friday?",
+        "meaning": "O cliente solicita uma data específica de entrega.",
+        "replyMeaning": "Podemos combinar uma entrega de manhã.",
+        "explanation": "Would it be possible to suaviza um pedido sobre a entrega.",
+        "focus": "deliver",
+        "level": 0,
+        "answer": "We can arrange a morning delivery.",
+        "options": [
+          "You can use the next train with this ticket.",
+          "We can arrange a morning delivery.",
+          "I'm sorry. Your table is almost ready."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 21,
+        "kind": "gap",
+        "phrase": "We missed the connection because the first train was delayed.",
+        "meaning": "Um atraso causou a perda de uma conexão.",
+        "replyMeaning": "Vocês podem usar este bilhete no próximo trem.",
+        "explanation": "Because explica a causa da conexão perdida.",
+        "focus": "delayed",
+        "level": 1,
+        "answer": "delayed",
+        "options": ["delayed", "avoids", "changes"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 28,
+        "kind": "meaning",
+        "phrase": "Could you let me know if the meeting time changes?",
+        "meaning": "A pessoa quer ser avisada caso o horário mude.",
+        "replyMeaning": "Claro. Vou mandar uma mensagem.",
+        "explanation": "Use presente depois de if para uma possível mudança futura.",
+        "focus": "changes",
+        "level": 1,
+        "answer": "A pessoa quer ser avisada caso o horário mude.",
+        "options": [
+          "Comprar ida e volta custa menos que comprar separadamente.",
+          "O hóspede prefere um quarto numa área mais silenciosa.",
+          "A pessoa quer ser avisada caso o horário mude."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 35,
+        "kind": "order",
+        "phrase": "The return ticket is cheaper than two singles.",
+        "meaning": "Comprar ida e volta custa menos que comprar separadamente.",
+        "replyMeaning": "Então vamos comprar o de ida e volta.",
+        "explanation": "Cheaper than compara o custo das duas opções.",
+        "focus": "cheaper",
+        "level": 1,
+        "answer": "The return ticket is cheaper than two singles.",
+        "options": [
+          "Shall we book Thursday?",
+          "The return ticket is cheaper than two singles.",
+          "We have one at the end of the corridor."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 42,
+        "kind": "reply",
+        "phrase": "Either morning works for me, but not Wednesday.",
+        "meaning": "Duas manhãs são aceitáveis, com uma restrição de dia.",
+        "replyMeaning": "Vamos marcar quinta-feira?",
+        "explanation": "Either se refere a uma escolha entre duas opções disponíveis.",
+        "focus": "Either",
+        "level": 2,
+        "answer": "Shall we book Thursday?",
+        "options": [
+          "Shall we book Thursday?",
+          "I'll add my order to yours.",
+          "Have you checked your spam folder?"
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 49,
+        "kind": "gap",
+        "phrase": "I've already sent the form, but I haven't received a reply.",
+        "meaning": "O formulário foi enviado e a resposta continua pendente.",
+        "replyMeaning": "Você conferiu a pasta de spam?",
+        "explanation": "Already marca o envio concluído e haven't received indica a resposta ainda ausente.",
+        "focus": "already",
+        "level": 2,
+        "answer": "already",
+        "options": ["ever", "used to", "already"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 56,
+        "kind": "meaning",
+        "phrase": "I used to cycle to work before I moved.",
+        "meaning": "O hábito de deslocamento mudou depois de uma mudança de casa.",
+        "replyMeaning": "Como você vai até lá agora?",
+        "explanation": "Used to descreve um hábito anterior que mudou.",
+        "focus": "used to",
+        "level": 2,
+        "answer": "O hábito de deslocamento mudou depois de uma mudança de casa.",
+        "options": [
+          "A pessoa relata uma estimativa feita anteriormente.",
+          "O hábito de deslocamento mudou depois de uma mudança de casa.",
+          "A encomenda foi entregue em outro endereço."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 63,
+        "kind": "order",
+        "phrase": "The package was left at the wrong address.",
+        "meaning": "A encomenda foi entregue em outro endereço.",
+        "replyMeaning": "Vou entrar em contato com o entregador.",
+        "explanation": "Was left destaca o que aconteceu com o pacote, em voz passiva.",
+        "focus": "left",
+        "level": 3,
+        "answer": "The package was left at the wrong address.",
+        "options": [
+          "The package was left at the wrong address.",
+          "Then it should be ready tomorrow.",
+          "At the desk beside the entrance."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 70,
+        "kind": "reply",
+        "phrase": "Do you know where I can collect my ticket?",
+        "meaning": "A pessoa precisa saber onde retirar o bilhete.",
+        "replyMeaning": "No balcão ao lado da entrada.",
+        "explanation": "Na pergunta indireta, use where I can, com ordem afirmativa.",
+        "focus": "collect",
+        "level": 3,
+        "answer": "At the desk beside the entrance.",
+        "options": [
+          "Would you like to move upstairs?",
+          "We can leave one in the locker.",
+          "At the desk beside the entrance."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 77,
+        "kind": "gap",
+        "phrase": "There isn't enough space for both bags.",
+        "meaning": "O espaço disponível é insuficiente para as duas bolsas.",
+        "replyMeaning": "Podemos deixar uma no armário.",
+        "explanation": "Enough space expressa a quantidade necessária de espaço.",
+        "focus": "enough",
+        "level": 3,
+        "answer": "enough",
+        "options": ["estimate", "enough", "as long as"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 84,
+        "kind": "meaning",
+        "phrase": "Why don't we ask for a written estimate first?",
+        "meaning": "A pessoa sugere obter uma estimativa de preço antes de decidir.",
+        "replyMeaning": "Boa ideia. Assim podemos comparar os preços.",
+        "explanation": "Why don't we funciona como sugestão para uma ação conjunta.",
+        "focus": "estimate",
+        "level": 4,
+        "answer": "A pessoa sugere obter uma estimativa de preço antes de decidir.",
+        "options": [
+          "A pessoa sugere obter uma estimativa de preço antes de decidir.",
+          "A pessoa prefere adiar a decidir às pressas.",
+          "A pergunta explora uma possível reação a uma recusa hipotética."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 91,
+        "kind": "order",
+        "phrase": "I'd rather postpone than rush the decision.",
+        "meaning": "A pessoa prefere adiar a decidir às pressas.",
+        "replyMeaning": "Vamos conversar de novo na segunda-feira.",
+        "explanation": "Would rather compara ações e indica preferência pelo adiamento.",
+        "focus": "postpone",
+        "level": 4,
+        "answer": "I'd rather postpone than rush the decision.",
+        "options": [
+          "I would ask to speak to the manager.",
+          "I'll check what is available.",
+          "I'd rather postpone than rush the decision."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 96,
+        "kind": "meaning",
+        "phrase": "To sum up, we need a quieter room and a later checkout.",
+        "meaning": "O hóspede retoma dois pedidos para confirmar o entendimento.",
+        "replyMeaning": "Vou conferir o que está disponível.",
+        "explanation": "To sum up reúne os principais pedidos para confirmar o entendimento.",
+        "focus": "quieter",
+        "level": 4,
+        "answer": "O hóspede retoma dois pedidos para confirmar o entendimento.",
+        "options": [
+          "O hóspede retoma dois pedidos para confirmar o entendimento.",
+          "O cliente quer substituir o produto por outro tamanho.",
+          "O item apresentou defeito depois de pouco uso."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 97,
+        "kind": "gap",
+        "phrase": "To sum up, we need a quieter room and a later checkout.",
+        "meaning": "O hóspede retoma dois pedidos para confirmar o entendimento.",
+        "replyMeaning": "Vou conferir o que está disponível.",
+        "explanation": "To sum up reúne os principais pedidos para confirmar o entendimento.",
+        "focus": "quieter",
+        "level": 4,
+        "answer": "quieter",
+        "options": ["exchange", "broke", "quieter"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 98,
+        "kind": "reply",
+        "phrase": "To sum up, we need a quieter room and a later checkout.",
+        "meaning": "O hóspede retoma dois pedidos para confirmar o entendimento.",
+        "replyMeaning": "Vou conferir o que está disponível.",
+        "explanation": "To sum up reúne os principais pedidos para confirmar o entendimento.",
+        "focus": "quieter",
+        "level": 4,
+        "answer": "I'll check what is available.",
+        "options": [
+          "We can offer you a refund.",
+          "I'll check what is available.",
+          "Do you have your receipt?"
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 99,
+        "kind": "order",
+        "phrase": "To sum up, we need a quieter room and a later checkout.",
+        "meaning": "O hóspede retoma dois pedidos para confirmar o entendimento.",
+        "replyMeaning": "Vou conferir o que está disponível.",
+        "explanation": "To sum up reúne os principais pedidos para confirmar o entendimento.",
+        "focus": "quieter",
+        "level": 4,
+        "answer": "To sum up, we need a quieter room and a later checkout.",
+        "options": [
+          "To sum up, we need a quieter room and a later checkout.",
+          "Do you have your receipt?",
+          "We can offer you a refund."
+        ],
+        "prompt": "Monte a fala em inglês."
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "kind": "meaning",
+        "phrase": "The report suggests that demand may be easing.",
+        "meaning": "O relatório apresenta com cautela uma possível queda na demanda.",
+        "replyMeaning": "Quais indicadores sustentam essa avaliação?",
+        "explanation": "Suggests e may apresentam uma interpretação com cautela.",
+        "focus": "suggests",
+        "level": 0,
+        "answer": "O relatório apresenta com cautela uma possível queda na demanda.",
+        "options": [
+          "A pessoa considera possível negociar o prazo, sem afirmar certeza.",
+          "Os resultados positivos ainda apresentam lacunas importantes.",
+          "O relatório apresenta com cautela uma possível queda na demanda."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 7,
+        "kind": "order",
+        "phrase": "It would appear that the deadline is negotiable.",
+        "meaning": "A pessoa considera possível negociar o prazo, sem afirmar certeza.",
+        "replyMeaning": "Com quem devemos conversar sobre isso?",
+        "explanation": "Would appear reduz o grau de certeza da afirmação.",
+        "focus": "appear",
+        "level": 0,
+        "answer": "It would appear that the deadline is negotiable.",
+        "options": [
+          "What would such a trial involve?",
+          "It would appear that the deadline is negotiable.",
+          "What information is still missing?"
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 14,
+        "kind": "reply",
+        "phrase": "I wouldn't rule out a smaller trial.",
+        "meaning": "A possibilidade de um teste menor continua aberta.",
+        "replyMeaning": "O que esse teste envolveria?",
+        "explanation": "Wouldn't rule out mantém uma opção aberta sem assumir compromisso.",
+        "focus": "rule out",
+        "level": 0,
+        "answer": "What would such a trial involve?",
+        "options": [
+          "What would such a trial involve?",
+          "Could you point to the relevant section?",
+          "Not yet. We're still consulting the team."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 21,
+        "kind": "gap",
+        "phrase": "I take it that the decision has already been made.",
+        "meaning": "A pessoa confere uma suposição sobre o estado da decisão.",
+        "replyMeaning": "Ainda não. Estamos consultando a equipe.",
+        "explanation": "I take it apresenta uma inferência e permite que o interlocutor a corrija.",
+        "focus": "take it",
+        "level": 1,
+        "answer": "take it",
+        "options": ["revisit", "looking", "take it"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 28,
+        "kind": "meaning",
+        "phrase": "That's one way of looking at it.",
+        "meaning": "A resposta reconhece uma perspectiva e abre espaço para outra.",
+        "replyMeaning": "Que alternativa você sugeriria?",
+        "explanation": "A resposta reconhece uma perspectiva e pode abrir espaço para discordância.",
+        "focus": "looking",
+        "level": 1,
+        "answer": "A resposta reconhece uma perspectiva e abre espaço para outra.",
+        "options": [
+          "A pessoa indica insatisfação com os resultados.",
+          "A resposta reconhece uma perspectiva e abre espaço para outra.",
+          "A proposta recebe um elogio contido."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 35,
+        "kind": "order",
+        "phrase": "The proposal is not without merit.",
+        "meaning": "A proposta recebe um elogio contido.",
+        "replyMeaning": "Quais elementos você manteria?",
+        "explanation": "Not without merit expressa uma avaliação positiva de modo contido.",
+        "focus": "merit",
+        "level": 1,
+        "answer": "The proposal is not without merit.",
+        "options": [
+          "The proposal is not without merit.",
+          "Where should we focus the improvements?",
+          "What should we address first?"
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 42,
+        "kind": "reply",
+        "phrase": "Much as I appreciate the effort, the plan needs revision.",
+        "meaning": "O reconhecimento do esforço acompanha um pedido de revisão.",
+        "replyMeaning": "O que devemos tratar primeiro?",
+        "explanation": "Much as introduz uma concessão antes da crítica principal.",
+        "focus": "Much as",
+        "level": 2,
+        "answer": "What should we address first?",
+        "options": [
+          "Would the deadlines change as well?",
+          "How can we involve your team next time?",
+          "What should we address first?"
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 49,
+        "kind": "gap",
+        "phrase": "Had we been consulted, we could have flagged the risk.",
+        "meaning": "Uma consulta anterior poderia ter revelado o risco.",
+        "replyMeaning": "Como podemos envolver sua equipe da próxima vez?",
+        "explanation": "Had we been é uma condição passada com inversão e consequência não realizada.",
+        "focus": "Had",
+        "level": 2,
+        "answer": "Had",
+        "options": ["concerns", "Had", "did"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 56,
+        "kind": "meaning",
+        "phrase": "What concerns me is the lack of a clear owner.",
+        "meaning": "A pessoa destaca a ausência de alguém responsável pela tarefa.",
+        "replyMeaning": "Vamos definir um antes de prosseguir.",
+        "explanation": "What concerns me destaca o problema que o falante considera central.",
+        "focus": "concerns",
+        "level": 2,
+        "answer": "A pessoa destaca a ausência de alguém responsável pela tarefa.",
+        "options": [
+          "A pessoa destaca a ausência de alguém responsável pela tarefa.",
+          "Um pedido de prazo maior acompanha registros incompletos.",
+          "A análise das evidências leva à recomendação de uma pausa."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 63,
+        "kind": "order",
+        "phrase": "The supplier, whose records were incomplete, requested an extension.",
+        "meaning": "Um pedido de prazo maior acompanha registros incompletos.",
+        "replyMeaning": "O pedido foi aprovado?",
+        "explanation": "Whose liga o fornecedor aos registros e acrescenta informação explicativa.",
+        "focus": "whose",
+        "level": 3,
+        "answer": "The supplier, whose records were incomplete, requested an extension.",
+        "options": [
+          "How long would you recommend?",
+          "How will that distinction be communicated?",
+          "The supplier, whose records were incomplete, requested an extension."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 70,
+        "kind": "reply",
+        "phrase": "The policy is intended to support staff rather than monitor them.",
+        "meaning": "A pessoa esclarece o propósito de apoiar os funcionários.",
+        "replyMeaning": "Como essa distinção será comunicada?",
+        "explanation": "Rather than contrasta o objetivo declarado com outra interpretação possível.",
+        "focus": "rather than",
+        "level": 3,
+        "answer": "How will that distinction be communicated?",
+        "options": [
+          "So she remains open to discussion?",
+          "How will that distinction be communicated?",
+          "Let's restore them in the next version."
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 77,
+        "kind": "gap",
+        "phrase": "Her response was measured, not dismissive.",
+        "meaning": "Uma resposta controlada é diferenciada de uma rejeição.",
+        "replyMeaning": "Então ela continua aberta à discussão?",
+        "explanation": "Measured descreve um tom controlado que não equivale a rejeição.",
+        "focus": "measured",
+        "level": 3,
+        "answer": "measured",
+        "options": ["measured", "scepticism", "causation"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 84,
+        "kind": "meaning",
+        "phrase": "We should distinguish correlation from causation.",
+        "meaning": "Uma associação entre fatos não deve ser tratada automaticamente como causa.",
+        "replyMeaning": "O estudo consegue estabelecer alguma delas?",
+        "explanation": "Causation afirma influência causal, que não é demonstrada apenas por correlação.",
+        "focus": "causation",
+        "level": 4,
+        "answer": "Uma associação entre fatos não deve ser tratada automaticamente como causa.",
+        "options": [
+          "A conclusão depende da continuidade de certas condições.",
+          "A pessoa esclarece explicitamente algo excluído do acordo.",
+          "Uma associação entre fatos não deve ser tratada automaticamente como causa."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 91,
+        "kind": "order",
+        "phrase": "The findings hold only insofar as those conditions remain stable.",
+        "meaning": "A conclusão depende da continuidade de certas condições.",
+        "replyMeaning": "Quais condições estão mais sujeitas a mudança?",
+        "explanation": "Insofar as delimita o alcance de uma afirmação.",
+        "focus": "insofar",
+        "level": 4,
+        "answer": "The findings hold only insofar as those conditions remain stable.",
+        "options": [
+          "Then we may be closer to an agreement than we thought.",
+          "The findings hold only insofar as those conditions remain stable.",
+          "I'll list those separately."
+        ],
+        "prompt": "Monte a fala em inglês."
+      },
+      {
+        "id": 96,
+        "kind": "meaning",
+        "phrase": "In essence, the disagreement concerns priorities rather than goals.",
+        "meaning": "A divergência está na prioridade das ações, apesar de objetivos compartilhados.",
+        "replyMeaning": "Então talvez estejamos mais perto de um acordo do que imaginávamos.",
+        "explanation": "In essence sintetiza a ideia central sem reproduzir cada detalhe.",
+        "focus": "priorities",
+        "level": 4,
+        "answer": "A divergência está na prioridade das ações, apesar de objetivos compartilhados.",
+        "options": [
+          "O relatório apresenta com cautela uma possível queda na demanda.",
+          "A pessoa considera possível negociar o prazo, sem afirmar certeza.",
+          "A divergência está na prioridade das ações, apesar de objetivos compartilhados."
+        ],
+        "prompt": "O que foi dito?"
+      },
+      {
+        "id": 97,
+        "kind": "gap",
+        "phrase": "In essence, the disagreement concerns priorities rather than goals.",
+        "meaning": "A divergência está na prioridade das ações, apesar de objetivos compartilhados.",
+        "replyMeaning": "Então talvez estejamos mais perto de um acordo do que imaginávamos.",
+        "explanation": "In essence sintetiza a ideia central sem reproduzir cada detalhe.",
+        "focus": "priorities",
+        "level": 4,
+        "answer": "priorities",
+        "options": ["appear", "priorities", "suggests"],
+        "prompt": "Complete a fala."
+      },
+      {
+        "id": 98,
+        "kind": "reply",
+        "phrase": "In essence, the disagreement concerns priorities rather than goals.",
+        "meaning": "A divergência está na prioridade das ações, apesar de objetivos compartilhados.",
+        "replyMeaning": "Então talvez estejamos mais perto de um acordo do que imaginávamos.",
+        "explanation": "In essence sintetiza a ideia central sem reproduzir cada detalhe.",
+        "focus": "priorities",
+        "level": 4,
+        "answer": "Then we may be closer to an agreement than we thought.",
+        "options": [
+          "Then we may be closer to an agreement than we thought.",
+          "Which indicators support that assessment?",
+          "Who should we discuss that with?"
+        ],
+        "prompt": "Como você pode responder?"
+      },
+      {
+        "id": 99,
+        "kind": "order",
+        "phrase": "In essence, the disagreement concerns priorities rather than goals.",
+        "meaning": "A divergência está na prioridade das ações, apesar de objetivos compartilhados.",
+        "replyMeaning": "Então talvez estejamos mais perto de um acordo do que imaginávamos.",
+        "explanation": "In essence sintetiza a ideia central sem reproduzir cada detalhe.",
+        "focus": "priorities",
+        "level": 4,
+        "answer": "In essence, the disagreement concerns priorities rather than goals.",
+        "options": [
+          "Which indicators support that assessment?",
+          "Who should we discuss that with?",
+          "In essence, the disagreement concerns priorities rather than goals."
+        ],
+        "prompt": "Monte a fala em inglês."
+      }
+    ]
+  ],
+  "replyMeanings": [
+    { "part": 0, "value": "Nice to meet you too.", "meaning": "Prazer em conhecer você também." },
+    { "part": 1, "value": "Let's get ready.", "meaning": "Vamos nos preparar." },
+    { "part": 4, "value": "Let's gather more data.", "meaning": "Vamos reunir mais dados." }
+  ],
+  "selections": [
+    {
+      "input": { "curriculum": 4, "part": 0, "solved": [], "recent": [], "exclude": [] },
+      "next": { "id": 0, "difficulty": 0, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 0,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80],
+        "recent": [
+          { "id": 2, "correct": true },
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": false }
+        ],
+        "exclude": [5, 9, 13]
+      },
+      "next": { "id": 12, "difficulty": 1, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 0,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 4, 15, 26, 37, 48, 59, 70, 81, 92, 103, 114,
+          5, 16, 27, 38, 49, 60, 71, 82
+        ],
+        "recent": [
+          { "id": 4, "correct": true },
+          { "id": 11, "correct": true },
+          { "id": 18, "correct": true },
+          { "id": 25, "correct": true },
+          { "id": 32, "correct": true },
+          { "id": 39, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58]
+      },
+      "next": { "id": 23, "difficulty": 0, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 0,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 4, 15, 26, 37, 48, 59, 70, 81, 92, 103, 114,
+          5, 16, 27, 38, 49, 60, 71, 82
+        ],
+        "recent": [
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": true },
+          { "id": 23, "correct": true },
+          { "id": 30, "correct": true },
+          { "id": 37, "correct": true },
+          { "id": 44, "correct": false }
+        ],
+        "exclude": [3, 14, 25, 36, 47]
+      },
+      "next": { "id": 40, "difficulty": 1, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 0,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 4, 15, 26, 37, 48, 59, 70, 81, 92],
+        "recent": [
+          { "id": 1, "correct": false },
+          { "id": 8, "correct": false }
+        ],
+        "exclude": []
+      },
+      "next": { "id": 20, "difficulty": 0, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 0,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 4, 15, 26, 37, 48, 59, 70, 81, 92, 103, 114,
+          5, 16, 27, 38, 49, 60, 71, 82, 93, 104, 115, 6, 17, 28, 39, 50, 61, 72, 83, 94, 105, 116,
+          7, 18, 29, 40, 51, 62, 73, 84, 95, 106, 117, 8, 19, 30, 41, 52, 63, 74, 85, 96, 107, 118,
+          9, 20, 31, 42, 53, 64, 75, 86, 97, 108, 119, 10, 21, 32
+        ],
+        "recent": [
+          { "id": 6, "correct": true },
+          { "id": 13, "correct": false },
+          { "id": 20, "correct": true },
+          { "id": 27, "correct": true },
+          { "id": 34, "correct": false },
+          { "id": 41, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 4]
+      },
+      "next": { "id": 110, "difficulty": 4, "recovery": false }
+    },
+    {
+      "input": { "curriculum": 5, "part": 0, "solved": [], "recent": [], "exclude": [] },
+      "next": { "id": 120, "difficulty": 0, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 5,
+        "part": 0,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80],
+        "recent": [
+          { "id": 2, "correct": true },
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": false }
+        ],
+        "exclude": [5, 9, 13]
+      },
+      "next": { "id": 120, "difficulty": 1, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 5,
+        "part": 0,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168, 179, 190, 201, 212,
+          223, 234, 5, 16, 27, 38, 49, 60, 71, 82
+        ],
+        "recent": [
+          { "id": 4, "correct": true },
+          { "id": 11, "correct": true },
+          { "id": 18, "correct": true },
+          { "id": 25, "correct": true },
+          { "id": 32, "correct": true },
+          { "id": 39, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58]
+      },
+      "next": { "id": 16, "difficulty": 1, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 5,
+        "part": 0,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168, 179, 190, 201, 212,
+          223, 234, 5, 16, 27, 38, 49, 60, 71, 82
+        ],
+        "recent": [
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": true },
+          { "id": 23, "correct": true },
+          { "id": 30, "correct": true },
+          { "id": 37, "correct": true },
+          { "id": 44, "correct": false }
+        ],
+        "exclude": [3, 14, 25, 36, 47]
+      },
+      "next": { "id": 160, "difficulty": 0, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 5,
+        "part": 0,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168, 179, 190, 201, 212
+        ],
+        "recent": [
+          { "id": 1, "correct": false },
+          { "id": 8, "correct": false }
+        ],
+        "exclude": []
+      },
+      "next": { "id": 120, "difficulty": 1, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 5,
+        "part": 0,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168, 179, 190, 201, 212,
+          223, 234, 5, 16, 27, 38, 49, 60, 71, 82, 93, 104, 115, 126, 137, 148, 159, 170, 181, 192,
+          203, 214, 225, 236, 7, 18, 29, 40, 51, 62, 73, 84, 95, 106, 117, 128, 139, 150, 161, 172,
+          183, 194, 205, 216, 227, 238, 9, 20, 31, 42, 53, 64, 75, 86, 97, 108, 119, 130, 141, 152
+        ],
+        "recent": [
+          { "id": 6, "correct": true },
+          { "id": 13, "correct": false },
+          { "id": 20, "correct": true },
+          { "id": 27, "correct": true },
+          { "id": 34, "correct": false },
+          { "id": 41, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124]
+      },
+      "next": { "id": 174, "difficulty": 2, "recovery": false }
+    },
+    {
+      "input": { "curriculum": 4, "part": 1, "solved": [], "recent": [], "exclude": [] },
+      "next": { "id": 0, "difficulty": 0, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 1,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80],
+        "recent": [
+          { "id": 2, "correct": true },
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": false }
+        ],
+        "exclude": [5, 9, 13]
+      },
+      "next": { "id": 24, "difficulty": 0, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 1,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168],
+        "recent": [
+          { "id": 4, "correct": true },
+          { "id": 11, "correct": true },
+          { "id": 18, "correct": true },
+          { "id": 25, "correct": true },
+          { "id": 32, "correct": true },
+          { "id": 39, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58]
+      },
+      "next": { "id": 80, "difficulty": 0, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 1,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168],
+        "recent": [
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": true },
+          { "id": 23, "correct": true },
+          { "id": 30, "correct": true },
+          { "id": 37, "correct": true },
+          { "id": 44, "correct": false }
+        ],
+        "exclude": [3, 14, 25, 36, 47]
+      },
+      "next": { "id": 48, "difficulty": 2, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 1,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168],
+        "recent": [
+          { "id": 1, "correct": false },
+          { "id": 8, "correct": false }
+        ],
+        "exclude": []
+      },
+      "next": { "id": 16, "difficulty": 0, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 1,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168, 3, 14, 25, 36, 47,
+          58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168, 3, 14, 25, 36, 47, 58, 69, 80, 91, 102,
+          113, 124, 135, 146, 157, 168, 3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146,
+          157, 168, 3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168
+        ],
+        "recent": [
+          { "id": 6, "correct": true },
+          { "id": 13, "correct": false },
+          { "id": 20, "correct": true },
+          { "id": 27, "correct": true },
+          { "id": 34, "correct": false },
+          { "id": 41, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124]
+      },
+      "next": { "id": 150, "difficulty": 5, "recovery": false }
+    },
+    {
+      "input": { "curriculum": 4, "part": 2, "solved": [], "recent": [], "exclude": [] },
+      "next": { "id": 0, "difficulty": 0, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 2,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80],
+        "recent": [
+          { "id": 2, "correct": true },
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": false }
+        ],
+        "exclude": [5, 9, 13]
+      },
+      "next": { "id": 28, "difficulty": 0, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 2,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168],
+        "recent": [
+          { "id": 4, "correct": true },
+          { "id": 11, "correct": true },
+          { "id": 18, "correct": true },
+          { "id": 25, "correct": true },
+          { "id": 32, "correct": true },
+          { "id": 39, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58]
+      },
+      "next": { "id": 124, "difficulty": 0, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 2,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168],
+        "recent": [
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": true },
+          { "id": 23, "correct": true },
+          { "id": 30, "correct": true },
+          { "id": 37, "correct": true },
+          { "id": 44, "correct": false }
+        ],
+        "exclude": [3, 14, 25, 36, 47]
+      },
+      "next": { "id": 40, "difficulty": 1, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 2,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168],
+        "recent": [
+          { "id": 1, "correct": false },
+          { "id": 8, "correct": false }
+        ],
+        "exclude": []
+      },
+      "next": { "id": 56, "difficulty": 1, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 2,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168, 3, 14, 25, 36, 47,
+          58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168, 3, 14, 25, 36, 47, 58, 69, 80, 91, 102,
+          113, 124, 135, 146, 157, 168, 3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146,
+          157, 168, 3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168
+        ],
+        "recent": [
+          { "id": 6, "correct": true },
+          { "id": 13, "correct": false },
+          { "id": 20, "correct": true },
+          { "id": 27, "correct": true },
+          { "id": 34, "correct": false },
+          { "id": 41, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124]
+      },
+      "next": { "id": 98, "difficulty": 5, "recovery": false }
+    },
+    {
+      "input": { "curriculum": 4, "part": 3, "solved": [], "recent": [], "exclude": [] },
+      "next": { "id": 4, "difficulty": 0, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 3,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80],
+        "recent": [
+          { "id": 2, "correct": true },
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": false }
+        ],
+        "exclude": [5, 9, 13]
+      },
+      "next": { "id": 72, "difficulty": 1, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 3,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168],
+        "recent": [
+          { "id": 4, "correct": true },
+          { "id": 11, "correct": true },
+          { "id": 18, "correct": true },
+          { "id": 25, "correct": true },
+          { "id": 32, "correct": true },
+          { "id": 39, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58]
+      },
+      "next": { "id": 31, "difficulty": 0, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 3,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168],
+        "recent": [
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": true },
+          { "id": 23, "correct": true },
+          { "id": 30, "correct": true },
+          { "id": 37, "correct": true },
+          { "id": 44, "correct": false }
+        ],
+        "exclude": [3, 14, 25, 36, 47]
+      },
+      "next": { "id": 40, "difficulty": 1, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 3,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168],
+        "recent": [
+          { "id": 1, "correct": false },
+          { "id": 8, "correct": false }
+        ],
+        "exclude": []
+      },
+      "next": { "id": 40, "difficulty": 1, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 3,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168, 3, 14, 25, 36, 47,
+          58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168, 3, 14, 25, 36, 47, 58, 69, 80, 91, 102,
+          113, 124, 135, 146, 157, 168, 3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146,
+          157, 168, 3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168
+        ],
+        "recent": [
+          { "id": 6, "correct": true },
+          { "id": 13, "correct": false },
+          { "id": 20, "correct": true },
+          { "id": 27, "correct": true },
+          { "id": 34, "correct": false },
+          { "id": 41, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124]
+      },
+      "next": { "id": 118, "difficulty": 5, "recovery": false }
+    },
+    {
+      "input": { "curriculum": 4, "part": 4, "solved": [], "recent": [], "exclude": [] },
+      "next": { "id": 24, "difficulty": 0, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 4,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80],
+        "recent": [
+          { "id": 2, "correct": true },
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": false }
+        ],
+        "exclude": [5, 9, 13]
+      },
+      "next": { "id": 168, "difficulty": 5, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 4,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168],
+        "recent": [
+          { "id": 4, "correct": true },
+          { "id": 11, "correct": true },
+          { "id": 18, "correct": true },
+          { "id": 25, "correct": true },
+          { "id": 32, "correct": true },
+          { "id": 39, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58]
+      },
+      "next": { "id": 124, "difficulty": 0, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 4,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168],
+        "recent": [
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": true },
+          { "id": 23, "correct": true },
+          { "id": 30, "correct": true },
+          { "id": 37, "correct": true },
+          { "id": 44, "correct": false }
+        ],
+        "exclude": [3, 14, 25, 36, 47]
+      },
+      "next": { "id": 136, "difficulty": 1, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 4,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168],
+        "recent": [
+          { "id": 1, "correct": false },
+          { "id": 8, "correct": false }
+        ],
+        "exclude": []
+      },
+      "next": { "id": 48, "difficulty": 4, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 4,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168, 3, 14, 25, 36, 47,
+          58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168, 3, 14, 25, 36, 47, 58, 69, 80, 91, 102,
+          113, 124, 135, 146, 157, 168, 3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146,
+          157, 168, 3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124, 135, 146, 157, 168
+        ],
+        "recent": [
+          { "id": 6, "correct": true },
+          { "id": 13, "correct": false },
+          { "id": 20, "correct": true },
+          { "id": 27, "correct": true },
+          { "id": 34, "correct": false },
+          { "id": 41, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 124]
+      },
+      "next": { "id": 10, "difficulty": 5, "recovery": false }
+    },
+    {
+      "input": { "curriculum": 4, "part": 5, "solved": [], "recent": [], "exclude": [] },
+      "next": { "id": 24, "difficulty": 0, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 5,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80],
+        "recent": [
+          { "id": 2, "correct": true },
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": false }
+        ],
+        "exclude": [5, 9, 13]
+      },
+      "next": { "id": 20, "difficulty": 5, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 5,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 4, 15, 26, 37, 48, 59, 70, 81, 92, 103, 114,
+          5, 16, 27, 38, 49, 60, 71, 82
+        ],
+        "recent": [
+          { "id": 4, "correct": true },
+          { "id": 11, "correct": true },
+          { "id": 18, "correct": true },
+          { "id": 25, "correct": true },
+          { "id": 32, "correct": true },
+          { "id": 39, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58]
+      },
+      "next": { "id": 82, "difficulty": 2, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 5,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 4, 15, 26, 37, 48, 59, 70, 81, 92, 103, 114,
+          5, 16, 27, 38, 49, 60, 71, 82
+        ],
+        "recent": [
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": true },
+          { "id": 23, "correct": true },
+          { "id": 30, "correct": true },
+          { "id": 37, "correct": true },
+          { "id": 44, "correct": false }
+        ],
+        "exclude": [3, 14, 25, 36, 47]
+      },
+      "next": { "id": 68, "difficulty": 0, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 5,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 4, 15, 26, 37, 48, 59, 70, 81, 92],
+        "recent": [
+          { "id": 1, "correct": false },
+          { "id": 8, "correct": false }
+        ],
+        "exclude": []
+      },
+      "next": { "id": 12, "difficulty": 4, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 5,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 4, 15, 26, 37, 48, 59, 70, 81, 92, 103, 114,
+          5, 16, 27, 38, 49, 60, 71, 82, 93, 104, 115, 6, 17, 28, 39, 50, 61, 72, 83, 94, 105, 116,
+          7, 18, 29, 40, 51, 62, 73, 84, 95, 106, 117, 8, 19, 30, 41, 52, 63, 74, 85, 96, 107, 118,
+          9, 20, 31, 42, 53, 64, 75, 86, 97, 108, 119, 10, 21, 32
+        ],
+        "recent": [
+          { "id": 6, "correct": true },
+          { "id": 13, "correct": false },
+          { "id": 20, "correct": true },
+          { "id": 27, "correct": true },
+          { "id": 34, "correct": false },
+          { "id": 41, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58, 69, 80, 91, 102, 113, 4]
+      },
+      "next": { "id": 11, "difficulty": 5, "recovery": false }
+    },
+    {
+      "input": { "curriculum": 4, "part": 6, "solved": [], "recent": [], "exclude": [] },
+      "next": { "id": 0, "difficulty": 0, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 6,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80],
+        "recent": [
+          { "id": 2, "correct": true },
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": false }
+        ],
+        "exclude": [5, 9, 13]
+      },
+      "next": { "id": 20, "difficulty": 0, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 6,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 2, 13, 24, 35, 46, 57, 68, 79, 90, 1, 12, 23, 34, 45,
+          56, 67, 78, 89, 0, 11, 22
+        ],
+        "recent": [
+          { "id": 4, "correct": true },
+          { "id": 11, "correct": true },
+          { "id": 18, "correct": true },
+          { "id": 25, "correct": true },
+          { "id": 32, "correct": true },
+          { "id": 39, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58]
+      },
+      "next": { "id": 67, "difficulty": 3, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 6,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 2, 13, 24, 35, 46, 57, 68, 79, 90, 1, 12, 23, 34, 45,
+          56, 67, 78, 89, 0, 11, 22
+        ],
+        "recent": [
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": true },
+          { "id": 23, "correct": true },
+          { "id": 30, "correct": true },
+          { "id": 37, "correct": true },
+          { "id": 44, "correct": false }
+        ],
+        "exclude": [3, 14, 25, 36, 47]
+      },
+      "next": { "id": 40, "difficulty": 2, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 6,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80, 91, 2, 13, 24, 35, 46, 57, 68, 79, 90, 1, 12],
+        "recent": [
+          { "id": 1, "correct": false },
+          { "id": 8, "correct": false }
+        ],
+        "exclude": []
+      },
+      "next": { "id": 12, "difficulty": 0, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 6,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 2, 13, 24, 35, 46, 57, 68, 79, 90, 1, 12, 23, 34, 45,
+          56, 67, 78, 89, 0, 11, 22, 33, 44, 55, 66, 77, 88, 99, 10, 21, 32, 43, 54, 65, 76, 87, 98,
+          9, 20, 31, 42, 53, 64, 75, 86, 97, 8, 19, 30, 41, 52, 63, 74, 85, 96, 7, 18, 29, 40, 51,
+          62, 73, 84, 95, 6, 17, 28, 39, 50, 61, 72
+        ],
+        "recent": [
+          { "id": 6, "correct": true },
+          { "id": 13, "correct": false },
+          { "id": 20, "correct": true },
+          { "id": 27, "correct": true },
+          { "id": 34, "correct": false },
+          { "id": 41, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58, 69, 80, 91, 2, 13, 24]
+      },
+      "next": { "id": 94, "difficulty": 5, "recovery": false }
+    },
+    {
+      "input": { "curriculum": 4, "part": 7, "solved": [], "recent": [], "exclude": [] },
+      "next": { "id": 0, "difficulty": 0, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 7,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80],
+        "recent": [
+          { "id": 2, "correct": true },
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": false }
+        ],
+        "exclude": [5, 9, 13]
+      },
+      "next": { "id": 24, "difficulty": 0, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 7,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 2, 13, 24, 35, 46, 57, 68, 79, 90, 1, 12, 23, 34, 45,
+          56, 67, 78, 89, 0, 11, 22
+        ],
+        "recent": [
+          { "id": 4, "correct": true },
+          { "id": 11, "correct": true },
+          { "id": 18, "correct": true },
+          { "id": 25, "correct": true },
+          { "id": 32, "correct": true },
+          { "id": 39, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58]
+      },
+      "next": { "id": 67, "difficulty": 3, "recovery": false }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 7,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 2, 13, 24, 35, 46, 57, 68, 79, 90, 1, 12, 23, 34, 45,
+          56, 67, 78, 89, 0, 11, 22
+        ],
+        "recent": [
+          { "id": 9, "correct": true },
+          { "id": 16, "correct": true },
+          { "id": 23, "correct": true },
+          { "id": 30, "correct": true },
+          { "id": 37, "correct": true },
+          { "id": 44, "correct": false }
+        ],
+        "exclude": [3, 14, 25, 36, 47]
+      },
+      "next": { "id": 48, "difficulty": 2, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 7,
+        "solved": [3, 14, 25, 36, 47, 58, 69, 80, 91, 2, 13, 24, 35, 46, 57, 68, 79, 90, 1, 12],
+        "recent": [
+          { "id": 1, "correct": false },
+          { "id": 8, "correct": false }
+        ],
+        "exclude": []
+      },
+      "next": { "id": 4, "difficulty": 0, "recovery": true }
+    },
+    {
+      "input": {
+        "curriculum": 4,
+        "part": 7,
+        "solved": [
+          3, 14, 25, 36, 47, 58, 69, 80, 91, 2, 13, 24, 35, 46, 57, 68, 79, 90, 1, 12, 23, 34, 45,
+          56, 67, 78, 89, 0, 11, 22, 33, 44, 55, 66, 77, 88, 99, 10, 21, 32, 43, 54, 65, 76, 87, 98,
+          9, 20, 31, 42, 53, 64, 75, 86, 97, 8, 19, 30, 41, 52, 63, 74, 85, 96, 7, 18, 29, 40, 51,
+          62, 73, 84, 95, 6, 17, 28, 39, 50, 61, 72
+        ],
+        "recent": [
+          { "id": 6, "correct": true },
+          { "id": 13, "correct": false },
+          { "id": 20, "correct": true },
+          { "id": 27, "correct": true },
+          { "id": 34, "correct": false },
+          { "id": 41, "correct": true }
+        ],
+        "exclude": [3, 14, 25, 36, 47, 58, 69, 80, 91, 2, 13, 24]
+      },
+      "next": { "id": 94, "difficulty": 5, "recovery": false }
+    }
+  ]
+}

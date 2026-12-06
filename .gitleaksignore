@@ -35,3 +35,12 @@ dfcc734d2796fdc4e2412626bb7dd63342712070:firebase-room.rules.json:generic-api-ke
 # alterou a linha e continua no histórico da branch (não pode ser reescrito). Exceção limitada
 # à ocorrência, sem ignorar o arquivo.
 b5c0e4da53861b71e3640ca53b64adf4c67a7161:firebase-room.rules.json:generic-api-key:44
+
+# android/app/build.gradle.kts: o SHA-256 conferido do arquivo tiny.en-tokens.txt (modelo de voz) foi lido como chave de API
+# porque a linha tem a palavra "tokens". É um hash público de integridade, não um segredo. A impressão digital é do commit
+# que criou a linha e continua no histórico da branch (não pode ser reescrito). Exceção limitada à ocorrência.
+2049d4d8f7f725da283c411442d89110d47dae76:android/app/build.gradle.kts:generic-api-key:77
+
+# firebase-room.rules.json: mesma ocorrência já explicada acima (nomes de chave em base64 na allowlist das regras). A linha 44
+# mudou nesta PR com a chave olena.english.device.v1 e o commit que a alterou continua no histórico (não pode ser reescrito).
+63ba6697d117440b6cff3fe7f65ca08d1f9e1d04:firebase-room.rules.json:generic-api-key:44

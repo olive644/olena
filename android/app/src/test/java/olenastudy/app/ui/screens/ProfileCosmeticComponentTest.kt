@@ -35,27 +35,6 @@ class ProfileCosmeticComponentTest(private val width: Int, private val dark: Boo
         softButtons = false,
     ))
 
-    private fun capture(id: String) {
-        paparazzi.snapshot {
-            OlenaTheme(darkTheme = dark, reduceMotion = true) {
-                Column(Modifier.background(OlenaTheme.colors.surface)) {
-                    // Capa totalmente recolhida, inclusive top=0, continua esticada.
-                    Box(Modifier.fillMaxWidth().height(136.dp).profileBackground(id))
-                    // Fundo abaixo da arte, sem repetir indevidamente.
-                    Box(Modifier.fillMaxWidth().height(180.dp).profileBackground(id, topDp = 64f))
-                    ProfileCosmeticPreview(ProfileLook(frameId = "pride", backgroundId = id), width <= 600)
-                    // Amostra da opção conserva a repetição definida no CSS geral.
-                    BackgroundSwatch(id)
-                }
-            }
-        }
-    }
-
-    @Test fun night() = capture("night")
-    @Test fun geometry() = capture("geometry")
-    @Test fun trans() = capture("trans")
-    @Test fun paper() = capture("paper")
-
     @Test fun customizer_covers() {
         paparazzi.snapshot {
             OlenaTheme(darkTheme = dark, reduceMotion = true) {

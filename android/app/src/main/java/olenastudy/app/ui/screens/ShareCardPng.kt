@@ -17,25 +17,48 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas as ComposeCanvas
 import olenastudy.app.R
+import olenastudy.app.domain.profile.AvatarComposition
+import olenastudy.app.domain.profile.AvatarFraming
+import olenastudy.app.domain.profile.AvatarLayers
 import olenastudy.app.domain.profile.ProfileLook
 import olenastudy.app.domain.qr.QrCode
 import olenastudy.app.domain.qr.QrLevel
+import olenastudy.app.ui.components.AvatarDrawPlan
+import olenastudy.app.ui.components.drawAvatar
+import olenastudy.app.ui.components.GlyphColors
+import olenastudy.app.ui.components.drawPaperText
 import olenastudy.app.ui.components.paperDigitRes
+import olenastudy.app.ui.components.paperTextWidth
 import kotlin.math.max
 
 /**
- * PNG do cartão do perfil, desenhado com as mesmas coordenadas do `save()` de `profile-share-card.tsx` do site:
- * tela de 720 x 960 (1160 com cartas), capa de 220, foto de 360 (288 com moldura), nível real opcional,
- * nome e @ à esquerda e o QR de 240 à direita. Etiquetas, conquistas e cartas usam os mesmos dados da prévia.
+ * PNG do cartão do perfil, no mesmo desenho da prévia: um painel grande com o header escolhido e o avatar de corpo
+ * (busto) apoiado na borda de baixo, o selo de nível no canto, e embaixo o nome, o @, as etiquetas e a marca à
+ * esquerda com o QR à direita. Conquistas e cartas destacadas vêm depois, com os mesmos dados da prévia.
+ * Tela de 720 x 960 (1160 com cartas).
  */
 object ShareCardPng {
     private const val W = 720
     private val Cream = Color.parseColor("#FFF9EF")
     private val Ink = Color.parseColor("#292432")
     private val Muted = Color.parseColor("#51465D")
+    private val Purple = Color.parseColor("#7C3AED")
+
+    /** Posições fixas do cartão, usadas também pelos testes. */
+    internal val Panel = RectF(32f, 32f, 688f, 528f)
+    internal const val QR_X = 456f
+    internal const val QR_Y = 556f
+    internal const val QR_SIZE = 224f
+    /** Topo da primeira linha de etiquetas, ao lado do nome (linha de base em 604). */
+    internal const val LABELS_TOP = 574f
+    internal const val BRAND_TOP = 676f
+    internal const val BRAND_LETTER_SVG_HEIGHT = 56f
+    internal const val BRAND = "OLENASTUDY"
+    internal const val ACHIEVEMENTS_TOP = 806f
+    internal const val CARDS_TOP_AFTER_ACHIEVEMENTS = 906f
 
     fun render(context: Context, name: String, username: String, look: ProfileLook, link: String, level: Int? = null,
-        details: ProfileShareDetails = ProfileShareDetails.Empty,
+        details: ProfileShareDetails = ProfileShareDetails.Empty, avatar: AvatarComposition = AvatarComposition.Default,
     ): Bitmap {
         check(!details.unavailableHighlights) { "Highlight catalog unavailable" }
         // A requested real highlight must not silently disappear from the exported card.
@@ -59,45 +82,29 @@ object ShareCardPng {
 
         canvas.drawColor(Cream)
 
-        // Fundo escolhido (papel, céu e geometria ficam só com o creme, como no site).
-        if (look.backgroundId !in listOf("paper", "night", "geometry")) {
-            idOf("art_bg_${look.backgroundId}").takeIf { it != 0 }?.let { id ->
-                bitmapOf(id)?.let { canvas.drawBitmap(it, null, RectF(0f, 220f, W.toFloat(), height.toFloat()), smooth) }
-            }
-        }
 
-        // Capa recortada ao centro em 720 x 220.
+        // Painel arredondado com o header recortado ao centro e o avatar apoiado na borda de baixo.
+        val radius = 32f
+        val panelClip = Path().apply { addRoundRect(Panel, radius, radius, Path.Direction.CW) }
+        canvas.save()
+        canvas.clipPath(panelClip)
         val coverRes = if (look.coverId == "helena") R.drawable.ic_profile_cover else idOf("art_cover_${look.coverId}").takeIf { it != 0 } ?: R.drawable.ic_profile_cover
         res.getDrawable(coverRes, context.theme)?.let { cover ->
             val natW = if (cover.intrinsicWidth > 0) cover.intrinsicWidth.toFloat() else 1200f
             val natH = if (cover.intrinsicHeight > 0) cover.intrinsicHeight.toFloat() else 320f
-            val scale = max(W / natW, 220f / natH)
+            val scale = max(Panel.width() / natW, Panel.height() / natH)
             val dw = natW * scale
             val dh = natH * scale
-            val left = (W - dw) / 2f
-            val top = (220f - dh) / 2f
-            canvas.save()
-            canvas.clipRect(0f, 0f, W.toFloat(), 220f)
+            val left = Panel.left + (Panel.width() - dw) / 2f
+            val top = Panel.top + (Panel.height() - dh) / 2f
             cover.setBounds(left.toInt(), top.toInt(), (left + dw).toInt(), (top + dh).toInt())
             cover.draw(canvas)
-            canvas.restore()
         }
-        canvas.drawText("OlenaStudy", 40f, 64f, text(30f, 800, Cream))
+        val avatarHeight = 440f
+        drawAvatarBust(canvas, context, avatar, (W - avatarHeight * AvatarLayers.BUST_WIDTH / AvatarLayers.BUST_HEIGHT) / 2f, Panel.bottom - avatarHeight, avatarHeight)
+        canvas.restore()
 
-        // Foto e moldura.
-        val avatar = bitmapOf(avatarArt(look.avatarId))
-        val framed = look.frameId != "none"
-        if (avatar != null) {
-            val box = if (framed) RectF(216f, 156f, 504f, 444f) else RectF(180f, 120f, 540f, 480f)
-            canvas.drawBitmap(avatar, null, box, smooth)
-        }
-        if (framed) {
-            idOf("art_frame_${look.frameId}").takeIf { it != 0 }?.let { id ->
-                bitmapOf(id)?.let { canvas.drawBitmap(it, null, RectF(181.44f, 121.44f, 538.56f, 478.56f), smooth) }
-            }
-        }
-
-        // Selo de nível: pentágono amarelo com sombra, "NV" e os dígitos de papel.
+        // Selo de nível no canto de baixo do painel: pentágono amarelo com sombra, "NV" e os dígitos de papel.
         effectiveLevel?.let { currentLevel ->
             val scale = 360f / 140f
             val digits = currentLevel.toString().toList()
@@ -108,8 +115,8 @@ object ShareCardPng {
             val content = nvWidth + 3f * scale + digits.size * digitWidth
             val width = max(44f * scale, content + 16f * scale)
             val height = 42f * scale
-            val left = 540f + 9f * scale - width
-            val top = 480f + 5f * scale - height
+            val left = Panel.right - 24f - width
+            val top = Panel.bottom - 24f - height
             fun pentagon(shift: Float) = Path().apply {
                 moveTo(left + width * 0.12f, top + shift)
                 lineTo(left + width * 0.9f, top + shift)
@@ -131,27 +138,34 @@ object ShareCardPng {
             }
         }
 
-        // Nome (de 44 px até caber em 640), @ e frase.
-        var size = 44
+        // Nome (de 48 px até caber), com as etiquetas pequenas logo à direita dele, depois o @ e a marca.
+        val textRight = QR_X - 28f
+        val labelFont = 7f * 2.2f
+        val labelGap = 3f * 2.2f
+        val labelTracking = labelFont * .08f
+        val labelHeight = labelFont * 1.2f + 4f * 2.2f
+        val labelPaints = details.labels.map { text(labelFont, 900, it.ink.toInt()) }
+        val labelWidths = details.labels.mapIndexed { i, label ->
+            val widths = label.text.map { labelPaints[i].measureText(it.toString()) }
+            widths.sum() + labelTracking * (widths.size - 1) + 10f * 2.2f
+        }
+        // O nome deixa lugar para pelo menos a primeira etiqueta; as outras quebram em linhas na mesma coluna.
+        val reserve = if (labelWidths.isEmpty()) 0f else labelWidths.first() + 14f
+        var size = 48
         var namePaint: Paint
         do {
             namePaint = text((size--).toFloat(), 800, Ink)
-        } while (namePaint.measureText(name) > 640f && size > 18)
-        canvas.drawText(name, 40f, 536f, namePaint)
-        if (username.isNotBlank()) canvas.drawText("@$username", 40f, 580f, text(28f, 700, Ink))
-        var taglineY = 636f
+        } while (namePaint.measureText(name) > textRight - 40f - reserve && size > 18)
+        canvas.drawText(name, 40f, 604f, namePaint)
+        if (username.isNotBlank()) canvas.drawText("@$username", 40f, 642f, text(24f, 600, Muted))
         if (details.labels.isNotEmpty()) {
-            val font = 9f * 2.2f
-            val gap = 4f * 2.2f
-            val tracking = font * .1f
-            val labelHeight = font * 1.2f + 6f * 2.2f
-            var x = 40f
-            var top = 598f
-            for (label in details.labels) {
-                val labelPaint = text(font, 900, label.ink.toInt())
-                val widths = label.text.map { labelPaint.measureText(it.toString()) }
-                val width = widths.sum() + tracking * (widths.size - 1) + 14f * 2.2f
-                if (x + width > 680f && x > 40f) { x = 40f; top += labelHeight + gap }
+            val startX = 40f + namePaint.measureText(name) + 14f
+            var x = startX
+            var top = LABELS_TOP
+            details.labels.forEachIndexed { index, label ->
+                val labelPaint = labelPaints[index]
+                val width = labelWidths[index]
+                if (x + width > textRight && x > startX) { x = startX; top += labelHeight + labelGap }
                 val save = canvas.save()
                 val cut = Path().apply {
                     moveTo(x + width * .07f, top); lineTo(x + width, top); lineTo(x + width, top + labelHeight * .75f)
@@ -160,35 +174,89 @@ object ShareCardPng {
                 }
                 canvas.clipPath(cut)
                 canvas.drawRect(x, top, x + width, top + labelHeight, Paint().apply { color = label.face.toInt() })
-                canvas.drawRect(x, top + labelHeight - 6.6f, x + width, top + labelHeight, Paint().apply { color = label.shade.toInt() })
+                canvas.drawRect(x, top + labelHeight - 4.4f, x + width, top + labelHeight, Paint().apply { color = label.shade.toInt() })
                 canvas.restoreToCount(save)
-                var letterX = x + 7f * 2.2f
+                var letterX = x + 5f * 2.2f
                 val fm = labelPaint.fontMetrics
-                val y = top + (labelHeight - 6.6f) / 2f - (fm.ascent + fm.descent) / 2f + 1f
-                label.text.forEachIndexed { index, char -> canvas.drawText(char.toString(), letterX, y, labelPaint); letterX += widths[index] + tracking }
-                x += width + gap
+                val y = top + (labelHeight - 4.4f) / 2f - (fm.ascent + fm.descent) / 2f + 1f
+                label.text.forEach { char ->
+                    canvas.drawText(char.toString(), letterX, y, labelPaint)
+                    letterX += labelPaint.measureText(char.toString()) + labelTracking
+                }
+                x += width + labelGap
             }
-            taglineY = max(686f, top + labelHeight + 35f)
         }
-        canvas.drawText("Vamos estudar juntos?", 40f, taglineY, text(22f, 600, Ink))
+        // OLENASTUDY em letras de papel, as mesmas do nome no perfil, alinhado à esquerda.
+        val brandSvg = BRAND_LETTER_SVG_HEIGHT
+        val brandWidth = paperTextWidth(BRAND, brandSvg, brandSvg * .3f)
+        miniature(canvas, 40f, BRAND_TOP, brandWidth, brandSvg) { drawPaperText(BRAND, brandWidth / 2f, 0f, brandSvg, brandSvg * .3f, BrandLettering) }
 
         drawQr(canvas, context, link)
 
-        canvas.drawText("Compartilhar perfil", 40f, 730f, text(24f, 800, Color.parseColor("#7C3AED")))
-        val small = text(17f, 500, Muted)
-        canvas.drawText(java.net.URI(olenastudy.app.domain.profile.ProfileShare.BASE_URL).host, 40f, 772f, small)
-        if (username.isNotBlank()) canvas.drawText("@$username", 40f, 802f, small)
         details.achievements.forEachIndexed { index, entry ->
-            miniature(canvas, 40f + index * 98f, 816f, 88f, 88f) { drawAchievementPlate(entry, achievementArt.getValue(entry.id)) }
+            miniature(canvas, 40f + index * 98f, ACHIEVEMENTS_TOP, 88f, 88f) { drawAchievementPlate(entry, achievementArt.getValue(entry.id)) }
         }
+        val cardsTop = if (details.achievements.isEmpty()) ACHIEVEMENTS_TOP else CARDS_TOP_AFTER_ACHIEVEMENTS
         details.cards.forEachIndexed { index, card ->
             val x = 40f + index * 108f
             val cardHeight = 90f * 598f / 348f
-            canvas.drawRect(x + 1f, 934f, x + 91f, 934f + cardHeight, Paint().apply { color = Color.parseColor("#6D28D9") })
-            miniature(canvas, x, 930f, 90f, cardHeight) { drawArcanaCard(card, cardArt.getValue(card.id), thumbnail = true) }
+            canvas.drawRect(x + 1f, cardsTop + 4f, x + 91f, cardsTop + 4f + cardHeight, Paint().apply { color = Color.parseColor("#6D28D9") })
+            miniature(canvas, x, cardsTop, 90f, cardHeight) { drawArcanaCard(card, cardArt.getValue(card.id), thumbnail = true) }
         }
-        canvas.drawText("Escaneie para encontrar meu perfil", 40f, (height - 34).toFloat(), text(18f, 700, Muted))
         return bitmap
+    }
+
+    /**
+     * Painel arredondado com o header escolhido recortado ao centro e o avatar de corpo subindo da borda de baixo,
+     * cortado no limite do header (o mesmo desenho do cartão do perfil).
+     */
+    internal fun drawCoverPanel(canvas: Canvas, context: Context, look: ProfileLook, avatar: AvatarComposition, panel: RectF, avatarHeight: Float) {
+        val res = context.resources
+        val radius = 32f
+        canvas.save()
+        canvas.clipPath(Path().apply { addRoundRect(panel, radius, radius, Path.Direction.CW) })
+        val coverRes = if (look.coverId == "helena") R.drawable.ic_profile_cover
+            else res.getIdentifier("art_cover_${look.coverId}", "drawable", context.packageName).takeIf { it != 0 } ?: R.drawable.ic_profile_cover
+        res.getDrawable(coverRes, context.theme)?.let { cover ->
+            val natW = if (cover.intrinsicWidth > 0) cover.intrinsicWidth.toFloat() else 1200f
+            val natH = if (cover.intrinsicHeight > 0) cover.intrinsicHeight.toFloat() else 320f
+            val scale = max(panel.width() / natW, panel.height() / natH)
+            val dw = natW * scale
+            val dh = natH * scale
+            val left = panel.left + (panel.width() - dw) / 2f
+            val top = panel.top + (panel.height() - dh) / 2f
+            cover.setBounds(left.toInt(), top.toInt(), (left + dw).toInt(), (top + dh).toInt())
+            cover.draw(canvas)
+        }
+        val avatarWidth = avatarHeight * AvatarLayers.BUST_WIDTH / AvatarLayers.BUST_HEIGHT
+        drawAvatarBust(canvas, context, avatar, panel.centerX() - avatarWidth / 2f, panel.bottom - avatarHeight, avatarHeight)
+        canvas.restore()
+    }
+
+    /** Largura da marca: favicon, espaço e OLENASTUDY em letras de papel com [letterHeight] de altura de SVG. */
+    internal fun brandWidth(letterHeight: Float): Float = letterHeight * 1.15f + letterHeight * .3f + paperTextWidth(BRAND, letterHeight, letterHeight * .3f)
+
+    /** A marca do site: o favicon da Olena à esquerda e OLENASTUDY nas letras de papel originais, começando em [left]. */
+    internal fun drawBrand(canvas: Canvas, context: Context, left: Float, top: Float, letterHeight: Float) {
+        val icon = letterHeight * 1.15f
+        val iconTop = top + (letterHeight - icon) / 2f
+        BitmapFactory.decodeResource(context.resources, R.drawable.art_olena_favicon)?.let { favicon ->
+            val rect = RectF(left, iconTop, left + icon, iconTop + icon)
+            canvas.save()
+            canvas.clipPath(Path().apply { addRoundRect(rect, icon * .22f, icon * .22f, Path.Direction.CW) })
+            canvas.drawBitmap(favicon, null, rect, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+            canvas.restore()
+            favicon.recycle()
+        }
+        val textLeft = left + icon + letterHeight * .3f
+        val width = paperTextWidth(BRAND, letterHeight, letterHeight * .3f)
+        miniature(canvas, textLeft, top, width, letterHeight) { drawPaperText(BRAND, width / 2f, 0f, letterHeight, letterHeight * .3f, BrandLettering) }
+    }
+
+    /** Avatar de corpo (busto) com o canto de cima à esquerda em ([left], [top]) e a altura dada, sem distorcer. */
+    internal fun drawAvatarBust(canvas: Canvas, context: Context, avatar: AvatarComposition, left: Float, top: Float, height: Float) {
+        val plan = AvatarDrawPlan.load(context, avatar, AvatarFraming.Bust)
+        miniature(canvas, left, top, height * AvatarLayers.BUST_WIDTH / AvatarLayers.BUST_HEIGHT, height) { drawAvatar(plan) }
     }
 
     /** The same DrawScope functions as preview/gallery, at CSS pixel density. */
@@ -200,15 +268,15 @@ object ShareCardPng {
         } finally { canvas.restoreToCount(saved) }
     }
 
-    /** QR de 240 em (430, 660): células arredondadas, três finders de papel e a estrela no centro. */
+    /** QR em ([QR_X], [QR_Y]): células arredondadas, três finders de papel e a estrela no centro. */
     private fun drawQr(canvas: Canvas, context: Context, link: String) {
         val matrix = QrCode.encode(link, QrLevel.H)
         val count = matrix.size
-        val total = 240f
+        val total = QR_SIZE
         val quiet = total * 4f / (count + 8)
         val cell = (total - quiet * 2f) / count
-        val ox = 430f
-        val oy = 660f
+        val ox = QR_X
+        val oy = QR_Y
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         paint.color = Cream
         canvas.drawRect(ox, oy, ox + total, oy + total, paint)
@@ -239,3 +307,6 @@ object ShareCardPng {
         }
     }
 }
+
+/** Cores da marca OLENASTUDY em letras de papel: face roxa da marca e profundidade escura, no cartão e no PNG. */
+internal val BrandLettering = GlyphColors(androidx.compose.ui.graphics.Color(0xFF7C3AED), androidx.compose.ui.graphics.Color(0xFF17151C))

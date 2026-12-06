@@ -51,7 +51,7 @@ class SocialScreenshotTest {
         dialog(dark, "Encontre seus amigos", highlights) { ConnectionsContent(kind, {}, {}, state) }
 
     private fun card(dark: Boolean, username: String) = dialog(dark, "Compartilhar perfil") {
-        ShareCardContent("Seu perfil", username, ProfileLook(), ProfileShare.link(username), "Link copiado.", {}, {}, {})
+        ShareCardContent("Seu perfil", username, ProfileLook(), ProfileShare.link(username), "Link copiado.", {}, {})
     }
 
     @Test fun amigos_claro() = friends(false)

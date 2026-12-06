@@ -21,6 +21,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.runtime.key
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.liveRegion
 import olenastudy.app.domain.profile.ConnectionAction
 import olenastudy.app.domain.profile.ConnectionsState
@@ -48,6 +49,11 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.ui.draw.drawBehind
@@ -71,6 +77,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
@@ -100,6 +107,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import olenastudy.app.R
+import olenastudy.app.domain.profile.AvatarFraming
 import olenastudy.app.domain.profile.ProfileLook
 import olenastudy.app.domain.profile.ProfileShare
 import olenastudy.app.domain.qr.QrCode
@@ -114,6 +122,7 @@ private val DialogShape = RoundedCornerShape(topStart = 8.dp, topEnd = 28.dp, bo
 private val ButtonShape = RoundedCornerShape(topStart = 5.dp, topEnd = 13.dp, bottomEnd = 6.dp, bottomStart = 11.dp)
 internal val InputShape = RoundedCornerShape(topStart = 4.dp, topEnd = 14.dp, bottomEnd = 4.dp, bottomStart = 8.dp)
 private val CardShape = RoundedCornerShape(topStart = 5.dp, topEnd = 26.dp, bottomEnd = 5.dp, bottomStart = 16.dp)
+private val SharePanelShape = RoundedCornerShape(topStart = 8.dp, topEnd = 22.dp, bottomEnd = 8.dp, bottomStart = 18.dp)
 private val Cream = Color(0xFFFFF9EF)
 private val CardInk = Color(0xFF292432)
 
@@ -260,7 +269,7 @@ fun FriendsContent(
                 ButtonLabel(stringResource(R.string.social_contacts))
             }
             SocialButton(onClick = onOpenShare, modifier = Modifier.fillMaxWidth().heightIn(min = 53.dp)) {
-                ownAvatarId?.let { Image(painterResource(avatarArt(it)), null, Modifier.size(32.dp)) }
+                ownAvatarId?.let { OwnAvatarImage(it, Modifier.size(32.dp)) }
                 Image(painterResource(if (p.dark) R.drawable.art_friends_share_dark else R.drawable.art_friends_share_light), null, Modifier.size(24.dp))
                 ButtonLabel(stringResource(R.string.social_share_profile))
             }
@@ -344,6 +353,8 @@ fun ConnectionsContent(
     notice: String? = null,
     ownList: Boolean = true,
     ownUsername: String? = null,
+    /** Falso quando a tela em volta já tem a seta de voltar (visita a outra pessoa): uma seta só, a de cima. */
+    showBack: Boolean = true,
 ) {
     val p = palette()
     val listLabel = stringResource(R.string.social_list_label)
@@ -352,7 +363,7 @@ fun ConnectionsContent(
     Column(Modifier.semantics { contentDescription = listLabel }) {
         // A seta de voltar e os dois botões ficam na mesma linha; o escolhido é amarelo, sem marca no texto.
         Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).plainClickable(onClick = onBack).semantics { contentDescription = backLabel }, contentAlignment = Alignment.Center) {
+            if (showBack) Box(Modifier.size(44.dp).plainClickable(onClick = onBack).semantics { contentDescription = backLabel }, contentAlignment = Alignment.Center) {
                 Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.size(32.dp).rotate(180f))
             }
             Row(
@@ -458,8 +469,7 @@ internal fun PersonRow(person: SocialPerson, onClick: (() -> Unit)?, modifier: M
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
-            Image(painterResource(avatarArt(person.avatarId)), null, Modifier.size(36.dp))
-            frameArt(person.frameId)?.let { Image(painterResource(it), null, Modifier.size(44.64.dp)) }
+            PersonAvatar(person.username, Modifier.size(36.dp))
         }
         Column(Modifier.weight(1f)) {
             Text(person.name, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 22.4.sp, color = p.text)
@@ -540,8 +550,9 @@ fun ProfileQr(matrix: QrMatrix, size: Dp, description: String) {
 }
 
 /**
- * Cartão do perfil (`.social-share-card`): capa, marca, avatar com nível, nome, @, QR e a frase
- * "Vamos estudar juntos?". Sem conta não há @: o QR abre o OlenaStudy e o aviso diz isso.
+ * Cartão do perfil, como o do Duolingo: header com o avatar, nome com as etiquetas pequenas ao lado, @, a marca
+ * OLENASTUDY em letras de papel e o QR. Embaixo, a folha de compartilhar ([ShareTargetsRow]). Sem conta não há @:
+ * o QR abre o OlenaStudy e o aviso diz isso.
  */
 @Composable
 fun ShareCardContent(
@@ -550,95 +561,75 @@ fun ShareCardContent(
     look: ProfileLook,
     link: String,
     status: String?,
-    onBack: () -> Unit,
-    onCopy: () -> Unit,
-    onShare: () -> Unit,
-    onDownload: () -> Unit = {},
-) = ShareCardContent(name, username, look, link, status, onBack, onCopy, onShare, onDownload, ProfileShareDetails.Empty)
-
-/** Explicit highlights overload; the original overload also preserves existing trailing-lambda calls. */
-@Composable
-fun ShareCardContent(
-    name: String,
-    username: String,
-    look: ProfileLook,
-    link: String,
-    status: String?,
-    onBack: () -> Unit,
-    onCopy: () -> Unit,
-    onShare: () -> Unit,
-    onDownload: () -> Unit = {},
-    details: ProfileShareDetails,
+    onSave: () -> Unit,
+    onMore: () -> Unit,
+    details: ProfileShareDetails = ProfileShareDetails.Empty,
+    targets: List<ShareTarget> = emptyList(),
+    onTarget: (ShareTarget) -> Unit = {},
 ) {
     val p = palette()
-    val matrix = remember(link) { QrCode.encode(link, QrLevel.H) }
     Column {
-        SocialButton(onClick = onBack) {
-            Image(painterResource(R.drawable.art_arrow_prev), null, Modifier.size(24.dp))
-            ButtonLabel(stringResource(R.string.social_back_to_friends))
-        }
-        OlenaTheme(darkTheme = false, reduceMotion = true) {
-            Box(Modifier.padding(vertical = 20.dp).fillMaxWidth().clip(CardShape).background(Color(0xFFCFC4AF)).padding(bottom = 6.dp)) {
-                Box(Modifier.fillMaxWidth().background(Cream).profileBackground(look.backgroundId, topDp = 120f, shareCard = true)) {
-                    Image(painterResource(coverArt(look.coverId)), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(120.dp))
-                    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            stringResource(R.string.share_brand),
-                            fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Cream,
-                            style = TextStyle(shadow = Shadow(CardInk, Offset(0f, 2f), 0f)),
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 22.dp),
-                        )
-                        Spacer(Modifier.height(16.dp))
-                        Box(Modifier.size(160.dp)) {
-                            Image(painterResource(avatarArt(look.avatarId)), contentDescription = null, modifier = Modifier.fillMaxSize())
-                            frameArt(look.frameId)?.let { Image(painterResource(it), null, Modifier.align(Alignment.Center).requiredSize(198.4.dp)) }
-                            details.level?.let { ShareProfileLevel(it, Modifier.align(Alignment.BottomEnd)) }
-                        }
-                        Spacer(Modifier.height(if (look.frameId != "none") 24.dp else 6.dp))
-                        Text(name, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 18.72.sp, color = CardInk, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 0.dp))
-                        ShareProfileLabels(details.labels)
-                        if (username.isNotBlank()) {
-                            Spacer(Modifier.height(6.dp))
-                            Text("@$username", fontFamily = ManropeFamily, fontSize = 16.sp, color = CardInk, textAlign = TextAlign.Center)
-                        }
-                        ShareProfileHighlights(details)
-                        Spacer(Modifier.height(18.dp))
-                        ProfileQr(matrix, 180.dp, stringResource(R.string.share_qr_description))
-                        Spacer(Modifier.height(6.dp))
-                        Text(stringResource(R.string.share_tagline), fontFamily = ManropeFamily, fontSize = 16.sp, color = CardInk, textAlign = TextAlign.Center)
-                    }
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            val copy = stringResource(R.string.share_copy)
-            val send = stringResource(R.string.share_send)
-            SocialButton(onClick = onCopy, modifier = Modifier.height(44.dp).semantics { contentDescription = copy }) {
-                Image(painterResource(R.drawable.art_friends_copy), null, Modifier.size(24.dp))
-            }
-            SocialButton(onClick = onShare, modifier = Modifier.height(44.dp).semantics { contentDescription = send }) {
-                Image(painterResource(if (p.dark) R.drawable.art_friends_share_dark else R.drawable.art_friends_share_light), null, Modifier.size(24.dp))
-            }
-            val save = stringResource(R.string.share_save)
-            SocialButton(onClick = onDownload, modifier = Modifier.height(44.dp).semantics { contentDescription = save }) {
-                Image(painterResource(if (p.dark) R.drawable.art_icon_download_dark else R.drawable.art_icon_download), null, Modifier.size(24.dp))
-            }
-        }
-        if (status != null) Text(status, fontFamily = ManropeFamily, fontSize = 16.sp, color = p.text, modifier = Modifier.padding(top = 12.dp).fillMaxWidth(), textAlign = TextAlign.Center)
-        if (username.isBlank()) Text(stringResource(R.string.share_no_handle), fontFamily = ManropeFamily, fontSize = 12.sp, color = p.placeholder, modifier = Modifier.padding(top = 12.dp).fillMaxWidth(), textAlign = TextAlign.Center)
+        ShareCard(name, username, look, link, details)
+        ShareTargetsRow(targets, onTarget, onSave, onMore, p.text)
+        ShareCardNotes(status, username)
     }
 }
 
-/** Light-card labels: profile-social.css:487 and profile-labels.css, with wrapping for narrow/large-font cards. */
+/** Aviso do último toque e, sem conta, a explicação de que ainda não há @. */
+@Composable
+private fun ShareCardNotes(status: String?, username: String) {
+    val p = palette()
+    if (status != null) Text(status, fontFamily = ManropeFamily, fontSize = 15.sp, color = p.text,
+        modifier = Modifier.padding(top = 10.dp).fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, textAlign = TextAlign.Center)
+    if (username.isBlank()) Text(stringResource(R.string.share_no_handle), fontFamily = ManropeFamily, fontSize = 12.sp, color = p.placeholder, modifier = Modifier.padding(top = 10.dp).fillMaxWidth(), textAlign = TextAlign.Center)
+}
+
+/** Só o cartão claro (o mesmo desenho nos dois temas): painel com header e avatar, nome, etiquetas, @, marca e QR. */
+@Composable
+private fun ShareCard(name: String, username: String, look: ProfileLook, link: String, details: ProfileShareDetails) {
+    val matrix = remember(link) { QrCode.encode(link, QrLevel.H) }
+        OlenaTheme(darkTheme = false, reduceMotion = true) {
+            Box(Modifier.padding(bottom = 20.dp).fillMaxWidth().clip(CardShape).background(Color(0xFFCFC4AF)).padding(bottom = 6.dp)) {
+                Column(Modifier.fillMaxWidth().background(Cream).padding(14.dp)
+                    .testTag("share-card")) {
+                    // Painel do cartão: o header escolhido de fundo e o avatar de corpo apoiado na borda de baixo.
+                    Box(Modifier.fillMaxWidth().height(250.dp).clip(SharePanelShape)) {
+                        Image(painterResource(coverArt(look.coverId)), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        OwnAvatarImage(look.avatarId, Modifier.align(Alignment.BottomCenter).height(222.dp), framing = AvatarFraming.Bust)
+                        details.level?.let { ShareProfileLevel(it, Modifier.align(Alignment.BottomEnd).padding(12.dp)) }
+                    }
+                    Row(Modifier.fillMaxWidth().padding(start = 6.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            // O nome fica sempre numa linha só; as etiquetas, empilhadas e estreitas, ficam à direita dele.
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(name, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 26.sp, color = CardInk,
+                                    maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false).testTag("share-name"))
+                                ShareProfileLabels(details.labels)
+                            }
+                            if (username.isNotBlank()) Text("@$username", fontFamily = ManropeFamily, fontSize = 15.sp, color = Color(0xFF51465D),
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            ProfileNameLettering(stringResource(R.string.share_brand), Modifier.padding(top = 8.dp).testTag("share-brand"),
+                                maxLetterHeight = 30.dp, heading = false, colors = BrandLettering)
+                        }
+                        ProfileQr(matrix, 104.dp, stringResource(R.string.share_qr_description))
+                    }
+                    ShareProfileHighlights(details)
+                }
+            }
+        }
+}
+
+/** Etiquetas pequenas ao lado do nome (profile-labels.css), quebrando em linhas no cartão estreito ou com fonte grande. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ShareProfileLabels(labels: List<ProfileShareLabel>) {
     if (labels.isEmpty()) return
-    FlowRow(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         labels.forEach { label ->
-            Text(label.text, fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 9.sp,
-                letterSpacing = .9.sp, color = Color(label.ink), modifier = Modifier
+            Text(label.text, fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 7.sp, lineHeight = 9.sp,
+                letterSpacing = .6.sp, color = Color(label.ink), modifier = Modifier
                     .semantics { contentDescription = "Etiqueta ${label.text}" }
                     .drawBehind {
                         val w = size.width; val h = size.height
@@ -648,9 +639,9 @@ private fun ShareProfileLabels(labels: List<ProfileShareLabel>) {
                         }
                         clipPath(cut) {
                             drawRect(Color(label.face))
-                            drawRect(Color(label.shade), Offset(0f, h - 3.dp.toPx()), Size(w, 3.dp.toPx()))
+                            drawRect(Color(label.shade), Offset(0f, h - 2.dp.toPx()), Size(w, 2.dp.toPx()))
                         }
-                    }.padding(horizontal = 7.dp, vertical = 3.dp))
+                    }.padding(horizontal = 5.dp, vertical = 2.dp))
         }
     }
 }
@@ -696,44 +687,130 @@ private fun ShareProfileLevel(level: Int, modifier: Modifier) {
     }
 }
 
-/** Diálogo do cartão: copiar usa a área de transferência e compartilhar abre o seletor do sistema (ACTION_SEND). */
+/**
+ * Diálogo do cartão. Os apps da folha recebem o PNG direto, Mais abre o seletor do sistema (ACTION_SEND com a imagem
+ * e o link) e Salvar grava em Imagens/OlenaStudy. Nada sai do aparelho sem a pessoa tocar. O X do diálogo fecha.
+ */
 @Composable
 fun ProfileShareDialog(name: String, username: String, look: ProfileLook, onBack: () -> Unit, onDismiss: () -> Unit) =
     ProfileShareDialog(name, username, look, onBack, onDismiss, ProfileShareDetails.Empty)
 
 @Composable
-fun ProfileShareDialog(name: String, username: String, look: ProfileLook, onBack: () -> Unit, onDismiss: () -> Unit,
+fun ProfileShareDialog(name: String, username: String, look: ProfileLook, @Suppress("UNUSED_PARAMETER") onBack: () -> Unit, onDismiss: () -> Unit,
     details: ProfileShareDetails,
 ) {
     val context = LocalContext.current
+    val ownAvatar = olenastudy.app.ui.components.LocalOwnAvatar.current
     val link = remember(username) { ProfileShare.link(username) }
+    val avatarForCard = ownAvatar ?: olenastudy.app.domain.profile.AvatarComposition.Default
+    CardShareDialog(
+        heading = stringResource(R.string.social_share_profile),
+        previewLabel = stringResource(R.string.share_card_preview, name),
+        shareTitle = stringResource(R.string.share_title, name),
+        shareText = ProfileShare.shareText(stringResource(R.string.share_tagline), link),
+        fileName = "olena-perfil-${username.ifBlank { "cartao" }}.png",
+        username = username,
+        renderKey = listOf(name, username, look, details, avatarForCard),
+        render = { ShareCardPng.render(context, name, username, look, link, details = details, avatar = avatarForCard) },
+        fallback = { ShareCard(name, username, look, link, details) },
+        onDismiss = onDismiss,
+    )
+}
+
+/**
+ * Tela de compartilhar um cartão, como a do Duolingo: X no topo, a prévia (o próprio PNG que sai do aparelho) rolando
+ * no meio e a folha presa embaixo com Instagram, X, WhatsApp, Facebook, Salvar e Mais. Usada pelo perfil e pelas Práticas.
+ * [fallback] aparece só se o PNG não puder ser gerado (null mostra o aviso de falha).
+ */
+@Composable
+internal fun CardShareDialog(
+    heading: String,
+    previewLabel: String,
+    shareTitle: String,
+    shareText: String,
+    fileName: String,
+    username: String,
+    renderKey: Any,
+    render: () -> android.graphics.Bitmap,
+    fallback: (@Composable () -> Unit)?,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
     var status by rememberSaveable { mutableStateOf<Int?>(null) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val title = stringResource(R.string.share_title, name)
-    val tagline = stringResource(R.string.share_tagline)
-    SocialDialog(stringResource(R.string.social_share_profile), stringResource(R.string.social_close), onDismiss) {
-        ShareCardContent(
-            name = name, username = username, look = look, link = link,
-            details = details,
-            status = status?.let { stringResource(it) },
-            onBack = onBack,
-            onCopy = { status = if (copyToClipboard(context, link)) R.string.share_copied else R.string.share_copy_failed },
-            onShare = { if (!sendLink(context, title, ProfileShare.shareText(tagline, link))) status = R.string.share_send_failed },
-            onDownload = {
-                scope.launch {
-                    val bitmap = try {
-                        kotlinx.coroutines.withContext(Dispatchers.Default) { ShareCardPng.render(context, name, username, look, link, details = details) }
-                    } catch (failure: Exception) {
-                        if (failure is kotlinx.coroutines.CancellationException) throw failure
-                        status = R.string.share_save_failed
-                        return@launch
-                    }
-                    try {
-                        status = if (saveCard(context, bitmap, "olena-perfil-${username.ifBlank { "cartao" }}.png")) R.string.share_saved else R.string.share_save_failed
-                    } finally { bitmap.recycle() }
+    val targets = remember { ShareTargets.installed(context) }
+    var card by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
+    var cardFailed by remember { mutableStateOf(false) }
+    LaunchedEffect(renderKey) {
+        cardFailed = false
+        val rendered = try {
+            kotlinx.coroutines.withContext(Dispatchers.Default) { render() }
+        } catch (failure: Exception) {
+            if (failure is kotlinx.coroutines.CancellationException) throw failure
+            cardFailed = true
+            null
+        }
+        card = rendered
+    }
+    // Entrega o PNG pronto a [use]; se ainda não ficou pronto ou falhou, mostra o aviso de [failed].
+    fun withCard(failed: Int, use: suspend (android.graphics.Bitmap) -> Unit) {
+        val ready = card ?: run { status = if (cardFailed) failed else R.string.share_preparing; return }
+        scope.launch { use(ready) }
+    }
+    fun send(packageName: String?) = withCard(R.string.share_send_failed) { bitmap ->
+        try {
+            val uri = withContext(Dispatchers.IO) { ShareFiles.write(context, bitmap, fileName) }
+            context.startActivity(ShareTargets.intent(uri, shareTitle, shareText, packageName))
+        } catch (failure: Exception) {
+            if (failure is kotlinx.coroutines.CancellationException) throw failure
+            status = R.string.share_send_failed
+        }
+    }
+    val closeLabel = stringResource(R.string.social_close)
+    val savedText = stringResource(R.string.share_saved)
+    val saveFailedText = stringResource(R.string.share_save_failed)
+    // Salvar avisa na folha e num aviso rápido do sistema, porque o arquivo vai para a galeria sem abrir nada.
+    fun save() = withCard(R.string.share_save_failed) { bitmap ->
+        val saved = saveCard(context, bitmap, fileName)
+        status = if (saved) R.string.share_saved else R.string.share_save_failed
+        android.widget.Toast.makeText(context, if (saved) savedText else saveFailedText, android.widget.Toast.LENGTH_SHORT).show()
+    }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        val p = palette()
+        Column(Modifier.fillMaxSize().background(p.surface).systemBarsPadding().testTag("share-sheet-screen")) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(48.dp).plainClickable(onClick = onDismiss).semantics { contentDescription = closeLabel }, contentAlignment = Alignment.Center) {
+                    Image(painterResource(R.drawable.art_close), null, Modifier.size(28.dp))
                 }
-            },
-        )
+                Text(heading, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp,
+                    color = p.text, textAlign = TextAlign.Center, modifier = Modifier.weight(1f).semantics { heading() })
+                Box(Modifier.size(48.dp))
+            }
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.widthIn(max = 420.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    val ready = card
+                    when {
+                        ready != null -> Image(ready.asImageBitmap(), previewLabel,
+                            Modifier.fillMaxWidth().aspectRatio(ready.width.toFloat() / ready.height).clip(RoundedCornerShape(14.dp)).testTag("share-card-image"))
+                        cardFailed && fallback != null -> fallback()
+                        cardFailed -> Text(stringResource(R.string.share_save_failed), fontFamily = ManropeFamily, fontSize = 15.sp, color = p.text,
+                            textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 48.dp))
+                        else -> olenastudy.app.ui.components.HelenaLoading(stringResource(R.string.share_preparing_card), Modifier.padding(vertical = 48.dp))
+                    }
+                }
+            }
+            Column(
+                Modifier.fillMaxWidth()
+                    .paperPanel(fill = p.soft, base = p.line, facetLight = Color.Transparent, facetDark = Color.Transparent, border = p.line,
+                        shape = RoundedCornerShape(topStart = 22.dp, topEnd = 26.dp), radius = 22.dp, facet = 0.dp, shift = 0.dp)
+                    .padding(horizontal = 16.dp, vertical = 16.dp)
+                    .testTag("share-sheet"),
+            ) {
+                ShareTargetsRow(targets, { send(it.packageName) }, ::save, { send(null) }, p.text)
+                ShareCardNotes(status?.let { stringResource(it) }, username)
+            }
+        }
     }
 }
 
@@ -756,20 +833,3 @@ private suspend fun saveCard(context: Context, bitmap: android.graphics.Bitmap, 
         }
     }
 
-private fun copyToClipboard(context: Context, text: String): Boolean =
-    try {
-        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("OlenaStudy", text))
-        true
-    } catch (_: RuntimeException) {
-        false
-    }
-
-private fun sendLink(context: Context, title: String, text: String): Boolean {
-    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, text)
-    return try {
-        context.startActivity(Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        true
-    } catch (_: ActivityNotFoundException) {
-        false
-    }
-}

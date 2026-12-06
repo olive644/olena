@@ -189,7 +189,6 @@ internal object IdentityPatchRules {
     fun cosmeticKind(key: String): ProfileCosmetics.Kind? = when (key) {
         "frame" -> ProfileCosmetics.Kind.Frame
         "cover" -> ProfileCosmetics.Kind.Cover
-        "background" -> ProfileCosmetics.Kind.Background
         else -> null
     }
 

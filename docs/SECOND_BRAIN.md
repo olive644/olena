@@ -2308,3 +2308,11 @@ Criar checkout de validacao com git -c core.autocrlf=false worktree add e instal
 ## Avatares, prévia modular
 
 Executar node previews/avatar-editor/server.cjs e abrir http://127.0.0.1:8780/?cabelo=16. Catálogo e composição em previews/avatar-editor/editor.js. Ver detalhes de camadas, correção da coroa e limites em previews/avatar-editor/README.md.
+
+Android, Matemática com a conta (06/12/2026): `MathAccountSync` envia só `helena.mathPlaceRewards.v1` (pontos, Poeira cósmica, cartas reveladas) com leitura e gravação condicionais (ETag e If-Match) do item, mescla em três vias igual à web (`MathRewardsMerge`) e mantém o registro do aparelho com dono por conta. Progresso das fases e XP continuam só no aparelho. Detalhes, modelo de ameaça e limites em CURRENT_STATE_AUDIT.md.
+
+- Android: o XP (`helena.room-xp.v1`) sincroniza com a conta pelo `MathAccountSync`, gravando só o campo `xpLedger` dentro de `helena.profile.v1` (ver CURRENT_STATE_AUDIT).
+
+## Android: build baixa a voz de Inglês, 06/12/2026
+
+O build do app Android baixa na primeira vez, e confere por SHA-256, o AAR do sherpa-onnx (GitHub) e os três arquivos do Whisper tiny.en (Hugging Face, revisão fixa) para `android/app/build/`, e os coloca nos assets. Precisa de rede no primeiro `assembleDebug` ou `assembleRelease`; depois fica em cache até um `clean`. O app instalado cresce cerca de 104 MB e a fala por microfone não faz nenhuma requisição de rede. Só frases de até 6 palavras viram fala. Detalhes em `docs/ENGLISH_SPEAKING.md` e na auditoria.

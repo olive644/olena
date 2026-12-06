@@ -1,4 +1,4 @@
-// Exporta as camadas animadas dos seis lugares da Ilha de Matemática para o app Android.
+// Exporta as camadas animadas dos seis lugares da Ilha de Matemática e da ilha do carrossel de Praticar para o app Android.
 // Uso: node scripts/android/export-place-sprites.mjs
 //
 // Roda o mesmo buildIslandSprites da web (src/components/island-sprites.ts) sobre a mesma arte
@@ -28,8 +28,17 @@ rmSync(out, { recursive: true, force: true });
 const box = (b) => [b.x, b.y, b.w, b.h];
 const png = (dir, name, canvas) => writeFileSync(`${dir}/${name}.png`, canvas.encodeSync("png"));
 
-for (const [course, rig] of Object.entries(PLACE_RIGS)) {
-  const image = await loadImage(`public/math-islands/places/${course}.webp`);
+// Os seis lugares (com as partes móveis) e a ilha do carrossel de Praticar, inteira (sem rig: a ilha toda balança).
+const entries = [
+  ...Object.entries(PLACE_RIGS).map(([course, rig]) => [
+    course,
+    `public/math-islands/places/${course}.webp`,
+    rig,
+  ]),
+  ["carousel-mathematics", "public/practice-islands/mathematics.webp", undefined],
+];
+for (const [course, source, rig] of entries) {
+  const image = await loadImage(source);
   const sprites = await buildIslandSprites(
     image,
     ART_SIZE,

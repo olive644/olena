@@ -34,9 +34,19 @@ enum class Cue(val frequencies: IntArray) {
     ChestUnlock(intArrayOf(196, 294, 392)),
     ChestOpen(intArrayOf(262, 392, 523, 784)),
     CosmicTap(intArrayOf(440, 660, 880)),
+    /** Revelar a Estrela (Poeira arcana): mais alto e mais longo que o da carta comum. */
+    TarotReveal(intArrayOf(523, 784, 1046, 1319, 1568)),
     Count3(intArrayOf(440)),
     Count2(intArrayOf(554)),
     Count1(intArrayOf(659)),
+
+    // Personalização do perfil (sons próprios do app, sintetizados como os demais).
+    /** Trocar tom de pele, cabelo ou roupa. */
+    AvatarPick(intArrayOf(784, 1175)),
+    /** Trocar a expressão. */
+    AvatarExpression(intArrayOf(659, 880, 1175)),
+    /** Pôr ou tirar o acessório, ou trocar o header: brilho mais longo. */
+    AvatarSparkle(intArrayOf(1046, 1319, 1568, 2093)),
 }
 
 object CueSynth {

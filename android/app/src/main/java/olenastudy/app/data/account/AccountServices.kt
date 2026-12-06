@@ -39,6 +39,7 @@ class AccountServices(
     private val workspaceStreaks = AccountWorkspaceStreakApi(config, session)
     val data = AccountDataRepository(session, social, state, workspaceStreaks::read)
     val favoriteEdits = AccountProfileEdits.create(context.applicationContext, config, transport, session)
+    val mathRewards: MathRewardsRemote = FirebaseMathRewardsRemote(config, transport, session)
     suspend fun readFavoriteBaseline(uid: String) = readAccountFavoriteBaseline(uid, session, state)
 }
 

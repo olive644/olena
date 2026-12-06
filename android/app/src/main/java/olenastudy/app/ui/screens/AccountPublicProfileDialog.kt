@@ -88,7 +88,7 @@ fun AccountPublicProfileDialog(username: String, onDismiss: () -> Unit, onBack: 
             busy = false
         }
     }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         PublicVisitSurface(onDismiss, { back() }, scroll) {
             if (page.list == null) when (val loaded = profile) {
                 is Loadable.Ready -> {
@@ -137,7 +137,7 @@ fun AccountPublicProfileDialog(username: String, onDismiss: () -> Unit, onBack: 
                     },
                     onVisit = { person -> pages = pages + PublicVisitPage(person.username) },
                     onFollow = { person -> if (person.followed) pending = ConnectionActionName.Unfollow to person.username else act(ConnectionActionName.Follow, person.username) },
-                    notice = notice, ownList = false,
+                    notice = notice, ownList = false, showBack = false,
                     ownUsername = ((ownSnapshot as? Loadable.Ready)?.value?.profile as? AccountResult.Ok)?.value?.username)
             }
         }
@@ -179,24 +179,22 @@ fun AccountPublicProfileDialog(username: String, onDismiss: () -> Unit, onBack: 
 @Composable
 internal fun PublicVisitSurface(onDismiss: () -> Unit, onBack: () -> Unit,
     scroll: androidx.compose.foundation.ScrollState = rememberScrollState(), content: @Composable ColumnScope.() -> Unit) {
-    val p = palette()
-    Column(Modifier.padding(horizontal = 19.dp, vertical = 40.dp).widthIn(max = 780.dp).fillMaxWidth()
-        .paperPanel(p.surface, p.line, Color.Transparent, Color.Transparent, p.line,
-            RoundedCornerShape(8.dp, 28.dp, 8.dp, 24.dp), 28.dp, 0.dp, 7.dp)
-        .verticalScroll(scroll).padding(24.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Box(Modifier.size(44.dp).profileAction(onClick = onBack)
-                .semantics { contentDescription = "Voltar" }, contentAlignment = Alignment.Center) {
-                Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.size(28.dp).rotate(180f))
+    // Tela cheia, como o perfil do próprio usuário: barra com voltar e fechar, e o conteúdo rolando embaixo.
+    Box(Modifier.fillMaxSize().background(olenastudy.app.ui.OlenaTheme.colors.page).systemBarsPadding(), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = 780.dp).fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                Box(Modifier.size(48.dp).profileAction(onClick = onBack)
+                    .semantics { contentDescription = "Voltar" }, contentAlignment = Alignment.Center) {
+                    Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.size(28.dp).rotate(180f))
+                }
+                Box(Modifier.size(48.dp).profileAction(onClick = onDismiss)
+                    .semantics { contentDescription = "Fechar" }, contentAlignment = Alignment.Center) {
+                    Image(painterResource(R.drawable.art_close), null, Modifier.size(28.dp))
+                }
             }
-            Box(Modifier.size(44.dp).profileAction(onClick = onDismiss)
-                .semantics { contentDescription = "Fechar" }, contentAlignment = Alignment.Center) {
-                Image(painterResource(R.drawable.art_close), null, Modifier.size(28.dp))
+            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 8.dp)) {
+                content()
             }
         }
-        Spacer(Modifier.height(18.dp))
-        Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
-        Spacer(Modifier.height(24.dp))
-        content()
     }
 }

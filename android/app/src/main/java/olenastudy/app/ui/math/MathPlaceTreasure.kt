@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +49,8 @@ import kotlin.math.ceil
 import kotlin.math.pow
 import kotlin.math.roundToLong
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.launch
 import olenastudy.app.data.math.MathChest
 import olenastudy.app.data.math.MathLocalStore
 import olenastudy.app.ui.LocalReduceMotion
@@ -60,8 +63,7 @@ private val SlotShape = RoundedCornerShape(topStart = 5.dp, topEnd = 13.dp, bott
 
 /**
  * MathPlaceTreasure (math-place-treasure.tsx): pontos do lugar (contagem de 900 ms) e os três espaços de
- * Poeira cósmica. Preparar e esperar os 10 s funcionam como na web; abrir e revelar as cartas entram na
- * etapa das cartas.
+ * Poeira cósmica. Preparar, esperar os 10 s, abrir e revelar as cartas ([CosmicDustOpening]) funcionam como na web.
  */
 @Composable
 internal fun MathPlaceTreasure(
@@ -73,13 +75,24 @@ internal fun MathPlaceTreasure(
     deliveryId: String?,
     deliveryOrigin: Offset?,
     dockTop: Dp,
+    rewardsKey: String = MathLocalStore.MATH_PLACE_REWARDS_KEY,
     modifier: Modifier,
 ) {
     val reduce = LocalReduceMotion.current
-    var value by remember(course, refreshKey) { mutableStateOf(store.rewards(course)) }
+    var value by remember(course, refreshKey, rewardsKey) { mutableStateOf(store.rewards(course, rewardsKey)) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var warning by remember { mutableStateOf("") }
-    var notice by remember { mutableStateOf(false) }
+    var booster by remember(course) { mutableStateOf<String?>(null) }
+    val cue = olenastudy.app.sound.rememberCuePlayer()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val catalog = remember { runCatching { olenastudy.app.data.arcana.ArcanaCatalog.load(context).associateBy { it.id } }.getOrDefault(emptyMap()) }
+    // Sincronização com a conta: confere ao abrir e relê o registro quando a conta trouxe Poeira ou cartas de outro aparelho.
+    val sync = remember { (context.applicationContext as? olenastudy.app.OlenaApplication)?.mathSync }
+    val syncStatus = sync?.status?.collectAsState()?.value
+    val revision by MathLocalStore.rewardsRevision.collectAsState()
+    LaunchedEffect(revision) { value = store.rewards(course, rewardsKey) }
+    LaunchedEffect(sync) { sync?.syncNow() }
     val points = remember(course) { Animatable(initialPoints.toFloat()) }
     LaunchedEffect(value.points) {
         if (reduce) points.snapTo(value.points.toFloat())
@@ -92,7 +105,7 @@ internal fun MathPlaceTreasure(
     LaunchedEffect(course, value) {
         val time = System.currentTimeMillis()
         val stale = value.chests.filter { !it.opened && (it.unlockAt == null || it.unlockAt > time + 10_000) }
-        if (stale.isNotEmpty()) runCatching { value = store.unlockChest(course, stale.map { it.id }, time) }
+        if (stale.isNotEmpty()) runCatching { value = store.unlockChest(course, stale.map { it.id }, time, rewardsKey) }
     }
     val waiting = value.chests.any { !it.isCollected() && it.unlockAt != null && it.unlockAt > now }
     LaunchedEffect(waiting) {
@@ -137,10 +150,17 @@ internal fun MathPlaceTreasure(
                     val time = System.currentTimeMillis()
                     try {
                         if (chest.unlockAt == null) {
-                            value = store.unlockChest(course, listOf(chest.id), time)
+                            value = store.unlockChest(course, listOf(chest.id), time, rewardsKey)
                             now = time
                         } else if (chest.unlockAt <= time) {
-                            notice = true
+                            if (!chest.opened) {
+                                value = store.openChest(course, chest.id, time, key = rewardsKey)
+                                cue.play(olenastudy.app.sound.Cue.ChestOpen)
+                                scope.launch {
+                                    delay(if (reduce) 0 else 500)
+                                    booster = chest.id
+                                }
+                            } else booster = chest.id
                         }
                         warning = ""
                     } catch (_: Exception) {
@@ -174,21 +194,38 @@ internal fun MathPlaceTreasure(
                 ) { CosmicDust(Modifier.fillMaxSize()) }
             }
         }
-        if (warning.isNotEmpty()) {
+        val notice = warning.ifEmpty { syncStatus?.let(::mathSyncNotice).orEmpty() }
+        if (notice.isNotEmpty()) {
             Text(
-                warning,
+                notice,
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xFFFFF9EF)).padding(8.dp),
                 color = Color(0xFFA42C29), fontSize = 12.sp, fontFamily = ManropeFamily,
             )
         }
-        if (notice) {
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { notice = false },
-                confirmButton = { olenastudy.app.ui.components.PaperButton("Entendi", onClick = { notice = false }) },
-                text = { Text("A abertura da Poeira cósmica e as cartas do Oliver chegam na próxima etapa do app. Sua Poeira continua guardada.", fontFamily = ManropeFamily) },
-            )
+        val open = booster?.let { id -> value.chests.firstOrNull { it.id == id } }
+        if (open != null) {
+            val cards = open.cardIds().mapNotNull { catalog[it] }
+            if (cards.isEmpty()) LaunchedEffect(open.id) { booster = null }
+            else androidx.compose.runtime.key(open.id) {
+                CosmicDustOpening(
+                    cards = cards,
+                    startIndex = open.revealed ?: 0,
+                    arcane = open.arcana != null,
+                    onReveal = { runCatching { value = store.revealCard(course, open.id, key = rewardsKey) }.isSuccess },
+                    onClose = { booster = null },
+                )
+            }
         }
     }
+}
+
+/** O que a tela diz sobre o envio à conta: nada quando está tudo na conta ou enviando. */
+internal fun mathSyncNotice(status: olenastudy.app.data.math.MathSyncStatus): String = when (status) {
+    olenastudy.app.data.math.MathSyncStatus.SignedOut -> "Entre na sua conta para guardar a Poeira e as cartas. Por enquanto elas ficam só neste aparelho."
+    olenastudy.app.data.math.MathSyncStatus.Pending -> "Sem conexão com a conta: o envio da Poeira e das cartas está pendente."
+    olenastudy.app.data.math.MathSyncStatus.Failed -> "A conta recusou o envio. Entre de novo para guardar a Poeira e as cartas."
+    olenastudy.app.data.math.MathSyncStatus.Conflict -> "Este aparelho e a conta tinham cartas diferentes para a mesma Poeira. Uma cópia dos dois ficou guardada."
+    else -> ""
 }
 
 @Composable

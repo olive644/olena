@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Header Horizonte dos números (dezembro de 2026): cubo, pirâmide, transferidor e pi em papel recortado. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="780dp" android:height="208dp" android:viewportWidth="780" android:viewportHeight="208">
+    <path android:fillColor="#1B2A6B" android:pathData="M0 0 H780 V208 H0 Z" />
+    <path android:fillColor="#22358C" android:pathData="M0 0 L290 0 L110 208 L0 208 Z" />
+    <path android:fillColor="#22358C" android:pathData="M500 0 L780 0 L780 208 L680 208 Z" />
+    <path android:fillColor="#1F3080" android:pathData="M330 0 L450 0 L370 208 L250 208 Z" />
+    <!-- Brilhos -->
+    <path android:fillColor="#FDE68A" android:pathData="M232 30 L235 39 L244 42 L235 45 L232 54 L229 45 L220 42 L229 39 Z" />
+    <path android:fillColor="#FDE68A" android:pathData="M560 86 L562 92 L568 94 L562 96 L560 102 L558 96 L552 94 L558 92 Z" />
+    <path android:fillColor="#FDE68A" android:pathData="M380 96 L382 101 L387 103 L382 105 L380 110 L378 105 L373 103 L378 101 Z" />
+    <!-- Transferidor (só aparece no header largo) -->
+    <path android:fillColor="#C9B98F" android:pathData="M40 156 A80 80 0 0 1 200 156 Z" />
+    <path android:fillColor="#FFF6DF" android:pathData="M40 151 A80 80 0 0 1 200 151 Z" />
+    <path android:fillColor="#22358C" android:pathData="M84 151 A36 36 0 0 1 156 151 Z" />
+    <path android:fillColor="#E9DCBC" android:pathData="M120 71 A80 80 0 0 1 200 151 L156 151 A36 36 0 0 0 120 115 Z" />
+    <path android:fillColor="#1B2A6B" android:pathData="M118 74 H122 V86 H118 Z M62 97 L65 94 L74 103 L71 106 Z M178 94 L181 97 L172 106 L169 103 Z M44 148 V144 H56 V148 Z M184 148 V144 H196 V148 Z" />
+    <!-- Cubo facetado -->
+    <path android:fillColor="#9CC9FF" android:pathData="M296 62 L324 78 L296 94 L268 78 Z" />
+    <path android:fillColor="#3B82F6" android:pathData="M268 78 L296 94 L296 126 L268 110 Z" />
+    <path android:fillColor="#1D4ED8" android:pathData="M296 94 L324 78 L324 110 L296 126 Z" />
+    <!-- Sinal de mais e igual -->
+    <path android:fillColor="#B88C13" android:pathData="M262 146 H272 V136 H282 V146 H292 V156 H282 V166 H272 V156 H262 Z" />
+    <path android:fillColor="#FACC15" android:pathData="M262 143 H272 V133 H282 V143 H292 V153 H282 V163 H272 V153 H262 Z" />
+    <path android:fillColor="#FACC15" android:pathData="M500 28 H530 V36 H500 Z M500 44 H530 V52 H500 Z" />
+    <!-- Pirâmide facetada -->
+    <path android:fillColor="#FACC15" android:pathData="M486 62 L454 128 L492 138 Z" />
+    <path android:fillColor="#C99A06" android:pathData="M486 62 L492 138 L522 124 Z" />
+    <!-- Pi grande (header largo) -->
+    <path android:fillColor="#C9B98F" android:pathData="M598 66 L708 60 L708 80 L598 86 Z M620 84 L638 83 L630 158 L610 158 Z M668 81 L686 80 L690 150 L708 156 L700 164 L672 158 Z" />
+    <path android:fillColor="#FFF6DF" android:pathData="M598 60 L708 54 L708 74 L598 80 Z M620 78 L638 77 L630 152 L610 152 Z M668 75 L686 74 L690 144 L708 150 L700 158 L672 152 Z" />
+    <!-- Divisão -->
+    <path android:fillColor="#7DD3FC" android:pathData="M520 150 H556 V158 H520 Z M538 136 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M538 172 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z" />
+    <!-- Chão de papel -->
+    <path android:fillColor="#14204F" android:pathData="M0 176 L140 160 L260 182 L390 166 L520 184 L650 158 L780 176 V208 H0 Z" />
+    <path android:fillColor="#192A63" android:pathData="M140 160 L260 182 L180 208 L60 208 Z M520 184 L650 158 L720 208 L560 208 Z" />
+</vector>

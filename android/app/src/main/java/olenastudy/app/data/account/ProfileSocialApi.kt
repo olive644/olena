@@ -1,6 +1,7 @@
 package olenastudy.app.data.account
 
 import java.net.URLEncoder
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import olenastudy.app.data.auth.AccountConfig
@@ -79,6 +80,9 @@ class ProfileSocialApi(
         return session.withToken { token -> send(token, "POST", "rewards=1", body, retry = false) }
     }
 
+    /** Envia o corpo de um `share` (nunca repete). Usado por [publishAchievements]. */
+    internal suspend fun sendShare(body: String): AccountResult<SocialFeedData> = session.withToken { token -> send(token, "POST", "rewards=1", body, retry = false) }
+
     /** Denuncia explicita, mesma rota de suporte da web. Nao repete POST automaticamente. */
     suspend fun report(username: String, reason: String, requestId: String): AccountResult<Unit> {
         if (!Regex("^[a-z0-9._]{1,30}$").matches(username) || reason.trim().length !in 10..1200 ||
@@ -154,3 +158,31 @@ class ProfileSocialApi(
         val SEARCH = Regex("^[\\p{L}\\p{M}\\p{N} ._'-]{2,80}$")
     }
 }
+
+/**
+ * Publica no perfil as conquistas de Inglês que o app calculou (ação `share` da rota, a mesma que a web usa). A rota
+ * SUBSTITUI a lista publicada, então o envio é sempre a lista atual da conta mais as novas: nada é removido. O resto
+ * do `share` é repetido igual ao que a conta já tem (compartilhamento, nome, personagem e capa), para não mudar o
+ * perfil público por engano. Detalhes, cartas e favoritas não são enviados e a rota os mantém.
+ */
+suspend fun ProfileSocialApi.publishAchievements(self: SocialProfileData, ids: Set<String>, dates: Map<String, Long>): AccountResult<SocialFeedData> {
+    val published = self.achievements.orEmpty().toSet()
+    if (!ids.containsAll(published) || ids.size > MAX_PUBLISHED) return AccountResult.Err(AccountFailure.InvalidResponse)
+    val photo = SocialFeedParser.avatarByFile.entries.firstOrNull { it.value == self.avatarId }?.key
+    if (self.shared && photo == null) return AccountResult.Err(AccountFailure.InvalidResponse)
+    val body = buildJsonObject {
+        put("action", "share")
+        put("enabled", self.shared)
+        if (self.shared) {
+            put("name", self.name)
+            put("photoUrl", "/profile-avatars/$photo")
+            self.coverId?.let { put("cover", it) }
+        }
+        put("expectedUsername", self.username)
+        put("achievements", kotlinx.serialization.json.JsonArray(ids.sorted().map(::JsonPrimitive)))
+        put("achievementDates", kotlinx.serialization.json.JsonObject(ids.sorted().mapNotNull { id -> dates[id]?.let { id to JsonPrimitive(java.time.Instant.ofEpochMilli(it).toString()) } }.toMap()))
+    }.toString()
+    return sendShare(body)
+}
+
+private const val MAX_PUBLISHED = 400

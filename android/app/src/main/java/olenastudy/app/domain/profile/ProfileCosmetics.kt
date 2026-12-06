@@ -40,24 +40,30 @@ object ProfileCosmetics {
             Cosmetic("aurora", "Aurora"),
             Cosmetic("forest", "Bosque"),
             Cosmetic("ocean", "Oceano"),
-        ) + pride + listOf(Cosmetic("mathematics", "Horizonte dos números"), Cosmetic("english", "Horizonte das palavras"))
+        ) + pride + listOf(Cosmetic("mathematics", "Horizonte dos números"), Cosmetic("english", "Horizonte das palavras")) + christmas
 
-    val backgrounds: List<Cosmetic> =
-        listOf(Cosmetic("paper", "Papel original")) + pride +
-            listOf(
-                Cosmetic("mathematics", "Guardião dos números"),
-                Cosmetic("english", "Guardião das palavras"),
-                Cosmetic("night", "Céu de papel"),
-                Cosmetic("geometry", "Caderno geométrico"),
-            )
+    /** Headers natalinos de 2026, no tópico próprio, abertos para todos. Só existem no app Android por enquanto. */
+    private val christmas: List<Cosmetic>
+        get() = listOf(
+            Cosmetic("natal_noite", "Noite de Natal"),
+            Cosmetic("natal_presentes", "Presentes de Natal"),
+            Cosmetic("natal_luzes", "Luzes de Natal"),
+        )
 
-    /** Tópicos da personalização, na ordem do site (profile-avatar-dialog.tsx): Padrões, Orgulho gay e Matérias. */
-    val topics: List<String> = listOf("Padrões", "Orgulho gay", "Matérias")
+    /**
+     * Fundos de perfil saíram do app (05/12/2026): só resta o papel original, que é o fundo liso. Um fundo antigo,
+     * da conta ou do aparelho, é lido como papel, e salvar o perfil grava papel na conta.
+     */
+    val backgrounds: List<Cosmetic> = listOf(Cosmetic("paper", "Papel original"))
+
+    /** Tópicos da personalização: os do site (Padrões, Orgulho gay e Matérias) e Natal 2026, só no app. */
+    val topics: List<String> = listOf("Padrões", "Orgulho gay", "Matérias", "Natal 2026")
 
     fun topic(id: String): String =
         when {
             pride.any { it.id == id } -> "Orgulho gay"
             id == "mathematics" || id == "english" -> "Matérias"
+            id.startsWith("natal_") -> "Natal 2026"
             else -> "Padrões"
         }
 
@@ -67,7 +73,7 @@ object ProfileCosmetics {
 
     fun background(id: String?): String = backgrounds.firstOrNull { it.id == id }?.id ?: "paper"
 
-    enum class Kind { Frame, Cover, Background }
+    enum class Kind { Frame, Cover }
 
     /** Matemática e Inglês só abrem com conquistas (`earned` guarda os ids delas), como `cosmeticUnlocked` do site. */
     fun unlocked(kind: Kind, id: String, earned: Set<String>): Boolean =

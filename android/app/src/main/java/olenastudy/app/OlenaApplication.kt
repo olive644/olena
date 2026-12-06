@@ -1,5 +1,6 @@
 package olenastudy.app
 
+import olenastudy.app.data.account.publishAchievements
 import android.app.Activity
 import android.app.Application
 import android.content.Context
@@ -37,10 +38,37 @@ class OlenaApplication : Application() {
     val focusController: FocusController by lazy { FocusController(this, appScope) }
 
     /** Conta (login, amigos, XP, cartas): uma só por processo, para o isolamento por uid valer em todas as telas. */
+    private val accountServices by lazy { olenastudy.app.data.account.AccountServices(this) }
+
     val account: olenastudy.app.data.account.AccountRuntime by lazy {
-        olenastudy.app.data.account.AccountRuntime(olenastudy.app.data.account.AccountServices(this), appScope)
+        olenastudy.app.data.account.AccountRuntime(accountServices, appScope)
     }
 
+    /** Pontos, Poeira cósmica e cartas da Ilha de Matemática enviados à conta: um só sincronizador por processo. */
+    val mathSync: olenastudy.app.data.math.MathAccountSync by lazy {
+        olenastudy.app.data.math.MathAccountSync(
+            olenastudy.app.data.math.MathLocalStore(this),
+            accountServices.mathRewards,
+            accountServices.session.state,
+        ).also { it.start(appScope, olenastudy.app.data.math.MathLocalStore.rewardsRevision) }
+    }
+
+
+    /** Conquistas de Inglês calculadas no app e publicadas no perfil (só acrescenta; ver EnglishAchievementPublisher). */
+    val englishAchievements: olenastudy.app.data.english.EnglishAchievementPublisher by lazy {
+        val store = olenastudy.app.data.math.MathLocalStore(this)
+        val rules = olenastudy.app.domain.english.EnglishRules(assets.open("english/rules.json").bufferedReader().use { it.readText() })
+        val social = accountServices.social
+        val remote = object : olenastudy.app.data.english.EnglishAchievementRemote {
+            override suspend fun feed() = social.feed()
+            override suspend fun publish(self: olenastudy.app.data.account.SocialProfileData, ids: Set<String>, dates: Map<String, Long>) =
+                social.publishAchievements(self, ids, dates)
+        }
+        olenastudy.app.data.english.EnglishAchievementPublisher(
+            olenastudy.app.data.english.EnglishAchievementDevice(olenastudy.app.data.english.EnglishLocalStore(store, rules)),
+            remote, accountServices.session.state,
+        ).also { it.start(appScope, olenastudy.app.data.math.MathLocalStore.rewardsRevision) }
+    }
     val identityActions by lazy { olenastudy.app.data.account.AccountIdentityActions(this, account, appScope) }
 
     internal val timerNotifications by lazy {
@@ -72,6 +100,7 @@ class OlenaApplication : Application() {
         super.onCreate()
         balloon.start()
         timerNotifications.start()
+        mathSync
         registerActivityLifecycleCallbacks(
             object : ActivityLifecycleCallbacks {
                 override fun onActivityStarted(activity: Activity) = foregroundTracker.onActivityStarted()

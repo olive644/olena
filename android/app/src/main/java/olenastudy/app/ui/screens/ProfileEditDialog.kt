@@ -56,7 +56,7 @@ private val DialogShape = RoundedCornerShape(topStart = 22.dp, topEnd = 38.dp, b
 
 private const val CUSTOM = "custom"
 
-/** "Editar perfil": nome, @, bio, pronomes e até 5 redes, com os mesmos rótulos, limites e erros do site. */
+/** "Editar perfil": nome, @, pronomes e até 5 redes, com os mesmos rótulos, limites e erros do site. */
 @Composable
 fun ProfileEditDialog(
     current: ProfileInfo,
@@ -69,7 +69,8 @@ fun ProfileEditDialog(
     val defaultName = stringResource(R.string.profile_title)
     var name by rememberSaveable { mutableStateOf(current.name.ifBlank { defaultName }) }
     var username by rememberSaveable { mutableStateOf(current.username) }
-    var bio by rememberSaveable { mutableStateOf(current.bio) }
+    // A bio saiu da tela de editar e do perfil; o valor já salvo na conta segue igual ao salvar o resto.
+    val bio = current.bio
     var pronouns by rememberSaveable { mutableStateOf(current.pronouns) }
     var pronounMode by rememberSaveable {
         mutableStateOf(if (current.pronouns.isEmpty() || current.pronouns in ProfileRules.PRONOUN_PRESETS) current.pronouns else CUSTOM)
@@ -101,8 +102,6 @@ fun ProfileEditDialog(
 
             Field(stringResource(R.string.profile_field_name), name, { name = it.take(ProfileRules.NAME_MAX) })
             Field(stringResource(R.string.profile_field_username), username, { username = it.lowercase(java.util.Locale.ROOT).take(ProfileRules.USERNAME_MAX) }, enabled = authenticated && !saving, hint = stringResource(if (authenticated) R.string.profile_username_account_hint else R.string.profile_username_guest))
-            Field(stringResource(R.string.profile_field_bio), bio, { bio = it.take(ProfileRules.BIO_MAX) }, minHeight = 90.dp, singleLine = false)
-            Text("${bio.length}/${ProfileRules.BIO_MAX}", fontFamily = ManropeFamily, fontSize = 11.sp, color = Muted)
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Label(stringResource(R.string.profile_field_pronouns))
