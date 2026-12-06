@@ -81,9 +81,9 @@ object SkinFilter {
         )
 }
 
-/** Uma imagem do avatar: nome do arquivo em `assets/avatar/` e se leva o filtro do tom de pele. */
-data class AvatarLayer(val asset: String, val skinTinted: Boolean = false) {
-    val path: String get() = "avatar/$asset.webp"
+/** Uma imagem do avatar: nome do arquivo em `assets/avatar/`, se leva o filtro do tom de pele e o formato do arquivo. */
+data class AvatarLayer(val asset: String, val skinTinted: Boolean = false, val format: String = "webp") {
+    val path: String get() = "avatar/$asset.$format"
 }
 
 /** Quanto do avatar é desenhado. */
@@ -120,9 +120,10 @@ object AvatarLayers {
             layers += AvatarLayer("cabelo-${a.hair}")
             layers += AvatarLayer("orelhas-0", skinTinted = true)
         }
-        layers += AvatarLayer("olhos-${a.eyes}")
+        // Os olhos ficaram padronizados no olhar "De lado"; o índice salvo de antes é ignorado no desenho.
+        layers += AvatarLayer("olhos-${AvatarCatalog.DEFAULT_EYES}")
         layers += AvatarLayer("sobrancelhas-${a.brows}")
-        layers += AvatarLayer("boca-${a.mouth}")
+        layers += AvatarLayer("boca-${a.mouth}", format = if (a.mouth >= AvatarCatalog.FIRST_PNG_MOUTH) "png" else "webp")
         if (a.hasHair && a.hair != AvatarCatalog.HIGH_PONYTAIL) layers += AvatarLayer("cabelo-${a.hair}")
         if (a.accessory != 0) layers += AvatarLayer("acessorio-0")
         return layers

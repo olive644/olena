@@ -42,7 +42,7 @@ class ProfileFooterShareScreenshotTest(private val width: Int, private val dark:
         paparazzi.snapshot {
             OlenaTheme(darkTheme = dark, reduceMotion = true) {
                 ShareCardContent("Perfil de exemplo", "", ProfileLook(frameId = "pride", backgroundId = id),
-                    olenastudy.app.domain.profile.ProfileShare.BASE_URL, null, {}, {}, {})
+                    olenastudy.app.domain.profile.ProfileShare.BASE_URL, null, {}, {})
             }
         }
     }

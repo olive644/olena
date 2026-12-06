@@ -40,9 +40,9 @@ class ProfileShareHighlightsDeviceTest {
         val empty = render(); val featured = render(details(false))
         try {
             assertEquals(720, featured.width); assertEquals(960, featured.height)
-            assertTrue(differences(empty, featured, 40, 598, 360, 40) > 40)
-            assertTrue(differences(empty, featured, 40, 816, 284, 88) > 40)
-            assertEquals(0, differences(empty, featured, 430, 660, 240, 240))
+            assertTrue(differences(empty, featured, 40, ShareCardPng.LABELS_TOP.toInt(), 360, 34) > 40)
+            assertTrue(differences(empty, featured, 40, ShareCardPng.ACHIEVEMENTS_TOP.toInt(), 284, 88) > 40)
+            assertEquals(0, differences(empty, featured, ShareCardPng.QR_X.toInt(), ShareCardPng.QR_Y.toInt(), ShareCardPng.QR_SIZE.toInt(), ShareCardPng.QR_SIZE.toInt()))
         } finally { empty.recycle(); featured.recycle() }
     }
 
@@ -50,10 +50,11 @@ class ProfileShareHighlightsDeviceTest {
         val empty = render(); val featured = render(details(true))
         try {
             assertEquals(720, featured.width); assertEquals(1160, featured.height)
-            assertEquals(0, differences(empty, featured, 430, 660, 240, 240))
+            assertEquals(0, differences(empty, featured, ShareCardPng.QR_X.toInt(), ShareCardPng.QR_Y.toInt(), ShareCardPng.QR_SIZE.toInt(), ShareCardPng.QR_SIZE.toInt()))
             val cream = android.graphics.Color.parseColor("#FFF9EF")
             var painted = 0
-            for (y in 930 until 1084) for (x in 40 until 130) if (featured.getPixel(x, y) != cream) painted++
+            val top = ShareCardPng.CARDS_TOP_AFTER_ACHIEVEMENTS.toInt()
+            for (y in top until top + 154) for (x in 40 until 130) if (featured.getPixel(x, y) != cream) painted++
             assertTrue(painted > 100)
         } finally { empty.recycle(); featured.recycle() }
     }
@@ -69,5 +70,17 @@ class ProfileShareHighlightsDeviceTest {
     fun owned_highlight_with_missing_catalog_blocks_export_instead_of_omitting_it() {
         val unavailable = ProfileShareDetails.fromCollections(ArcanaCollection(mapOf("major-00" to null), listOf("major-00")))
         render(unavailable)
+    }
+
+    @Test fun avatar_drawn_in_the_header_panel_is_the_one_passed() {
+        val legacy = ShareCardPng.render(context, "Example fixture", "example.fixture", ProfileLook(), ProfileShare.link("example.fixture"),
+            avatar = olenastudy.app.domain.profile.AvatarCatalog.forPerson("outra.pessoa"))
+        val built = ShareCardPng.render(context, "Example fixture", "example.fixture", ProfileLook(), ProfileShare.link("example.fixture"),
+            avatar = olenastudy.app.domain.profile.AvatarComposition.Default)
+        try {
+            val panel = ShareCardPng.Panel
+            assertTrue(differences(legacy, built, panel.left.toInt(), panel.top.toInt(), panel.width().toInt(), panel.height().toInt()) > 2000)
+            assertEquals(0, differences(legacy, built, ShareCardPng.QR_X.toInt(), ShareCardPng.QR_Y.toInt(), ShareCardPng.QR_SIZE.toInt(), ShareCardPng.QR_SIZE.toInt()))
+        } finally { legacy.recycle(); built.recycle() }
     }
 }

@@ -71,15 +71,19 @@ private fun rememberSettingsAccountState(): AccountState {
 
 /**
  * Configurações > Conta, como `ProfileIdentity` do site: identidade, e-mail da conta (ou "Nenhum e-mail conectado"),
- * fuso e, logado, o botão "Sair desta conta" com a confirmação; sem conta, "Entrar com Google". Logado, seguem os
- * painéis "Segurança e acesso" e "Excluir conta".
+ * fuso e, logado, o botão "Sair desta conta" com a confirmação; sem conta, "Entrar com Google", que abre o mesmo
+ * [AccountSignInDialog] do Perfil (Google pelo seletor do Android, ou e-mail e senha). Logado, seguem os painéis
+ * "Segurança e acesso" e "Excluir conta".
  */
 @Composable
-internal fun AccountSettingsContent(onSignIn: () -> Unit) {
+internal fun AccountSettingsContent() {
     val colors = OlenaTheme.colors
     val state = rememberSettingsAccountState()
     val signedIn = state as? AccountState.SignedIn
     val info = LocalProfileInfo.current
+    var signIn by rememberSaveable { mutableStateOf(false) }
+    // Ao entrar, o diálogo fecha sozinho; se a sessão mudar por outro caminho, ele não fica aberto por cima da conta.
+    if (signIn && signedIn == null) AccountSignInDialog(onDismiss = { signIn = false })
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         StCard {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -108,7 +112,7 @@ internal fun AccountSettingsContent(onSignIn: () -> Unit) {
                         Text(java.time.ZoneId.systemDefault().id.replace('_', ' '), fontFamily = ManropeFamily, fontSize = 12.8.sp, color = colors.text)
                     }
                 }
-                if (signedIn != null) SignOutButton() else StButton("Entrar com Google", onClick = onSignIn)
+                if (signedIn != null) SignOutButton() else StButton("Entrar com Google") { signIn = true }
             }
         }
         if (signedIn != null) {

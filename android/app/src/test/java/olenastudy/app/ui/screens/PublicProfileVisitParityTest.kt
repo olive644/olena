@@ -33,7 +33,7 @@ class PublicProfileVisitParityTest(private val width: Int, private val dark: Boo
         achievements = listOf("days-7", "general-agenda", "rounds-50"),
         achievementFavorites = listOf("days-7", "general-agenda", "rounds-50"),
         cardFavorites = listOf("major-05", "major-06", "major-12"), level = 6, coverId = "pride",
-        details = SocialProfileDetails(6, "pride", "night", SocialProfileStreaks(3, 2, 1), updatedAt = 1000))
+        details = SocialProfileDetails(6, "pride", SocialProfileStreaks(3, 2, 1), updatedAt = 1000))
     private fun render(bottom: Boolean) = paparazzi.snapshot {
         CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
             OlenaTheme(darkTheme = dark, reduceMotion = true) {

@@ -46,7 +46,7 @@ class ProfileLargeFontReviewScreenshotTest(private val width: Int, private val d
                 SocialDialogSurface("Compartilhar perfil de exemplo", "Fechar", {}) {
                     ShareCardContent("Nome de exemplo para conferir quebra de linha com fonte ampliada", "",
                         ProfileLook(frameId = "pride", backgroundId = "trans"), ProfileShare.BASE_URL,
-                        null, {}, {}, {})
+                        null, {}, {})
                 }
             }
         }

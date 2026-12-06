@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import olenastudy.app.R
 import olenastudy.app.ui.ManropeFamily
-import olenastudy.app.ui.screens.avatarArt
 
 /** Cores de um lugar (MATH_COURSES): --math-color, --math-shade, --math-light. */
 internal data class CourseTone(val color: Color, val shade: Color, val light: Color)

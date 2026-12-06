@@ -336,7 +336,7 @@ internal fun MathArcade(
     ) {
         val vw = maxWidth
         val vh = maxHeight
-        ArcadeBackdrop(tone, courseId, vw, vh, dim = reviewingBg)
+        ArcadeBackdrop(tone, placeArt(courseId), vw, vh, dim = reviewingBg)
 
         Column(
             Modifier
@@ -436,7 +436,7 @@ internal fun MathArcade(
 // Cenário
 
 @Composable
-private fun ArcadeBackdrop(tone: CourseTone, courseId: String, vw: Dp, vh: Dp, dim: Boolean) {
+internal fun ArcadeBackdrop(tone: CourseTone, art: Int, vw: Dp, vh: Dp, dim: Boolean) {
     val dimAlpha = if (dim) 0.04f else 1f
     Canvas(Modifier.fillMaxSize().graphicsLayer { this.alpha = dimAlpha }) {
         val w = size.width
@@ -463,7 +463,7 @@ private fun ArcadeBackdrop(tone: CourseTone, courseId: String, vw: Dp, vh: Dp, d
     if (!dim) {
         // .math-game-landscape: o lugar ao fundo, inclinado, a 9%.
         Image(
-            painterResource(placeArt(courseId)),
+            painterResource(art),
             null,
             Modifier
                 // medido na web (360 x 760): caixa girada em x 85, y 631, 352 de largura.
@@ -516,7 +516,7 @@ private fun ReadyView(courseId: String, avatarId: String, onStart: () -> Unit) {
 }
 
 @Composable
-private fun CountdownView(avatarId: String, value: Int) {
+internal fun CountdownView(avatarId: String, value: Int) {
     Column(
         Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive; contentDescription = "$value" },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -539,7 +539,7 @@ private fun CountdownView(avatarId: String, value: Int) {
 private val StatShape = RoundedCornerShape(topStart = 6.dp, topEnd = 16.dp, bottomEnd = 4.dp, bottomStart = 6.dp)
 
 @Composable
-private fun Modifier.statBox(): Modifier = this
+internal fun Modifier.statBox(): Modifier = this
     .drawBehind {
         val o = StatShape.createOutline(size, layoutDirection, this)
         translate(0f, 4.dp.toPx()) { drawOutline(o, Color(0x22000000)) }
@@ -648,7 +648,7 @@ private fun PlayingView(
 }
 
 @Composable
-private fun Hearts(lives: Int, breaking: Boolean) {
+internal fun Hearts(lives: Int, breaking: Boolean) {
     Row(
         Modifier.semantics { contentDescription = "$lives chances restantes" },
         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -783,7 +783,7 @@ internal fun ExpressionParts(value: String, fontSize: Dp, digits: olenastudy.app
 }
 
 @Composable
-private fun Insane(streak: Int) {
+internal fun Insane(streak: Int) {
     // .math-insane: math-cheer 0,4 s ao aparecer; a chama em math-fire 0,5 s alternate infinite.
     Row(
         Modifier.cssAnimation(Unit, MathKeyframes.cheer, 400).semantics { liveRegion = LiveRegionMode.Polite },
@@ -798,7 +798,7 @@ private fun Insane(streak: Int) {
 
 /** .math-timeout-reaction: sem balão, texto #ffe9a1 sobre o cenário, mensagem e "−4 s" lado a lado (gap 12). */
 @Composable
-private fun TimeoutReaction(message: String) {
+internal fun TimeoutReaction(message: String) {
     val ink = Color(0xFFFFE9A1)
     Row(
         Modifier
@@ -818,7 +818,7 @@ private fun TimeoutReaction(message: String) {
 
 private val BubbleShape = RoundedCornerShape(topStart = 7.dp, topEnd = 18.dp, bottomEnd = 4.dp, bottomStart = 7.dp)
 
-private fun Modifier.reactionBubble(wrong: Boolean): Modifier = this
+internal fun Modifier.reactionBubble(wrong: Boolean): Modifier = this
     .width(140.dp)
     .drawBehind {
         val o = BubbleShape.createOutline(size, layoutDirection, this)
@@ -882,18 +882,26 @@ internal fun AnswerGrid(
 
 @Composable
 private fun AnswerButton(index: Int, choice: Double, feedback: Boolean?, enabled: Boolean, onClick: () -> Unit) {
-    val (face, depth) = AnswerTones[index % 4]
     val text = mathNumberText(choice)
     val digitSize = if (text.length > 4) 30.dp else 40.dp
+    AnswerShell(index, feedback, enabled, "Resposta $text", onClick) {
+        MathNumber(choice, digitSize, AnswerDigits, Color(0xFF292432), Modifier.align(Alignment.Center))
+    }
+}
+
+/** Corpo do botão de resposta de papel (face, dobra, número do botão e movimento); o conteúdo vem de fora. */
+@Composable
+internal fun AnswerShell(index: Int, feedback: Boolean?, enabled: Boolean, description: String, onClick: () -> Unit, modifier: Modifier = Modifier, minHeight: Dp = 105.dp, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
+    val (face, depth) = AnswerTones[index % 4]
     // :active desce 5 e a sombra vira 2 (transition 0,17 s); data-feedback: math-cheer ou math-sigh 0,4 s.
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val reduce = LocalReduceMotion.current
     val press by androidx.compose.animation.core.animateFloatAsState(if (pressed) 1f else 0f, tween(if (reduce) 0 else 170, easing = CssEase), label = "resposta")
     Box(
-        Modifier
+        modifier
             .fillMaxWidth()
-            .height(105.dp)
+            .heightIn(min = minHeight)
             .cssAnimation(feedback, feedback?.let { if (it) MathKeyframes.cheer else MathKeyframes.sigh }, 400)
             .graphicsLayer { translationY = 5.dp.toPx() * press }
             .drawBehind {
@@ -920,7 +928,7 @@ private fun AnswerButton(index: Int, choice: Double, feedback: Boolean?, enabled
                     depth.copy(alpha = .4f),
                 )
             }
-            .semantics { contentDescription = "Resposta $text" }
+            .semantics { contentDescription = description }
             .clickable(interactionSource = source, indication = null, enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
     ) {
         Text(
@@ -928,7 +936,7 @@ private fun AnswerButton(index: Int, choice: Double, feedback: Boolean?, enabled
             Modifier.padding(start = 14.dp, top = 10.dp),
             color = Color(0xA6254353), fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 13.sp,
         )
-        MathNumber(choice, digitSize, AnswerDigits, Color(0xFF292432), Modifier.align(Alignment.Center))
+        content()
     }
 }
 
@@ -1006,7 +1014,7 @@ private fun MasteryView(milestone: MathMilestone, avatarId: String, tone: Course
 }
 
 @Composable
-private fun ArcadeResults(
+internal fun ArcadeResults(
     points: Int,
     avatarId: String,
     tone: CourseTone,
@@ -1018,6 +1026,8 @@ private fun ArcadeResults(
     onScoreComplete: () -> Unit,
     onCollectDust: (Offset) -> Unit,
     extra: (@Composable () -> Unit)?,
+    message: String? = null,
+    retryEnabled: Boolean = true,
 ) {
     val reduce = LocalReduceMotion.current
     var shown by remember(points) { mutableIntStateOf(if (reduce) points else 0) }
@@ -1044,7 +1054,7 @@ private fun ArcadeResults(
                 PaperDigitRun(shown.toString(), 70.dp, ArcadeDigits)
             }
             Text(
-                if (points > 0) "Você mandou bem!" else "A próxima tentativa é uma nova chance!",
+                message ?: if (points > 0) "Você mandou bem!" else "A próxima tentativa é uma nova chance!",
                 color = tone.light, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, textAlign = TextAlign.Center,
             )
             Text(topic, color = Color(0xFFFFF7E5), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center)
@@ -1075,7 +1085,7 @@ private fun ArcadeResults(
                     color = Color(0xFFFFF7E5), fontFamily = ManropeFamily, fontSize = 14.sp, textAlign = TextAlign.Center,
                 )
             }
-            MathActionButton(
+            if (retryEnabled)             MathActionButton(
                 "Tentar de novo",
                 modifier = Modifier.size(220.dp, 58.dp),
                 fontSize = 16,
@@ -1088,7 +1098,7 @@ private fun ArcadeResults(
 
 /** RoomRewardNotice: "+N XP pela prática de Matemática!" depois de 1,2 s, por 6 s; espera a revisão acabar. */
 @Composable
-private fun MathRewardNotice(xp: Int, deferred: Boolean, modifier: Modifier) {
+internal fun MathRewardNotice(xp: Int, deferred: Boolean, modifier: Modifier, subject: String = "Matemática") {
     val reduce = LocalReduceMotion.current
     var visible by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf(false) }
@@ -1116,7 +1126,7 @@ private fun MathRewardNotice(xp: Int, deferred: Boolean, modifier: Modifier) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         PointsStar(Modifier.size(22.dp, 23.dp))
-        Text("+$xp XP pela prática de Matemática!", color = Color(0xFF244553), fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+        Text("+$xp XP pela prática de $subject!", color = Color(0xFF244553), fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
     }
 }
 

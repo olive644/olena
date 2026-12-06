@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Header Horizonte das palavras (dezembro de 2026): balão "Hi", livros, letra A, livro aberto e lápis em papel recortado. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="780dp" android:height="208dp" android:viewportWidth="780" android:viewportHeight="208">
+    <path android:fillColor="#1F2550" android:pathData="M0 0 H780 V208 H0 Z" />
+    <path android:fillColor="#283070" android:pathData="M0 0 L260 0 L120 208 L0 208 Z" />
+    <path android:fillColor="#283070" android:pathData="M540 0 L780 0 L780 208 L660 208 Z" />
+    <path android:fillColor="#242B62" android:pathData="M340 0 L440 0 L360 208 L260 208 Z" />
+    <path android:fillColor="#FDE68A" android:pathData="M236 34 L239 43 L248 46 L239 49 L236 58 L233 49 L224 46 L233 43 Z" />
+    <path android:fillColor="#FDE68A" android:pathData="M548 116 L550 122 L556 124 L550 126 L548 132 L546 126 L540 124 L546 122 Z" />
+    <!-- Livro aberto (header largo) -->
+    <path android:fillColor="#B4233C" android:pathData="M50 66 L140 76 L230 66 L230 162 L140 172 L50 162 Z" />
+    <path android:fillColor="#FFF6DF" android:pathData="M58 60 L138 70 L138 162 L58 152 Z" />
+    <path android:fillColor="#EFE3C6" android:pathData="M142 70 L222 60 L222 152 L142 162 Z" />
+    <path android:fillColor="#C9B98F" android:pathData="M72 84 L124 90 L124 94 L72 88 Z M72 100 L124 106 L124 110 L72 104 Z M72 116 L110 120 L110 124 L72 120 Z M156 90 L208 84 L208 88 L156 94 Z M156 106 L208 100 L208 104 L156 110 Z M156 122 L196 118 L196 122 L156 126 Z" />
+    <!-- Balão com Hi -->
+    <path android:fillColor="#C9B98F" android:pathData="M268 62 H342 Q348 62 348 68 V108 Q348 114 342 114 H302 L282 130 L286 114 H268 Q262 114 262 108 V68 Q262 62 268 62 Z" />
+    <path android:fillColor="#FFF6DF" android:pathData="M268 58 H342 Q348 58 348 64 V104 Q348 110 342 110 H302 L282 126 L286 110 H268 Q262 110 262 104 V64 Q262 58 268 58 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M268 58 H342 Q348 58 348 64 L262 104 V64 Q262 58 268 58 Z" />
+    <path android:fillColor="#1F2550" android:pathData="M282 70 H290 V82 H304 V70 H312 V100 H304 V89 H290 V100 H282 Z M320 80 H328 V100 H320 Z M324 72 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z" />
+    <!-- Letra A -->
+    <path android:fillColor="#FACC15" android:fillType="evenOdd" android:pathData="M494 74 L510 30 L522 30 L538 74 L527 74 L523 63 L509 63 L505 74 Z M512 54 L520 54 L516 42 Z" />
+    <path android:fillColor="#C99A06" android:pathData="M522 30 L538 74 L527 74 L516 42 Z" />
+    <!-- Pilha de livros -->
+    <path android:fillColor="#E0445B" android:pathData="M446 142 H532 V162 H446 Z" />
+    <path android:fillColor="#A82B40" android:pathData="M446 156 H532 V162 H446 Z" />
+    <path android:fillColor="#FFF6DF" android:pathData="M524 145 H530 V156 H524 Z" />
+    <path android:fillColor="#2BB3A3" android:pathData="M454 122 H524 V142 H454 Z" />
+    <path android:fillColor="#1D7F74" android:pathData="M454 136 H524 V142 H454 Z" />
+    <path android:fillColor="#FACC15" android:pathData="M442 104 H514 V122 H442 Z" />
+    <path android:fillColor="#C99A06" android:pathData="M442 117 H514 V122 H442 Z" />
+    <path android:fillColor="#FFF6DF" android:pathData="M506 107 H512 V117 H506 Z M516 125 H522 V136 H516 Z" />
+    <!-- Lápis (header largo) -->
+    <path android:fillColor="#FACC15" android:pathData="M604 158 L700 62 L716 78 L620 174 Z" />
+    <path android:fillColor="#C99A06" android:pathData="M612 166 L708 70 L716 78 L620 174 Z" />
+    <path android:fillColor="#F2C9A0" android:pathData="M604 158 L620 174 L590 190 Z" />
+    <path android:fillColor="#1F2550" android:pathData="M596 182 L598 184 L590 190 Z" />
+    <path android:fillColor="#F28BA8" android:pathData="M700 62 L710 52 L726 68 L716 78 Z" />
+    <path android:fillColor="#FFF6DF" android:pathData="M696 66 L706 56 L710 60 L700 70 Z" />
+    <!-- Prateleira de madeira -->
+    <path android:fillColor="#6B3E26" android:pathData="M0 166 H780 V208 H0 Z" />
+    <path android:fillColor="#8A5636" android:pathData="M0 162 H780 V172 H0 Z" />
+</vector>

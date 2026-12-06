@@ -27,7 +27,7 @@ class PublicProfileTouchDeviceTest {
         achievements = listOf("days-7", "general-agenda", "rounds-50"),
         achievementFavorites = listOf("days-7", "general-agenda", "rounds-50"),
         cardFavorites = listOf("major-17"), level = 6, coverId = "pride",
-        details = SocialProfileDetails(6, "pride", "night", SocialProfileStreaks(3, 0, 0), updatedAt = 1000))
+        details = SocialProfileDetails(6, "pride", SocialProfileStreaks(3, 0, 0), updatedAt = 1000))
     private fun render() {
         compose.setContent {
             OlenaTheme(reduceMotion = true) {
@@ -47,6 +47,36 @@ class PublicProfileTouchDeviceTest {
     @Test fun close_center() { render(); compose.onNodeWithContentDescription("Fechar").performTouchInput { click(center) }; check("closed") }
     @Test fun back_center() { render(); compose.onNodeWithContentDescription("Voltar").performTouchInput { click(center) }; check("back") }
     @Test fun followers_center() { render(); touch("1 Seguidores"); check("Followers") }
+    @Test fun visita_sem_pratica_nao_mostra_praticando() {
+        compose.setContent {
+            OlenaTheme(reduceMotion = true) {
+                PublicVisitSurface({}, {}) {
+                    PublicProfileVisitContent(person.copy(achievements = null, details = null), {}, {}, {}, {}, now = 1001)
+                }
+            }
+        }
+        compose.onNodeWithText("1 Seguidores").assertIsDisplayed()
+        compose.onNodeWithTag("visit-practice").assertDoesNotExist()
+    }
+    @Test fun lista_dentro_da_visita_tem_uma_seta_so() {
+        compose.setContent {
+            OlenaTheme(reduceMotion = true) {
+                PublicVisitSurface({}, {}) {
+                    ConnectionsContent(ConnectionKind.Following, {}, {}, ConnectionsState.Loaded(emptyList()), showBack = false)
+                }
+            }
+        }
+        compose.onAllNodesWithContentDescription("Voltar").assertCountEquals(1)
+    }
+    @Test fun visita_tem_topo_com_avatar_e_contagens() {
+        render()
+        compose.onNodeWithTag("visit-hero").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Avatar de Ana Exemplo").assertIsDisplayed()
+        compose.onNodeWithText("0 Seguindo").assertIsDisplayed()
+        compose.onNodeWithTag("visit-practice").performScrollTo().performTouchInput { click(center) }
+        compose.onNodeWithTag("visit-practices").assertIsDisplayed()
+        compose.onNodeWithText("Pelo menos 50 rodadas").assertIsDisplayed()
+    }
     @Test fun following_center() { render(); touch("0 Seguindo"); check("Following") }
     @Test fun follow_center() { render(); touch("Seguindo"); check("follow") }
     @Test fun safety_block_center() { render(); touch("Segurança do perfil"); compose.onNodeWithContentDescription("Bloquear usuário").performScrollTo().performTouchInput { click(center) }; check("block") }

@@ -14,12 +14,21 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import olenastudy.app.R
 import olenastudy.app.data.account.SocialProfileData
+import olenastudy.app.data.account.SocialProfileStreaks
+import olenastudy.app.data.achievements.PracticeSubject
+import olenastudy.app.data.achievements.PracticeCrests
+import olenastudy.app.data.achievements.AchievementEntry
 import olenastudy.app.data.achievements.AchievementCollection
 import olenastudy.app.data.achievements.AchievementTotals
 import olenastudy.app.data.arcana.ArcanaCatalog
@@ -53,39 +62,53 @@ internal fun PublicProfileVisitContent(
     var card by remember(person.username) { mutableStateOf<String?>(null) }
     var safety by remember(person.username) { mutableStateOf(false) }
     val fresh = person.details?.freshStreaks(now)
+    val practices = remember(person, catalog, fresh) { friendPractices(catalog, achievements, fresh) }
+    val practiced = practices.firstOrNull()?.subject
+    var practicesOpen by remember(person.username) { mutableStateOf(false) }
     val streaks = fresh?.let { listOf(ProfileStreak(StreakKind.Pomodoro, it.pomodoro),
         ProfileStreak(StreakKind.Timer, it.timer), ProfileStreak(StreakKind.Mathematics, it.islands),
         ProfileStreak(StreakKind.English, it.english ?: 0)) }.orEmpty()
-    Column(Modifier.fillMaxWidth().profileBackground(person.details?.backgroundId ?: "paper").padding(horizontal = 8.dp, vertical = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().height(250.dp)) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
+        // Topo da visita: o header da pessoa de fundo e o avatar grande apoiado na borda de baixo.
+        Box(Modifier.fillMaxWidth().height(260.dp).clip(VisitHeroShape).testTag("visit-hero")) {
             Image(painterResource(coverArt(person.coverId ?: "helena")), "Header de ${person.name}",
-                Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(6.dp, 20.dp, 0.dp, 0.dp)),
-                contentScale = ContentScale.Crop)
-            Box(Modifier.align(Alignment.BottomCenter).size(140.dp)) {
-                Image(painterResource(avatarArt(person.avatarId)), "Avatar de ${person.name}", Modifier.fillMaxSize())
-                frameArt(person.details?.frameId ?: "none")?.let {
-                    Image(painterResource(it), "Moldura do perfil", Modifier.align(Alignment.Center).requiredSize(173.6.dp))
-                }
-                person.level?.let { level ->
-                    LevelBadge(Modifier.align(Alignment.BottomEnd).offset(x = 12.dp, y = 4.dp),
-                        XpDisplay(level, "Nível $level", "", null, "Nível $level"))
-                }
+                Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            PersonAvatar(person.username, Modifier.align(Alignment.BottomCenter).height(220.dp), "Avatar de ${person.name}", AvatarFraming.Bust)
+            person.level?.let { level ->
+                LevelBadge(Modifier.align(Alignment.BottomEnd).padding(12.dp), XpDisplay(level, "Nível $level", "", null, "Nível $level"))
             }
         }
-        Spacer(Modifier.height(12.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-            Text(person.name, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 20.8.sp, color = p.text)
+        Spacer(Modifier.height(16.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically) {
+            Text(person.name, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 30.sp, color = p.text,
+                modifier = Modifier.semantics { heading() })
             ProfileStreakBadges(streaks)
+            // Redes da pessoa ao lado do nome, acima das etiquetas; sem redes adicionadas nada aparece.
+            ProfileNetworks(ProfileInfo(socialLinks = person.details?.socialLinks.orEmpty()), arrangement = Arrangement.spacedBy(0.dp), iconSize = 26.dp)
         }
         ProfileAccountLabels(ProfileShareLabel.forAccountUsername(person.username))
-        Text("@${person.username}", fontFamily = ManropeFamily, fontSize = 16.sp, color = p.text,
-            modifier = Modifier.padding(vertical = 12.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SocialButton(onClick = { onConnections(ConnectionKind.Followers) }, enabled = !busy, primary = true) { ButtonLabel("${person.followers} Seguidores", color = androidx.compose.ui.graphics.Color.White) }
-            SocialButton(onClick = { onConnections(ConnectionKind.Following) }, enabled = !busy, primary = true) { ButtonLabel("${person.following} Seguindo", color = androidx.compose.ui.graphics.Color.White) }
+        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("@${person.username}", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = .6.sp, color = p.placeholder)
+            if (person.followsYou) Text("· Segue você", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = .6.sp, color = p.placeholder)
+        }
+        // Mesma linha do perfil do próprio usuário: Praticando, Seguidores e Seguindo, com os mesmos ícones.
+        Row(Modifier.fillMaxWidth().padding(top = 14.dp).testTag("visit-counts"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // Só aparece para quem já praticou uma ilha (conquista de rodadas publicada ou sequência recente).
+            if (practiced != null) PracticeChip(practiced, Modifier.weight(1f).height(44.dp).testTag("visit-practice"), "Abrir práticas de ${person.name}") { practicesOpen = true }
+            CountChip(Modifier.weight(1f).height(44.dp), R.drawable.ic_profile_followers, "${person.followers} Seguidores") {
+                if (!busy) onConnections(ConnectionKind.Followers)
+            }
+            CountChip(Modifier.weight(1f).height(44.dp), R.drawable.ic_profile_following, "${person.following} Seguindo") {
+                if (!busy) onConnections(ConnectionKind.Following)
+            }
+        }
+        if (!isSelf && !person.blocked) {
+            Spacer(Modifier.height(16.dp))
+            SocialButton(onClick = onFollow, enabled = !busy, primary = true, modifier = Modifier.fillMaxWidth()) {
+                Image(painterResource(R.drawable.ic_profile_friend), null, Modifier.size(24.dp))
+                ButtonLabel(if (person.followed) "Seguindo" else if (person.followsYou) "Seguir de volta" else "Seguir", color = androidx.compose.ui.graphics.Color.White)
+            }
         }
         if (!person.blocked) {
             Spacer(Modifier.height(22.dp))
@@ -121,17 +144,8 @@ internal fun PublicProfileVisitContent(
                   }
                 }
             }
-            ProfileNetworks(ProfileInfo(socialLinks = person.details?.socialLinks.orEmpty()), Modifier.padding(vertical = 10.dp))
         }
-        if (person.followsYou) Text("Segue você", fontFamily = ManropeFamily, color = p.text)
         if (person.blocked) SocialAlert("Você bloqueou este usuário.")
-        if (!isSelf && !person.blocked) {
-            Spacer(Modifier.height(24.dp))
-            SocialButton(onClick = onFollow, enabled = !busy, primary = true) {
-                Image(painterResource(R.drawable.ic_profile_friend), null, Modifier.size(24.dp))
-                ButtonLabel(if (person.followed) "Seguindo" else if (person.followsYou) "Seguir de volta" else "Seguir", color = androidx.compose.ui.graphics.Color.White)
-            }
-        }
         if (!isSelf) {
             Spacer(Modifier.height(20.dp))
             Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
@@ -153,6 +167,9 @@ internal fun PublicProfileVisitContent(
         }
         notice?.let { SocialAlert(it) }
     }
+    if (practicesOpen) SocialDialog("Praticando", "Fechar", { practicesOpen = false }) {
+        FriendPracticesContent(practices)
+    }
     if (showAchievements) AchievementsScreen(onDismiss = { showAchievements = false; achievement = null },
         collection = achievements, initialSelected = achievement, ownerName = person.name)
     card?.let { id -> cardCatalog.firstOrNull { it.id == id }?.let { selected ->
@@ -160,4 +177,46 @@ internal fun PublicProfileVisitContent(
             ArcanaInspection(selected, owned = true, earnedAtMs = person.cardDates[id])
         }
     } }
+}
+
+private val VisitHeroShape = RoundedCornerShape(8.dp, 24.dp, 8.dp, 20.dp)
+
+
+/**
+ * Prática publicada de uma matéria: [rounds] é a meta da maior conquista de rodadas que a pessoa publicou (o total
+ * real é pelo menos esse) e [days] a sequência de dias, quando foi publicada há menos de um dia.
+ */
+internal data class FriendPractice(val subject: PracticeSubject, val rounds: Int, val days: Int)
+
+/**
+ * Matérias que a pessoa visitada já praticou, da que tem mais rodadas para a de menos. O XP por matéria não é
+ * publicado. Matéria sem nenhuma rodada nem sequência fica de fora; lista vazia quer dizer que nunca praticou uma ilha.
+ */
+internal fun friendPractices(catalog: List<AchievementEntry>, published: AchievementCollection, fresh: SocialProfileStreaks?): List<FriendPractice> =
+    PracticeSubject.entries.map { subject ->
+        val days = if (subject == PracticeSubject.Mathematics) fresh?.islands ?: 0 else fresh?.english ?: 0
+        FriendPractice(subject, PracticeCrests.rounds(subject, catalog, published), days)
+    }.filter { it.rounds > 0 || it.days > 0 }
+        .sortedWith(compareByDescending<FriendPractice> { it.rounds }.thenByDescending { it.days })
+
+@Composable
+private fun FriendPracticesContent(practices: List<FriendPractice>) {
+    val p = palette()
+    Column(Modifier.fillMaxWidth().testTag("visit-practices"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        practices.forEach { practice ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics(mergeDescendants = true) {},
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Image(painterResource(practice.subject.topicIcon()), null, Modifier.size(44.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(practice.subject.label, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = p.text)
+                    if (practice.rounds > 0) Text(if (practice.rounds == 1) "Pelo menos 1 rodada" else "Pelo menos ${practice.rounds} rodadas",
+                        fontFamily = ManropeFamily, fontSize = 14.sp, color = p.placeholder)
+                    if (practice.days > 0) Text(if (practice.days == 1) "1 dia seguido" else "${practice.days} dias seguidos",
+                        fontFamily = ManropeFamily, fontSize = 14.sp, color = p.placeholder)
+                }
+            }
+        }
+        Text("Rodadas contadas pelas conquistas que a pessoa publicou. O XP de prática fica na conta dela e não é publicado.",
+            fontFamily = ManropeFamily, fontSize = 12.sp, color = p.placeholder)
+    }
 }

@@ -38,7 +38,7 @@ class PublicProfileReadFlowDeviceTest {
         compose.waitUntil(30_000) { compose.onAllNodesWithContentDescription(visitLabel).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription(visitLabel).performScrollTo().performTouchInput { click(center) }
         compose.waitUntil(30_000) { compose.onAllNodesWithContentDescription("Header de ${target.name}").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithContentDescription("Voltar").performScrollTo().performTouchInput { click(center) }
+        compose.onNodeWithContentDescription("Voltar").performTouchInput { click(center) }
         compose.onNode(hasSetTextAction()).assertTextContains(target.username)
         compose.waitUntil(30_000) { compose.onAllNodesWithContentDescription(visitLabel).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription(visitLabel).performScrollTo().assertIsDisplayed()
@@ -76,9 +76,9 @@ class PublicProfileReadFlowDeviceTest {
         compose.onNodeWithText("Cancelar").performScrollTo().performTouchInput { click(center) }
         compose.onNodeWithText("${public.followers} Seguidores").performScrollTo().performTouchInput { click(center) }
         compose.waitUntil(30_000) { compose.onAllNodesWithText("@${public.username}").fetchSemanticsNodes().isNotEmpty() }
-        compose.onAllNodesWithContentDescription("Voltar").onFirst().performScrollTo().performTouchInput { click(center) }
+        compose.onAllNodesWithContentDescription("Voltar").onFirst().performTouchInput { click(center) }
         compose.waitUntil(30_000) { compose.onAllNodesWithContentDescription("Header de ${public.name}").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithContentDescription("Voltar").performScrollTo().performTouchInput { click(center) }
+        compose.onNodeWithContentDescription("Voltar").performTouchInput { click(center) }
         compose.waitUntil(30_000) { compose.onAllNodesWithContentDescription(visitLabel).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription("Fechar amigos").performScrollTo().performTouchInput { click(center) }
         compose.runOnIdle { assertTrue(dismissed) }

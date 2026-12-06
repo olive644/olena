@@ -83,7 +83,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 // Conta: lê o cofre uma vez e fica disponível para o Perfil (XP, cartas, amigos) e a tela de entrada.
                 val identityActions = (application as OlenaApplication).identityActions
-                LaunchedEffect(Unit) { account.start(); identityActions.start() }
+                LaunchedEffect(Unit) { account.start(); identityActions.start(); olenaApp.mathSync; olenaApp.englishAchievements }
                 CompositionLocalProvider(LocalAccountRuntime provides account, olenastudy.app.ui.screens.LocalIdentityActions provides identityActions) {
                     ReadStateContent(startup.state, startup.retry, stringResource(R.string.loading_app)) { (profile, _) ->
                         val identity = olenastudy.app.ui.screens.rememberAccountIdentity(profile.info, profile.look)

@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
@@ -71,13 +72,12 @@ class ProfileLargeFontReviewDeviceTest {
             SocialDialogSurface("Compartilhar perfil de exemplo", "Fechar", {}) {
                 ShareCardContent("Nome de exemplo para conferir quebra de linha com fonte ampliada", "",
                     ProfileLook(frameId = "pride", backgroundId = "trans"), ProfileShare.BASE_URL,
-                    null, {}, {}, {})
+                    null, {}, {})
             }
         }
-        compose.onNodeWithText(compose.activity.getString(R.string.share_brand), useUnmergedTree = true)
-            .performScrollTo()
-        assertTextFits(compose.activity.getString(R.string.share_brand))
-        compose.onNodeWithContentDescription(compose.activity.getString(R.string.share_save))
+        // A marca é desenhada em letras de papel; o texto fica no nome acessível e precisa caber inteiro no cartão.
+        compose.onNodeWithTag("share-brand").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(R.string.share_save_short))
             .performScrollTo().assertIsDisplayed()
     }
 

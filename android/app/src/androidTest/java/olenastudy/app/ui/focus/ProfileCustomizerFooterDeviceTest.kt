@@ -24,7 +24,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Fixtures em memória; não lê nem altera conta, preferências ou rede. */
+/**
+ * Fixtures em memória; não lê nem altera conta, preferências ou rede. Sem avatar montado fornecido, a tela de
+ * personalização abre em Header (o seletor de personagens prontos saiu), então a opção rolada é um header do fim da lista.
+ */
 @RunWith(AndroidJUnit4::class)
 class ProfileCustomizerFooterDeviceTest {
     @get:Rule val compose = createAndroidComposeRule<CollectionsTestActivity>()
@@ -51,8 +54,8 @@ class ProfileCustomizerFooterDeviceTest {
     private fun largeFontFooter(dark: Boolean) {
         content(dark = dark, fontScale = 2f)
         compose.onNodeWithTag("profile-cosmetic-options")
-            .performScrollToNode(hasContentDescription("Teco"))
-        compose.onNodeWithContentDescription("Teco").assertIsDisplayed()
+            .performScrollToNode(hasContentDescription("Intersexo"))
+        compose.onNodeWithContentDescription("Intersexo").assertIsDisplayed()
         compose.onNodeWithText(compose.activity.getString(R.string.profile_use_character)).assertIsDisplayed()
         compose.onNodeWithText(compose.activity.getString(R.string.agenda_cancel)).assertIsDisplayed()
         compose.runOnIdle { assertEquals(0, saves); assertEquals(null, saved) }
@@ -61,27 +64,27 @@ class ProfileCustomizerFooterDeviceTest {
     @Test fun footer_is_reachable_with_double_font_light() = largeFontFooter(dark = false)
     @Test fun footer_is_reachable_with_double_font_dark() = largeFontFooter(dark = true)
 
-    @Test fun scroll_preserves_footer_and_save_uses_selected_avatar() {
+    @Test fun scroll_preserves_footer_and_save_uses_selected_cover() {
         content(dark = true)
         val footer = compose.onNodeWithTag("profile-cosmetic-footer")
         footer.assertIsDisplayed()
         val initialBounds = footer.fetchSemanticsNode().boundsInRoot
         compose.onNodeWithTag("profile-cosmetic-options")
-            .performScrollToNode(hasContentDescription("Teco"))
+            .performScrollToNode(hasContentDescription("Intersexo"))
         footer.assertIsDisplayed()
         assertEquals(initialBounds, footer.fetchSemanticsNode().boundsInRoot)
-        compose.onNodeWithContentDescription("Teco").performClick()
+        compose.onNodeWithContentDescription("Intersexo").performClick()
         compose.runOnIdle { assertEquals(0, saves); assertEquals(null, saved) }
         compose.onNodeWithText(compose.activity.getString(R.string.profile_use_character)).assertIsDisplayed().performClick()
-        compose.runOnIdle { assertEquals(1, saves); assertEquals("teco", saved?.avatarId); assertEquals(0, dismisses) }
+        compose.runOnIdle { assertEquals(1, saves); assertEquals("intersex", saved?.coverId); assertEquals(0, dismisses) }
         footer.assertDoesNotExist()
     }
 
     @Test fun cancel_after_scrolling_never_calls_save() {
         content(dark = false)
         compose.onNodeWithTag("profile-cosmetic-options")
-            .performScrollToNode(hasContentDescription("Teco"))
-        compose.onNodeWithContentDescription("Teco").performClick()
+            .performScrollToNode(hasContentDescription("Intersexo"))
+        compose.onNodeWithContentDescription("Intersexo").performClick()
         compose.onNodeWithText(compose.activity.getString(R.string.agenda_cancel)).assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(0, saves); assertEquals(null, saved); assertEquals(1, dismisses) }
         compose.onNodeWithTag("profile-cosmetic-footer").assertDoesNotExist()

@@ -92,6 +92,19 @@ object PlaceMotion {
         scale = 1 + 0.004 * k * sin(TAU * t / 3),
     )
 
+    /** `groupDelta` da web: quanto o ponto (x, y) da arte, em pixels da arte, anda quando a ilha inteira balança (pivô em 50% e 87,5%). */
+    fun groupDelta(t: Double, k: Double, size: Double, x: Double, y: Double): Pair<Double, Double> {
+        val pose = groupPose(t, k)
+        val unit = size / 800
+        val cx = size * 0.5
+        val cy = size * 0.875
+        val rx = (x - cx) * pose.scale
+        val ry = (y - cy) * pose.scale
+        val c = cos(pose.rotation)
+        val s = sin(pose.rotation)
+        return Pair(cx + rx * c - ry * s - x, cy + rx * s + ry * c + pose.bob * unit - y)
+    }
+
     /** Pulso do brilho dourado, de 0 a 1, a cada 3 s. */
     fun glowPulse(t: Double): Double = 0.5 - 0.5 * cos(TAU * t / 3)
 

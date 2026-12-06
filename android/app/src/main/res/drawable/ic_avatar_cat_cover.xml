@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <!-- Categoria Header: faixa de capa com céu, lua e montanha recortados. -->
+    <path android:fillColor="#FF2A1F3D" android:pathData="M4 10 44 9 45 38 3 39Z" />
+    <path android:fillColor="#FF3D2C59" android:pathData="M4 10 44 9 24 20Z" />
+    <path android:fillColor="#FF7C3AED" android:pathData="M3 39 17 21 27 32 33 25 45 38Z" />
+    <path android:fillColor="#FFA879F5" android:pathData="M17 21 27 32 21 39 12 39Z" />
+    <path android:fillColor="#FF51219E" android:pathData="M33 25 45 38 36 39Z" />
+    <path android:fillColor="#FFFACC15" android:pathData="M31 13 37 12 39 17 35 21 30 19 34 17Z" />
+    <path android:fillColor="#FFFFE88D" android:pathData="M10 14 12 14 12 16 10 16Z M20 12 21 12 21 13 20 13Z" />
+</vector>

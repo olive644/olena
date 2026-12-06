@@ -84,10 +84,11 @@ class AvatarCompositionTest {
     }
 
     @Test
+    // Os olhos foram padronizados no "De lado": um índice antigo salvo (7) não muda mais o desenho.
     fun `ordem das camadas da cabeca segue a previa`() {
         val normal = AvatarLayers.head(AvatarComposition(hair = 3, nose = 2, eyes = 7, brows = 1, mouth = 1, accessory = 1))
         assertEquals(
-            listOf("cabelo-fundo-3", "rosto-0", "nariz-2", "olhos-7", "sobrancelhas-1", "boca-1", "cabelo-3", "acessorio-0"),
+            listOf("cabelo-fundo-3", "rosto-0", "nariz-2", "olhos-0", "sobrancelhas-1", "boca-1", "cabelo-3", "acessorio-0"),
             normal.map { it.asset },
         )
         assertEquals(listOf("rosto-0", "nariz-2"), normal.filter { it.skinTinted }.map { it.asset })
@@ -207,4 +208,28 @@ class AvatarCompositionTest {
             m[5] * rgb[0] + m[6] * rgb[1] + m[7] * rgb[2],
             m[10] * rgb[0] + m[11] * rgb[1] + m[12] * rgb[2],
         )
+
+    @Test
+    fun `expressoes juntam sobrancelhas nariz e boca validos e distintos`() {
+        val expressions = AvatarCatalog.expressions
+        assertEquals("a primeira expressão é a do avatar padrão", 0, AvatarCatalog.expressionIndex(AvatarComposition.Default))
+        assertEquals(expressions.size, expressions.map { Triple(it.brows, it.nose, it.mouth) }.distinct().size)
+        assertEquals(expressions.size, expressions.map { it.name }.distinct().size)
+        // Toda boca do catálogo aparece em alguma expressão, inclusive as oito novas.
+        assertEquals((0 until AvatarCatalog.MOUTHS).toSet(), expressions.map { it.mouth }.toSet())
+        expressions.forEachIndexed { index, expression ->
+            val applied = expression.applyTo(AvatarComposition(eyes = 9, hair = 4))
+            assertTrue(applied.isValid)
+            assertEquals(AvatarCatalog.DEFAULT_EYES, applied.eyes)
+            assertEquals(4, applied.hair)
+            assertEquals(index, AvatarCatalog.expressionIndex(applied))
+            assertEquals(applied, AvatarComposition.decode(applied.encode()))
+        }
+    }
+
+    @Test
+    fun `bocas novas sao desenhadas em png e as antigas em webp`() {
+        assertEquals("avatar/boca-1.webp", AvatarLayers.head(AvatarComposition(mouth = 1)).first { it.asset == "boca-1" }.path)
+        assertEquals("avatar/boca-9.png", AvatarLayers.head(AvatarComposition(mouth = 9)).first { it.asset == "boca-9" }.path)
+    }
 }

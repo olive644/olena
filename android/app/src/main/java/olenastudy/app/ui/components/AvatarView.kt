@@ -44,32 +44,46 @@ fun AvatarView(
     contentDescription: String? = null,
 ) {
     val context = LocalContext.current
-    val avatar = composition.normalized()
-    val skinMatrix = remember(avatar.skin) { SkinFilter.matrixFor(AvatarCatalog.skins[avatar.skin]) }
-    val plan =
-        remember(avatar, framing) {
-            val head = AvatarLayers.head(avatar)
-            if (framing == AvatarFraming.Bust) AvatarLayers.bustBase(avatar) to head else emptyList<AvatarLayer>() to head
-        }
-    val images = remember(plan) { (plan.first + plan.second).associate { it.path to AvatarArt.load(context, it.path) } }
+    val plan = remember(composition, framing) { AvatarDrawPlan.load(context, composition, framing) }
     val ratio = if (framing == AvatarFraming.Bust) AvatarLayers.BUST_WIDTH / AvatarLayers.BUST_HEIGHT else 1f
     val semanticsModifier = if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier
-    Canvas(modifier.aspectRatio(ratio).then(semanticsModifier)) {
-        // O desenho cabe inteiro e centralizado na caixa recebida, sem distorcer, mesmo se ela não for da proporção certa.
-        val designWidth = AvatarLayers.BUST_WIDTH
-        val designHeight = if (framing == AvatarFraming.Bust) AvatarLayers.BUST_HEIGHT else AvatarLayers.HEAD_SIZE
-        val scale = minOf(size.width / designWidth, size.height / designHeight)
-        val width = designWidth * scale
-        val height = designHeight * scale
-        val left = (size.width - width) / 2f
-        val top = (size.height - height) / 2f
-        if (framing == AvatarFraming.Bust) {
-            drawLayers(plan.first, images, skinMatrix, left, top, width, height)
-            val headSize = height * AvatarLayers.BUST_HEAD_FRACTION
-            drawLayers(plan.second, images, skinMatrix, left + (width - headSize) / 2f, top, headSize, headSize)
-        } else {
-            drawLayers(plan.second, images, skinMatrix, left, top, width, height)
+    Canvas(modifier.aspectRatio(ratio).then(semanticsModifier)) { drawAvatar(plan) }
+}
+
+/** Camadas, imagens e filtro de pele de um avatar, prontos para desenhar na tela ou num PNG. */
+class AvatarDrawPlan private constructor(
+    internal val framing: AvatarFraming,
+    internal val base: List<AvatarLayer>,
+    internal val head: List<AvatarLayer>,
+    internal val images: Map<String, ImageBitmap?>,
+    internal val skinMatrix: FloatArray,
+) {
+    companion object {
+        fun load(context: android.content.Context, composition: AvatarComposition, framing: AvatarFraming): AvatarDrawPlan {
+            val avatar = composition.normalized()
+            val head = AvatarLayers.head(avatar)
+            val base = if (framing == AvatarFraming.Bust) AvatarLayers.bustBase(avatar) else emptyList()
+            val images = (base + head).associate { it.path to AvatarArt.load(context, it.path) }
+            return AvatarDrawPlan(framing, base, head, images, SkinFilter.matrixFor(AvatarCatalog.skins[avatar.skin]))
         }
+    }
+}
+
+/** O desenho cabe inteiro e centralizado na área, sem distorcer, mesmo se ela não for da proporção certa. */
+fun DrawScope.drawAvatar(plan: AvatarDrawPlan) {
+    val designWidth = AvatarLayers.BUST_WIDTH
+    val designHeight = if (plan.framing == AvatarFraming.Bust) AvatarLayers.BUST_HEIGHT else AvatarLayers.HEAD_SIZE
+    val scale = minOf(size.width / designWidth, size.height / designHeight)
+    val width = designWidth * scale
+    val height = designHeight * scale
+    val left = (size.width - width) / 2f
+    val top = (size.height - height) / 2f
+    if (plan.framing == AvatarFraming.Bust) {
+        drawLayers(plan.base, plan.images, plan.skinMatrix, left, top, width, height)
+        val headSize = height * AvatarLayers.BUST_HEAD_FRACTION
+        drawLayers(plan.head, plan.images, plan.skinMatrix, left + (width - headSize) / 2f, top, headSize, headSize)
+    } else {
+        drawLayers(plan.head, plan.images, plan.skinMatrix, left, top, width, height)
     }
 }
 

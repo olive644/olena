@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <!-- Categoria Expressões: rosto de papel cor de pele, com olhos, sobrancelhas e boca de tinta. -->
+    <path android:fillColor="#FFC9805F" android:pathData="M12 9 36 8 43 21 39 40 25 45 10 40 5 22Z" />
+    <path android:fillColor="#FFEFAA89" android:pathData="M12 7 36 6 43 19 39 38 25 43 10 38 5 20Z" />
+    <path android:fillColor="#FFF7C9AD" android:pathData="M12 7 36 6 24 15 5 20Z" />
+    <path android:fillColor="#FFD98C6A" android:pathData="M39 38 43 19 33 31 25 43Z" />
+    <path android:fillColor="#FF292432" android:pathData="M15 18 21 17 21 24 15 24Z M27 17 33 18 33 24 27 24Z" />
+    <path android:fillColor="#FF7A2430" android:pathData="M14 28 34 28 30 35 18 35Z" />
+    <path android:fillColor="#FFF06F86" android:pathData="M19 32 29 32 27 35 21 35Z" />
+    <path android:fillColor="#FFFFF9EF" android:pathData="M15 28 33 28 32 30 16 30Z" />
+    <path android:fillColor="#FF292432" android:pathData="M13 13 21 11 21 14 13 15Z M27 11 35 13 35 15 27 14Z" />
+</vector>

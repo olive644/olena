@@ -24,7 +24,10 @@ object AvatarCatalog {
     const val EYES = 16
     const val BROWS = 6
     const val NOSES = 5
-    const val MOUTHS = 2
+    const val MOUTHS = 10
+
+    /** Bocas desenhadas para as Expressões (`previews/avatar-editor/scripts/gerar-bocas.ps1`) ficam em PNG; as anteriores, em WebP. */
+    const val FIRST_PNG_MOUTH = 2
     const val ACCESSORIES = 2
 
     /** Índice "sem cabelo": não tem imagem. */
@@ -61,7 +64,52 @@ object AvatarCatalog {
 
     val browsNames = listOf("Anguladas", "Invertidas", "Retas", "Suaves", "Levantadas", "Assimétricas")
     val noseNames = listOf("Riscado", "Pequeno", "Arredondado", "Alongado", "Discreto")
-    val mouthNames = listOf("Concentrada", "Sorriso")
+    val mouthNames = listOf("Concentrada", "Sorriso", "Sorriso aberto", "Risada", "Surpresa", "Neutra", "De lado", "Ondulada", "Língua", "Dentes")
+
+    /**
+     * Expressões do editor: cada uma junta sobrancelhas, nariz e boca. Os olhos não se escolhem mais; todo avatar usa
+     * o olhar "De lado" ([DEFAULT_EYES]). A primeira é a combinação padrão do avatar.
+     */
+    val expressions: List<AvatarExpression> =
+        listOf(
+            AvatarExpression("Concentrada", brows = 0, nose = 0, mouth = 0),
+            AvatarExpression("Sorridente", brows = 3, nose = 1, mouth = 1),
+            AvatarExpression("Feliz", brows = 3, nose = 2, mouth = 2),
+            AvatarExpression("Rindo", brows = 4, nose = 0, mouth = 3),
+            AvatarExpression("Surpresa", brows = 4, nose = 1, mouth = 4),
+            AvatarExpression("Tranquila", brows = 2, nose = 4, mouth = 5),
+            AvatarExpression("Marota", brows = 5, nose = 3, mouth = 6),
+            AvatarExpression("Sem graça", brows = 1, nose = 2, mouth = 7),
+            AvatarExpression("Brincalhona", brows = 3, nose = 1, mouth = 8),
+            AvatarExpression("Confiante", brows = 0, nose = 3, mouth = 9),
+        )
+
+    /** Índice da expressão que o avatar usa, ou -1 quando a combinação é de antes das Expressões. */
+    /** Avatar novo sorteado: tom de pele, cabelo, expressão, roupa e acessório. */
+    fun random(random: kotlin.random.Random = kotlin.random.Random): AvatarComposition =
+        expressions[random.nextInt(expressions.size)].applyTo(
+            AvatarComposition(
+                clothes = random.nextInt(CLOTHES),
+                skin = random.nextInt(SKINS),
+                hair = random.nextInt(HAIRS),
+                accessory = random.nextInt(ACCESSORIES),
+            ),
+        )
+
+    /**
+     * Avatar novo de outra pessoa, sorteado pelo @: o mesmo @ dá sempre o mesmo avatar, em qualquer aparelho. Substitui
+     * os personagens antigos (bichos e retratos), que saíram do app; o avatar montado de cada um fica só no aparelho dela.
+     */
+    fun forPerson(username: String): AvatarComposition {
+        val random = kotlin.random.Random(username.hashCode())
+        return random(random).copy(skin = HUMAN_SKINS[random.nextInt(HUMAN_SKINS.size)])
+    }
+
+    /** Tons de pele humanos do catálogo (de Pêssego a Ébano, sem Lilás): os de fantasia ficam para quem escolhe. */
+    val HUMAN_SKINS: List<Int> = listOf(0, 1, 2, 3, 5, 6, 7, 8, 9, 10)
+
+    fun expressionIndex(composition: AvatarComposition): Int =
+        expressions.indexOfFirst { it.brows == composition.brows && it.nose == composition.nose && it.mouth == composition.mouth }
     val accessoryNames = listOf("Sem acessório", "Estrela")
 
     /** Ordem em que o editor mostra os tons de pele (índices da paleta [skins]). */
@@ -90,4 +138,10 @@ object AvatarCatalog {
             tone("Oliva", 0xFFA7AD78, SkinOp.HueRotate(65f), SkinOp.Saturate(.4f), SkinOp.Brightness(.85f)),
             tone("Cinza", 0xFFAAA39D, SkinOp.Grayscale(1f), SkinOp.Brightness(.83f)),
         )
+}
+
+/** Uma expressão pronta do editor: sobrancelhas, nariz e boca escolhidos juntos. */
+data class AvatarExpression(val name: String, val brows: Int, val nose: Int, val mouth: Int) {
+    fun applyTo(composition: AvatarComposition): AvatarComposition =
+        composition.copy(eyes = AvatarCatalog.DEFAULT_EYES, brows = brows, nose = nose, mouth = mouth)
 }

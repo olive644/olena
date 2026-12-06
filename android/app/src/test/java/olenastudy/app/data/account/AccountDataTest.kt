@@ -285,4 +285,43 @@ class AccountDataTest {
         assertEquals(AccountFailure.NotSignedIn, failure(repo.load()))
         assertTrue(transport.requests.isEmpty())
     }
+
+    private fun shareRequest(self: String, ids: Set<String>, dates: Map<String, Long>): kotlinx.serialization.json.JsonObject = runBlocking {
+        val (_, transport) = repository { request ->
+            if (request.url.contains("/api/profile-social")) HttpResponse(200, """{"self":$self,"notifications":[]}""") else HttpResponse(200, "null")
+        }
+        val manager = session(transport)
+        val data = SocialFeedParser.profile(kotlinx.serialization.json.Json.parseToJsonElement(self))!!
+        val api = ProfileSocialApi(testConfig, transport, manager)
+        assertTrue(api.publishAchievements(data, ids, dates) is AccountResult.Ok)
+        val sent = transport.requests.last { it.url.contains("/api/profile-social") }
+        assertEquals("POST", sent.method)
+        kotlinx.serialization.json.Json.parseToJsonElement(sent.body!!) as kotlinx.serialization.json.JsonObject
+    }
+
+    @Test fun `publicar conquistas repete o compartilhamento e so acrescenta`() {
+        val body = shareRequest(selfJson, setOf("a1", "a2", "english-correct-1"), mapOf("a1" to 1_000L, "english-correct-1" to 1_785_000_000_000L))
+        assertEquals("share", (body["action"] as kotlinx.serialization.json.JsonPrimitive).content)
+        assertEquals("true", (body["enabled"] as kotlinx.serialization.json.JsonPrimitive).content)
+        assertEquals("/profile-avatars/helena.webp", (body["photoUrl"] as kotlinx.serialization.json.JsonPrimitive).content)
+        assertEquals("eu", (body["expectedUsername"] as kotlinx.serialization.json.JsonPrimitive).content)
+        assertEquals(listOf("a1", "a2", "english-correct-1"), (body["achievements"] as kotlinx.serialization.json.JsonArray).map { (it as kotlinx.serialization.json.JsonPrimitive).content })
+        val dates = body["achievementDates"] as kotlinx.serialization.json.JsonObject
+        val stamp = (dates["english-correct-1"] as kotlinx.serialization.json.JsonPrimitive).content
+        assertEquals(1_785_000_000_000L, java.time.Instant.parse(stamp).toEpochMilli())
+        assertTrue(stamp.endsWith("Z"))
+        // Não mexe em detalhes, cartas nem favoritas: a rota os mantém quando não vêm.
+        assertTrue(listOf("details", "cards", "cardFavorites", "achievementFavorites").none { it in body })
+    }
+
+    @Test fun `publicar nunca tira uma conquista ja publicada e perfil nao compartilhado segue assim`() = runBlocking {
+        val (_, transport) = repository { HttpResponse(200, "null") }
+        val api = ProfileSocialApi(testConfig, transport, session(transport))
+        val data = SocialFeedParser.profile(kotlinx.serialization.json.Json.parseToJsonElement(selfJson))!!
+        assertEquals(AccountFailure.InvalidResponse, failure(api.publishAchievements(data, setOf("a1"), emptyMap())))
+        assertTrue(transport.requests.none { it.url.contains("/api/profile-social") })
+        val body = shareRequest(selfJson.replace("\"shared\":true", "\"shared\":false"), setOf("a1", "a2"), emptyMap())
+        assertEquals("false", (body["enabled"] as kotlinx.serialization.json.JsonPrimitive).content)
+        assertTrue("name" !in body && "photoUrl" !in body)
+    }
 }

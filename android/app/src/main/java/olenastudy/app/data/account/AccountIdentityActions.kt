@@ -27,7 +27,7 @@ class AccountIdentityActions(context: Context, private val account: AccountRunti
         earnedCosmetics = { uid ->
             val snapshot = (account.snapshot.value as? Loadable.Ready)?.value?.takeIf { it.uid == uid }
             when (val achievements = snapshot?.achievements) {
-                is AccountResult.Ok -> AccountResult.Ok(achievements.value.collection.earnedIds)
+                is AccountResult.Ok -> AccountResult.Ok(achievements.value.collection.earnedIds + olenastudy.app.domain.english.EnglishCosmeticGoals.fromDevice(context))
                 is AccountResult.Err -> achievements
                 else -> AccountResult.Err(AccountFailure.InvalidResponse)
             }

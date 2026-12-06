@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
@@ -14,10 +15,11 @@ import olenastudy.app.domain.profile.AvatarCatalog
 import olenastudy.app.domain.profile.AvatarComposition
 import olenastudy.app.domain.profile.ProfileLook
 import olenastudy.app.ui.OlenaTheme
+import olenastudy.app.ui.components.LocalOwnAvatar
 import org.junit.Rule
 import org.junit.Test
 
-/** Prova visual do editor do avatar por peças: aba Avatar da personalização, claro e escuro, no tamanho de um celular. */
+/** Prova visual da personalização em tela cheia com categorias de ícones, claro e escuro, no tamanho de um celular. */
 class AvatarEditorScreenshotTest {
     @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(softButtons = false))
 
@@ -35,23 +37,37 @@ class AvatarEditorScreenshotTest {
 
     @Test fun editor_escuro() = frame(true)
 
-    /** Só o editor, abrindo na categoria pedida (0 roupas, 1 pele, 2 cabelo, 3 olhos, 4 sobrancelhas, 5 nariz, 6 boca, 7 acessórios). */
-    private fun part(index: Int) =
+    /**
+     * Prévia do perfil no tamanho de computador: o avatar aparece em busto, com a roupa escolhida, como
+     * o `.savedavatar` da prévia aprovada. Antes a prévia desenhava só a cabeça e a roupa nunca aparecia.
+     */
+    @Test fun previa_do_perfil_com_roupa() =
         paparazzi.snapshot {
             OlenaTheme(darkTheme = false) {
-                Column(Modifier.fillMaxSize().background(OlenaTheme.colors.page).padding(12.dp).verticalScroll(rememberScrollState())) {
-                    AvatarEditor(AvatarComposition(clothes = 1, skin = 3, hair = AvatarCatalog.HIGH_PONYTAIL, eyes = 4, nose = 1), {}, initialPart = index)
+                CompositionLocalProvider(LocalOwnAvatar provides avatar.copy(clothes = 2)) {
+                    Column(Modifier.background(OlenaTheme.colors.page).padding(24.dp)) {
+                        ProfileCosmeticPreview(ProfileLook(frameId = "none"), mobile = false)
+                    }
                 }
             }
         }
 
-    @Test fun categoria_tom_de_pele() = part(1)
+    /** Só a grade de uma categoria do avatar. */
+    private fun part(category: CustomizerCategory) =
+        paparazzi.snapshot {
+            OlenaTheme(darkTheme = false) {
+                Column(Modifier.fillMaxSize().background(OlenaTheme.colors.page).padding(12.dp).verticalScroll(rememberScrollState())) {
+                    AvatarEditor(AvatarComposition(clothes = 1, skin = 3, hair = AvatarCatalog.HIGH_PONYTAIL, nose = 1), {}, category)
+                }
+            }
+        }
 
-    @Test fun categoria_cabelo() = part(2)
+    @Test fun categoria_tom_de_pele() = part(CustomizerCategory.Skin)
 
-    @Test fun categoria_olhos() = part(3)
+    @Test fun categoria_cabelo() = part(CustomizerCategory.Hair)
 
-    @Test fun categoria_nariz() = part(5)
+    /** Expressões: cada miniatura é o rosto com sobrancelhas, nariz e boca da expressão, olhos sempre "De lado". */
+    @Test fun categoria_expressoes() = part(CustomizerCategory.Expression)
 
-    @Test fun categoria_acessorios() = part(7)
+    @Test fun categoria_acessorios() = part(CustomizerCategory.Accessory)
 }

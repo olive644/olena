@@ -10,7 +10,6 @@ data class SocialProfileStreaks(val pomodoro: Int, val timer: Int, val islands: 
 data class SocialProfileDetails(
     val level: Int,
     val frameId: String? = null,
-    val backgroundId: String? = null,
     val streaks: SocialProfileStreaks,
     val socialLinks: List<String> = emptyList(),
     val updatedAt: Long? = null,
@@ -27,8 +26,8 @@ data class SocialProfileDetails(
             fun choice(key: String, ids: Set<String>): String? =
                 (obj[key] as? JsonPrimitive)?.takeIf { it.isString && it.content in ids }?.content
             val frame = choice("frame", ProfileCosmetics.frames.map { it.id }.toSet())
-            val background = choice("background", ProfileCosmetics.backgrounds.map { it.id }.toSet())
-            if ("frame" in obj && frame == null || "background" in obj && background == null) return null
+            // "background" é ignorado: os fundos de perfil saíram do app, e um fundo antigo não invalida o perfil.
+            if ("frame" in obj && frame == null) return null
             val streaks = obj["streaks"] as? JsonObject ?: return null
             val pomodoro = number(streaks, "pomodoro", 0..100_000) ?: return null
             val timer = number(streaks, "timer", 0..100_000) ?: return null
@@ -45,7 +44,7 @@ data class SocialProfileDetails(
                 }
             }
             val updatedAt = (obj["updatedAt"] as? JsonPrimitive)?.takeUnless { it.isString }?.longOrNull
-            return SocialProfileDetails(level, frame, background,
+            return SocialProfileDetails(level, frame,
                 SocialProfileStreaks(pomodoro, timer, islands, english), links, updatedAt)
         }
     }

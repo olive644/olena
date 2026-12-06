@@ -385,7 +385,7 @@ fun MathIslandJourney(bank: MathBank, store: MathLocalStore, avatarId: String, e
 }
 
 @Composable
-private fun JourneyArrow(art: Int, enabled: Boolean, description: String, modifier: Modifier, onClick: () -> Unit) {
+internal fun JourneyArrow(art: Int, enabled: Boolean, description: String, modifier: Modifier, onClick: () -> Unit) {
     Box(
         modifier.size(44.dp, 52.dp).semantics { contentDescription = description }.noRippleClick(enabled, onClick),
         contentAlignment = Alignment.Center,
@@ -398,7 +398,7 @@ private val BadgeShape = RoundedCornerShape(topStart = 3.dp, topEnd = 12.dp, bot
 
 /** `.math-journey-completion`: "N%" e as seis peças de etapa. */
 @Composable
-private fun CompletionBadge(percent: Float, counts: List<Int>, title: String, target: Int, modifier: Modifier) {
+internal fun CompletionBadge(percent: Float, counts: List<Int>, title: String, target: Int, modifier: Modifier) {
     Box(
         modifier
             .width(90.dp)
