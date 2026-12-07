@@ -1,5 +1,7 @@
 package olenastudy.app.data.math
 
+import olenastudy.app.data.onboarding.OnboardingMerge
+import olenastudy.app.data.onboarding.OnboardingRecord
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -62,7 +64,10 @@ internal class SyncedItem(
 
         /** Revisão, histórico e contadores de conquistas de Inglês (só o app usa; o site ignora). */
         val ENGLISH_DEVICE = SyncedItem(EnglishDeviceRecord.KEY, EnglishDeviceRecord.KEY, "englishDevice", EnglishDeviceMerge::merge, EnglishDeviceMerge::same, minWriteGapMs = 30_000)
-        val ALL = listOf(REWARDS, MASTERY, XP, ENGLISH_REWARDS, ENGLISH_PROGRESS, ENGLISH_DEVICE)
+
+        /** Onboarding concluído (helena.onboarding.v1), o mesmo registro do site: a conta que já passou por ele não repete as perguntas. */
+        val ONBOARDING = SyncedItem(OnboardingRecord.KEY, OnboardingRecord.KEY, "onboarding", OnboardingMerge::merge, OnboardingMerge::same)
+        val ALL = listOf(REWARDS, MASTERY, XP, ENGLISH_REWARDS, ENGLISH_PROGRESS, ENGLISH_DEVICE, ONBOARDING)
     }
 }
 

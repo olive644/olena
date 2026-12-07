@@ -128,7 +128,7 @@ class FirebaseMathRewardsRemote(
         /** Só estas chaves do estado da conta são gravadas por aqui: recompensas e progresso das fases de Matemática, e o perfil (só o campo do livro de XP muda). */
         val ALLOWED_KEYS = setOf(
             AccountStateKeys.MATH_REWARDS, "helena.mathGame.v5", AccountStateKeys.PROFILE,
-            AccountStateKeys.ENGLISH_REWARDS, "helena.englishProgress.v1", "olena.english.device.v1",
+            AccountStateKeys.ENGLISH_REWARDS, "helena.englishProgress.v1", "olena.english.device.v1", "helena.onboarding.v1",
         )
 
         /** Teto das regras do banco para um item comum (5 000 000 caracteres). */

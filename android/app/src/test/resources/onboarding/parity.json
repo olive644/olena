@@ -1,0 +1,1141 @@
+{
+  "options": [
+    [
+      "Ensino fundamental",
+      "Ensino médio",
+      "Ensino superior",
+      "Estudo por conta própria",
+      "Sou professor"
+    ],
+    [
+      "Idiomas",
+      "Português",
+      "Matemática",
+      "Química",
+      "Biologia",
+      "Ciências",
+      "História e geografia",
+      "Artes e tecnologia",
+      "Programação",
+      "Ainda estou descobrindo"
+    ],
+    [
+      "Inglês",
+      "Português",
+      "Espanhol",
+      "Japonês",
+      "Chinês",
+      "Outro idioma",
+      "Não é meu foco agora"
+    ],
+    ["Criar uma rotina", "Revisar para provas", "Aprender algo novo", "Praticar com minha turma"],
+    ["Visual", "Ouvindo e conversando", "Lendo e escrevendo", "Praticando"],
+    ["Passo a passo", "Visão geral primeiro"],
+    ["Foco contínuo", "Alternar estudo e pausas"],
+    ["Python", "JavaScript", "Python e JavaScript", "HTML e CSS", "Agora não"],
+    ["5 minutos", "15 minutos", "30 minutos", "Prefiro decidir a cada dia"]
+  ],
+  "samples": [
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-7af591ce686e9730fa53afea",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-7af591ce686e9730fa53afea",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino médio",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-51be47aede00653d679e2223",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-51be47aede00653d679e2223",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino superior",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-2f1bfb5addcfd3e63aff6cda",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-2f1bfb5addcfd3e63aff6cda",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Estudo por conta própria",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-884e350a903feea409d8509f",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-884e350a903feea409d8509f",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Sou professor",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-77f45e6e347ce4bc16e6928a",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-77f45e6e347ce4bc16e6928a",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Português",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-2d34cf60e7236affcb2a3c70",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-2d34cf60e7236affcb2a3c70",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Português",
+          "initialIslandId": "portuguese"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-portuguese", "name": "Português", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Matemática",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-c773e7d9b14da5809d9a7089",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-c773e7d9b14da5809d9a7089",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Matemática",
+          "initialIslandId": "mathematics"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-mathematics", "name": "Matemática", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Química",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-6e6d7afec27ce810ae497716",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-6e6d7afec27ce810ae497716",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Química",
+          "initialIslandId": "chemistry"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-chemistry", "name": "Química", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Biologia",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-0eeef4ea464775f0ec69d41c",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-0eeef4ea464775f0ec69d41c",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Biologia",
+          "initialIslandId": "biology"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-biology", "name": "Biologia", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Ciências",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-2914fbf683fae91a11e24e1e",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-2914fbf683fae91a11e24e1e",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Ciências"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-science", "name": "Ciências", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "História e geografia",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-eb9eb476afa964a8473f9c11",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-eb9eb476afa964a8473f9c11",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "História e geografia"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": {
+          "id": "subject-history-geography",
+          "name": "História e geografia",
+          "color": "#7257e8"
+        }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Artes e tecnologia",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-fea2effc9b8d0d9e43f9bd0c",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-fea2effc9b8d0d9e43f9bd0c",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Artes e tecnologia"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": {
+          "id": "subject-arts-technology",
+          "name": "Artes e tecnologia",
+          "color": "#7257e8"
+        }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Programação",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-3295821775ea64c073064b67",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-3295821775ea64c073064b67",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Programação",
+          "initialIslandId": "programming"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-programming", "name": "Programação", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Ainda estou descobrindo",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-cf0a5441878de1384ace5f02",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-cf0a5441878de1384ace5f02",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": null
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Português",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-cfeef072c9fe0f7fcf69ba8f",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-cfeef072c9fe0f7fcf69ba8f",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Português",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-portuguese", "name": "Português", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Espanhol",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-09a6480048a46e8ef51ac5d3",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-09a6480048a46e8ef51ac5d3",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Espanhol",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-spanish", "name": "Espanhol", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Japonês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-829fa8e30ccd33f366a19f57",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-829fa8e30ccd33f366a19f57",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Japonês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-japanese", "name": "Japonês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Chinês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-fbd9e66d3774c90821968952",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-fbd9e66d3774c90821968952",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Chinês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-chinese", "name": "Chinês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Outro idioma",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-9e90e454323b01b47cf76143",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-9e90e454323b01b47cf76143",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Idiomas",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-languages", "name": "Idiomas", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Não é meu foco agora",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-728207afb18c813c417283a5",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-728207afb18c813c417283a5",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Idiomas",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-languages", "name": "Idiomas", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Revisar para provas",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-66d4be0ef1d376a76ddf665f",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-66d4be0ef1d376a76ddf665f",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Aprender algo novo",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-853cd528277136144543a53b",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-853cd528277136144543a53b",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Praticar com minha turma",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-47044ee77d9a57619e32cd16",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-47044ee77d9a57619e32cd16",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Visão geral primeiro",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-172d9555454dd9f060648be3",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-172d9555454dd9f060648be3",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "global",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Alternar estudo e pausas",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-5987d12002dca650176bb68d",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-5987d12002dca650176bb68d",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "difuso",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "JavaScript",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-45e3ef1c50bb6cf1b5b05704",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-45e3ef1c50bb6cf1b5b05704",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "javascript",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python e JavaScript",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-455d64d62add12bcac65428a",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-455d64d62add12bcac65428a",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python-javascript",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "HTML e CSS",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-6a46749836cdebb3274da7f1",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-6a46749836cdebb3274da7f1",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "html-css",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Agora não",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-e76b7b85f140206fb09c8fbd",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-e76b7b85f140206fb09c8fbd",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "nenhum",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "15 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-3823c83e130c27c0a22377ef",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-3823c83e130c27c0a22377ef",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 15,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 15 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "30 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-4aaa0b718972f68bd4c120be",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-4aaa0b718972f68bd4c120be",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 30,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 30 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "Prefiro decidir a cada dia"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-5735ec6876d9e18bcf036b69",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-5735ec6876d9e18bcf036b69",
+        "preferences": {
+          "modalities": ["visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 25 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual", "Ouvindo e conversando", "Lendo e escrevendo", "Praticando"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-5c76c5c9a5e37bc192be23b8",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-5c76c5c9a5e37bc192be23b8",
+        "preferences": {
+          "modalities": ["visual", "auditivo", "leitura-escrita", "pratico"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Lendo e escrevendo", "Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": true,
+      "id": "onboarding-v1-9f220772114b6561f59a2979",
+      "configuration": {
+        "version": 1,
+        "id": "onboarding-v1-9f220772114b6561f59a2979",
+        "preferences": {
+          "modalities": ["leitura-escrita", "visual"],
+          "processing": "sequencial",
+          "rhythm": "focado",
+          "programming": "python",
+          "dailyGoalMinutes": 5,
+          "initialSubjectName": "Inglês",
+          "initialIslandId": "languages"
+        },
+        "focusPreferences": { "pomodoroMinutes": 5 },
+        "subject": { "id": "subject-english", "name": "Inglês", "color": "#7257e8" }
+      }
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python"
+      ],
+      "valid": false,
+      "id": "onboarding-v1-d9467485cbc423fa207e9142",
+      "configuration": null
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        [],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": false,
+      "id": "onboarding-v1-6d86e718ad42f7c1998de160",
+      "configuration": null
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual", "Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": false,
+      "id": "onboarding-v1-bf574407b5bc29e7cb2c5e0c",
+      "configuration": null
+    },
+    {
+      "answers": [
+        "Outra coisa",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        ["Visual"],
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": false,
+      "id": "onboarding-v1-0ae542975a143d9a53352e1c",
+      "configuration": null
+    },
+    {
+      "answers": [
+        "Ensino fundamental",
+        "Idiomas",
+        "Inglês",
+        "Criar uma rotina",
+        "Visual",
+        "Passo a passo",
+        "Foco contínuo",
+        "Python",
+        "5 minutos"
+      ],
+      "valid": false,
+      "id": "onboarding-v1-914584aff9362ced44871ea4",
+      "configuration": null
+    }
+  ]
+}

@@ -61,6 +61,8 @@ class MainActivity : ComponentActivity() {
         val account = olenaApp.account
         val agendaRepository = AgendaRepository(applicationContext)
         val taskRepository = TaskRepository(applicationContext)
+        val onboardingStore = olenastudy.app.data.onboarding.OnboardingStore(olenastudy.app.data.math.MathLocalStore(applicationContext))
+        val onboardingApplier = olenastudy.app.data.onboarding.OnboardingApplier(preferences, focusController, onboardingStore)
         setContent {
             val scope = rememberCoroutineScope()
             val startup = rememberReadState(remember { combine(settings.snapshot, preferences.snapshot) { profile, prefs -> profile to prefs } })
@@ -92,6 +94,18 @@ class MainActivity : ComponentActivity() {
                             olenastudy.app.ui.components.LocalOwnAvatar provides (profile.avatar ?: olenastudy.app.domain.profile.AvatarComposition.Default),
                             olenastudy.app.ui.components.LocalOwnAvatarSetter provides { next -> scope.launch { settings.setAvatar(next) } },
                         ) {
+                        olenastudy.app.ui.onboarding.OnboardingHost(
+                            store = onboardingStore,
+                            applier = onboardingApplier,
+                            syncAccount = { olenaApp.mathSync.syncNow() },
+                            saveName = { name ->
+                                val next = identity.info.copy(name = name)
+                                if (identity.uid != null && identity.identity != null) identityActions.saveInfo(identity.uid, identity.identity.copy(info = identity.info), next)
+                                else scope.launch { settings.setInfo(next) }
+                                true
+                            },
+                            saveAvatar = { look -> scope.launch { settings.setAvatar(look) } },
+                        ) {
                         androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
                         AppShell(
                             focusController = focusController,
@@ -118,6 +132,7 @@ class MainActivity : ComponentActivity() {
                             enabled = appearance?.second?.flag(SettingFlags.NotifyAgenda) ?: true,
                             scope = identity.uid ?: "guest",
                         )
+                        }
                         }
                         }
                     }
