@@ -27,7 +27,7 @@ import app.rive.runtime.kotlin.core.PlayableInstance
 import app.rive.runtime.kotlin.core.Rive
 import olenastudy.app.R
 
-private object FocusRiveRuntime {
+internal object FocusRiveRuntime {
     private var initialized = false
 
     @Synchronized
