@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { discordSupport, queueSupportDiscordRemoval } from "./support-discord-runtime.js";
 import { createFirebaseRealtimeStore } from "./firebase-realtime-store.js";
 import { identifyProfileAccount, profileAllowedOrigins } from "./profile-handle-runtime.js";
 import { checkRateLimit } from "./rate-limit.js";
@@ -14,6 +16,7 @@ const store = createFirebaseRealtimeStore({
 const STAFF_HASHES = ["b1f899ba2ec489824196d6dfa851c7216e75843a99d1fbd421d02f32a5dfa26a"];
 export const handleSupport = createSupportHandler({
   store,
+  ...(discordSupport ? { discord: discordSupport } : {}),
   identify: identifyProfileAccount,
   allowedOrigins: profileAllowedOrigins,
   staffHashes: STAFF_HASHES,
@@ -29,6 +32,12 @@ export const handleSupport = createSupportHandler({
     (await checkRateLimit(store, "support-global-minute", "all", 1000, 60)) &&
     (!write || (await checkRateLimit(store, "support-global-write-day", "all", 2000, 86400))),
 });
-export function removeSupportAccount(uid: string) {
+export async function removeSupportAccount(uid: string) {
+  const id = createHash("sha256").update(uid).digest("hex");
+  const saved = await store.get(`privateSupport/tickets/${id}`);
+  const threadId = saved
+    ? (JSON.parse(saved) as { discord?: { threadId?: string } }).discord?.threadId
+    : undefined;
+  if (threadId) await queueSupportDiscordRemoval(threadId);
   return deleteSupportAccount(store, uid);
 }

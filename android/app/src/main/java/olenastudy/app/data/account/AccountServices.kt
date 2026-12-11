@@ -35,6 +35,7 @@ class AccountServices(
 ) {
     val session = AccountSessionManager(config, FirebaseAuthApi(config, transport), DataStoreSessionVault(context.applicationContext))
     val social = ProfileSocialApi(config, transport, session)
+    val support = SupportApi(config, transport, session)
     private val state = AccountStateApi(config, transport, session)
     private val workspaceStreaks = AccountWorkspaceStreakApi(config, session)
     val data = AccountDataRepository(session, social, state, workspaceStreaks::read)

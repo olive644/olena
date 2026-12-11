@@ -34,6 +34,27 @@ beforeEach(() => {
   mocks.request.mockReset();
   mocks.request.mockResolvedValue(feed);
 });
+it("requires Discord consent, sends it and shows durable pending delivery", async () => {
+  mocks.request.mockResolvedValue({ ...feed, discordAvailable: true, deliveryPending: true });
+  render(<SupportChat />);
+  await screen.findByText("Mensagem privada");
+  fireEvent.change(screen.getByLabelText("Sua mensagem"), { target: { value: "Ajuda" } });
+  const send = screen.getByRole("button", { name: "Enviar mensagem" }) as HTMLButtonElement;
+  expect(send.disabled).toBe(true);
+  fireEvent.click(screen.getByRole("checkbox"));
+  expect(send.disabled).toBe(false);
+  fireEvent.click(send);
+  await waitFor(() =>
+    expect(mocks.request).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        text: "Ajuda",
+        discordConsent: true,
+        requestId: expect.any(String),
+      }),
+    ),
+  );
+  expect(screen.getByRole("status").textContent).toContain("entrega ao Discord está pendente");
+});
 it("renders messages as text and keeps the draft after a failed send", async () => {
   render(<SupportChat />);
   expect(await screen.findByText("Mensagem privada")).toBeTruthy();

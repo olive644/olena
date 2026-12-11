@@ -187,3 +187,7 @@ Entregue só a base do "Receber". Ainda não há envio de tickets, comandos nem 
 ## ACCOUNT, 31/10/2026
 
 Primeiro fluxo de saída implementado separadamente do suporte: consultar docs/DISCORD_ACCOUNT_LOGS.md. Atendimento por tickets continua inativo. Configuração real e flag do ACCOUNT ainda pendentes, não confundir implementação com ativação.
+
+## Implementação opt-in de 11/12/2026
+
+A preparação acima passa a ter uma implementação por botão Responder na branch feat/discord-support-bridge. Ver SUPPORT_DISCORD_SETUP.md para o estado atual, ativação, limites e ensaio. Continua desligada por padrão e não implica integração em produção.

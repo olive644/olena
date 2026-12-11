@@ -62,8 +62,9 @@ class AccountRuntime(
     private val scope: CoroutineScope,
     private val favoriteEdits: AccountProfileEdits? = null,
     private val readFavoriteBaseline: (suspend (String) -> AccountResult<AccountFavoriteBaseline>)? = null,
+    val support: SupportApi? = null,
 ) {
-    constructor(services: AccountServices, scope: CoroutineScope) : this(services.session, services.social, services.data, scope, services.favoriteEdits, services::readFavoriteBaseline)
+    constructor(services: AccountServices, scope: CoroutineScope) : this(services.session, services.social, services.data, scope, services.favoriteEdits, services::readFavoriteBaseline, services.support)
 
 
     private val _snapshot = MutableStateFlow<Loadable<AccountSnapshot>>(Loadable.Idle)

@@ -1,3 +1,4 @@
+import { handleSupportDiscordInteraction } from "./support-discord-runtime.js";
 import { createDiscordInteractionsHandler } from "./discord-interactions.js";
 
 // IDs dos servidores atendidos (oficial e de testes), separados por vírgula. Não são segredos.
@@ -9,4 +10,5 @@ const allowedGuildIds = (process.env["DISCORD_ALLOWED_GUILD_IDS"] ?? "")
 export const handleDiscordInteractions = createDiscordInteractionsHandler({
   publicKey: process.env["DISCORD_PUBLIC_KEY"],
   allowedGuildIds,
+  ...(handleSupportDiscordInteraction ? { support: handleSupportDiscordInteraction } : {}),
 });

@@ -160,11 +160,7 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
             when (section) {
                 Section.Account -> AccountSettingsContent()
                 Section.Security -> SecuritySettingsContent()
-                Section.Support ->
-                    Card("ATENDIMENTO HUMANO", "Conversar com o time") {
-                        Body("Conte o que aconteceu. Não envie senhas, códigos de acesso ou documentos pessoais. O time responderá nesta conversa.")
-                        PaperButton("Iniciar conversa", { note = "A conversa com o time depende da conta e chega com o login." }, Modifier.fillMaxWidth())
-                    }
+                Section.Support -> Card("ATENDIMENTO HUMANO", "Conversar com o time") { SupportSettingsContent() }
                 Section.Appearance -> {
                     Card("APARÊNCIA", "Seu papel, sua luz") {
                         Text("Tema do aplicativo", fontFamily = ManropeFamily, fontSize = 16.sp, color = colors.text, modifier = Modifier.padding(start = 2.dp))
