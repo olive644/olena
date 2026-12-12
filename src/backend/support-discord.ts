@@ -3,6 +3,8 @@ import type { SupportEvent, SupportTicket } from "../domain/support.js";
 import type { KvStore } from "./kv-store.js";
 export const SUPPORT_TTL = 30 * 86400;
 export type StoredSupportTicket = SupportTicket & {
+  /** Threads de atendimentos já encerrados, para a exclusão da conta alcançar todos. */
+  pastThreads?: string[];
   discord?: {
     consentAt: number;
     reference: string;
@@ -13,25 +15,26 @@ export type StoredSupportTicket = SupportTicket & {
 };
 export function changeSupportStatus(
   ticket: StoredSupportTicket,
-  operation: SupportEvent,
+  operation: "open" | "close",
   from: "user" | "team",
   at: number,
 ) {
   const closed = ticket.closedAt !== undefined;
-  // "open" abre um atendimento novo ou retoma um encerrado. "reopen" só retoma.
-  if (
-    operation === "close" ? closed : !closed && (operation === "reopen" || ticket.messages.length)
-  )
-    return;
-  const event: SupportEvent = operation === "close" ? "close" : closed ? "reopen" : "open";
-  if (event === "close") ticket.closedAt = at;
-  else delete ticket.closedAt;
+  // Encerrado não volta: "open" só vale em um registro novo, ainda sem mensagens.
+  if (operation === "close" ? closed : closed || ticket.messages.length) return;
+  if (operation === "close") ticket.closedAt = at;
   ticket.updatedAt = at;
   if (ticket.messages.length < 100) {
     const id = randomUUID();
     const actor = from === "team" ? "pela equipe" : "pelo usuário";
-    const verb = { open: "aberto", close: "encerrado", reopen: "reaberto" }[event];
-    ticket.messages.push({ id, from, at, event, text: `Atendimento ${verb} ${actor}.` });
+    const verb = operation === "open" ? "aberto" : "encerrado";
+    ticket.messages.push({
+      id,
+      from,
+      at,
+      event: operation,
+      text: `Atendimento ${verb} ${actor}.`,
+    });
     ticket.discord?.pending.push(id);
   }
 }

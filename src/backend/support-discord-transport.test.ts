@@ -82,6 +82,8 @@ it("publica abertura e fechamento como aviso, sem repetir o id de botão", async
   await transport.send("555555555", "Aberto", "a", "ref", false, "open");
   await transport.send("555555555", "Fechado", "b", "ref", true, "close");
   await transport.send("555555555", "Fechado", "c", "ref", false, "close");
+  expect(bodies.filter((body) => "locked" in body)).toHaveLength(2);
+  bodies.splice(0, bodies.length, ...bodies.filter((body) => !("locked" in body)));
   expect(bodies.map((body) => body.embeds?.[0]?.title)).toEqual([
     "Ticket aberto pelo usuário",
     "Ticket fechado pela equipe",

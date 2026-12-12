@@ -107,6 +107,14 @@
 .support-chat {
   min-width: 0;
 }
+.support-chat form + div button,
+.support-chat .secondary-button {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 4px var(--line);
+  width: 100%;
+}
 .support-team-tools {
   display: flex;
   flex-wrap: wrap;
@@ -146,6 +154,16 @@
 }
 .support-message--team {
   border-left: 4px solid #a781ee;
+}
+.support-message--event {
+  justify-self: center;
+  text-align: center;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 4px 8px;
 }
 .support-message p {
   white-space: pre-wrap;

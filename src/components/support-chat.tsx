@@ -22,6 +22,11 @@ export function SupportChat({
   const generation = useRef(0);
   const sending = useRef(false);
   const responseRevision = useRef(0);
+  const log = useRef<HTMLDivElement>(null);
+  const messageCount = feed?.ticket?.messages.length ?? 0;
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [messageCount]);
   const openConversation = (nextTicket?: string, nextInbox = false) => {
     generation.current++;
     setFeed(undefined);
@@ -151,6 +156,7 @@ export function SupportChat({
       {!inbox && feed && (
         <>
           <div
+            ref={log}
             className="support-messages"
             role="log"
             aria-label={uiText(1017)}
@@ -160,9 +166,11 @@ export function SupportChat({
             {feed.ticket?.messages.map((message) => (
               <article
                 key={message.id}
-                className={`support-message support-message--${message.from}`}
+                className={`support-message support-message--${message.event ? "event" : message.from}`}
               >
-                <strong>{message.from === "team" ? uiText(1951) : uiText(1018)}</strong>
+                {!message.event && (
+                  <strong>{message.from === "team" ? uiText(1951) : uiText(1018)}</strong>
+                )}
                 <p>{message.text}</p>
                 <time dateTime={new Date(message.at).toISOString()}>
                   {new Date(message.at).toLocaleString(uiLocale())}
@@ -174,50 +182,6 @@ export function SupportChat({
           {feed.deliveryPending && <p role="status">{uiText(4099)}</p>}
           {feed.ticket?.closedAt !== undefined && <p role="status">{uiText(4102)}</p>}
           {!feed.ticket && feed.discordAvailable && <p>{uiText(4104)}</p>}
-          {(!ticket || feed.ticket) && (
-            <div>
-              <button
-                type="button"
-                className={
-                  feed.ticket && feed.ticket.closedAt === undefined
-                    ? "secondary-button"
-                    : "primary-button"
-                }
-                disabled={busy}
-                onClick={async () => {
-                  if (sending.current) return;
-                  const current = generation.current;
-                  sending.current = true;
-                  responseRevision.current++;
-                  setBusy(true);
-                  setError("");
-                  try {
-                    const next = await request({
-                      ...(ticket ? { ticket } : {}),
-                      operation: !feed.ticket
-                        ? "open"
-                        : feed.ticket.closedAt !== undefined
-                          ? "reopen"
-                          : "close",
-                    });
-                    if (current === generation.current) setFeed(next);
-                  } catch (cause) {
-                    if (current === generation.current)
-                      setError(cause instanceof Error ? cause.message : uiText(1020));
-                  } finally {
-                    sending.current = false;
-                    setBusy(false);
-                  }
-                }}
-              >
-                {!feed.ticket
-                  ? uiText(4103)
-                  : feed.ticket.closedAt !== undefined
-                    ? uiText(4101)
-                    : uiText(4100)}
-              </button>
-            </div>
-          )}
           {feed.ticket && feed.ticket.closedAt === undefined && (
             <form
               onSubmit={async (event) => {
@@ -266,11 +230,51 @@ export function SupportChat({
                 {text.length}
                 {uiText(2566)}
               </small>
-              {feed.discordAvailable && <small>{uiText(4098)}</small>}
               <button type="submit" disabled={busy || !text.trim()} className="primary-button">
                 {busy ? uiText(584) : uiText(393)}
               </button>
             </form>
+          )}
+          {(ticket ? feed.ticket?.closedAt === undefined && feed.ticket : true) && (
+            <div>
+              <button
+                type="button"
+                className={
+                  feed.ticket && feed.ticket.closedAt === undefined
+                    ? "secondary-button"
+                    : "primary-button"
+                }
+                disabled={busy}
+                onClick={async () => {
+                  if (sending.current) return;
+                  const current = generation.current;
+                  sending.current = true;
+                  responseRevision.current++;
+                  setBusy(true);
+                  setError("");
+                  try {
+                    const next = await request({
+                      ...(ticket ? { ticket } : {}),
+                      operation:
+                        feed.ticket && feed.ticket.closedAt === undefined ? "close" : "open",
+                    });
+                    if (current === generation.current) setFeed(next);
+                  } catch (cause) {
+                    if (current === generation.current)
+                      setError(cause instanceof Error ? cause.message : uiText(1020));
+                  } finally {
+                    sending.current = false;
+                    setBusy(false);
+                  }
+                }}
+              >
+                {!feed.ticket
+                  ? uiText(4103)
+                  : feed.ticket.closedAt !== undefined
+                    ? uiText(4101)
+                    : uiText(4100)}
+              </button>
+            </div>
           )}
           <small>{uiText(1022)}</small>
         </>
