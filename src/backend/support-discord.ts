@@ -1,7 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { SupportTicket } from "../domain/support.js";
+import type { SupportEvent, SupportTicket } from "../domain/support.js";
 import type { KvStore } from "./kv-store.js";
-
 export const SUPPORT_TTL = 30 * 86400;
 export type StoredSupportTicket = SupportTicket & {
   discord?: {
@@ -12,8 +11,37 @@ export type StoredSupportTicket = SupportTicket & {
     lease?: { token: string; until: number };
   };
 };
+export function changeSupportStatus(
+  ticket: StoredSupportTicket,
+  operation: SupportEvent,
+  from: "user" | "team",
+  at: number,
+) {
+  const closed = ticket.closedAt !== undefined;
+  // "open" abre um atendimento novo ou retoma um encerrado. "reopen" só retoma.
+  if (
+    operation === "close" ? closed : !closed && (operation === "reopen" || ticket.messages.length)
+  )
+    return;
+  const event: SupportEvent = operation === "close" ? "close" : closed ? "reopen" : "open";
+  if (event === "close") ticket.closedAt = at;
+  else delete ticket.closedAt;
+  ticket.updatedAt = at;
+  if (ticket.messages.length < 100) {
+    const id = randomUUID();
+    const actor = from === "team" ? "pela equipe" : "pelo usuário";
+    const verb = { open: "aberto", close: "encerrado", reopen: "reaberto" }[event];
+    ticket.messages.push({ id, from, at, event, text: `Atendimento ${verb} ${actor}.` });
+    ticket.discord?.pending.push(id);
+  }
+}
 export function publicSupportTicket(ticket: StoredSupportTicket): SupportTicket {
-  return { id: ticket.id, updatedAt: ticket.updatedAt, messages: ticket.messages };
+  return {
+    id: ticket.id,
+    updatedAt: ticket.updatedAt,
+    ...(ticket.closedAt !== undefined ? { closedAt: ticket.closedAt } : {}),
+    messages: ticket.messages,
+  };
 }
 export type SupportDiscordTransport = {
   ensurePrivateDestination(): Promise<void>;
@@ -24,6 +52,7 @@ export type SupportDiscordTransport = {
     nonce: string,
     reference: string,
     fromTeam?: boolean,
+    event?: SupportEvent,
   ): Promise<void>;
 };
 type Options = {
@@ -105,7 +134,16 @@ export function createSupportDiscordBridge(options: Options) {
           .update(`${reference}:${messageId}`)
           .digest("hex")
           .slice(0, 24);
-        if (message.from === "team")
+        if (message.event)
+          await options.transport.send(
+            threadId,
+            message.text,
+            nonce,
+            reference,
+            message.from === "team",
+            message.event,
+          );
+        else if (message.from === "team")
           await options.transport.send(threadId, message.text, nonce, reference, true);
         else await options.transport.send(threadId, message.text, nonce, reference);
         if (
@@ -145,6 +183,34 @@ export function createSupportDiscordBridge(options: Options) {
           ))
     );
   }
+  async function close(interaction: Record<string, unknown>, reference: string): Promise<string> {
+    if (!authorized(interaction) || !referencePattern.test(reference))
+      return "Você não pode encerrar este atendimento.";
+    const id = await options.store.get(referenceKey(reference));
+    if (!id || !/^[a-f0-9]{64}$/.test(id)) return "Esta conversa não está mais disponível.";
+    const member = interaction["member"] as { user: { id: string } };
+    if (!(await options.consume(`reply:${member.user.id}`)))
+      return "Limite atingido. Aguarde um pouco.";
+    const saved = await edit(id, (ticket) => {
+      if (
+        ticket.discord?.reference !== reference ||
+        ticket.discord.threadId !== interaction["channel_id"]
+      )
+        return false;
+      changeSupportStatus(ticket, "close", "team", now());
+      return true;
+    });
+    if (saved) {
+      try {
+        await deliver(id);
+      } catch {
+        /* Notificação segue na outbox. */
+      }
+    }
+    return saved
+      ? "Atendimento encerrado. O histórico continua disponível no OlenaStudy."
+      : "Esta conversa não está mais disponível.";
+  }
   async function respond(
     interaction: Record<string, unknown>,
     reference: string,
@@ -173,10 +239,15 @@ export function createSupportDiscordBridge(options: Options) {
       .slice(0, 32);
     const messageId = `${digest.slice(0, 8)}-${digest.slice(8, 12)}-${digest.slice(12, 16)}-${digest.slice(16, 20)}-${digest.slice(20)}`;
     let unavailable = false,
+      closed = false,
       full = false;
     const saved = await edit(id, (ticket) => {
       if (ticket.discord?.reference !== reference || ticket.discord.threadId !== channelId) {
         unavailable = true;
+        return false;
+      }
+      if (ticket.closedAt !== undefined) {
+        closed = true;
         return false;
       }
       if (ticket.messages.some((message) => message.id === messageId)) return true;
@@ -189,6 +260,7 @@ export function createSupportDiscordBridge(options: Options) {
       ticket.updatedAt = now();
       return true;
     });
+    if (closed) return "Este ticket está fechado. A resposta não foi enviada.";
     if (!saved)
       return full
         ? "A conversa atingiu o limite de mensagens. A resposta não foi enviada."
@@ -220,9 +292,8 @@ export function createSupportDiscordBridge(options: Options) {
     }
     return "Resposta enviada ao usuário no OlenaStudy.";
   }
-  return { deliver, respond, authorized };
+  return { deliver, respond, close, authorized };
 }
-
 export function supportDiscordInteraction(options: {
   bridge: ReturnType<typeof createSupportDiscordBridge>;
   defer(task: Promise<void>): void;
@@ -251,6 +322,16 @@ export function supportDiscordInteraction(options: {
       !referencePattern.test(reference)
     )
       return refuse("Atendimento inválido.");
+    if (interaction["type"] === 3 && action === "close") {
+      options.defer(
+        options.bridge
+          .close(interaction, reference)
+          .then((message) => options.complete(interaction, message))
+          .catch(() => options.complete(interaction, "Não foi possível encerrar. Tente novamente."))
+          .catch(() => {}),
+      );
+      return { type: 5, data: { flags: 64 } };
+    }
     if (interaction["type"] === 3 && action === "reply")
       return {
         type: 9,
