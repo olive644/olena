@@ -137,20 +137,34 @@ export function createSupportHandler(options: {
         for (let attempt = 0; attempt < 5; attempt++) {
           const current = await options.store.readVersion!(key);
           const team = staff && id !== own;
-          const opening = body.operation === "open";
+          // "reopen" é aceito por apps antigos e, como "open", começa um atendimento novo.
+          const opening = body.operation !== "close";
           if (!current.value && (!opening || team))
             return reply(404, { error: "Conversa não encontrada." });
-          const ticket: StoredSupportTicket = current.value
+          const saved = current.value
             ? (JSON.parse(current.value) as StoredSupportTicket)
-            : { id, updatedAt: now(), messages: [] };
+            : undefined;
+          if (opening && team)
+            return reply(403, { error: "Só o usuário abre um novo atendimento." });
+          let ticket: StoredSupportTicket = saved ?? { id, updatedAt: now(), messages: [] };
+          if (opening && saved?.closedAt !== undefined) {
+            // O aviso de encerramento precisa sair antes de o registro antigo ser substituído.
+            if (options.discord && saved.discord?.pending.length)
+              await options.discord.deliver(id).catch(() => false);
+            const past = [...(saved.pastThreads ?? [])];
+            if (saved.discord?.threadId) past.push(saved.discord.threadId);
+            const latest = await options.store.readVersion!(key);
+            if (latest.value) current.version = latest.version;
+            ticket = {
+              id,
+              updatedAt: now(),
+              messages: [],
+              ...(past.length ? { pastThreads: past.slice(-30) } : {}),
+            };
+          }
           if (opening && options.discord && !team)
             ticket.discord ??= { reference: randomUUID(), consentAt: now(), pending: [] };
-          changeSupportStatus(
-            ticket,
-            body.operation as "open" | "close" | "reopen",
-            team ? "team" : "user",
-            now(),
-          );
+          changeSupportStatus(ticket, opening ? "open" : "close", team ? "team" : "user", now());
           if (opening) {
             const refused = await markInbox(id);
             if (refused) return refused;

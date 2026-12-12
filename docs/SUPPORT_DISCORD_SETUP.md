@@ -66,3 +66,7 @@ POST /api/olena?action=support aceita também corpo exclusivo {"operation":"clos
 ## Abrir ticket e avisos no Discord
 
 O corpo {"operation":"open"} abre um atendimento novo ou retoma um encerrado. Web e Android pedem a abertura antes de mostrar o campo de mensagem. A conversa publica avisos próprios: Ticket aberto, fechado ou reaberto, pelo usuário ou pela equipe. O aviso de fechamento não tem botões. Publicar o servidor antes de distribuir um app com o botão Abrir atendimento.
+
+## Cada atendimento tem seu thread
+
+Encerrar é definitivo. A próxima abertura cria referência e thread novos, e a exclusão da conta remove também os threads anteriores (até 30). O bot precisa de Gerenciar threads para trancar e arquivar. A operação reopen de apps antigos equivale a open.

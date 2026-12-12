@@ -164,7 +164,7 @@ export function createSupportDiscordTransport(
         channel.type !== 11 ||
         channel.parent_id !== config.channelId ||
         channel.guild_id !== config.guildId ||
-        channel.thread_metadata?.locked
+        (channel.thread_metadata?.locked && event !== "close")
       )
         throw new Error("discord-support-thread-invalid");
       if (channel.thread_metadata?.archived)
@@ -208,6 +208,11 @@ export function createSupportDiscordTransport(
               },
             ],
       });
+      // Atendimento encerrado: o thread é trancado e arquivado. O próximo abre outro.
+      if (event === "close")
+        await discord(`/channels/${threadId}`, { archived: true, locked: true }, "PATCH").catch(
+          () => {},
+        );
     },
     async remove(threadId: string) {
       if (!/^\d{5,25}$/.test(threadId)) throw new Error("discord-support-thread-invalid");
