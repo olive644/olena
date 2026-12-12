@@ -16,7 +16,6 @@ export function SupportChat({
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [discordConsent, setDiscordConsent] = useState(false);
   const [loading, setLoading] = useState(true);
   const [accountRevision, setAccountRevision] = useState(0);
   const requestId = useRef("");
@@ -26,7 +25,6 @@ export function SupportChat({
   const openConversation = (nextTicket?: string, nextInbox = false) => {
     generation.current++;
     setFeed(undefined);
-    setDiscordConsent(false);
     setError("");
     setLoading(true);
     setText("");
@@ -45,7 +43,6 @@ export function SupportChat({
           if (user?.uid === previousUid) return;
           previousUid = user?.uid;
           generation.current++;
-          setDiscordConsent(false);
           setFeed(undefined);
           setText("");
           setTicket(undefined);
@@ -172,76 +169,109 @@ export function SupportChat({
                 </time>
               </article>
             ))}
-            {!feed.ticket?.messages.length && <p>{uiText(1019)}</p>}
+            {feed.ticket && !feed.ticket.messages.length && <p>{uiText(1019)}</p>}
           </div>
           {feed.deliveryPending && <p role="status">{uiText(4099)}</p>}
-          <form
-            onSubmit={async (event) => {
-              event.preventDefault();
-              if (sending.current || !text.trim() || (feed.discordAvailable && !discordConsent))
-                return;
-              const current = generation.current;
-              sending.current = true;
-              responseRevision.current++;
-              if (!requestId.current) requestId.current = crypto.randomUUID();
-              setBusy(true);
-              setError("");
-              try {
-                const next = await request({
-                  ...(ticket ? { ticket } : {}),
-                  text,
-                  requestId: requestId.current,
-                  discordConsent,
-                });
-                if (current === generation.current) {
-                  setFeed(next);
-                  setText("");
-                  requestId.current = "";
+          {feed.ticket?.closedAt !== undefined && <p role="status">{uiText(4102)}</p>}
+          {!feed.ticket && feed.discordAvailable && <p>{uiText(4104)}</p>}
+          {(!ticket || feed.ticket) && (
+            <div>
+              <button
+                type="button"
+                className={
+                  feed.ticket && feed.ticket.closedAt === undefined
+                    ? "secondary-button"
+                    : "primary-button"
                 }
-              } catch (cause) {
-                if (current === generation.current)
-                  setError(cause instanceof Error ? cause.message : uiText(1020));
-              } finally {
-                sending.current = false;
-                setBusy(false);
-              }
-            }}
-          >
-            {feed.discordAvailable && (
-              <label className="support-consent">
-                <input
-                  type="checkbox"
-                  checked={discordConsent}
-                  disabled={busy}
-                  onChange={(event) => setDiscordConsent(event.target.checked)}
-                />
-                {uiText(4098)}
-              </label>
-            )}
-            <label htmlFor="support-message">{uiText(1021)}</label>
-            <textarea
-              id="support-message"
-              rows={3}
-              maxLength={2000}
-              value={text}
-              disabled={busy}
-              onChange={(event) => {
-                setText(event.target.value);
-                requestId.current = "";
+                disabled={busy}
+                onClick={async () => {
+                  if (sending.current) return;
+                  const current = generation.current;
+                  sending.current = true;
+                  responseRevision.current++;
+                  setBusy(true);
+                  setError("");
+                  try {
+                    const next = await request({
+                      ...(ticket ? { ticket } : {}),
+                      operation: !feed.ticket
+                        ? "open"
+                        : feed.ticket.closedAt !== undefined
+                          ? "reopen"
+                          : "close",
+                    });
+                    if (current === generation.current) setFeed(next);
+                  } catch (cause) {
+                    if (current === generation.current)
+                      setError(cause instanceof Error ? cause.message : uiText(1020));
+                  } finally {
+                    sending.current = false;
+                    setBusy(false);
+                  }
+                }}
+              >
+                {!feed.ticket
+                  ? uiText(4103)
+                  : feed.ticket.closedAt !== undefined
+                    ? uiText(4101)
+                    : uiText(4100)}
+              </button>
+            </div>
+          )}
+          {feed.ticket && feed.ticket.closedAt === undefined && (
+            <form
+              onSubmit={async (event) => {
+                event.preventDefault();
+                if (sending.current || !text.trim() || feed.ticket?.closedAt !== undefined) return;
+                const current = generation.current;
+                sending.current = true;
+                responseRevision.current++;
+                if (!requestId.current) requestId.current = crypto.randomUUID();
+                setBusy(true);
+                setError("");
+                try {
+                  const next = await request({
+                    ...(ticket ? { ticket } : {}),
+                    text,
+                    requestId: requestId.current,
+                    discordConsent: true,
+                  });
+                  if (current === generation.current) {
+                    setFeed(next);
+                    setText("");
+                    requestId.current = "";
+                  }
+                } catch (cause) {
+                  if (current === generation.current)
+                    setError(cause instanceof Error ? cause.message : uiText(1020));
+                } finally {
+                  sending.current = false;
+                  setBusy(false);
+                }
               }}
-            />
-            <small>
-              {text.length}
-              {uiText(2566)}
-            </small>
-            <button
-              type="submit"
-              disabled={busy || !text.trim() || Boolean(feed.discordAvailable && !discordConsent)}
-              className="primary-button"
             >
-              {busy ? uiText(584) : uiText(393)}
-            </button>
-          </form>
+              <label htmlFor="support-message">{uiText(1021)}</label>
+              <textarea
+                id="support-message"
+                rows={3}
+                maxLength={2000}
+                value={text}
+                disabled={busy}
+                onChange={(event) => {
+                  setText(event.target.value);
+                  requestId.current = "";
+                }}
+              />
+              <small>
+                {text.length}
+                {uiText(2566)}
+              </small>
+              {feed.discordAvailable && <small>{uiText(4098)}</small>}
+              <button type="submit" disabled={busy || !text.trim()} className="primary-button">
+                {busy ? uiText(584) : uiText(393)}
+              </button>
+            </form>
+          )}
           <small>{uiText(1022)}</small>
         </>
       )}

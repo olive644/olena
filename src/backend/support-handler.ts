@@ -1,7 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { KvStore } from "./kv-store.js";
 import type { HandleIdentity } from "./profile-handle-handler.js";
-import { publicSupportTicket, type StoredSupportTicket } from "./support-discord.js";
+import {
+  changeSupportStatus,
+  publicSupportTicket,
+  type StoredSupportTicket,
+} from "./support-discord.js";
 
 const accountKey = (uid: string) => createHash("sha256").update(uid).digest("hex");
 const TTL = 30 * 86400;
@@ -36,16 +40,33 @@ export function createSupportHandler(options: {
       ...(ticket ? { ticket: publicSupportTicket(ticket) } : {}),
     };
   }
+  const reply = (status: number, value: unknown) =>
+    Response.json(value, {
+      status,
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+      },
+    });
+  // Índice tem teto e guarda apenas IDs/timestamps, nunca o conteúdo das mensagens.
+  async function markInbox(id: string): Promise<Response | undefined> {
+    for (let retry = 0; retry < 5; retry++) {
+      const snapshot = await options.store.readVersion!(INBOX);
+      const index: Inbox = snapshot.value ? (JSON.parse(snapshot.value) as Inbox) : {};
+      for (const [key, at] of Object.entries(index))
+        if (now() - at >= TTL * 1000) delete index[key];
+      if (!(id in index) && Object.keys(index).length >= 500)
+        return reply(503, {
+          error: "O atendimento está com a fila cheia. Tente novamente mais tarde.",
+        });
+      index[id] = now();
+      if (await options.store.compareAndSet!(INBOX, JSON.stringify(index), TTL, snapshot.version))
+        return undefined;
+    }
+    return reply(409, { error: "A fila mudou. Tente enviar novamente." });
+  }
   return async (request: Request): Promise<Response> => {
-    const reply = (status: number, value: unknown) =>
-      Response.json(value, {
-        status,
-        headers: {
-          "Cache-Control": "no-store",
-          "X-Content-Type-Options": "nosniff",
-          "Referrer-Policy": "no-referrer",
-        },
-      });
     if (!["GET", "POST"].includes(request.method))
       return reply(405, { error: "Método não permitido." });
     const url = new URL(request.url);
@@ -106,6 +127,39 @@ export function createSupportHandler(options: {
       } catch {
         return reply(400, { error: "Mensagem inválida." });
       }
+      if (body && typeof body === "object" && !Array.isArray(body) && "operation" in body) {
+        if (
+          Object.keys(body).length !== 1 ||
+          typeof body.operation !== "string" ||
+          !["open", "close", "reopen"].includes(String(body.operation))
+        )
+          return reply(400, { error: "Operação inválida." });
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const current = await options.store.readVersion!(key);
+          const team = staff && id !== own;
+          const opening = body.operation === "open";
+          if (!current.value && (!opening || team))
+            return reply(404, { error: "Conversa não encontrada." });
+          const ticket: StoredSupportTicket = current.value
+            ? (JSON.parse(current.value) as StoredSupportTicket)
+            : { id, updatedAt: now(), messages: [] };
+          if (opening && options.discord && !team)
+            ticket.discord ??= { reference: randomUUID(), consentAt: now(), pending: [] };
+          changeSupportStatus(
+            ticket,
+            body.operation as "open" | "close" | "reopen",
+            team ? "team" : "user",
+            now(),
+          );
+          if (opening) {
+            const refused = await markInbox(id);
+            if (refused) return refused;
+          }
+          if (await options.store.compareAndSet!(key, JSON.stringify(ticket), TTL, current.version))
+            return reply(200, await feed(staff, ticket));
+        }
+        return reply(409, { error: "A conversa mudou. Tente novamente." });
+      }
       if (
         !body ||
         typeof body !== "object" ||
@@ -122,14 +176,6 @@ export function createSupportHandler(options: {
         return reply(400, { error: "Escreva uma mensagem de até 2.000 caracteres." });
       if ("discordConsent" in body && typeof body.discordConsent !== "boolean")
         return reply(400, { error: "Confirmação inválida." });
-      if (
-        options.discord &&
-        !(staff && id !== own) &&
-        (!("discordConsent" in body) || body.discordConsent !== true)
-      )
-        return reply(400, {
-          error: "Confirme o envio das mensagens ao Discord privado da equipe.",
-        });
       for (let attempt = 0; attempt < 5; attempt++) {
         const snapshot = await options.store.readVersion!(key);
         const ticket: StoredSupportTicket = snapshot.value
@@ -137,6 +183,10 @@ export function createSupportHandler(options: {
           : { id, updatedAt: now(), messages: [] };
         if (staff && id !== own && !snapshot.value)
           return reply(404, { error: "Conversa não encontrada." });
+        if (ticket.closedAt !== undefined)
+          return reply(409, {
+            error: "Atendimento encerrado. Reabra a conversa para enviar mensagens.",
+          });
         if (ticket.messages.some((message) => message.id === body.requestId))
           return reply(200, await feed(staff, ticket));
         if (ticket.messages.length >= 100)
@@ -154,26 +204,8 @@ export function createSupportHandler(options: {
           ticket.discord.pending.push(body.requestId);
         }
         ticket.updatedAt = now();
-        // Índice tem teto e guarda apenas IDs/timestamps, nunca o conteúdo das mensagens.
-        let indexed = false;
-        for (let retry = 0; retry < 5; retry++) {
-          const snapshot = await options.store.readVersion!(INBOX);
-          const index: Inbox = snapshot.value ? (JSON.parse(snapshot.value) as Inbox) : {};
-          for (const [key, at] of Object.entries(index))
-            if (now() - at >= TTL * 1000) delete index[key];
-          if (!(id in index) && Object.keys(index).length >= 500)
-            return reply(503, {
-              error: "O atendimento está com a fila cheia. Tente novamente mais tarde.",
-            });
-          index[id] = now();
-          if (
-            await options.store.compareAndSet!(INBOX, JSON.stringify(index), TTL, snapshot.version)
-          ) {
-            indexed = true;
-            break;
-          }
-        }
-        if (!indexed) return reply(409, { error: "A fila mudou. Tente enviar novamente." });
+        const refused = await markInbox(id);
+        if (refused) return refused;
         if (await options.store.compareAndSet!(key, JSON.stringify(ticket), TTL, snapshot.version))
           return reply(200, await feed(staff, ticket));
       }

@@ -125,14 +125,13 @@ describe("suporte app e Discord", () => {
       }),
     ).toBe(false);
   });
-  it("exige consentimento, mantém fila atômica, entrega e não expõe metadados privados", async () => {
+  it("aceita envio direto, mantém fila atômica, entrega e não expõe metadados privados", async () => {
     const s = setup(),
       message = {
         text: "@everyone <script> Minha dúvida",
         requestId: randomUUID(),
         discordConsent: true,
       };
-    expect((await s.request("alice", { ...message, discordConsent: false })).status).toBe(400);
     s.transport.send.mockRejectedValueOnce(new Error("offline"));
     const first = await (await s.request("alice", message)).json();
     expect(first.deliveryPending).toBe(true);
@@ -218,4 +217,79 @@ describe("suporte app e Discord", () => {
     expect(s.stored().discord?.pending).toEqual([]);
     expect(s.stored().messages).toHaveLength(2);
   });
+});
+
+it("encerra por ambos os lados, bloqueia respostas e preserva o histórico ao reabrir", async () => {
+  const s = setup();
+  await s.request("alice", { text: "Ajuda", requestId: randomUUID() });
+  const reference = s.stored().discord!.reference;
+  expect((await s.request("bob", { operation: "close" })).status).toBe(404);
+  expect((await s.request("alice", { operation: "close" })).status).toBe(200);
+  expect(s.stored().closedAt).toBeTypeOf("number");
+  expect((await s.request("alice", { text: "Bloqueada", requestId: randomUUID() })).status).toBe(
+    409,
+  );
+  expect(await s.bridge.respond(s.interaction(reference), reference, "Resposta tardia")).toContain(
+    "fechado",
+  );
+  await s.request("alice", { operation: "reopen" });
+  expect(s.stored().closedAt).toBeUndefined();
+  expect(s.stored().messages[0]?.text).toBe("Ajuda");
+  expect(
+    await s.bridge.close({ ...s.interaction(reference), channel_id: "999999999" }, reference),
+  ).toContain("não está mais disponível");
+  expect(
+    await s.bridge.close(
+      { ...s.interaction(reference), member: { roles: [], user: { id: "523456789012345678" } } },
+      reference,
+    ),
+  ).toContain("não pode");
+  const tasks: Promise<void>[] = [];
+  const complete = vi.fn(async () => {});
+  const handle = supportDiscordInteraction({
+    bridge: s.bridge,
+    defer: (task) => tasks.push(task),
+    complete,
+  });
+  expect(
+    handle({ ...s.interaction(reference, 3), data: { custom_id: `support:close:${reference}` } }),
+  ).toEqual({ type: 5, data: { flags: 64 } });
+  await Promise.all(tasks);
+  expect(s.stored().closedAt).toBeTypeOf("number");
+  expect(s.transport.send).toHaveBeenLastCalledWith(
+    thread,
+    "Atendimento encerrado pela equipe.",
+    expect.any(String),
+    reference,
+    true,
+    "close",
+  );
+  expect(complete).toHaveBeenCalledWith(expect.anything(), expect.stringContaining("encerrado"));
+});
+
+it("abre o ticket antes da primeira mensagem, avisa a equipe e lista na fila", async () => {
+  const s = setup();
+  expect((await s.request("bob", { operation: "close" })).status).toBe(404);
+  const opened = await (await s.request("alice", { operation: "open" })).json();
+  expect(opened.ticket.messages).toMatchObject([{ event: "open", from: "user" }]);
+  expect(opened.deliveryPending).toBe(false);
+  expect(s.transport.send).toHaveBeenLastCalledWith(
+    thread,
+    "Atendimento aberto pelo usuário.",
+    expect.any(String),
+    s.stored().discord!.reference,
+    false,
+    "open",
+  );
+  expect(JSON.parse(s.data.get("privateSupport/inbox")!)).toHaveProperty(s.id);
+  await s.request("alice", { operation: "open" });
+  expect(s.stored().messages).toHaveLength(1);
+  await s.request("alice", { operation: "close" });
+  const reopened = await (await s.request("alice", { operation: "open" })).json();
+  expect(reopened.ticket.closedAt).toBeUndefined();
+  expect(reopened.ticket.messages.map((message: { event?: string }) => message.event)).toEqual([
+    "open",
+    "close",
+    "reopen",
+  ]);
 });

@@ -33,7 +33,15 @@ const feed: SupportFeed = {
     ],
   },
 };
+let opened = !new URLSearchParams(location.search).has("new");
 const request: typeof requestSupport = async (options) => {
+  if (options?.operation === "open") {
+    opened = true;
+    feed.ticket!.messages = [];
+  }
+  if (!opened) return { staff: false, discordAvailable: true };
+  if (options?.operation === "close") feed.ticket!.closedAt = Date.now();
+  if (options?.operation === "reopen") delete feed.ticket!.closedAt;
   if (options?.text)
     feed.ticket!.messages.push({
       id: options.requestId!,

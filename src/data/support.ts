@@ -9,6 +9,7 @@ function isTicket(value: unknown): value is SupportTicket {
     typeof ticket["id"] === "string" &&
     /^[a-f0-9]{64}$/.test(ticket["id"]) &&
     Number.isFinite(ticket["updatedAt"]) &&
+    (!("closedAt" in ticket) || Number.isFinite(ticket["closedAt"])) &&
     Array.isArray(ticket["messages"]) &&
     ticket["messages"].length <= 100 &&
     ticket["messages"].every((m: unknown) =>
@@ -30,6 +31,7 @@ function isTicket(value: unknown): value is SupportTicket {
 }
 export async function requestSupport(
   options: {
+    operation?: "open" | "close" | "reopen";
     ticket?: string;
     inbox?: boolean;
     text?: string;
@@ -48,17 +50,21 @@ export async function requestSupport(
   if (options.ticket) query.set("ticket", options.ticket);
   if (options.inbox) query.set("inbox", "1");
   const response = await fetch(`/api/olena?${query}`, {
-    method: options.text !== undefined ? "POST" : "GET",
+    method: options.text !== undefined || options.operation ? "POST" : "GET",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     signal: AbortSignal.any([AbortSignal.timeout(15000), ...(signal ? [signal] : [])]),
     cache: "no-store",
-    ...(options.text !== undefined
+    ...(options.text !== undefined || options.operation
       ? {
-          body: JSON.stringify({
-            text: options.text,
-            requestId: options.requestId,
-            discordConsent: options.discordConsent,
-          }),
+          body: JSON.stringify(
+            options.operation
+              ? { operation: options.operation }
+              : {
+                  text: options.text,
+                  requestId: options.requestId,
+                  discordConsent: options.discordConsent,
+                },
+          ),
         }
       : {}),
   });

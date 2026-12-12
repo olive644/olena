@@ -22,18 +22,27 @@ const path = require("path"),
         path: path.join(__dirname, "screenshots", `web-${width}-${dark ? "escuro" : "claro"}.png`),
         fullPage: true,
       });
+      await page.getByRole("button", { name: "Fechar atendimento" }).click();
+      await page.getByRole("button", { name: "Reabrir atendimento" }).waitFor();
+      await page.screenshot({
+        path: path.join(
+          __dirname,
+          "screenshots",
+          `web-${width}-${dark ? "escuro" : "claro"}-fechado.png`,
+        ),
+        fullPage: true,
+      });
+      await page.getByRole("button", { name: "Reabrir atendimento" }).click();
+      await page.getByLabel("Sua mensagem", { exact: true }).waitFor();
       if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
         throw Error("Rolagem horizontal");
     }
   await page.getByLabel("Sua mensagem", { exact: true }).fill("ENEM 2022, segundo dia.");
-  if (!(await page.getByRole("button", { name: "Enviar mensagem" }).isDisabled()))
-    throw Error("Consentimento não exigido");
-  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Enviar mensagem" }).click();
   await page.getByText("ENEM 2022, segundo dia.", { exact: true }).waitFor();
   if (errors.length) throw Error(errors.join("\n"));
   await browser.close();
-  console.log("PASS: 4 capturas, consentimento e envio da fixture sem rolagem horizontal.");
+  console.log("PASS: 8 capturas, fechar/reabrir e envio direto sem rolagem horizontal.");
 })().catch((e) => {
   console.error(e);
   process.exit(1);
