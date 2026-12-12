@@ -6777,3 +6777,7 @@ Desvios e limites (honestos):
 ## Suporte com botão Responder no Discord, 11/12/2026
 
 Branch feat/discord-support-bridge: ponte opt-in com outbox atômica no ticket, thread em canal privado, formulário assinado, autorização por cargo e resposta idempotente no histórico compartilhado web/Android. Android deixa de usar o botão de suporte demonstrativo. Sem Gateway. Ativação externa pendente, canal e cargos ainda não configurados por esta mudança. Limites, privacidade, reenvio e limpeza em docs/SUPPORT_DISCORD_SETUP.md.
+
+## Redes oficiais, 12/12/2026
+
+O rodapé das Configurações passa a apontar para Instagram olenastudy.app, TikTok olenastudy.com.br e X olenastudyapp, com ícone novo do X em papel recortado. Limite: sem captura do rodapé web.
