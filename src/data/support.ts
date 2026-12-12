@@ -29,7 +29,13 @@ function isTicket(value: unknown): value is SupportTicket {
   );
 }
 export async function requestSupport(
-  options: { ticket?: string; inbox?: boolean; text?: string; requestId?: string } = {},
+  options: {
+    ticket?: string;
+    inbox?: boolean;
+    text?: string;
+    requestId?: string;
+    discordConsent?: boolean;
+  } = {},
   signal?: AbortSignal,
 ): Promise<SupportFeed> {
   const { auth } = await getFirebaseAccountServices();
@@ -47,7 +53,13 @@ export async function requestSupport(
     signal: AbortSignal.any([AbortSignal.timeout(15000), ...(signal ? [signal] : [])]),
     cache: "no-store",
     ...(options.text !== undefined
-      ? { body: JSON.stringify({ text: options.text, requestId: options.requestId }) }
+      ? {
+          body: JSON.stringify({
+            text: options.text,
+            requestId: options.requestId,
+            discordConsent: options.discordConsent,
+          }),
+        }
       : {}),
   });
   const body: unknown = await response.json();
@@ -63,6 +75,8 @@ export async function requestSupport(
     typeof body !== "object" ||
     !("staff" in body) ||
     typeof body.staff !== "boolean" ||
+    ("discordAvailable" in body && typeof body.discordAvailable !== "boolean") ||
+    ("deliveryPending" in body && typeof body.deliveryPending !== "boolean") ||
     ("ticket" in body && !isTicket(body.ticket)) ||
     ("inbox" in body &&
       (!Array.isArray(body.inbox) ||

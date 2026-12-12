@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@huggingface/transformers": "^3.8.1",
+    "@vercel/functions": "^4.0.0",
     "dictionary-pt": "^4.0.0",
     "firebase": "^12.19.0",
     "hunspell-wasm": "^0.3.0",
@@ -46,7 +47,8 @@
       "@grpc/grpc-js": "1.13.6"
     },
     "sharp": "^0.35.4",
-    "tar": "^8.1.2"
+    "tar": "^8.1.2",
+    "cross-spawn": "^7.1.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

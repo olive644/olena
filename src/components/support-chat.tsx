@@ -5,7 +5,9 @@ import { getFirebaseAccountServices } from "../data/firebase-account";
 import type { SupportFeed } from "../domain/support";
 import { HelenaLoading } from "./helena-loading";
 
-export function SupportChat() {
+export function SupportChat({
+  request = requestSupport,
+}: { request?: typeof requestSupport } = {}) {
   useLanguage();
 
   const [feed, setFeed] = useState<SupportFeed>();
@@ -14,6 +16,7 @@ export function SupportChat() {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [discordConsent, setDiscordConsent] = useState(false);
   const [loading, setLoading] = useState(true);
   const [accountRevision, setAccountRevision] = useState(0);
   const requestId = useRef("");
@@ -23,6 +26,7 @@ export function SupportChat() {
   const openConversation = (nextTicket?: string, nextInbox = false) => {
     generation.current++;
     setFeed(undefined);
+    setDiscordConsent(false);
     setError("");
     setLoading(true);
     setText("");
@@ -41,6 +45,7 @@ export function SupportChat() {
           if (user?.uid === previousUid) return;
           previousUid = user?.uid;
           generation.current++;
+          setDiscordConsent(false);
           setFeed(undefined);
           setText("");
           setTicket(undefined);
@@ -66,7 +71,7 @@ export function SupportChat() {
       pending = true;
       const revision = ++responseRevision.current;
       try {
-        const next = await requestSupport({ ...(ticket ? { ticket } : {}), inbox }, abort.signal);
+        const next = await request({ ...(ticket ? { ticket } : {}), inbox }, abort.signal);
         if (
           current === generation.current &&
           revision === responseRevision.current &&
@@ -98,7 +103,7 @@ export function SupportChat() {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", visible);
     };
-  }, [ticket, inbox, accountRevision]);
+  }, [ticket, inbox, accountRevision, request]);
   return (
     <section
       className="profile-card profile-card--wide support-chat"
@@ -169,10 +174,12 @@ export function SupportChat() {
             ))}
             {!feed.ticket?.messages.length && <p>{uiText(1019)}</p>}
           </div>
+          {feed.deliveryPending && <p role="status">{uiText(4099)}</p>}
           <form
             onSubmit={async (event) => {
               event.preventDefault();
-              if (sending.current || !text.trim()) return;
+              if (sending.current || !text.trim() || (feed.discordAvailable && !discordConsent))
+                return;
               const current = generation.current;
               sending.current = true;
               responseRevision.current++;
@@ -180,10 +187,11 @@ export function SupportChat() {
               setBusy(true);
               setError("");
               try {
-                const next = await requestSupport({
+                const next = await request({
                   ...(ticket ? { ticket } : {}),
                   text,
                   requestId: requestId.current,
+                  discordConsent,
                 });
                 if (current === generation.current) {
                   setFeed(next);
@@ -199,6 +207,17 @@ export function SupportChat() {
               }
             }}
           >
+            {feed.discordAvailable && (
+              <label className="support-consent">
+                <input
+                  type="checkbox"
+                  checked={discordConsent}
+                  disabled={busy}
+                  onChange={(event) => setDiscordConsent(event.target.checked)}
+                />
+                {uiText(4098)}
+              </label>
+            )}
             <label htmlFor="support-message">{uiText(1021)}</label>
             <textarea
               id="support-message"
@@ -215,7 +234,11 @@ export function SupportChat() {
               {text.length}
               {uiText(2566)}
             </small>
-            <button type="submit" disabled={busy || !text.trim()} className="primary-button">
+            <button
+              type="submit"
+              disabled={busy || !text.trim() || Boolean(feed.discordAvailable && !discordConsent)}
+              className="primary-button"
+            >
               {busy ? uiText(584) : uiText(393)}
             </button>
           </form>

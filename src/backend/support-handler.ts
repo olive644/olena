@@ -1,7 +1,7 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { KvStore } from "./kv-store.js";
 import type { HandleIdentity } from "./profile-handle-handler.js";
-import type { SupportTicket } from "../domain/support.js";
+import { publicSupportTicket, type StoredSupportTicket } from "./support-discord.js";
 
 const accountKey = (uid: string) => createHash("sha256").update(uid).digest("hex");
 const TTL = 30 * 86400;
@@ -14,9 +14,28 @@ export function createSupportHandler(options: {
   allowedOrigins: string[];
   staffHashes: readonly string[];
   consume(uid: string, write: boolean): Promise<boolean>;
+  discord?: { deliver(id: string): Promise<boolean> };
   now?: () => number;
 }) {
   const now = options.now ?? Date.now;
+  async function feed(staff: boolean, ticket?: StoredSupportTicket) {
+    if (options.discord && ticket?.discord?.pending.length) {
+      try {
+        await options.discord.deliver(ticket.id);
+      } catch {
+        /* A outbox será tentada novamente. */
+      }
+      const fresh = await options.store.get(`privateSupport/tickets/${ticket.id}`);
+      ticket = fresh ? (JSON.parse(fresh) as StoredSupportTicket) : undefined;
+    }
+    return {
+      staff,
+      ...(options.discord
+        ? { discordAvailable: true, deliveryPending: Boolean(ticket?.discord?.pending.length) }
+        : {}),
+      ...(ticket ? { ticket: publicSupportTicket(ticket) } : {}),
+    };
+  }
   return async (request: Request): Promise<Response> => {
     const reply = (status: number, value: unknown) =>
       Response.json(value, {
@@ -71,10 +90,10 @@ export function createSupportHandler(options: {
       const key = `privateSupport/tickets/${id}`;
       if (request.method === "GET") {
         const saved = await options.store.get(key);
-        return reply(200, {
-          staff,
-          ...(saved ? { ticket: JSON.parse(saved) as SupportTicket } : {}),
-        });
+        return reply(
+          200,
+          await feed(staff, saved ? (JSON.parse(saved) as StoredSupportTicket) : undefined),
+        );
       }
       if (!request.headers.get("content-type")?.startsWith("application/json"))
         return reply(415, { error: "Envie JSON." });
@@ -91,7 +110,7 @@ export function createSupportHandler(options: {
         !body ||
         typeof body !== "object" ||
         Array.isArray(body) ||
-        Object.keys(body).some((key) => !["text", "requestId"].includes(key)) ||
+        Object.keys(body).some((key) => !["text", "requestId", "discordConsent"].includes(key)) ||
         !("text" in body) ||
         typeof body.text !== "string" ||
         !body.text.trim() ||
@@ -101,15 +120,25 @@ export function createSupportHandler(options: {
         !/^[a-f0-9-]{36}$/.test(body.requestId)
       )
         return reply(400, { error: "Escreva uma mensagem de até 2.000 caracteres." });
+      if ("discordConsent" in body && typeof body.discordConsent !== "boolean")
+        return reply(400, { error: "Confirmação inválida." });
+      if (
+        options.discord &&
+        !(staff && id !== own) &&
+        (!("discordConsent" in body) || body.discordConsent !== true)
+      )
+        return reply(400, {
+          error: "Confirme o envio das mensagens ao Discord privado da equipe.",
+        });
       for (let attempt = 0; attempt < 5; attempt++) {
         const snapshot = await options.store.readVersion!(key);
-        const ticket: SupportTicket = snapshot.value
-          ? (JSON.parse(snapshot.value) as SupportTicket)
+        const ticket: StoredSupportTicket = snapshot.value
+          ? (JSON.parse(snapshot.value) as StoredSupportTicket)
           : { id, updatedAt: now(), messages: [] };
         if (staff && id !== own && !snapshot.value)
           return reply(404, { error: "Conversa não encontrada." });
         if (ticket.messages.some((message) => message.id === body.requestId))
-          return reply(200, { staff, ticket });
+          return reply(200, await feed(staff, ticket));
         if (ticket.messages.length >= 100)
           return reply(409, {
             error: "Esta conversa atingiu o limite de 100 mensagens. Nenhuma mensagem foi enviada.",
@@ -120,6 +149,10 @@ export function createSupportHandler(options: {
           at: now(),
           from: staff && id !== own ? "team" : "user",
         });
+        if (options.discord && !(staff && id !== own)) {
+          ticket.discord ??= { reference: randomUUID(), consentAt: now(), pending: [] };
+          ticket.discord.pending.push(body.requestId);
+        }
         ticket.updatedAt = now();
         // Índice tem teto e guarda apenas IDs/timestamps, nunca o conteúdo das mensagens.
         let indexed = false;
@@ -142,7 +175,7 @@ export function createSupportHandler(options: {
         }
         if (!indexed) return reply(409, { error: "A fila mudou. Tente enviar novamente." });
         if (await options.store.compareAndSet!(key, JSON.stringify(ticket), TTL, snapshot.version))
-          return reply(200, { staff, ticket });
+          return reply(200, await feed(staff, ticket));
       }
       return reply(409, { error: "A conversa mudou. Tente novamente." });
     } catch {
@@ -153,7 +186,12 @@ export function createSupportHandler(options: {
 
 export async function deleteSupportAccount(store: KvStore, uid: string) {
   const id = accountKey(uid);
+  const previous = await store.get(`privateSupport/tickets/${id}`);
   await store.del(`privateSupport/tickets/${id}`);
+  const reference = previous
+    ? (JSON.parse(previous) as StoredSupportTicket).discord?.reference
+    : undefined;
+  if (reference) await store.del(`privateSupport/discordReferences/${reference}`);
   for (let attempt = 0; attempt < 5; attempt++) {
     const snapshot = await store.readVersion!(INBOX);
     if (!snapshot.value) return;

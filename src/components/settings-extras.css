@@ -331,3 +331,16 @@ html[data-reduce-motion="true"] .sign-out-dialog[open] {
 html[data-reduce-motion="true"] :is(.settings-social-links a, .settings-social-tooltip) {
   transition: none;
 }
+
+.support-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.support-consent input {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  accent-color: var(--yellow);
+}

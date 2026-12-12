@@ -27,6 +27,7 @@ export type DiscordInteractionsOptions = {
   publicKey: string | undefined;
   /** IDs dos servidores atendidos. Interações de outros servidores recebem recusa. */
   allowedGuildIds: readonly string[];
+  support?: (interaction: Record<string, unknown>) => unknown | undefined;
   now?: () => number;
 };
 
@@ -104,14 +105,24 @@ export function createDiscordInteractionsHandler(options: DiscordInteractionsOpt
       });
     if (typeof guildId !== "string" || !options.allowedGuildIds.includes(guildId))
       return refuse("Este bot não atende este servidor.");
+    const support = options.support?.(interaction as Record<string, unknown>);
+    if (support !== undefined) return reply(200, support);
     if (type === APPLICATION_COMMAND) {
       const { data } = interaction as { data?: { type?: unknown; name?: unknown } };
       const name = data && typeof data.name === "string" ? data.name : "";
       const known = Object.hasOwn(DISCORD_COMMAND_REPLIES, name);
       if (known && (data?.type === undefined || data.type === CHAT_INPUT))
-        return refuse(DISCORD_COMMAND_REPLIES[name]!);
+        return refuse(
+          options.support
+            ? "Sou o bot de atendimento do OlenaStudy. Use o botão Responder nas mensagens do atendimento. /ajuda mostra esta orientação e /status confirma que estou respondendo."
+            : DISCORD_COMMAND_REPLIES[name]!,
+        );
       return refuse("Comando desconhecido.");
     }
-    return refuse("O atendimento por aqui ainda não está ativo.");
+    return refuse(
+      options.support
+        ? "Este botão não está disponível."
+        : "O atendimento por aqui ainda não está ativo.",
+    );
   };
 }
