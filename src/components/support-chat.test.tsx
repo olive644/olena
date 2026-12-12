@@ -34,6 +34,26 @@ beforeEach(() => {
   mocks.request.mockReset();
   mocks.request.mockResolvedValue(feed);
 });
+it("shows forwarding notice without checkbox and sends directly", async () => {
+  mocks.request.mockResolvedValue({ ...feed, discordAvailable: true, deliveryPending: true });
+  render(<SupportChat />);
+  await screen.findByText("Mensagem privada");
+  fireEvent.change(screen.getByLabelText("Sua mensagem"), { target: { value: "Ajuda" } });
+  const send = screen.getByRole("button", { name: "Enviar mensagem" }) as HTMLButtonElement;
+  expect(screen.queryByRole("checkbox")).toBeNull();
+  expect(send.disabled).toBe(false);
+  fireEvent.click(send);
+  await waitFor(() =>
+    expect(mocks.request).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        text: "Ajuda",
+        discordConsent: true,
+        requestId: expect.any(String),
+      }),
+    ),
+  );
+  expect(screen.getByRole("status").textContent).toContain("entrega ao Discord está pendente");
+});
 it("renders messages as text and keeps the draft after a failed send", async () => {
   render(<SupportChat />);
   expect(await screen.findByText("Mensagem privada")).toBeTruthy();
@@ -82,4 +102,29 @@ it("does not let an older refresh erase a just-sent message", async () => {
     resolveRefresh?.(feed);
   });
   expect(screen.getByText("Nova mensagem")).toBeTruthy();
+});
+
+it("closes and reopens without losing history", async () => {
+  render(<SupportChat />);
+  await screen.findByText("Mensagem privada");
+  mocks.request.mockResolvedValueOnce({ ...feed, ticket: { ...feed.ticket!, closedAt: 123 } });
+  fireEvent.click(screen.getByRole("button", { name: "Fechar atendimento" }));
+  await screen.findByRole("button", { name: "Reabrir atendimento" });
+  expect(screen.queryByLabelText("Sua mensagem")).toBeNull();
+  expect(screen.getByText("Mensagem privada")).toBeTruthy();
+  mocks.request.mockResolvedValueOnce(feed);
+  fireEvent.click(screen.getByRole("button", { name: "Reabrir atendimento" }));
+  await screen.findByLabelText("Sua mensagem");
+  expect(mocks.request).toHaveBeenLastCalledWith({ operation: "reopen" });
+});
+
+it("opens a ticket before showing the composer", async () => {
+  mocks.request.mockResolvedValue({ staff: false, discordAvailable: true });
+  render(<SupportChat />);
+  const open = await screen.findByRole("button", { name: "Abrir atendimento" });
+  expect(screen.queryByLabelText("Sua mensagem")).toBeNull();
+  mocks.request.mockResolvedValueOnce(feed);
+  fireEvent.click(open);
+  await screen.findByLabelText("Sua mensagem");
+  expect(mocks.request).toHaveBeenLastCalledWith({ operation: "open" });
 });

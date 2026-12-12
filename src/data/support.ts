@@ -9,6 +9,7 @@ function isTicket(value: unknown): value is SupportTicket {
     typeof ticket["id"] === "string" &&
     /^[a-f0-9]{64}$/.test(ticket["id"]) &&
     Number.isFinite(ticket["updatedAt"]) &&
+    (!("closedAt" in ticket) || Number.isFinite(ticket["closedAt"])) &&
     Array.isArray(ticket["messages"]) &&
     ticket["messages"].length <= 100 &&
     ticket["messages"].every((m: unknown) =>
@@ -29,7 +30,14 @@ function isTicket(value: unknown): value is SupportTicket {
   );
 }
 export async function requestSupport(
-  options: { ticket?: string; inbox?: boolean; text?: string; requestId?: string } = {},
+  options: {
+    operation?: "open" | "close" | "reopen";
+    ticket?: string;
+    inbox?: boolean;
+    text?: string;
+    requestId?: string;
+    discordConsent?: boolean;
+  } = {},
   signal?: AbortSignal,
 ): Promise<SupportFeed> {
   const { auth } = await getFirebaseAccountServices();
@@ -42,12 +50,22 @@ export async function requestSupport(
   if (options.ticket) query.set("ticket", options.ticket);
   if (options.inbox) query.set("inbox", "1");
   const response = await fetch(`/api/olena?${query}`, {
-    method: options.text !== undefined ? "POST" : "GET",
+    method: options.text !== undefined || options.operation ? "POST" : "GET",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     signal: AbortSignal.any([AbortSignal.timeout(15000), ...(signal ? [signal] : [])]),
     cache: "no-store",
-    ...(options.text !== undefined
-      ? { body: JSON.stringify({ text: options.text, requestId: options.requestId }) }
+    ...(options.text !== undefined || options.operation
+      ? {
+          body: JSON.stringify(
+            options.operation
+              ? { operation: options.operation }
+              : {
+                  text: options.text,
+                  requestId: options.requestId,
+                  discordConsent: options.discordConsent,
+                },
+          ),
+        }
       : {}),
   });
   const body: unknown = await response.json();
@@ -63,6 +81,8 @@ export async function requestSupport(
     typeof body !== "object" ||
     !("staff" in body) ||
     typeof body.staff !== "boolean" ||
+    ("discordAvailable" in body && typeof body.discordAvailable !== "boolean") ||
+    ("deliveryPending" in body && typeof body.deliveryPending !== "boolean") ||
     ("ticket" in body && !isTicket(body.ticket)) ||
     ("inbox" in body &&
       (!Array.isArray(body.inbox) ||

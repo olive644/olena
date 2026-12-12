@@ -2327,3 +2327,15 @@ Fluxo: tela (`ui/screens/AgendaScreen.kt` e `ui/agenda/`) chama `AgendaAccount.c
 
 Para trazer peças novas da prévia (pasta natal-avatar): copiar de `preview/reconstruidas/` só as imagens que não estão em `retired` do `catalogo.json`, converter para WebP (bocas ficam em PNG) em `android/app/src/main/assets/avatar/`, atualizar `AvatarCatalog.kt` (contagens, nomes, ordem de exibição, peças retiradas) e `AvatarRender.kt` (ordem das camadas e `LayerFrame` dos cabelos largos). `AvatarCompositionTest` falha se faltar imagem de alguma peça. Depois rodar `recordPaparazziDebug` e conferir as capturas.
 
+
+## Ponte de suporte Discord
+
+Fluxo e configuração em SUPPORT_DISCORD_SETUP.md. Núcleo: support-discord.ts; REST: support-discord-transport.ts; ativação e resposta diferida: support-discord-runtime.ts. O endpoint existente discord-interactions delega só depois da assinatura e do servidor permitido. Web usa SupportChat e Android SupportApi/SupportSettingsContent. Outbox fica no próprio ticket; GET tenta pendências. Retentativa com app fechado e exclusão da cópia Discord dependem do agendamento protegido support-delivery, não ativado automaticamente.
+
+## Suporte, encerramento, 12/12/2026
+
+Atendimento aceita POST com operation close/reopen, restrito ao dono da conversa ou equipe autorizada. closedAt é opcional para compatibilidade e mantém o histórico. Discord tem Fechar atendimento ao lado de Responder, com a mesma validação de administrador, servidor e thread. Mensagens para conversa encerrada são recusadas. Consentimento passa a aviso visível junto ao envio, sem checkbox. Android não foi alterado, recompilado nem instalado nesta entrega; integração pelo Claude em trabalho separado.
+
+## Atendimento: abrir, fechar e reabrir
+
+O usuário abre o ticket antes de escrever. POST em action=support aceita open, close e reopen, e cada mudança vira aviso no thread do Discord. Detalhes em docs/SUPPORT_DISCORD_SETUP.md.

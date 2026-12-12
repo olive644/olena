@@ -66,6 +66,10 @@ export async function handleOlena(request: Request): Promise<Response> {
     const { handleDiscordInteractions } = await import("./discord-interactions-runtime.js");
     return handleDiscordInteractions(request);
   }
+  if (url.searchParams.get("action") === "support-delivery") {
+    const { handleSupportDelivery } = await import("./support-discord-runtime.js");
+    return handleSupportDelivery(request);
+  }
   if (url.searchParams.get("action") === "support") {
     const { handleSupport } = await import("./support-runtime.js");
     return handleSupport(request);
