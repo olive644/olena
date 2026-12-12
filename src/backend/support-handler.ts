@@ -1,7 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { KvStore } from "./kv-store.js";
 import type { HandleIdentity } from "./profile-handle-handler.js";
-import { publicSupportTicket, type StoredSupportTicket } from "./support-discord.js";
+import {
+  changeSupportStatus,
+  publicSupportTicket,
+  type StoredSupportTicket,
+} from "./support-discord.js";
 
 const accountKey = (uid: string) => createHash("sha256").update(uid).digest("hex");
 const TTL = 30 * 86400;
@@ -106,6 +110,28 @@ export function createSupportHandler(options: {
       } catch {
         return reply(400, { error: "Mensagem inválida." });
       }
+      if (body && typeof body === "object" && !Array.isArray(body) && "operation" in body) {
+        if (
+          Object.keys(body).length !== 1 ||
+          typeof body.operation !== "string" ||
+          !["close", "reopen"].includes(String(body.operation))
+        )
+          return reply(400, { error: "Operação inválida." });
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const current = await options.store.readVersion!(key);
+          if (!current.value) return reply(404, { error: "Conversa não encontrada." });
+          const ticket = JSON.parse(current.value) as StoredSupportTicket;
+          changeSupportStatus(
+            ticket,
+            body.operation as "close" | "reopen",
+            staff && id !== own ? "team" : "user",
+            now(),
+          );
+          if (await options.store.compareAndSet!(key, JSON.stringify(ticket), TTL, current.version))
+            return reply(200, await feed(staff, ticket));
+        }
+        return reply(409, { error: "A conversa mudou. Tente novamente." });
+      }
       if (
         !body ||
         typeof body !== "object" ||
@@ -122,14 +148,6 @@ export function createSupportHandler(options: {
         return reply(400, { error: "Escreva uma mensagem de até 2.000 caracteres." });
       if ("discordConsent" in body && typeof body.discordConsent !== "boolean")
         return reply(400, { error: "Confirmação inválida." });
-      if (
-        options.discord &&
-        !(staff && id !== own) &&
-        (!("discordConsent" in body) || body.discordConsent !== true)
-      )
-        return reply(400, {
-          error: "Confirme o envio das mensagens ao Discord privado da equipe.",
-        });
       for (let attempt = 0; attempt < 5; attempt++) {
         const snapshot = await options.store.readVersion!(key);
         const ticket: StoredSupportTicket = snapshot.value
@@ -137,6 +155,10 @@ export function createSupportHandler(options: {
           : { id, updatedAt: now(), messages: [] };
         if (staff && id !== own && !snapshot.value)
           return reply(404, { error: "Conversa não encontrada." });
+        if (ticket.closedAt !== undefined)
+          return reply(409, {
+            error: "Atendimento encerrado. Reabra a conversa para enviar mensagens.",
+          });
         if (ticket.messages.some((message) => message.id === body.requestId))
           return reply(200, await feed(staff, ticket));
         if (ticket.messages.length >= 100)

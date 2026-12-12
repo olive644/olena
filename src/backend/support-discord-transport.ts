@@ -180,6 +180,18 @@ export function createSupportDiscordTransport(
                     label: "Responder",
                     style: 1,
                   },
+                  {
+                    type: 2,
+                    custom_id: `support:close:${reference}`,
+                    label: "Fechar atendimento",
+                    style: 2,
+                  },
+                  {
+                    type: 2,
+                    custom_id: `support:close:${reference}`,
+                    label: "Fechar atendimento",
+                    style: 2,
+                  },
                 ],
               },
             ],

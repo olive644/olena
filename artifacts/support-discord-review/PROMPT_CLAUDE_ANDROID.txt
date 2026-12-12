@@ -1,0 +1,25 @@
+Implemente no Android o encerramento de tickets do suporte, preservando seu trabalho atual e sem reaplicar a PR #720, que já foi mesclada.
+
+Antes de editar, confira branch, HEAD e alterações locais. Não sobrescreva trabalho em andamento. Use como referência a PR de encerramento na branch feat/support-ticket-close (olive644/olena).
+
+Contrato existente: /api/olena?action=support, Bearer Firebase e Origin atuais. GET retorna ticket.closedAt opcional (timestamp em ms). Ausente significa aberto. Preserve o histórico ao fechar ou reabrir.
+
+Adicionar à SupportApi.kt:
+- close(): POST JSON {"operation":"close"}
+- reopen(): POST JSON {"operation":"reopen"}
+- O corpo de operação contém apenas operation, sem text/requestId/discordConsent.
+- Parsear closedAt opcional validando número não negativo. Reusar autenticação, proteção de troca de conta e transporte atuais.
+
+Na SupportSettingsContent.kt:
+- Botão Fechar atendimento quando existir ticket aberto.
+- Fechado: mostrar estado de encerramento, manter mensagens visíveis, esconder compositor/envio e oferecer Reabrir atendimento.
+- Ao reabrir, manter histórico e restaurar compositor.
+- Respeitar busy, impedir duplo clique, preservar estado em falhas e descartar respostas de requisições da conta anterior. Polling continua a cada 20 segundos enquanto visível.
+- Remover checkbox e estado de consentimento. Junto ao botão Enviar, exibir: "Ao enviar, você concorda com o encaminhamento desta mensagem ao canal privado de suporte da equipe no Discord."
+- Envio aceita discordConsent antigo como booleano opcional por compatibilidade, mas o servidor novo não exige esse campo.
+- Tratar HTTP 409 de conversa encerrada: atualizar GET e mostrar encerramento sem perder o rascunho. Não reenviar automaticamente após reabrir.
+- Manter os componentes de papel do app, temas claro/escuro, acessibilidade e layout móvel/tablet. Não alterar navegação, ícones ou outras telas.
+
+O Discord já recebe botão Fechar atendimento ao lado de Responder. Só administradores autorizados do servidor/thread podem fechar. Respostas posteriores ao encerramento são recusadas. Mudanças de estado são notificadas pelo histórico/outbox quando há espaço no limite de 100 mensagens, sem apagar mensagens antigas.
+
+Validar API e UI: fechar/reabrir, histórico preservado, botão repetido, falha de rede, conta trocada, 409 e encerramento feito no Discord. Comparar capturas claro/escuro. Não compilar ou instalar APK sem avisar o usuário antes, para coordenar com o outro agente. Não alterar variáveis de produção.

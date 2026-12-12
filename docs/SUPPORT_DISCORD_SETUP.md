@@ -2,7 +2,7 @@
 
 ## Entrega de 11/12/2026
 
-O usuário conversa nas configurações da web ou do Android. Após confirmar o encaminhamento, cada mensagem nova entra numa outbox no mesmo registro do histórico. O servidor cria um thread num canal privado da equipe e publica a mensagem com o botão **Responder**. O botão abre um formulário. O envio recebe uma confirmação imediata do Discord e a função termina a gravação com `waitUntil`. A resposta aparece no histórico do usuário e também no thread, para a equipe acompanhar o atendimento.
+O usuário conversa nas configurações da web ou do Android. Após ler o aviso de encaminhamento e enviar, cada mensagem nova entra numa outbox no mesmo registro do histórico. O servidor cria um thread num canal privado da equipe e publica a mensagem com o botão **Responder**. O botão abre um formulário. O envio recebe uma confirmação imediata do Discord e a função termina a gravação com `waitUntil`. A resposta aparece no histórico do usuário e também no thread, para a equipe acompanhar o atendimento.
 
 Não usa Gateway, conexão contínua, leitura de mensagens comuns ou login Discord do usuário. Texto digitado diretamente no canal não é encaminhado. O histórico do OlenaStudy continua sendo a fonte dos dados. A atualização do chat ocorre a cada 20 segundos enquanto a tela está visível, sem prometer notificações push.
 
@@ -40,7 +40,7 @@ Histórico, outbox e referências têm expiração lógica de 30 dias de inativi
 
 ## Proteções e limites
 
-- Confirmação explícita antes do encaminhamento. Mensagens antigas sem consentimento não são reenviadas automaticamente.
+- Aviso de encaminhamento junto ao botão Enviar; o envio confirma a escolha. Mensagens antigas sem consentimento não são reenviadas automaticamente.
 - Nenhum UID, e-mail, token ou histórico de estudos no payload publicado. A referência do atendimento é aleatória; o texto livre pode conter dados pessoais e deve ser tratado como privado.
 - Assinatura Ed25519 e janela de cinco minutos antes de aceitar qualquer interação. Servidor, permissão de administrador (ou cargo configurado) e thread conferidos também no envio do formulário.
 - Reenvio do formulário usa o ID da interação para gravar a resposta uma vez. Escritas usam CAS para preservar mensagens concorrentes; não recriam uma conversa excluída.
@@ -56,3 +56,9 @@ Executar os testes de `support-discord`, `support-discord-transport`, `support-h
 Antes de ativar: dois usuários distintos, cargo autorizado e não autorizado, tentativa de responder por outro thread, Discord indisponível, reenvio, retomada pelo agendador, thread arquivado e exclusão da conta. Confirmar ida e volta entre conta de teste e servidor privado. Nenhum mock substitui esse ensaio nem confirma permissões de produção.
 
 Referências: [interações do Discord](https://docs.discord.com/developers/interactions/receiving-and-responding), [threads e canais](https://docs.discord.com/developers/resources/channel), [waitUntil da Vercel](https://vercel.com/docs/functions/functions-api-reference/vercel-functions-package).
+
+## Atualização de 12/12/2026
+
+Na web, o consentimento deixa de ser checkbox: o aviso de encaminhamento fica junto ao botão Enviar. A ação de enviar aceita o encaminhamento. discordConsent antigo continua aceito como campo booleano opcional, mas não é exigido.
+
+POST /api/olena?action=support aceita também corpo exclusivo {"operation":"close"} ou {"operation":"reopen"}. O histórico não é apagado, e ticket.closedAt opcional indica encerramento. Sem closedAt, a conversa está aberta. Usuário só altera a própria conversa; equipe web mantém a autorização existente. Discord oferece Fechar atendimento e recusa respostas posteriores ao fechamento. Reabertura é explícita pela web/app, mantendo o limite existente de 100 mensagens. Mensagens comuns digitadas no canal seguem sem encaminhamento.

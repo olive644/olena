@@ -1,5 +1,10 @@
 export type SupportMessage = { id: string; text: string; at: number; from: "user" | "team" };
-export type SupportTicket = { id: string; updatedAt: number; messages: SupportMessage[] };
+export type SupportTicket = {
+  id: string;
+  updatedAt: number;
+  closedAt?: number;
+  messages: SupportMessage[];
+};
 export type SupportFeed = {
   staff: boolean;
   discordAvailable?: boolean;

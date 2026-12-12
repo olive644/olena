@@ -2322,3 +2322,7 @@ O build do app Android baixa na primeira vez, e confere por SHA-256, o AAR do sh
 ## Ponte de suporte Discord
 
 Fluxo e configuração em SUPPORT_DISCORD_SETUP.md. Núcleo: support-discord.ts; REST: support-discord-transport.ts; ativação e resposta diferida: support-discord-runtime.ts. O endpoint existente discord-interactions delega só depois da assinatura e do servidor permitido. Web usa SupportChat e Android SupportApi/SupportSettingsContent. Outbox fica no próprio ticket; GET tenta pendências. Retentativa com app fechado e exclusão da cópia Discord dependem do agendamento protegido support-delivery, não ativado automaticamente.
+
+## Suporte, encerramento, 12/12/2026
+
+Atendimento aceita POST com operation close/reopen, restrito ao dono da conversa ou equipe autorizada. closedAt é opcional para compatibilidade e mantém o histórico. Discord tem Fechar atendimento ao lado de Responder, com a mesma validação de administrador, servidor e thread. Mensagens para conversa encerrada são recusadas. Consentimento passa a aviso visível junto ao envio, sem checkbox. Android não foi alterado, recompilado nem instalado nesta entrega; integração pelo Claude em trabalho separado.

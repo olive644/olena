@@ -34,14 +34,13 @@ beforeEach(() => {
   mocks.request.mockReset();
   mocks.request.mockResolvedValue(feed);
 });
-it("requires Discord consent, sends it and shows durable pending delivery", async () => {
+it("shows forwarding notice without checkbox and sends directly", async () => {
   mocks.request.mockResolvedValue({ ...feed, discordAvailable: true, deliveryPending: true });
   render(<SupportChat />);
   await screen.findByText("Mensagem privada");
   fireEvent.change(screen.getByLabelText("Sua mensagem"), { target: { value: "Ajuda" } });
   const send = screen.getByRole("button", { name: "Enviar mensagem" }) as HTMLButtonElement;
-  expect(send.disabled).toBe(true);
-  fireEvent.click(screen.getByRole("checkbox"));
+  expect(screen.queryByRole("checkbox")).toBeNull();
   expect(send.disabled).toBe(false);
   fireEvent.click(send);
   await waitFor(() =>
@@ -103,4 +102,18 @@ it("does not let an older refresh erase a just-sent message", async () => {
     resolveRefresh?.(feed);
   });
   expect(screen.getByText("Nova mensagem")).toBeTruthy();
+});
+
+it("closes and reopens without losing history", async () => {
+  render(<SupportChat />);
+  await screen.findByText("Mensagem privada");
+  mocks.request.mockResolvedValueOnce({ ...feed, ticket: { ...feed.ticket!, closedAt: 123 } });
+  fireEvent.click(screen.getByRole("button", { name: "Fechar atendimento" }));
+  await screen.findByRole("button", { name: "Reabrir atendimento" });
+  expect(screen.queryByLabelText("Sua mensagem")).toBeNull();
+  expect(screen.getByText("Mensagem privada")).toBeTruthy();
+  mocks.request.mockResolvedValueOnce(feed);
+  fireEvent.click(screen.getByRole("button", { name: "Reabrir atendimento" }));
+  await screen.findByLabelText("Sua mensagem");
+  expect(mocks.request).toHaveBeenLastCalledWith({ operation: "reopen" });
 });
