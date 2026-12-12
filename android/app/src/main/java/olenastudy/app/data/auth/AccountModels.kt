@@ -47,6 +47,12 @@ enum class AccountFailure {
 
     /** E-mail ou senha não conferem (o app não diz qual dos dois, para não revelar quem tem conta). */
     InvalidCredentials,
+
+    /** Já existe conta com este e-mail. Nada nela foi alterado. */
+    EmailInUse,
+
+    /** A senha nova não atende à política da conta. */
+    WeakPassword,
     TooManyAttempts,
     AccountDisabled,
 
@@ -58,6 +64,9 @@ enum class AccountFailure {
 
     /** O servidor recusou (origem, bloqueio ou conta sem permissão). */
     Forbidden,
+
+    /** O servidor recusou porque o dado mudou ou foi encerrado (409): leia de novo antes de agir. */
+    Conflict,
     RateLimited,
     Server,
 

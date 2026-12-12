@@ -41,7 +41,7 @@ class SettingsSnapshotTest {
     }
 
     @Test fun avatarMontadoInvalidoNaoDerrubaALeituraEVoltaNulo() {
-        for (raw in listOf("", "helena", "av1.r9.p0.c0.o0.s0.n0.b0.a1", "av1.r0.p0.c0.o0.s0.n0.b0")) {
+        for (raw in listOf("", "helena", "av1.r26.p0.c0.o0.s0.n0.b0.a1", "av1.r0.p0.c0.o0.s0.n0.b0")) {
             val result = readSettings(preferencesOf(stringPreferencesKey("avatar_composition") to raw))
             assertEquals(raw, null, result.avatar)
             assertEquals(ProfileLook(), result.look)

@@ -2319,6 +2319,14 @@ O build do app Android baixa na primeira vez, e confere por SHA-256, o AAR do sh
 
 2026-12-06, onboarding Android: avatar do onboarding é o montado por peças (só no aparelho) e a Olena das conversas usa Rive (res/raw/olena_reading.riv); código em android/app/src/main/java/olenastudy/app/{domain,data,ui}/onboarding. Regras, arte e catálogos vêm do site por scripts/android/export-onboarding-rules.mjs, export-onboarding-art.cjs e export-onboarding-catalogs.mjs (rodar de novo quando o questionário, a arte ou os catálogos mudarem). Testes: `./gradlew :app:testDebugUnitTest` e, no aparelho desbloqueado, `:app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=olenastudy.app.ui.onboarding.OnboardingFlowDeviceTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true`. As capturas ficam em getExternalFilesDir/onboarding-proof.
 
+## Android: Agenda sincronizada com a conta, 10/12/2026
+
+Fluxo: tela (`ui/screens/AgendaScreen.kt` e `ui/agenda/`) chama `AgendaAccount.change`, que grava no cache do aparelho e enfileira operações (`domain/agenda/AgendaOps.kt`). `AgendaAccount.sync` lê o espaço de estudos, aplica só a fila e grava com ETag. As regras de calendário ficam em `domain/agenda/` e espelham `src/domain/agenda*.ts`.
+
+## Android: peças do avatar vindas da prévia, 11/12/2026
+
+Para trazer peças novas da prévia (pasta natal-avatar): copiar de `preview/reconstruidas/` só as imagens que não estão em `retired` do `catalogo.json`, converter para WebP (bocas ficam em PNG) em `android/app/src/main/assets/avatar/`, atualizar `AvatarCatalog.kt` (contagens, nomes, ordem de exibição, peças retiradas) e `AvatarRender.kt` (ordem das camadas e `LayerFrame` dos cabelos largos). `AvatarCompositionTest` falha se faltar imagem de alguma peça. Depois rodar `recordPaparazziDebug` e conferir as capturas.
+
 ## Ponte de suporte Discord
 
 Fluxo e configuração em SUPPORT_DISCORD_SETUP.md. Núcleo: support-discord.ts; REST: support-discord-transport.ts; ativação e resposta diferida: support-discord-runtime.ts. O endpoint existente discord-interactions delega só depois da assinatura e do servidor permitido. Web usa SupportChat e Android SupportApi/SupportSettingsContent. Outbox fica no próprio ticket; GET tenta pendências. Retentativa com app fechado e exclusão da cópia Discord dependem do agendamento protegido support-delivery, não ativado automaticamente.

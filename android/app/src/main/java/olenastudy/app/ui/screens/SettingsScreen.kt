@@ -1,5 +1,15 @@
 package olenastudy.app.ui.screens
 
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.WindowInsets
+import android.view.WindowManager
+import android.app.Activity
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -89,6 +99,34 @@ private const val PRIVACY_URL = "https://www.olenastudy.com.br/politica-de-priva
 private const val TERMS_URL = "https://www.olenastudy.com.br/termos-de-uso.html"
 private val Ink = Color(0xFF292432)
 
+/** Conversa com o time: título no topo, mensagens rolando e o campo preso embaixo, acima do teclado. */
+@Composable
+private fun SupportChatPage() {
+    val density = LocalDensity.current
+    val view = LocalView.current
+    val ime = WindowInsets.ime.getBottom(density)
+    // A barra de abas fica abaixo desta tela, então só falta empurrar o que o teclado cobre além dela.
+    var below by remember { mutableIntStateOf(0) }
+    DisposableEffect(view) {
+        val window = (view.context as? Activity)?.window
+        val previous = window?.attributes?.softInputMode
+        window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        onDispose { if (window != null && previous != null) window.setSoftInputMode(previous) }
+    }
+    Column(
+        Modifier.fillMaxSize()
+            .onGloballyPositioned { below = (view.rootView.height - it.boundsInWindow().bottom).toInt().coerceAtLeast(0) }
+            .padding(horizontal = 12.dp)
+            .padding(bottom = with(density) { (ime - below).coerceAtLeast(0).toDp() }),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        // Espaço dos botões fixos (voltar e idioma).
+        Box(Modifier.height(56.dp))
+        Text("Conversar com o time", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 19.2.sp, color = OlenaTheme.colors.text)
+        SupportSettingsContent(Modifier.weight(1f))
+    }
+}
+
 /**
  * Configurações do site: lista de oito áreas e, em cada uma, os mesmos ajustes, rótulos e textos.
  * Os ajustes ficam neste aparelho (DataStore). O que depende de conta (entrar, sessão, conversa, exportar,
@@ -112,7 +150,8 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
     fun choice(n: String) = prefs?.choice(n) ?: ""
 
     Box(Modifier.fillMaxSize()) {
-    Column(
+    // O atendimento é uma conversa: não rola a página, só as mensagens.
+    if (section == Section.Support) SupportChatPage() else Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -140,7 +179,8 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
             Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally)) {
                 listOf(
                     Triple(R.drawable.art_social_instagram, "Instagram", "https://www.instagram.com/olenastudy.app/"),
-                    Triple(R.drawable.art_social_tiktok, "TikTok", "https://www.tiktok.com/@olena.app"),
+                    Triple(R.drawable.art_social_tiktok, "TikTok", "https://www.tiktok.com/@olenastudy.com.br"),
+                    Triple(R.drawable.art_social_x, "X", "https://x.com/olenastudyapp"),
                     Triple(R.drawable.art_social_discord, "Discord", "https://discord.gg/EHh6VpGUd"),
                 ).forEach { (icon, name, url) ->
                     SettingsTile(onClick = { openUrl(context, url) }, description = name, modifier = Modifier.size(width = 48.dp, height = 44.dp)) {
@@ -160,7 +200,7 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
             when (section) {
                 Section.Account -> AccountSettingsContent()
                 Section.Security -> SecuritySettingsContent()
-                Section.Support -> Card("ATENDIMENTO HUMANO", "Conversar com o time") { SupportSettingsContent() }
+                Section.Support -> Unit
                 Section.Appearance -> {
                     Card("APARÊNCIA", "Seu papel, sua luz") {
                         Text("Tema do aplicativo", fontFamily = ManropeFamily, fontSize = 16.sp, color = colors.text, modifier = Modifier.padding(start = 2.dp))

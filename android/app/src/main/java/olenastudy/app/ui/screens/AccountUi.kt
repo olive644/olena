@@ -142,10 +142,13 @@ fun AccountFailure.messageRes(): Int =
         AccountFailure.InvalidCredentials -> R.string.account_err_credentials
         AccountFailure.TooManyAttempts, AccountFailure.RateLimited -> R.string.account_err_rate
         AccountFailure.AccountDisabled -> R.string.account_err_disabled
+        AccountFailure.EmailInUse -> R.string.account_err_email_in_use
+        AccountFailure.WeakPassword -> R.string.account_err_weak_password
         AccountFailure.SessionExpired -> R.string.account_err_session
         AccountFailure.NeedsHandle -> R.string.social_needs_handle
         AccountFailure.Forbidden, AccountFailure.Server -> R.string.account_err_server
         AccountFailure.InvalidResponse -> R.string.account_err_invalid
+        AccountFailure.Conflict -> R.string.account_err_conflict
         AccountFailure.AccountChanged -> R.string.account_err_changed
         AccountFailure.Insecure -> R.string.account_err_insecure
     }

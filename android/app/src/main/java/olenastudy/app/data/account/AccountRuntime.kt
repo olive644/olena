@@ -465,6 +465,10 @@ class AccountRuntime(
 
     suspend fun signInWithGoogle(idToken: String) = session.signInWithGoogle(idToken)
 
+    suspend fun createAccount(email: String, password: String, name: String) = session.createAccount(email, password, name)
+
+    suspend fun sendPasswordReset(email: String) = session.sendPasswordReset(email)
+
     fun signOut() {
         scope.launch { session.signOut() }
     }

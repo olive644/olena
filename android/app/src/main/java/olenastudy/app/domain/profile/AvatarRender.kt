@@ -81,8 +81,29 @@ object SkinFilter {
         )
 }
 
-/** Uma imagem do avatar: nome do arquivo em `assets/avatar/`, se leva o filtro do tom de pele e o formato do arquivo. */
-data class AvatarLayer(val asset: String, val skinTinted: Boolean = false, val format: String = "webp") {
+/**
+ * Posição de uma camada em frações da caixa do avatar. A caixa inteira é `(0, 0, 1, 1)`; os cabelos de tela larga
+ * saem 32 de 296 para cada lado e o fundo deles chega a 382 de 296 de altura, como em `img` da prévia.
+ */
+data class LayerFrame(val left: Float, val top: Float, val width: Float, val height: Float) {
+    companion object {
+        val Whole = LayerFrame(0f, 0f, 1f, 1f)
+        private const val WIDE_OFFSET = 32f / 296f
+        private const val WIDE_WIDTH = 360f / 296f
+
+        /** Cabelo da frente (360 por 296) e do fundo (360 por 382) dos cabelos de tela larga. */
+        val WideHairFront = LayerFrame(-WIDE_OFFSET, 0f, WIDE_WIDTH, 1f)
+        val WideHairBack = LayerFrame(-WIDE_OFFSET, 0f, WIDE_WIDTH, 382f / 296f)
+    }
+}
+
+/** Uma imagem do avatar: nome do arquivo em `assets/avatar/`, se leva o filtro do tom de pele, o formato e a posição. */
+data class AvatarLayer(
+    val asset: String,
+    val skinTinted: Boolean = false,
+    val format: String = "webp",
+    val frame: LayerFrame = LayerFrame.Whole,
+) {
     val path: String get() = "avatar/$asset.$format"
 }
 
@@ -113,28 +134,32 @@ object AvatarLayers {
     fun head(composition: AvatarComposition): List<AvatarLayer> {
         val a = composition.normalized()
         val layers = mutableListOf<AvatarLayer>()
-        if (a.hasHair) layers += AvatarLayer("cabelo-fundo-${a.hair}")
+        val wide = a.hasHair && a.hair >= AvatarCatalog.WIDE_HAIR_FROM
+        val frontHair = AvatarLayer("cabelo-${a.hair}", frame = if (wide) LayerFrame.WideHairFront else LayerFrame.Whole)
+        if (a.hasHair) layers += AvatarLayer("cabelo-fundo-${a.hair}", frame = if (wide) LayerFrame.WideHairBack else LayerFrame.Whole)
         layers += AvatarLayer("rosto-0", skinTinted = true)
         layers += AvatarLayer("nariz-${a.nose}", skinTinted = true)
-        if (a.hair == AvatarCatalog.HIGH_PONYTAIL) {
-            layers += AvatarLayer("cabelo-${a.hair}")
+        // Nos cabelos de tela larga as sobrancelhas ficam atrás da franja, que passa antes das orelhas e dos olhos.
+        if (wide) layers += AvatarLayer("sobrancelhas-${a.brows}")
+        if (a.hasHair && (a.hair == AvatarCatalog.HIGH_PONYTAIL || wide)) {
+            layers += frontHair
             layers += AvatarLayer("orelhas-0", skinTinted = true)
         }
         // Os olhos ficaram padronizados no olhar "De lado"; o índice salvo de antes é ignorado no desenho.
         layers += AvatarLayer("olhos-${AvatarCatalog.DEFAULT_EYES}")
-        layers += AvatarLayer("sobrancelhas-${a.brows}")
+        if (!wide) layers += AvatarLayer("sobrancelhas-${a.brows}")
         layers += AvatarLayer("boca-${a.mouth}", format = if (a.mouth >= AvatarCatalog.FIRST_PNG_MOUTH) "png" else "webp")
-        if (a.hasHair && a.hair != AvatarCatalog.HIGH_PONYTAIL) layers += AvatarLayer("cabelo-${a.hair}")
-        if (a.accessory != 0) layers += AvatarLayer("acessorio-0")
+        if (a.hasHair && a.hair != AvatarCatalog.HIGH_PONYTAIL && !wide) layers += frontHair
+        // O acessório 1 é a estrela (acessorio-0); cada acessório novo tem a própria imagem, uma a menos que o índice.
+        if (a.accessory != 0) layers += AvatarLayer("acessorio-${a.accessory - 1}")
         return layers
     }
 
-    /** Pescoço (com pele) e roupa, desenhados antes da cabeça no busto. */
-    fun bustBase(composition: AvatarComposition): List<AvatarLayer> =
-        listOf(
-            AvatarLayer("busto-pescoco-referencia", skinTinted = true),
-            AvatarLayer("roupa-${composition.normalized().clothes}"),
-        )
+    /** Pescoço (com pele) e roupa, desenhados antes da cabeça no busto. Cada roupa tem o pescoço que encaixa na sua gola. */
+    fun bustBase(composition: AvatarComposition): List<AvatarLayer> {
+        val clothes = composition.normalized().clothes
+        return listOf(AvatarLayer("pescoco-$clothes", skinTinted = true), AvatarLayer("roupa-$clothes"))
+    }
 
     /** Miniatura de uma roupa no editor (`roupa-opcao-N`). */
     fun clothesOption(index: Int): AvatarLayer = AvatarLayer("roupa-opcao-$index")

@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.OlenaStudy" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#FFF9EF</item>
         <item name="android:statusBarColor">#FFF9EF</item>
         <item name="android:navigationBarColor">#FFF9EF</item>
+    </style>
+
+    <!-- Abertura: amarelo com o lettering, igual nos modos claro e escuro. A MainActivity troca para
+         Theme.OlenaStudy antes de desenhar a primeira tela. -->
+    <style name="Theme.OlenaStudy.Splash" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash_window</item>
+        <item name="android:statusBarColor">@color/splash_background</item>
+        <item name="android:navigationBarColor">@color/splash_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
 </resources>

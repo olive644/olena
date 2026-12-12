@@ -36,7 +36,7 @@ object TaskCodec {
         }
 }
 
-/** Tarefas neste aparelho. Pertencem à conta e vão sincronizar com o login; até lá são cache local. */
+/** Tarefas neste aparelho: cache da Agenda da conta (quem envia é o [AgendaAccount]). */
 class TaskRepository(private val context: Context) {
     val tasks: Flow<List<StudyTask>> = context.taskStore.data.map { TaskCodec.decode(it[TasksKey]) }
 
@@ -47,6 +47,8 @@ class TaskRepository(private val context: Context) {
     suspend fun toggle(id: String) = change { list -> list.map { if (it.id == id) it.copy(completed = !it.completed) else it } }
 
     suspend fun remove(id: String) = change { list -> list.filterNot { it.id == id } }
+
+    suspend fun replace(tasks: List<StudyTask>) = change { tasks }
 
     private suspend fun change(transform: (List<StudyTask>) -> List<StudyTask>) {
         context.taskStore.edit { prefs -> prefs[TasksKey] = TaskCodec.encode(transform(TaskCodec.decode(prefs[TasksKey]))) }

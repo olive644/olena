@@ -54,6 +54,7 @@ fun PaperButton(
     interactionSource: MutableInteractionSource? = null,
     // Falso desliga o encolher .97 deste botão (quem passa um efeito próprio de apertar, como o contador do Foco).
     pressFeedback: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     val colors = OlenaTheme.colors
     val (base, ink) =
@@ -114,6 +115,7 @@ fun PaperButton(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             leading?.invoke()
             if (text.isNotEmpty()) Text(text = text, style = MaterialTheme.typography.labelLarge, color = ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            trailing?.invoke()
         }
     }
 }

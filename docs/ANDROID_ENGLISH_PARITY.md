@@ -44,3 +44,18 @@ Arcade de Matemática (corações, reserva, contagem, reações, revisão), `Mat
 - Livro e recompensas de Inglês sobem à conta; falta conferir o fluxo real entre app e site com uma conta de teste.
 - O tesouro do mapa de Inglês (pontos e três espaços de Poeira, `MathPlaceTreasure` com a chave `helena.englishRewards.v1`) existe; falta o voo da Poeira do resultado até o espaço (ao tocar na Poeira do resultado o app volta ao mapa, onde ela já aparece). Abrir e revelar cartas em Inglês só foi provado pela presença do tesouro no mapa, não por um fluxo completo no aparelho.
 - A prática de fala por microfone existe só no app (a web atual não a tem). Ela depende de arm64 ou x86_64 (aparelhos de 32 bits recebem a alternativa de palavras) e da permissão de microfone; o modelo (cerca de 104 MB) vem dentro do app. A política de privacidade pública ainda diz que o app não pede microfone: a dona precisa atualizá-la e preencher a Segurança de dados da Play antes de publicar uma versão com este recurso.
+
+## Práticas gravadas na conta, 10/12/2026
+
+Substitui a decisão de que o app não grava atividades no espaço de trabalho. O proprietário relatou que partidas jogadas no app não contavam na tela Práticas e pediu a correção para Inglês e Matemática.
+
+Cada resposta (e cada confirmação de Inglês) vira um registro no formato do site, numa fila no aparelho (`olena.practice.pending.v1`). A fila é enviada a `helenastudy.workspace.v1` alguns segundos depois da última resposta, e a tela Práticas conta o que ainda está na fila. As respostas de Inglês anteriores são recuperadas uma vez do histórico do aparelho (até 60 por parte), com a data da última partida. Matemática anterior não tem registro por resposta e não é recuperada.
+
+### Modelo de ameaça
+
+- Perder cadernos ou tarefas: o app só acrescenta em `practiceActivities` e preserva os outros campos. Grava com `If-Match`; se outro aparelho gravou no meio, lê de novo. Registro ausente ou ilegível nunca é gravado.
+- Conta sem espaço de estudos (nunca abriu o site): a fila fica no aparelho até o site criar o registro.
+- Mistura entre contas: cada item da fila tem dono.
+- Custo: o envio baixa o registro inteiro, por isso espera as respostas pararem. Teto de leitura de 24 MB e de gravação de 20 milhões de caracteres, o mesmo das regras do banco.
+
+Testes: `PracticeUploadTest`. Os registros que ele gera em `android/app/build/practice-samples.json` foram conferidos uma vez com `workspaceReducer` e `isWorkspaceState` do site.

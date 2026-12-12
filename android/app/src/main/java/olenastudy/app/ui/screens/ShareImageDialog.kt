@@ -151,7 +151,7 @@ internal fun ShareImageDialog(
                 if (ready != null) {
                     Image(
                         ready.asImageBitmap(), previewDescription,
-                        Modifier.widthIn(max = 420.dp).fillMaxWidth().aspectRatio(ShareImages.WIDTH.toFloat() / ShareImages.HEIGHT),
+                        Modifier.widthIn(max = 420.dp).fillMaxWidth().aspectRatio(ready.width.toFloat() / ready.height),
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         PaperButton(

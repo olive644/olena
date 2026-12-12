@@ -74,7 +74,6 @@ import olenastudy.app.focus.FocusController
 import olenastudy.app.ui.screens.AgendaScreen
 import olenastudy.app.ui.screens.HomeScreen
 import olenastudy.app.ui.screens.PracticeScreen
-import olenastudy.app.ui.screens.HomeSummary
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
@@ -82,6 +81,9 @@ import java.time.ZoneId
 import olenastudy.app.domain.agenda.Agenda
 import olenastudy.app.domain.focus.FocusFlower
 import olenastudy.app.ui.screens.FocusScreen
+import olenastudy.app.ui.screens.HomeActions
+import olenastudy.app.ui.screens.HomeData
+import kotlinx.coroutines.launch
 import olenastudy.app.ui.components.PaperDecoration
 import olenastudy.app.ui.components.paperPanel
 import olenastudy.app.ui.navigation.AppDestination
@@ -90,6 +92,7 @@ import olenastudy.app.ui.screens.InProgressScreen
 import olenastudy.app.ui.screens.ProfileScreen
 import olenastudy.app.ui.screens.SettingsScreen
 import olenastudy.app.ui.screens.titleRes
+import olenastudy.app.olenaApp
 
 /** Casca do app: conteúdo do destino atual e a barra de navegação de papel embaixo. */
 @Composable
@@ -108,6 +111,7 @@ fun AppShell(
 ) {
     val colors = OlenaTheme.colors
     val context = LocalContext.current
+    val agendaAccount = remember(context) { context.olenaApp.agenda }
     val tabs = remember(context) { NavigationTabs(context) }
     val initialTabRoute = rememberSaveable { tabs.read().route }
     val initialTab = AppDestination.fromRoute(initialTabRoute)
@@ -197,20 +201,37 @@ fun AppShell(
                                 val read = rememberReadState(remember(agendaRepository, taskRepository) { agendaData(agendaRepository, taskRepository) })
                                 ReadStateContent(focusState, focusController::retryRead, stringResource(R.string.loading_space)) { focusSnapshot ->
                                     ReadStateContent(read.state, read.retry, stringResource(R.string.loading_space)) { data ->
-                                        val flower = FocusFlower.state(focusSnapshot.records, System.currentTimeMillis(), ZoneId.systemDefault())
-                                        val summary = HomeSummary(
-                                            pendingTasks = Tasks.pendingCount(data.tasks),
-                                            focusMinutesToday = flower.minutesToday,
-                                            agendaToday = Agenda.eventsOn(data.events, LocalDate.now().toString()).size,
-                                            flowerBloomed = flower.progress >= 0.5,
+                                        val zone = ZoneId.systemDefault()
+                                        val now = System.currentTimeMillis()
+                                        val today = LocalDate.now(zone).toString()
+                                        val flower = FocusFlower.state(focusSnapshot.records, now, zone)
+                                        val scope = androidx.compose.runtime.rememberCoroutineScope()
+                                        val home = HomeData(
+                                            todayEvents = Agenda.eventsOn(data.events, today),
+                                            // Como no site: todos os minutos de foco de hoje, de cronômetro e de Pomodoro.
+                                            focusMinutesToday = focusSnapshot.records
+                                                .filter { java.time.Instant.ofEpochMilli(it.completedAtMs).atZone(zone).toLocalDate().toString() == today }
+                                                .sumOf { it.durationMinutes },
+                                            flower = flower,
+                                            tomatoStage = if (focusSnapshot.mode == olenastudy.app.data.focus.FocusMode.Pomodoro) olenastudy.app.focus.BalloonPolicy.tomatoStage(focusSnapshot, now) else null,
+                                            today = today,
                                         )
-                                        HomeScreen(summary, onExploreMath = { onNavigate(AppDestination.Learn) })
+                                        HomeScreen(
+                                            home,
+                                            HomeActions(
+                                                onEnterIsland = { choice ->
+                                                    olenastudy.app.ui.home.PracticeEntry.request = choice
+                                                    onNavigate(AppDestination.Learn)
+                                                },
+                                                onFocus = { onNavigate(AppDestination.Focus) },
+                                            ),
+                                        )
                                     }
                                 }
                             }
                             AppDestination.Learn -> PracticeScreen(look.avatarId)
                             AppDestination.Focus -> FocusScreen(focusController)
-                            AppDestination.Planner -> AgendaScreen(agendaRepository, taskRepository)
+                            AppDestination.Planner -> AgendaScreen(agendaRepository, taskRepository, focusController) { onNavigate(AppDestination.Focus) }
                             else -> InProgressScreen(destination.titleRes())
                         }
                     }
@@ -280,7 +301,7 @@ fun PaperNavigationBar(current: AppDestination, onSelect: (AppDestination) -> Un
                 .semantics { contentDescription = description }
                 .padding(start = 7.dp, end = 7.dp, top = 5.dp, bottom = 7.dp),
         ) {
-            AppDestination.entries.forEach { destination ->
+            AppDestination.tabs.forEach { destination ->
                 NavigationItem(destination, selected = destination == current, avatarId = avatarId, onClick = { onSelect(destination) }, modifier = Modifier.weight(1f))
             }
         }

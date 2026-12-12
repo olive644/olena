@@ -110,22 +110,29 @@ private data class AvatarOption(val value: Int, val name: String, val thumb: Ava
 
 private fun optionsFor(category: CustomizerCategory, avatar: AvatarComposition): List<AvatarOption> =
     when (category) {
-        CustomizerCategory.Clothes -> AvatarCatalog.clothesNames.mapIndexed { i, n -> AvatarOption(i, n, AvatarLayer("roupa-opcao-$i")) }
+        CustomizerCategory.Clothes ->
+            AvatarCatalog.clothesDisplayOrder.map { i -> AvatarOption(i, AvatarCatalog.clothesNames[i], AvatarLayer("roupa-opcao-$i")) }
         CustomizerCategory.Skin ->
             AvatarCatalog.skinDisplayOrder.map { i ->
                 val tone = AvatarCatalog.skins[i]
                 AvatarOption(i, tone.name, null, swatch = Color(tone.swatchHex.toInt()))
             }
         CustomizerCategory.Hair ->
-            AvatarCatalog.hairNames.mapIndexed { i, n ->
-                AvatarOption(i, n, if (i == AvatarCatalog.NO_HAIR) null else AvatarLayer("cabelo-completo-$i"))
+            AvatarCatalog.hairDisplayOrder.map { i ->
+                AvatarOption(i, AvatarCatalog.hairNames[i], if (i == AvatarCatalog.NO_HAIR) null else AvatarLayer("cabelo-completo-$i"))
             }
         // A miniatura de cada expressão é o próprio rosto do usuário com ela, para ver o conjunto antes de escolher.
         CustomizerCategory.Expression -> AvatarCatalog.expressions.mapIndexed { i, e -> AvatarOption(i, e.name, null, face = e.applyTo(avatar).copy(accessory = 0)) }
         CustomizerCategory.Accessory ->
-            AvatarCatalog.accessoryNames.mapIndexed { i, n ->
-                // A peça da estrela é pequena e borrada ampliada: a miniatura usa a estrela de papel desenhada em vetor.
-                AvatarOption(i, n, null, icon = if (i == 0) null else R.drawable.ic_avatar_accessory_star)
+            AvatarCatalog.availableAccessories.map { i ->
+                val name = AvatarCatalog.accessoryNames[i]
+                when (i) {
+                    0 -> AvatarOption(i, name, null)
+                    // A peça da estrela é pequena e borrada ampliada: a miniatura usa a estrela de papel desenhada em vetor.
+                    1 -> AvatarOption(i, name, null, icon = R.drawable.ic_avatar_accessory_star)
+                    // Bigodes e óculos são finos demais sozinhos: a miniatura é o rosto da pessoa com a peça.
+                    else -> AvatarOption(i, name, null, face = avatar.copy(accessory = i))
+                }
             }
         CustomizerCategory.Cover -> emptyList()
     }

@@ -28,7 +28,7 @@ object AccountPracticeXp {
     }
 
     /** Lista das duas matérias, da com mais XP para a com menos (empate: mais rodadas, depois matemática). */
-    fun compute(rewards: Map<String, Long>, workspaceJson: String?): List<PracticeXpEntry>? {
+    fun compute(rewards: Map<String, Long>, workspaceJson: String?, pending: List<JsonObject> = emptyList()): List<PracticeXpEntry>? {
         val workspace = try {
             if (workspaceJson.isNullOrBlank()) JsonObject(emptyMap()) else json.parseToJsonElement(workspaceJson) as? JsonObject ?: return null
         } catch (_: SerializationException) { return null }
@@ -36,7 +36,7 @@ object AccountPracticeXp {
         val xp = PracticeSubject.entries.associateWith { 0L }.toMutableMap()
         val rounds = PracticeSubject.entries.associateWith { 0 }.toMutableMap()
         val counted = HashSet<String>()
-        for (row in activities.mapNotNull { it as? JsonObject }) {
+        for (row in activities.mapNotNull { it as? JsonObject } + pending) {
             val id = (row["id"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() } ?: continue
             val subject = subjectOf((row["islandId"] as? JsonPrimitive)?.takeIf { it.isString }?.content) ?: continue
             if (!counted.add(id)) continue

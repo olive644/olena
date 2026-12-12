@@ -30,19 +30,19 @@ data class AvatarComposition(
                 accessory in 0 until AvatarCatalog.ACCESSORIES
 
     /** Cabelo que desenha camadas. O índice [AvatarCatalog.NO_HAIR] é "sem cabelo" e não tem imagem. */
-    val hasHair: Boolean get() = hair != AvatarCatalog.NO_HAIR && hair in 0 until AvatarCatalog.HAIRS
+    val hasHair: Boolean get() = hair != AvatarCatalog.NO_HAIR && hair in 0 until AvatarCatalog.HAIRS && hair !in AvatarCatalog.retiredHair
 
-    /** Cada índice fora do catálogo volta ao valor padrão daquele campo. */
+    /** Cada índice fora do catálogo, ou de uma peça retirada, volta ao valor padrão daquele campo. */
     fun normalized(): AvatarComposition =
         AvatarComposition(
-            clothes = clothes.orDefault(AvatarCatalog.CLOTHES, AvatarCatalog.DEFAULT_CLOTHES),
+            clothes = clothes.orDefault(AvatarCatalog.CLOTHES, AvatarCatalog.DEFAULT_CLOTHES, AvatarCatalog.retiredClothes),
             skin = skin.orDefault(AvatarCatalog.SKINS, AvatarCatalog.DEFAULT_SKIN),
-            hair = hair.orDefault(AvatarCatalog.HAIRS, AvatarCatalog.DEFAULT_HAIR),
+            hair = hair.orDefault(AvatarCatalog.HAIRS, AvatarCatalog.DEFAULT_HAIR, AvatarCatalog.retiredHair),
             eyes = eyes.orDefault(AvatarCatalog.EYES, AvatarCatalog.DEFAULT_EYES),
             brows = brows.orDefault(AvatarCatalog.BROWS, AvatarCatalog.DEFAULT_BROWS),
             nose = nose.orDefault(AvatarCatalog.NOSES, AvatarCatalog.DEFAULT_NOSE),
             mouth = mouth.orDefault(AvatarCatalog.MOUTHS, AvatarCatalog.DEFAULT_MOUTH),
-            accessory = accessory.orDefault(AvatarCatalog.ACCESSORIES, AvatarCatalog.DEFAULT_ACCESSORY),
+            accessory = accessory.orDefault(AvatarCatalog.ACCESSORIES, AvatarCatalog.DEFAULT_ACCESSORY, AvatarCatalog.retiredAccessories),
         )
 
     /**
@@ -76,4 +76,5 @@ data class AvatarComposition(
     }
 }
 
-private fun Int.orDefault(count: Int, default: Int): Int = if (this in 0 until count) this else default
+private fun Int.orDefault(count: Int, default: Int, retired: Set<Int> = emptySet()): Int =
+    if (this in 0 until count && this !in retired) this else default

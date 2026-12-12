@@ -97,10 +97,10 @@ private val AvatarHop = listOf(CssFrame(0f), CssFrame(.45f, y = -.4f, scale = 1.
  * "Reduzir movimento".
  */
 @Composable
-fun MathIslandJourney(bank: MathBank, store: MathLocalStore, avatarId: String, entryOrigin: MathEntryOrigin? = null, onBack: () -> Unit) {
+fun MathIslandJourney(bank: MathBank, store: MathLocalStore, avatarId: String, entryOrigin: MathEntryOrigin? = null, startCourse: String? = null, onBack: () -> Unit) {
     val reduce = LocalReduceMotion.current
     var progress by remember { mutableStateOf(store.readMathGame()) }
-    var index by remember { mutableIntStateOf(0) }
+    var index by remember { mutableIntStateOf(MATH_COURSE_IDS.indexOf(startCourse).coerceAtLeast(0)) }
     var phase by remember { mutableStateOf(if (entryOrigin != null) JourneyPhase.Arrive else JourneyPhase.Map) }
     var travelKey by remember { mutableIntStateOf(0) }
     var travelRight by remember { mutableStateOf(true) }

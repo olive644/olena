@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
     private var appLinkRequest by mutableStateOf<AppLinkRequest?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_OlenaStudy)
         super.onCreate(savedInstanceState)
         setIntent(Intent(intent).replaceExtras(null as Bundle?))
         if (savedInstanceState == null) {
@@ -98,6 +99,8 @@ class MainActivity : ComponentActivity() {
                             store = onboardingStore,
                             applier = onboardingApplier,
                             syncAccount = { olenaApp.mathSync.syncNow() },
+                            accountName = if (identity.uid != null) identity.info.name else "",
+                            profileName = identity.identity?.info?.name,
                             saveName = { name ->
                                 val next = identity.info.copy(name = name)
                                 if (identity.uid != null && identity.identity != null) identityActions.saveInfo(identity.uid, identity.identity.copy(info = identity.info), next)
@@ -138,6 +141,8 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+            // Por cima de tudo, só na abertura.
+            olenastudy.app.ui.OpeningOverlay(appearance?.second?.flag(SettingFlags.ReduceMotion))
         }
     }
 

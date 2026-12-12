@@ -36,6 +36,7 @@
         android:theme="@style/Theme.OlenaStudy">
         <activity
             android:name=".MainActivity"
+            android:theme="@style/Theme.OlenaStudy.Splash"
             android:launchMode="singleTop"
             android:exported="true">
             <intent-filter>
@@ -86,16 +87,6 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Pomodoro timer bubble drawn over other apps, turned on by the user" />
         </service>
-        <receiver
-            android:name=".widget.AgendaWidgetReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/agenda_widget_info" />
-        </receiver>
         <!-- Imagens de compartilhar (carta do Arcano e conquista): arquivos temporários do cache, entregues por URI só ao app escolhido. -->
         <provider
             android:name="androidx.core.content.FileProvider"

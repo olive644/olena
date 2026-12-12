@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -26,6 +27,7 @@ import olenastudy.app.domain.profile.AvatarComposition
 import olenastudy.app.domain.profile.AvatarFraming
 import olenastudy.app.domain.profile.AvatarLayer
 import olenastudy.app.domain.profile.AvatarLayers
+import olenastudy.app.domain.profile.LayerFrame
 import olenastudy.app.domain.profile.AvatarCatalog
 import olenastudy.app.domain.profile.SkinFilter
 
@@ -78,12 +80,15 @@ fun DrawScope.drawAvatar(plan: AvatarDrawPlan) {
     val height = designHeight * scale
     val left = (size.width - width) / 2f
     val top = (size.height - height) / 2f
-    if (plan.framing == AvatarFraming.Bust) {
-        drawLayers(plan.base, plan.images, plan.skinMatrix, left, top, width, height)
-        val headSize = height * AvatarLayers.BUST_HEAD_FRACTION
-        drawLayers(plan.head, plan.images, plan.skinMatrix, left + (width - headSize) / 2f, top, headSize, headSize)
-    } else {
-        drawLayers(plan.head, plan.images, plan.skinMatrix, left, top, width, height)
+    // Os cabelos de tela larga passam da caixa: o que sai dela é cortado, como na prévia.
+    clipRect(left, top, left + width, top + height) {
+        if (plan.framing == AvatarFraming.Bust) {
+            drawLayers(plan.base, plan.images, plan.skinMatrix, left, top, width, height)
+            val headSize = height * AvatarLayers.BUST_HEAD_FRACTION
+            drawLayers(plan.head, plan.images, plan.skinMatrix, left + (width - headSize) / 2f, top, headSize, headSize)
+        } else {
+            drawLayers(plan.head, plan.images, plan.skinMatrix, left, top, width, height)
+        }
     }
 }
 
@@ -99,12 +104,20 @@ private fun DrawScope.drawLayers(
 ) {
     val dstOffset = IntOffset(left.toInt(), top.toInt())
     val dstSize = IntSize(boxWidth.toInt().coerceAtLeast(1), boxHeight.toInt().coerceAtLeast(1))
+    fun place(frame: LayerFrame): Pair<IntOffset, IntSize> =
+        if (frame == LayerFrame.Whole) {
+            dstOffset to dstSize
+        } else {
+            IntOffset((left + frame.left * boxWidth).toInt(), (top + frame.top * boxHeight).toInt()) to
+                IntSize((frame.width * boxWidth).toInt().coerceAtLeast(1), (frame.height * boxHeight).toInt().coerceAtLeast(1))
+        }
     drawIntoCanvas { canvas ->
         var index = 0
         while (index < layers.size) {
             val layer = layers[index]
             if (!layer.skinTinted) {
-                images[layer.path]?.let { drawAvatarImage(it, dstOffset, dstSize) }
+                val (offset, size) = place(layer.frame)
+                images[layer.path]?.let { drawAvatarImage(it, offset, size) }
                 index += 1
                 continue
             }
@@ -129,7 +142,7 @@ private fun DrawScope.drawAvatarImage(image: ImageBitmap, offset: IntOffset, siz
  * listas com muitos avatares não decodificam a mesma imagem de novo.
  */
 internal object AvatarArt {
-    // As 149 peças somam cerca de 40 MB decodificadas em RGBA. O cache guarda só o que está em uso, até 24 MB.
+    // As cerca de 200 peças somam mais de 50 MB decodificadas em RGBA. O cache guarda só o que está em uso, até 24 MB.
     private val cache = object : LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: ImageBitmap): Int = value.width * value.height * 4
     }

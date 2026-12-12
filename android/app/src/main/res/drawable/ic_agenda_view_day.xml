@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visão Dia: sol de papel recortado, laranja. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FFE8791C"
+        android:pathData="M24 2 29 11 22 11ZM39.5 8.5 37 18.5 32 13.500ZM46 24 37 29 37 22ZM39.500 39.5 29.5 37 34.5 32ZM24 46 19 37 26 37ZM8.500 39.5 11 29.5 16 34.500ZM2 24 11 19 11 26ZM8.5 8.5 18.5 11 13.500 16Z" />
+    <path
+        android:fillColor="#FFFB9A2C"
+        android:pathData="M18 12 31 13 36 22 34 31 26 36 17 34 12 27 13 18Z" />
+    <path
+        android:fillColor="#FFFFC15E"
+        android:pathData="M18 12 31 13 24 24 13 18Z" />
+    <path
+        android:fillColor="#FFC75F0E"
+        android:pathData="M36 22 34 31 26 36 24 24Z" />
+</vector>

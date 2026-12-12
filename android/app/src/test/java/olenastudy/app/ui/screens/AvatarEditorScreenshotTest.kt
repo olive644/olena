@@ -70,4 +70,6 @@ class AvatarEditorScreenshotTest {
     @Test fun categoria_expressoes() = part(CustomizerCategory.Expression)
 
     @Test fun categoria_acessorios() = part(CustomizerCategory.Accessory)
+
+    @Test fun categoria_roupas() = part(CustomizerCategory.Clothes)
 }

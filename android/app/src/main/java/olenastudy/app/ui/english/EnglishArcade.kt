@@ -1,5 +1,8 @@
 package olenastudy.app.ui.english
 
+import olenastudy.app.data.practice.PracticeQueue
+import olenastudy.app.data.practice.practiceStorage
+import olenastudy.app.domain.practice.PracticeActivities
 import android.os.SystemClock
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -261,6 +264,8 @@ private fun EnglishArcadeContent(course: EnglishCourse, rules: EnglishRules, sto
         answerLock = false
     }
 
+    val practice = remember(store) { PracticeQueue(store.practiceStorage()) }
+
     fun finishRound(active: Round) {
         val answers = active.at + 1
         val correct = active.correct.size
@@ -268,6 +273,7 @@ private fun EnglishArcadeContent(course: EnglishCourse, rules: EnglishRules, sto
         try {
             if (active.mode == "final") {
                 partState = english.record(part, "final", active.id, ids, active.correct, finalFailure = answers != EnglishGame.FINAL_QUESTIONS)
+                PracticeActivities.englishFinal(active.id, part, ids, active.correct, System.currentTimeMillis())?.let { practice.add(it) }
                 if (correct > 0) {
                     store.finishEnglishPlace(active.id, EnglishGame.points(correct))
                     store.recordXp(active.id, EnglishGame.xp(correct), System.currentTimeMillis())
@@ -337,6 +343,7 @@ private fun EnglishArcadeContent(course: EnglishCourse, rules: EnglishRules, sto
             if (r.mode == "practice") {
                 val entry = r.id + ":" + r.at + if (ended) ":completed" else ""
                 partState = english.record(part, "practice", r.id, listOf(q.id), if (correct) listOf(q.id) else emptyList())
+                practice.add(PracticeActivities.englishPractice(entry, part, q.id, correct, System.currentTimeMillis()))
                 if (correct) {
                     store.finishEnglishPlace(entry, EnglishGame.POINTS_PER_CORRECT)
                     store.recordXp(entry, EnglishGame.XP_PER_CORRECT, System.currentTimeMillis())
