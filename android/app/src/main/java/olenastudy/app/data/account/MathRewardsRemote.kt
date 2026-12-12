@@ -42,6 +42,8 @@ class FirebaseMathRewardsRemote(
     private val transport: HttpTransport,
     private val session: AccountSessionManager,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val allowedKeys: Set<String> = ALLOWED_KEYS,
+    private val maxItemChars: Int = MAX_ITEM_CHARS,
 ) : MathRewardsRemote {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -64,7 +66,7 @@ class FirebaseMathRewardsRemote(
     private fun itemUrl(base: String, auth: String, localKey: String) = "$base/items/${AccountStateKeys.wire(localKey)}.json?$auth"
 
     override suspend fun read(uid: String, localKey: String): AccountResult<RemoteRewards> = owned(uid) { base, auth ->
-        if (localKey !in ALLOWED_KEYS) return@owned AccountResult.Err(AccountFailure.InvalidResponse)
+        if (localKey !in allowedKeys) return@owned AccountResult.Err(AccountFailure.InvalidResponse)
         val response = transport.execute(HttpRequest("GET", itemUrl(base, auth, localKey), mapOf("X-Firebase-ETag" to "true", "Accept" to "application/json")))
         if (response.status != 200) return@owned failure(response)
         val etag = response.headers.entries.firstOrNull { it.key.equals("ETag", true) }?.value?.takeIf(::validEtag)
@@ -82,8 +84,8 @@ class FirebaseMathRewardsRemote(
     }
 
     override suspend fun write(uid: String, localKey: String, text: String, etag: String): AccountResult<RemoteWrite> = owned(uid) { base, auth ->
-        if (localKey !in ALLOWED_KEYS) return@owned AccountResult.Err(AccountFailure.InvalidResponse)
-        if (text.length > MAX_ITEM_CHARS || !validEtag(etag)) return@owned AccountResult.Err(AccountFailure.InvalidResponse)
+        if (localKey !in allowedKeys) return@owned AccountResult.Err(AccountFailure.InvalidResponse)
+        if (text.length > maxItemChars || !validEtag(etag)) return@owned AccountResult.Err(AccountFailure.InvalidResponse)
         // updatedAt atual: a gravação nova precisa ficar depois dele para a web perceber a mudança.
         val stamp = transport.execute(HttpRequest("GET", "$base/updatedAt.json?$auth", mapOf("Accept" to "application/json")))
         if (stamp.status != 200) return@owned failure(stamp)

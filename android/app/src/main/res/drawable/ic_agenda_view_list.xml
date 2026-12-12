@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visão Lista: três itens de papel com marcadores verdes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FF2E8B4F"
+        android:pathData="M5 8 15 7 16 17 6 18ZM6 20 15 19 16 29 5 30ZM5 32 15 31 16 41 6 42Z" />
+    <path
+        android:fillColor="#FF5FD184"
+        android:pathData="M5 8 15 7 6 18ZM6 20 15 19 5 30ZM5 32 15 31 6 42Z" />
+    <path
+        android:fillColor="#FF8ADBA5"
+        android:pathData="M20 9 44 8 41 15 20 16ZM20 21 40 20 38 27 20 28ZM20 33 44 32 41 39 20 40Z" />
+    <path
+        android:fillColor="#FF3FAE68"
+        android:pathData="M20 14 42 13 41 15 20 16ZM20 26 39 25 38 27 20 28ZM20 38 42 37 41 39 20 40Z" />
+</vector>

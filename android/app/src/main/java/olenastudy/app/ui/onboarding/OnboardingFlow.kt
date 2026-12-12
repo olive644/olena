@@ -1,5 +1,7 @@
 package olenastudy.app.ui.onboarding
 
+import androidx.activity.compose.BackHandler
+import olenastudy.app.data.onboarding.RememberedAccount
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -90,9 +92,9 @@ import olenastudy.app.ui.components.PaperDigits
 import olenastudy.app.ui.screens.ProfileNameLettering
 
 /** O que o onboarding entrega ao terminar: respostas, a configuração que elas geram e os detalhes digitados. */
-class OnboardingResult(val answers: List<OnboardingAnswer>, val configuration: OnboardingConfiguration?, val details: Map<String, String>)
+class OnboardingResult(val answers: List<OnboardingAnswer>, val configuration: OnboardingConfiguration?, val details: Map<String, String>, val avatar: AvatarComposition? = null)
 
-private enum class Phase { Cover, Welcome, School, Chat, Calculation, Login }
+private enum class Phase { Entry, WelcomeBack, SignIn, Welcome, School, Chat, Calculation, CreateAccount, CreateEmail }
 
 private enum class Stage { Typing, Ask, Reacting }
 
@@ -149,9 +151,10 @@ private fun List<String>.toAnswers(): List<OnboardingAnswer?> =
     }
 
 /**
- * Onboarding do app, porte de `onboarding-view.tsx`: capa, boas-vindas (nome e avatar de quem entrou), etapas da escola
- * ou da universidade, as nove perguntas da Olena, o cálculo das preferências e, sem conta, o convite para entrar.
- * Com conta, o que a pessoa responde vai para a conta; sem conta, fica só neste aparelho e a tela diz isso.
+ * Entrada e onboarding do app. Sem conta: tela de entrada, que leva a entrar ([remembered] abre "Boas-vindas de volta")
+ * ou a criar conta. Criar conta passa por nome, avatar, escola e as nove perguntas, e só no fim pede o cadastro: as
+ * respostas ficam em [onAnswersReady] até a conta nova existir. Com [signedIn] (conta recém-criada que ainda não
+ * respondeu) são as mesmas perguntas, e [onFinish] as grava.
  */
 @Composable
 fun OnboardingFlow(
@@ -161,25 +164,31 @@ fun OnboardingFlow(
     search: suspend (university: Boolean, name: String, city: String) -> List<Institution>,
     onFinish: (OnboardingResult) -> Unit,
     modifier: Modifier = Modifier,
+    remembered: RememberedAccount? = null,
+    onAnswersReady: (OnboardingResult) -> Unit = {},
 ) {
-    // O onboarding só existe no modo claro, como no site.
+    // As perguntas só existem no modo claro, como no site; as telas de conta seguem o tema do app.
+    val account = AuthColors(OlenaTheme.colors.isDark)
     OlenaTheme(darkTheme = false, reduceMotion = LocalReduceMotion.current, highlightSelections = LocalHighlightSelections.current) {
-        OnboardingFlowContent(signedIn, saveName, saveAvatar, search, onFinish, modifier)
+        OnboardingFlowContent(signedIn, remembered, account, saveName, saveAvatar, search, onAnswersReady, onFinish, modifier)
     }
 }
 
 @Composable
 private fun OnboardingFlowContent(
     signedIn: Boolean,
+    remembered: RememberedAccount?,
+    account: AuthColors,
     saveName: suspend (String) -> Boolean,
     saveAvatar: (AvatarComposition) -> Unit,
     search: suspend (university: Boolean, name: String, city: String) -> List<Institution>,
+    onAnswersReady: (OnboardingResult) -> Unit,
     onFinish: (OnboardingResult) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val c = onbColors()
     val scope = rememberCoroutineScope()
-    var phase by rememberSaveable { mutableStateOf(if (signedIn) Phase.Welcome else Phase.Cover) }
+    var phase by rememberSaveable { mutableStateOf(if (signedIn) Phase.Welcome else Phase.Entry) }
     var welcome by rememberSaveable { mutableStateOf("intro") }
     var name by rememberSaveable { mutableStateOf("") }
     var avatar by rememberSaveable { mutableStateOf("") }
@@ -192,31 +201,59 @@ private fun OnboardingFlowContent(
     var schoolCity by rememberSaveable { mutableStateOf("") }
     var step by rememberSaveable { mutableStateOf(0) }
     var stage by rememberSaveable { mutableStateOf(Stage.Typing) }
-    var loginOpen by rememberSaveable { mutableStateOf(false) }
+    var signInEmail by rememberSaveable { mutableStateOf("") }
+    var emailTaken by rememberSaveable { mutableStateOf(false) }
     val answers = rememberSaveable(saver = listSaver(save = { it.toList() }, restore = { it.toMutableStateList() })) { mutableStateListOf(*Array(9) { "" }) }
     val university = answers[0] == "Ensino superior"
 
-    // Quem acaba de entrar na conta segue para as boas-vindas; quem entra no fim do onboarding termina.
-    LaunchedEffect(signedIn) {
-        if (!signedIn) return@LaunchedEffect
-        loginOpen = false
-        if (phase == Phase.Cover) phase = Phase.Welcome
-    }
-
-    fun finish() {
+    fun result(): OnboardingResult {
         val parsed = OnboardingConfigurations.parse(answers.toAnswers())
         val details =
             mapOf("name" to name.trim(), "avatar" to (if (avatar.isEmpty()) "" else "custom"), "schoolLevel" to schoolLevel, "schoolYear" to schoolYear, "institution" to schoolName.trim(), "municipality" to schoolCity.trim())
                 .filterValues { it.isNotEmpty() }
-        onFinish(OnboardingResult(parsed ?: emptyList(), parsed?.let { OnboardingConfigurations.prepare(it) }, details))
+        return OnboardingResult(parsed ?: emptyList(), parsed?.let { OnboardingConfigurations.prepare(it) }, details, AvatarComposition.decode(avatar))
     }
 
-    if (phase == Phase.Cover) CoverScreen(onStart = { loginOpen = true })
-    else Column(modifier.fillMaxSize().background(c.page).windowInsetsPadding(WindowInsets.systemBars).imePadding()) {
+    fun startCreating() {
+        welcome = "intro"
+        phase = Phase.Welcome
+    }
+    fun signInInstead(email: String = "", taken: Boolean = false) {
+        signInEmail = email
+        emailTaken = taken
+        phase = Phase.SignIn
+    }
+    fun backToQuestions() {
+        phase = Phase.Chat
+        stage = Stage.Ask
+    }
+    // Fica pronto enquanto a pessoa escolhe como criar a conta (e volta a ficar se a tela for recriada).
+    LaunchedEffect(phase) {
+        if (!signedIn && phase in listOf(Phase.CreateAccount, Phase.CreateEmail, Phase.SignIn) && answers.all { it.isNotEmpty() }) onAnswersReady(result())
+    }
+    BackHandler(enabled = !signedIn && phase != Phase.Entry) {
+        when (phase) {
+            Phase.CreateEmail -> phase = Phase.CreateAccount
+            Phase.CreateAccount -> backToQuestions()
+            Phase.Chat -> if (step > 0) { step -= 1; stage = Stage.Ask } else { welcome = "avatar"; phase = Phase.Welcome }
+            Phase.School -> { schoolStep = ""; backToQuestions() }
+            Phase.Welcome -> when (welcome) { "avatar" -> welcome = "name"; "name" -> welcome = "intro"; else -> phase = Phase.Entry }
+            else -> phase = Phase.Entry
+        }
+    }
+
+    when (phase) {
+        Phase.Entry -> EntryScreen(onSignIn = { if (remembered != null) phase = Phase.WelcomeBack else signInInstead() }, onCreate = { startCreating() })
+        Phase.WelcomeBack ->
+            if (remembered != null) WelcomeBackScreen(account, remembered, onPassword = { signInInstead(remembered.email) }, onSwitch = { signInInstead() }, onBack = { phase = Phase.Entry })
+        Phase.SignIn ->
+            SignInScreen(account, signInEmail, if (emailTaken) stringResource(R.string.account_err_email_in_use) else null, onRegister = { startCreating() }, onBack = { phase = Phase.Entry })
+        Phase.CreateAccount -> CreateAccountScreen(account, onEmail = { phase = Phase.CreateEmail }, onBack = { backToQuestions() })
+        Phase.CreateEmail -> CreateEmailScreen(account, name.trim(), onExisting = { signInInstead(it, taken = true) }, onBack = { phase = Phase.CreateAccount })
+        else -> Column(modifier.fillMaxSize().background(c.page).windowInsetsPadding(WindowInsets.systemBars).imePadding()) {
         Header(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp))
         Box(Modifier.weight(1f).fillMaxWidth().popIn(key = phase.name + welcome + schoolStep, rise = 16.dp, from = .97f, tilt = 0f, duration = 380, peak = 1.1f)) {
             when (phase) {
-                Phase.Cover -> Unit
                 Phase.Welcome ->
                     WelcomeScreen(
                         step = welcome, name = name, onName = { name = it; nameError = false }, avatar = AvatarComposition.decode(avatar) ?: LocalOwnAvatar.current ?: AvatarComposition.Default, onAvatar = { avatar = it.encode() }, saving = savingName, error = nameError,
@@ -224,7 +261,7 @@ private fun OnboardingFlowContent(
                         onNext = {
                             when (welcome) {
                                 "intro" -> welcome = "name"
-                                "name" -> {
+                                "name" -> if (!signedIn) welcome = "avatar" else {
                                     savingName = true
                                     scope.launch {
                                         val saved = saveName(name.trim())
@@ -235,7 +272,7 @@ private fun OnboardingFlowContent(
                                 else -> {
                                     val look = AvatarComposition.decode(avatar) ?: AvatarComposition.Default
                                     avatar = look.encode()
-                                    saveAvatar(look)
+                                    if (signedIn) saveAvatar(look)
                                     phase = Phase.Chat; stage = Stage.Typing
                                 }
                             }
@@ -268,8 +305,8 @@ private fun OnboardingFlowContent(
                     )
                 Phase.Chat ->
                     ChatScreen(
-                        step = step, stage = stage, answers = answers, withIntro = !signedIn,
-                        canGoBack = step > 0 || signedIn,
+                        step = step, stage = stage, answers = answers, withIntro = false,
+                        canGoBack = true,
                         onStage = { stage = it },
                         onChoose = { option ->
                             if (stage == Stage.Ask) {
@@ -281,7 +318,7 @@ private fun OnboardingFlowContent(
                         },
                         onBack = {
                             if (step > 0) { step -= 1; stage = Stage.Ask }
-                            else if (signedIn) { welcome = "avatar"; phase = Phase.Welcome }
+                            else { welcome = "avatar"; phase = Phase.Welcome }
                         },
                         onNext = {
                             when {
@@ -292,12 +329,12 @@ private fun OnboardingFlowContent(
                         },
                         onAdvance = { if (step >= Questions.lastIndex) phase = Phase.Calculation else { step += 1; stage = Stage.Typing } },
                     )
-                Phase.Calculation -> CalculationScreen(onDone = { finish() })
-                Phase.Login -> Unit
+                Phase.Calculation -> CalculationScreen(onDone = { if (signedIn) onFinish(result()) else phase = Phase.CreateAccount })
+                else -> Unit
             }
         }
     }
-    if (loginOpen && !signedIn) LoginCard(onDismiss = { loginOpen = false })
+    }
 }
 
 @Composable

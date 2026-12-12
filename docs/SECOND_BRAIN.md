@@ -2318,3 +2318,12 @@ Android, Matemática com a conta (06/12/2026): `MathAccountSync` envia só `hele
 O build do app Android baixa na primeira vez, e confere por SHA-256, o AAR do sherpa-onnx (GitHub) e os três arquivos do Whisper tiny.en (Hugging Face, revisão fixa) para `android/app/build/`, e os coloca nos assets. Precisa de rede no primeiro `assembleDebug` ou `assembleRelease`; depois fica em cache até um `clean`. O app instalado cresce cerca de 104 MB e a fala por microfone não faz nenhuma requisição de rede. Só frases de até 6 palavras viram fala. Detalhes em `docs/ENGLISH_SPEAKING.md` e na auditoria.
 
 2026-12-06, onboarding Android: avatar do onboarding é o montado por peças (só no aparelho) e a Olena das conversas usa Rive (res/raw/olena_reading.riv); código em android/app/src/main/java/olenastudy/app/{domain,data,ui}/onboarding. Regras, arte e catálogos vêm do site por scripts/android/export-onboarding-rules.mjs, export-onboarding-art.cjs e export-onboarding-catalogs.mjs (rodar de novo quando o questionário, a arte ou os catálogos mudarem). Testes: `./gradlew :app:testDebugUnitTest` e, no aparelho desbloqueado, `:app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=olenastudy.app.ui.onboarding.OnboardingFlowDeviceTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true`. As capturas ficam em getExternalFilesDir/onboarding-proof.
+
+## Android: Agenda sincronizada com a conta, 10/12/2026
+
+Fluxo: tela (`ui/screens/AgendaScreen.kt` e `ui/agenda/`) chama `AgendaAccount.change`, que grava no cache do aparelho e enfileira operações (`domain/agenda/AgendaOps.kt`). `AgendaAccount.sync` lê o espaço de estudos, aplica só a fila e grava com ETag. As regras de calendário ficam em `domain/agenda/` e espelham `src/domain/agenda*.ts`.
+
+## Android: peças do avatar vindas da prévia, 11/12/2026
+
+Para trazer peças novas da prévia (pasta natal-avatar): copiar de `preview/reconstruidas/` só as imagens que não estão em `retired` do `catalogo.json`, converter para WebP (bocas ficam em PNG) em `android/app/src/main/assets/avatar/`, atualizar `AvatarCatalog.kt` (contagens, nomes, ordem de exibição, peças retiradas) e `AvatarRender.kt` (ordem das camadas e `LayerFrame` dos cabelos largos). `AvatarCompositionTest` falha se faltar imagem de alguma peça. Depois rodar `recordPaparazziDebug` e conferir as capturas.
+

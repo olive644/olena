@@ -6773,3 +6773,85 @@ Desvios e limites (honestos):
 - Rodada de 06/12/2026 (noite): o passo de avatar usa o avatar montado por peças (pele, cabelo, expressão, roupa, acessório), o mesmo editor do Perfil, e fica só neste aparelho (a conta ainda guarda apenas os 16 antigos; nada do montado vai à nuvem). As 16 fotos e o OnboardingArtFilesTest foram removidos. O cartão final "Vamos começar?" ficou compacto, com o nome em letreiro no alto, a Olena espiando e o rodapé Galeria.Oli, como a web. Capturas claras e escuras no SM-G780G em Wi-Fi ADB; dois quadros com 700 ms de intervalo diferem, provando o movimento do Rive.- Rodada de 06/12/2026 (revisão do proprietário): o onboarding do Android é só claro (como o site), com ícone e nome OLENASTUDY centralizados no alto, o nome em preto. Botões cortados embaixo vinham da base de papel desenhada fora dos limites do componente e recortada por camadas de transparência, rolagem e diálogos; onbPanel agora reserva a base dentro do componente. Foi removido o modo convidado: sem conta só existe a capa e o cartão de entrada (nada de "Continuar sem conta" nem "Agora não"). Entradas de papel do site (mensagem, ficha, pose da Olena, subida do gato da capa, saída da tela, afundar ao tocar) e a quicada do avatar ao trocar peça foram portadas; o digitar agora segue o relógio dos quadros (22 ms por letra, sem acumular atraso) e perguntas já vistas não esperam de novo, como o seen do site. O site não tem sons no onboarding nem editor de avatar por peças, então não há som a portar: não verificado qualquer som além disso. Login com Discord NÃO entrou: o fluxo atual depende de cookie do navegador e retorno ao site, e levá-lo ao app exige mudança de back-end e do OAuth, com modelo de ameaça (regra de autenticação em mudança própria).
 - Peso: o catálogo de escolas e universidades (TSV, lido em fluxo, sem carregar tudo) e a arte nova entram no APK (assets/onboarding); o impacto compactado deve ser medido no build de release. Não verificado.
 - Não verificado: entrada real com Google e e-mail no cartão (testado só sem rede, com conta de exemplo) e sincronização real do registro entre app e site, que pede conta de teste.
+
+## Abertura do app Android, 09/12/2026
+
+Ao abrir: amarelo com o lettering próprio "OLENA STUDY" em preto no lugar do ícone (splash do sistema no Android 12 em diante, `windowBackground` do 8 ao 11), seguido de `ui/OpeningOverlay.kt`, com o fundo facetado e a Olena do rodapé do site subindo de baixo (800 ms, curva da web) antes de sumir. Dura cerca de 1,9 s; com Reduzir movimento ela aparece parada por 0,9 s. Igual nos modos claro e escuro. Lettering e facetas saem de `scripts/android/export-splash-lettering.mjs`.
+
+Validação: instalado e gravado no Samsung S20 FE: nome no splash do sistema, facetas, Olena subindo e entrada no app sem travar. Não conferido no Android 8 ao 11.
+
+## Tela de entrada no Android, 10/12/2026
+
+A capa igual à do site (`OnboardingCover.kt`, removida) deu lugar a `ui/onboarding/EntryScreen.kt`: três artes em carrossel (passam a cada 4 s, parado com Reduzir movimento), Entrar (abre o cartão de login) e Criar nova conta (abre o site no navegador, porque o app não tem cadastro próprio). Na abertura, as palavras OLENA e STUDY sobem até virar o nome no topo dessa tela. A tela é clara nos dois temas, como as artes.
+
+Validação: instalado no Samsung S20 FE: transição, tela de entrada e abertura do cartão de login conferidas. Não conferidos o botão Criar nova conta e o Android 8 ao 11.
+
+## Entrada e cadastro em tela inteira no Android, 10/12/2026
+
+O cartão de login (`OnboardingLogin.kt`, removido) virou telas inteiras em `ui/onboarding/AuthScreens.kt`: entrar, boas-vindas de volta (quando o aparelho lembra a última conta), escolha de como criar a conta e cadastro por e-mail. Criar nova conta passa pelo onboarding e só no fim pede o cadastro. Conta que já existe abre o app direto e não recebe as respostas. Quando uma conta existente entra, a configuração de onboarding dela ajusta o aparelho uma vez. Decisões e modelo de ameaça em `docs/ANDROID_ACCOUNT_AUTH.md`.
+
+Validação no Samsung S20 FE: 5 testes de `OnboardingFlowDeviceTest` com conta simulada, telas de entrar e boas-vindas em claro e escuro, e a tela de entrar conferida no app real. Testes JVM completos aprovados. Limites: as nove perguntas continuam só no claro, como no site; não testados login nem cadastro com o Firebase real; a assinatura de depuração desta máquina (SHA-1 `ce:da:10:a1:d6:62:66:1c:8a:ae:c6:52:fa:b6:96:ee:41:bc:49:89`) ainda precisa ser cadastrada no Firebase para o Google funcionar neste APK (não verificado se já foi).
+
+## Práticas do app contam na conta, 10/12/2026
+
+Partidas de Inglês e Matemática jogadas no Android passam a gravar o histórico de práticas da conta. Detalhes e limites em `docs/ANDROID_ENGLISH_PARITY.md`. Sem interface nova. Validação: testes JVM completos; registros aceitos pelo validador do site; no Samsung S20 FE a fila com o Inglês recuperado foi enviada após abrir o app. Não conferido visualmente o número na tela Práticas.
+
+## Android: Espaço do aluno igual ao site, 10/12/2026
+
+A tela inicial do app passou a seguir `today-view.tsx` na largura de celular.
+
+- Carrossel Matemática e Inglês: abre na modalidade prioritária (`practiceHeroPriority`), mostra título e chama da ofensiva, aviso quando faltam até 60 minutos, troca por arrasto ou pelos dois traços. Oliver animado em Rive, com aceno e reação ao toque. Olena no Inglês.
+- Atalhos: a última ilha usada (Matemática animada ou parte de Inglês) abre direto nela; o outro mostra a flor ou o tomate conforme o modo de foco.
+- Contadores: legendas escondidas como no site, menos a da meta diária. Os minutos de foco passaram a somar também o Pomodoro.
+- Próximas tarefas (até 4, com concluir) e Agenda de hoje, que antes não existiam no app.
+- Ofensivas vêm da conta somada à fila de práticas ainda não enviada.
+
+Provas: `HomeTest` (7 casos) e a suíte JVM inteira passaram; imagens Paparazzi nos temas claro e escuro, com e sem listas; APK instalado no aparelho.
+
+Limites:
+
+- Não conferido visualmente no aparelho, nem a animação do Oliver, o arrasto do carrossel e a entrada direta nas ilhas.
+- Tarefas e eventos continuam sendo os do aparelho: o app ainda não lê nem grava a agenda da conta.
+- Tarefas do app não têm matéria nem cor própria.
+- O sino do cabeçalho ainda não abre a tela de notificações.
+- O Oliver não acompanha o ponteiro, recurso que no site vale só para mouse.
+
+## Android: Agenda igual ao site, 10/12/2026
+
+A aba Agenda do app segue o planejador do site (`src/views/planner-view.tsx`): visões Dia, Semana, Mês e Lista, busca e filtros, exportar e importar .ics, imprimir, lembretes, seletor de mês, seleção de intervalo, feriados, grade de horas com arrastar e redimensionar, painel do dia, tarefas atrasadas, painel "Meu estudo" e o formulário completo (repetição, término, anexos, escopo da série, exclusão com confirmação) e o compartilhamento do evento como imagem.
+
+A Agenda passou a sincronizar com a conta pelo item `helenastudy.workspace.v1`. Modelo de ameaça: cada mudança entra numa fila marcada com a conta de quem a fez, e nunca vai para outra conta; a gravação é condicionada ao ETag, então um aparelho atrasado não desfaz o que a conta já tem; campos que o app não conhece são preservados; sem espaço de estudos na conta a fila espera; sair da conta limpa a Agenda à mostra. Anexos são aceitos só pelo conteúdo (PNG, JPEG, WebP ou PDF) até 300 KB. Importação .ics limitada a 2 MB. Nada de corpo ou URL autenticada vai para log.
+
+Verificado: testes unitários (incluindo `AgendaAccountTest` e `CalendarTest`) e imagens Paparazzi em claro e escuro (mês, semana, lista, Meu estudo e dia). App instalado no Samsung S20 FE. Não verificado: uso real no aparelho (toque, arrastar, seletor de arquivos, impressão, notificações) e sincronização com uma conta real.
+
+Limites: o tempo estudado no Foco do app ainda não vai para a conta, então "Começar" abre o cronômetro sem ligar a sessão ao compromisso. Os cartões da Agenda não mostram os vínculos com a Biblioteca. A impressão é uma lista simples, não a página do site. No PC não se aplica.
+
+Mudança pedida depois: no app, a Agenda não tem busca, filtros, imprimir nem o botão de lembretes. O site continua com eles. Os lembretes seguem controlados em Configurações.
+
+Depois: o app também ficou sem importar e exportar .ics. Os botões Dia, Semana, Mês e Lista ganharam ícones próprios do app, com uma cor cada, cantos de papel e cores do tema nos modos claro e escuro. A borda amarela da escolha só aparece com Realçar seleções ligado.
+
+11/12/2026: a Agenda saiu da barra de navegação do app. A tela continua no código e ainda abre pelo Espaço do aluno e pelo link /planejador. O site não mudou.
+
+11/12/2026: o cartão Agenda e o link "Ver agenda" saíram do Espaço do aluno no app. A tela da Agenda só abre pelo link /planejador.
+
+11/12/2026: o quadro Agenda também saiu das métricas do Espaço do aluno no app.
+
+11/12/2026: o widget de pendências saiu do app, porque dependia da Agenda. O código do widget continua guardado, sem registro no manifesto.
+
+## Android: coleção de Natal e novos cabelos no editor de avatar, 11/12/2026
+
+O editor Kotlin passou a usar as peças da prévia web (pasta natal-avatar, versão `preview/`), sem mexer no site.
+
+- Catálogo: roupas 0 a 25, cabelos 0 a 37, acessórios 0 a 6 e 12 expressões (as duas novas: Sorriso discreto e Sorriso de canto). Categoria única Expressões, olhos sempre no índice 0.
+- Peças retiradas ficam fora da seleção e do sorteio: roupas 22 e 25, cabelos 11, 13, 14 e 28 a 33, acessório 6. Os índices ficam reservados e uma composição salva com uma delas volta ao padrão do campo (`AvatarComposition.normalized`). As imagens retiradas não foram copiadas para o APK.
+- Cada roupa tem o próprio pescoço (`pescoco-N`, com o filtro de pele do rosto). O pescoço único antigo (`busto-pescoco-referencia`) saiu, então todo busto mudou um pouco na gola.
+- Cabelos a partir do índice 26 são de tela larga (frente 360 por 296, fundo 360 por 382, deslocados 32 px): `LayerFrame.WideHairFront` e `WideHairBack`. O desenho é cortado na caixa do avatar, como na prévia. Nesses cabelos as sobrancelhas ficam atrás da franja, que passa antes das orelhas e dos olhos. Modcut (36) usa a composição de `gerar-modcut.cjs`.
+- Acessório N usa `acessorio-(N-1)`: 1 estrela, 2 bigode e cavanhaque, 3 óculos retangulares, 4 bigode, 5 óculos e bigode.
+- Avatar de outra pessoa (`AvatarCatalog.forPerson`) continua sorteado no catálogo anterior, para o mesmo @ manter o mesmo avatar entre versões. Só quem caía em Moicano, Topete branco ou Coque alto passa a ver o cabelo padrão.
+- Desvios da prévia, de propósito: as etiquetas "Natal · Poeira Cósmica" e "Grátis" não aparecem, porque o app não tem compra nem Poeira Cósmica e não deve sugerir que tem; e a miniatura dos acessórios novos mostra o rosto da pessoa com a peça, pois bigodes sozinhos ficam finos demais.
+- Verificação: 1175 testes unitários; capturas Paparazzi das peças novas em busto claro, busto escuro e cabeça, e das categorias Roupas, Cabelo e Acessórios; comparação visual com a prévia em http://127.0.0.1:8781 (Modcut com Rena Cósmica; Modcut com óculos e Sorriso discreto). Limites: não conferi todas as 5000 combinações no aparelho; pescoço e gola das 24 roupas foram vistos só em parte nas capturas.
+
+
+11/12/2026: o widget de pendências ("Pendências" e "Próximas tarefas") saiu do Espaço do aluno no app, junto com a Agenda. Ficou só a métrica de Foco.
+
+12/12/2026: o app passou a fechar e reabrir o atendimento de suporte (contrato da PR olive644/olena#721), sem a caixa de consentimento: o aviso fica junto ao botão Enviar. Testes unitários passaram e as telas aberta e encerrada foram vistas em capturas claro e escuro, em 360 e 840 dp. Falta testar no aparelho contra o servidor real.

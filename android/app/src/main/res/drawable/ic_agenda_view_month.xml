@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visão Mês: folha de calendário rosa com a grade de dias. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FFB42F5E"
+        android:pathData="M6 10 41 8 44 13 42 42 8 44 4 38Z" />
+    <path
+        android:fillColor="#FFEC5C8A"
+        android:pathData="M6 10 41 8 38 39 8 44Z" />
+    <path
+        android:fillColor="#FFFF9BB8"
+        android:pathData="M6 10 41 8 40 17 6 19Z" />
+    <path
+        android:fillColor="#FFFFF4F7"
+        android:pathData="M11 22h6v6h-6ZM21 22h6v6h-6ZM31 22h6v6h-6ZM11 32h6v6h-6ZM21 32h6v6h-6Z" />
+    <path
+        android:fillColor="#FFFACC15"
+        android:pathData="M31 31 38 32 37 39 30 38Z" />
+    <path
+        android:fillColor="#FF7A1F42"
+        android:pathData="M13 4h5v10h-5ZM30 3h5v10h-5Z" />
+</vector>

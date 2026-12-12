@@ -10,11 +10,14 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class Recurrence { none, daily, weekly, monthly, yearly }
 
+/** Arquivo anexado a um compromisso: o conteúdo vai em `data:` URL, como no site. */
+@Serializable
+data class AgendaAttachment(val id: String, val name: String, val mime: String, val data: String)
+
 /**
  * Compromisso da Agenda. Os nomes e o formato dos campos seguem `StudyEvent` do site
- * (src/domain/workspace.ts), para o app e o site poderem trocar dados pela conta depois.
- * Datas são "AAAA-MM-DD" e horas "HH:mm". Campos do site que o app ainda não usa (convidados,
- * fuso) ficam de fora, e o decodificador ignora o que não conhece.
+ * (src/domain/workspace.ts), para o app e o site trocarem os dados pela conta.
+ * Datas são "AAAA-MM-DD" e horas "HH:mm".
  */
 @Serializable
 data class StudyEvent(
@@ -35,6 +38,17 @@ data class StudyEvent(
     val kind: String = "appointment",
     /** Minutos antes do início em que o lembrete toca (`reminders` do site). Padrão do site: [0], na hora. */
     val reminders: List<Int> = listOf(0),
+    val color: String? = null,
+    /** Duração real quando passa dos 180 minutos que `durationMinutes` aceita. */
+    val calendarDurationMinutes: Int? = null,
+    val endTime: String? = null,
+    val allDay: Boolean = false,
+    val timeZone: String? = null,
+    val location: String = "",
+    val links: List<String> = emptyList(),
+    val guests: List<String> = emptyList(),
+    val attachments: List<AgendaAttachment> = emptyList(),
+    val completedDates: List<String> = emptyList(),
 )
 
 /**
@@ -65,7 +79,7 @@ object Agenda {
         val start = parseDate(event.date) ?: return false
         val day = parseDate(date) ?: return false
         if (day.isBefore(start) || date in event.excludedDates) return false
-        if (event.recurrenceUntil != null && date > event.recurrenceUntil) return false
+        if (!event.recurrenceUntil.isNullOrEmpty() && date > event.recurrenceUntil) return false
         if (day == start) return true
         val interval = event.recurrenceInterval.coerceAtLeast(1)
         val days = ChronoUnit.DAYS.between(start, day)
@@ -100,7 +114,7 @@ object Agenda {
         if (end != null && start != null) {
             return ChronoUnit.DAYS.between(start, end).coerceIn(0, MAX_SPAN_DAYS).toInt()
         }
-        val minutes = event.time.take(2).toInt() * 60 + event.time.drop(3).toInt() + event.durationMinutes
+        val minutes = Calendar.minutesOfDay(event.time) + (event.calendarDurationMinutes ?: event.durationMinutes)
         return minutes / 1440
     }
 
@@ -109,7 +123,9 @@ object Agenda {
         val span = span(event)
         for (offset in 0..span) {
             val start = addDays(date, -offset.toLong())
-            if (startsOn(event, start)) return start
+            // Quem termina à meia-noite não ocupa o dia seguinte.
+            val endsAtMidnight = offset == span && offset > 0 && !event.allDay && event.endTime == "00:00"
+            if (startsOn(event, start) && !endsAtMidnight) return start
         }
         return null
     }

@@ -242,10 +242,13 @@
     <string name="account_err_timeout">A conexão demorou demais. Tente novamente.</string>
     <string name="account_err_credentials">Não foi possível entrar. Confira seus dados e tente novamente.</string>
     <string name="account_err_rate">Muitas tentativas. Aguarde um pouco antes de tentar novamente.</string>
+    <string name="account_err_email_in_use">Já existe uma conta com este e-mail. Entre nela: nada foi alterado.</string>
+    <string name="account_err_weak_password">Use uma senha com pelo menos 8 caracteres, difícil de adivinhar.</string>
     <string name="account_err_disabled">Esta conta está desativada.</string>
     <string name="account_err_session">Sua sessão acabou. Entre novamente.</string>
     <string name="account_err_server">Não foi possível consultar amigos.</string>
     <string name="account_err_invalid">Resposta inválida de amigos.</string>
+    <string name="account_err_conflict">Os dados mudaram. Confira e tente novamente.</string>
     <string name="account_err_changed">A conta mudou. Abra o perfil novamente.</string>
     <string name="account_err_insecure">Conexão não segura. Tente em outra rede.</string>
     <string name="profile_level_value">Nível %1$d</string>

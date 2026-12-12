@@ -38,3 +38,20 @@ Cadastro autorizado pelo proprietário e concluído em 27/11/2026: aplicativo An
 
 Validação posterior: usuário entrou com Google e AccountReadDeviceTest passou no Samsung, restaurando a sessão cifrada e lendo perfil social, XP, inventário e conquistas do mesmo uid, sem alterações sociais. Repetição após atualização do APK também passou. Novos testes do editor não alcançaram a composição com tela bloqueada (showing=true, SCREEN_STATE_OFF); não contam como aprovação nem como defeito visual. Reexecutar no lote integrado, após desbloqueio. O host de fixtures mantém a tela ligada apenas enquanto sua Activity está aberta, sem mudar preferências do aparelho.
 Após desbloqueio, o mesmo APK passou os três testes no Samsung: dois do editor com dados em memória e leitura autenticada real. O corpus de aceitação de inglês também passou no Android (12 casos diferenciais, 241 atividades sintéticas). Nenhum teste alterou o perfil real. ProfileHandleApi tem seis testes JVM aprovados; seus callbacks de salvamento ainda precisam ser integrados à conta.
+
+## Cadastro no aplicativo, 10/12/2026
+
+Pedido do proprietário: criar conta dentro do app, ao fim do onboarding, sem nunca sobrescrever conta existente.
+
+Chamadas novas, todas na API REST do mesmo projeto Firebase: `accounts:signUp` (e-mail e senha), `accounts:update` (só o nome, só na conta recém-criada), `accounts:sendOobCode` (confirmação de e-mail e redefinição de senha). Google continua em `accounts:signInWithIdp`, e o campo `isNewUser` diz se a conta nasceu agora. Nenhuma dependência nova.
+
+### Modelo de ameaça
+
+- Sobrescrever conta existente: `EMAIL_EXISTS` nunca altera nada. Com a senha certa a pessoa só entra; com a errada vai à tela de entrar. `AccountEntry.decide` só entrega respostas, nome e avatar a uma conta com `newAccount`, que só vem de `signUp` ou de `isNewUser`. O nome só preenche o perfil quando ele está vazio.
+- Revelar quem tem conta: a entrada usa a mesma mensagem para senha errada e conta inexistente, e a redefinição de senha responde igual nos dois casos. O cadastro informa que o e-mail já tem conta, como o site.
+- Senha fraca: mínimo de 8 caracteres no app, mais a política do projeto no servidor. A senha fica só em memória e não vai para estado salvo.
+- Abuso de cadastro em massa: depende dos limites do Firebase Authentication. O app não tem captcha nem App Check. Não verificado quais limites o projeto tem; conferir no console antes de publicar na loja.
+- E-mail de outra pessoa: o app envia a confirmação, mas, como o site, não bloqueia o uso antes de confirmar.
+- Dados no aparelho: `olena_last_account` guarda nome, e-mail e método da última conta para a tela "Boas-vindas de volta", em armazenamento privado com `allowBackup` falso. Não guarda senha nem token. Continua lá depois de sair.
+
+Testes: `AccountCreationTest`, `AccountEntryTest` e `OnboardingFlowDeviceTest`. Não testado com o Firebase real: criação de conta, e-mail de confirmação, redefinição de senha e Google.

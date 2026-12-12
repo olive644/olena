@@ -36,6 +36,42 @@ class AvatarScreenshotTest {
             AvatarComposition(clothes = 5, skin = 14, hair = 20, eyes = 15, brows = 3, nose = 0, mouth = 0),
         )
 
+    /** Cabelos de tela larga, roupas de Natal e acessórios novos, com as expressões novas. */
+    private val newPieces =
+        listOf(
+            AvatarComposition(clothes = 24, skin = 1, hair = 36, mouth = 10, brows = 3, nose = 1, accessory = 3),
+            AvatarComposition(clothes = 23, skin = 5, hair = 37, mouth = 11, brows = 5, nose = 1, accessory = 4),
+            AvatarComposition(clothes = 14, skin = 8, hair = 34, accessory = 5),
+            AvatarComposition(clothes = 18, skin = 2, hair = 35, mouth = 11, brows = 5, nose = 1, accessory = 2),
+            AvatarComposition(clothes = 17, skin = 9, hair = 26, accessory = 0),
+            AvatarComposition(clothes = 21, skin = 3, hair = 27, accessory = 0),
+            AvatarComposition(clothes = 6, skin = 0, hair = 36, accessory = 0),
+            AvatarComposition(clothes = 10, skin = 6, hair = 3, accessory = 0),
+            AvatarComposition(clothes = 15, skin = 12, hair = 37, accessory = 3),
+        )
+
+    @Composable
+    private fun NewGrid(framing: AvatarFraming, dark: Boolean) {
+        OlenaTheme(darkTheme = dark) {
+            Column(
+                Modifier.fillMaxSize().background(OlenaTheme.colors.page).padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                newPieces.chunked(3).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { avatar -> AvatarView(avatar, Modifier.weight(1f), framing) }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test fun pecas_novas_busto_claro() = paparazzi.snapshot { NewGrid(AvatarFraming.Bust, false) }
+
+    @Test fun pecas_novas_busto_escuro() = paparazzi.snapshot { NewGrid(AvatarFraming.Bust, true) }
+
+    @Test fun pecas_novas_cabeca_claro() = paparazzi.snapshot { NewGrid(AvatarFraming.Head, false) }
+
     @Composable
     private fun Grid(framing: AvatarFraming) {
         OlenaTheme(darkTheme = false) {

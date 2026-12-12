@@ -1,5 +1,8 @@
 package olenastudy.app.ui.math
 
+import olenastudy.app.data.practice.PracticeQueue
+import olenastudy.app.data.practice.practiceStorage
+import olenastudy.app.domain.practice.PracticeActivities
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -264,6 +267,8 @@ internal fun MathArcade(
         }
     }
 
+    val practice = remember(store) { PracticeQueue(store.practiceStorage()) }
+
     fun answer(choice: Double, forcedTimeout: Boolean = false) {
         val q = round.question ?: return
         if (status != ArcadeStatus.Playing || finished || answerLock || feedback != null || milestone != null) return
@@ -284,6 +289,8 @@ internal fun MathArcade(
             storageWarning = !store.save(courseId, progress)
             answerSequence += 1
             val attemptId = "$roundId:${q.seed}:$answerSequence"
+            val completedModule = (0 until 6).firstOrNull { progress.confirmed and (1 shl it) != 0 && round.progress.confirmed and (1 shl it) == 0 }
+            practice.add(PracticeActivities.math(attemptId, courseId, course.subject, result.correct, completedModule, System.currentTimeMillis()))
             if (!result.correct) missed.add(MissedMathQuestion(attemptId, q, if (result.timedOut) null else choice))
             val missedTurn = result.timedOut
             sound.play(if (missedTurn) Cue.MathTimeout else if (result.correct) Cue.MathCorrect else Cue.MathWrong)

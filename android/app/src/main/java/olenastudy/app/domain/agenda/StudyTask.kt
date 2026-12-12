@@ -10,6 +10,8 @@ data class StudyTask(
     /** "AAAA-MM-DD". */
     val dueDate: String,
     val completed: Boolean = false,
+    val subjectId: String = "",
+    val color: String? = null,
 )
 
 object Tasks {

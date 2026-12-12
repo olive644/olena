@@ -14,7 +14,8 @@ sealed interface AccountState {
     data object SignedOut : AccountState
 
     /** [email] pode faltar (login sem e-mail). A conta existe mesmo sem rede: os dados é que podem falhar. */
-    data class SignedIn(val uid: String, val email: String?) : AccountState
+    /** [newAccount] só é verdadeiro logo depois de a conta ser criada neste aparelho, nunca ao restaurar a sessão. */
+    data class SignedIn(val uid: String, val email: String?, val newAccount: Boolean = false, val google: Boolean = false) : AccountState
 }
 
 /**
@@ -67,34 +68,61 @@ class AccountSessionManager(
             if (trimmed.isEmpty() || password.isEmpty()) return@withLock AccountResult.Err(AccountFailure.InvalidCredentials)
             when (val result = api.signInWithPassword(trimmed, password)) {
                 is AccountResult.Err -> result
+                is AccountResult.Ok -> AccountResult.Ok(enterLocked(result.value, trimmed, google = false))
+            }
+        }
+
+    /**
+     * Cria a conta de e-mail e senha. Se o e-mail já tem conta, nada é criado nem alterado: com a senha certa a
+     * pessoa só entra nela ([AccountState.SignedIn.newAccount] falso); com a errada volta [AccountFailure.EmailInUse].
+     * Nome e e-mail de confirmação só valem para a conta que acabou de nascer.
+     */
+    suspend fun createAccount(email: String, password: String, name: String): AccountResult<AccountState.SignedIn> {
+        val trimmed = email.trim()
+        if (!config.isComplete) return AccountResult.Err(AccountFailure.NotConfigured)
+        if (trimmed.isEmpty()) return AccountResult.Err(AccountFailure.InvalidCredentials)
+        if (password.length < MIN_PASSWORD) return AccountResult.Err(AccountFailure.WeakPassword)
+        val created = lock.withLock {
+            when (val result = api.signUpWithPassword(trimmed, password)) {
+                is AccountResult.Err -> result
                 is AccountResult.Ok -> {
                     val tokens = result.value
-                    val session = StoredSession(tokens.uid, tokens.email ?: trimmed, tokens.refreshToken)
-                    vault.save(session)
-                    storedRefresh = session
-                    current = tokens
-                    // Troca de conta sem sair antes: quem guarda cache por uid vê o uid novo e descarta o antigo.
-                    val next = AccountState.SignedIn(tokens.uid, session.email)
-                    _state.value = next
-                    AccountResult.Ok(next)
+                    // Falhas aqui não transformam uma conta já criada em cadastro inexistente.
+                    if (name.isNotBlank()) api.updateDisplayName(tokens.idToken, name.trim())
+                    api.sendEmailVerification(tokens.idToken)
+                    AccountResult.Ok(enterLocked(tokens, trimmed, google = false))
                 }
             }
         }
+        if (created !is AccountResult.Err || created.failure != AccountFailure.EmailInUse) return created
+        return when (val existing = signIn(trimmed, password)) {
+            is AccountResult.Ok -> existing
+            is AccountResult.Err -> if (existing.failure == AccountFailure.InvalidCredentials) created else existing
+        }
+    }
+
+    suspend fun sendPasswordReset(email: String): AccountResult<Unit> {
+        val trimmed = email.trim()
+        return if (trimmed.isEmpty()) AccountResult.Err(AccountFailure.InvalidCredentials) else api.sendPasswordReset(trimmed)
+    }
+
+    /** Precisa do [lock]. Grava a sessão e publica a conta. */
+    private suspend fun enterLocked(tokens: AuthTokens, typedEmail: String?, google: Boolean): AccountState.SignedIn {
+        val session = StoredSession(tokens.uid, tokens.email ?: typedEmail, tokens.refreshToken)
+        vault.save(session)
+        storedRefresh = session
+        current = tokens
+        // Troca de conta sem sair antes: quem guarda cache por uid vê o uid novo e descarta o antigo.
+        val next = AccountState.SignedIn(tokens.uid, session.email, tokens.newAccount, google)
+        _state.value = next
+        return next
+    }
 
     suspend fun signInWithGoogle(idToken: String): AccountResult<AccountState.SignedIn> =
         lock.withLock {
             when (val result = api.signInWithGoogle(idToken)) {
                 is AccountResult.Err -> result
-                is AccountResult.Ok -> {
-                    val tokens = result.value
-                    val saved = StoredSession(tokens.uid, tokens.email, tokens.refreshToken)
-                    vault.save(saved)
-                    storedRefresh = saved
-                    current = tokens
-                    val next = AccountState.SignedIn(tokens.uid, tokens.email)
-                    _state.value = next
-                    AccountResult.Ok(next)
-                }
+                is AccountResult.Ok -> AccountResult.Ok(enterLocked(result.value, null, google = true))
             }
         }
 
@@ -181,8 +209,11 @@ class AccountSessionManager(
         _state.value = AccountState.SignedOut
     }
 
-    private companion object {
+    companion object {
+        /** O mesmo mínimo do cadastro do site. */
+        const val MIN_PASSWORD = 8
+
         /** Renova um minuto antes de vencer, para a requisição não chegar com token já velho. */
-        const val EXPIRY_MARGIN_MS = 60_000L
+        private const val EXPIRY_MARGIN_MS = 60_000L
     }
 }

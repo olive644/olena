@@ -38,7 +38,7 @@ class AvatarCompositionTest {
 
     @Test
     fun `normalized troca so o campo invalido pelo padrao`() {
-        val raw = AvatarComposition(clothes = 99, skin = 3, hair = -1, eyes = 4, brows = 6, nose = 2, mouth = 1, accessory = 2)
+        val raw = AvatarComposition(clothes = 99, skin = 3, hair = -1, eyes = 4, brows = 6, nose = 2, mouth = 1, accessory = 7)
         val n = raw.normalized()
         assertEquals(AvatarCatalog.DEFAULT_CLOTHES, n.clothes)
         assertEquals(3, n.skin)
@@ -67,10 +67,11 @@ class AvatarCompositionTest {
         assertNull(AvatarComposition.decode("helena"))
         assertNull(AvatarComposition.decode("av1.r0.p0.c0.o0.s0.n0.b0"))
         assertNull(AvatarComposition.decode("av1.r0.p0.c0.o0.s0.n0.b0.a1.x9"))
-        assertNull(AvatarComposition.decode("av1.r6.p0.c0.o0.s0.n0.b0.a1"))
+        assertNull(AvatarComposition.decode("av1.r26.p0.c0.o0.s0.n0.b0.a1"))
         assertNull(AvatarComposition.decode("av1.r0.p18.c0.o0.s0.n0.b0.a1"))
-        assertNull(AvatarComposition.decode("av1.r0.p0.c26.o0.s0.n0.b0.a1"))
-        assertNull(AvatarComposition.decode("av1.r0.p0.c0.o0.s0.n0.b0.a2"))
+        assertNull(AvatarComposition.decode("av1.r0.p0.c38.o0.s0.n0.b0.a1"))
+        assertNull(AvatarComposition.decode("av1.r0.p0.c0.o0.s0.n0.b12.a1"))
+        assertNull(AvatarComposition.decode("av1.r0.p0.c0.o0.s0.n0.b0.a7"))
         assertNull(AvatarComposition.decode("av1.r-1.p0.c0.o0.s0.n0.b0.a1"))
         assertNull(AvatarComposition.decode("AV1.r0.p0.c0.o0.s0.n0.b0.a1"))
         assertNull(AvatarComposition.decode("av1.r0.p0.c0.o0.s0.n0.b0.a1\nextra"))
@@ -113,7 +114,7 @@ class AvatarCompositionTest {
     @Test
     fun `o busto desenha pescoco com pele e depois a roupa`() {
         val base = AvatarLayers.bustBase(AvatarComposition(clothes = 4))
-        assertEquals(listOf("busto-pescoco-referencia", "roupa-4"), base.map { it.asset })
+        assertEquals(listOf("pescoco-4", "roupa-4"), base.map { it.asset })
         assertEquals(listOf(true, false), base.map { it.skinTinted })
     }
 
@@ -125,8 +126,8 @@ class AvatarCompositionTest {
         val base = AvatarComposition.Default
         for (i in 0 until AvatarCatalog.CLOTHES) {
             used += AvatarLayers.bustBase(base.copy(clothes = i))
-            used += AvatarLayers.clothesOption(i)
         }
+        for (i in AvatarCatalog.availableClothes) used += AvatarLayers.clothesOption(i)
         for (i in 0 until AvatarCatalog.HAIRS) used += AvatarLayers.head(base.copy(hair = i))
         for (i in 0 until AvatarCatalog.EYES) used += AvatarLayers.head(base.copy(eyes = i))
         for (i in 0 until AvatarCatalog.BROWS) used += AvatarLayers.head(base.copy(brows = i))
@@ -231,5 +232,66 @@ class AvatarCompositionTest {
     fun `bocas novas sao desenhadas em png e as antigas em webp`() {
         assertEquals("avatar/boca-1.webp", AvatarLayers.head(AvatarComposition(mouth = 1)).first { it.asset == "boca-1" }.path)
         assertEquals("avatar/boca-9.png", AvatarLayers.head(AvatarComposition(mouth = 9)).first { it.asset == "boca-9" }.path)
+        assertEquals("avatar/boca-11.png", AvatarLayers.head(AvatarComposition(mouth = 11)).first { it.asset == "boca-11" }.path)
+    }
+
+    @Test
+    fun `pecas retiradas voltam ao padrao e nao aparecem na selecao nem no sorteio`() {
+        for (i in AvatarCatalog.retiredClothes) assertEquals(AvatarCatalog.DEFAULT_CLOTHES, AvatarComposition(clothes = i).normalized().clothes)
+        for (i in AvatarCatalog.retiredHair) assertEquals(AvatarCatalog.DEFAULT_HAIR, AvatarComposition(hair = i).normalized().hair)
+        for (i in AvatarCatalog.retiredAccessories) assertEquals(AvatarCatalog.DEFAULT_ACCESSORY, AvatarComposition(accessory = i).normalized().accessory)
+        assertEquals(setOf(22, 25), AvatarCatalog.retiredClothes)
+        assertEquals(setOf(11, 13, 14, 28, 29, 30, 31, 32, 33), AvatarCatalog.retiredHair)
+        assertEquals(setOf(6), AvatarCatalog.retiredAccessories)
+        // Uma composição salva com peça retirada continua legível, com o padrão no lugar dela.
+        assertEquals(AvatarComposition(hair = 0), AvatarComposition.decode(AvatarComposition(hair = 28).encode()))
+        assertEquals(AvatarCatalog.availableClothes.toSet(), AvatarCatalog.clothesDisplayOrder.toSet())
+        assertEquals(AvatarCatalog.availableHair.toSet(), AvatarCatalog.hairDisplayOrder.toSet())
+        assertEquals(AvatarCatalog.clothesDisplayOrder.size, AvatarCatalog.clothesDisplayOrder.distinct().size)
+        assertEquals(AvatarCatalog.hairDisplayOrder.size, AvatarCatalog.hairDisplayOrder.distinct().size)
+        val random = kotlin.random.Random(7)
+        repeat(500) {
+            val a = AvatarCatalog.random(random)
+            assertTrue(a.clothes !in AvatarCatalog.retiredClothes && a.hair !in AvatarCatalog.retiredHair && a.accessory !in AvatarCatalog.retiredAccessories)
+            assertTrue(a.isValid)
+        }
+    }
+
+    @Test
+    fun `avatar de outra pessoa nao muda com as pecas novas e nunca usa peca retirada`() {
+        for (name in listOf("helena", "ana", "joao", "maria_silva", "x")) {
+            val a = AvatarCatalog.forPerson(name)
+            assertEquals(a, AvatarCatalog.forPerson(name))
+            assertTrue(a.clothes < 6 && a.hair < 26 && a.accessory < 2)
+            assertTrue(a.hair !in AvatarCatalog.retiredHair)
+        }
+    }
+
+    @Test
+    fun `cabelo de tela larga usa posicao propria e passa a franja antes das orelhas e dos olhos`() {
+        val head = AvatarLayers.head(AvatarComposition(hair = 36, accessory = 0))
+        assertEquals(
+            listOf("cabelo-fundo-36", "rosto-0", "nariz-0", "sobrancelhas-0", "cabelo-36", "orelhas-0", "olhos-0", "boca-0"),
+            head.map { it.asset },
+        )
+        assertEquals(listOf("rosto-0", "nariz-0"), head.take(3).filter { it.skinTinted }.map { it.asset })
+        assertTrue(head.first { it.asset == "orelhas-0" }.skinTinted)
+        assertEquals(LayerFrame.WideHairBack, head.first { it.asset == "cabelo-fundo-36" }.frame)
+        assertEquals(LayerFrame.WideHairFront, head.first { it.asset == "cabelo-36" }.frame)
+        assertEquals(-32f / 296f, LayerFrame.WideHairFront.left, 1e-6f)
+        assertEquals(360f / 296f, LayerFrame.WideHairFront.width, 1e-6f)
+        assertEquals(382f / 296f, LayerFrame.WideHairBack.height, 1e-6f)
+        // Cabelo original continua ocupando a caixa inteira.
+        assertTrue(AvatarLayers.head(AvatarComposition(hair = 3)).all { it.frame == LayerFrame.Whole })
+    }
+
+    @Test
+    fun `cada acessorio novo usa a propria imagem`() {
+        for (i in 1..5) {
+            val layer = AvatarLayers.head(AvatarComposition(accessory = i)).last()
+            assertEquals("acessorio-${i - 1}", layer.asset)
+        }
+        // O retirado volta ao padrão (a estrela) e não procura imagem que não existe.
+        assertEquals("acessorio-0", AvatarLayers.head(AvatarComposition(accessory = 6)).last().asset)
     }
 }

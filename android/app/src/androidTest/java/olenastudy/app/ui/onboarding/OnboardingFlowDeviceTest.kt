@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -50,9 +51,14 @@ class OnboardingFlowDeviceTest {
     private var savedName: String? = null
     private var savedAvatar: olenastudy.app.domain.profile.AvatarComposition? = null
 
-    /** Conta de exemplo, sem rede, sem Google e sem cofre real: só para o cartão mostrar o formulário. */
+    /** Conta de exemplo, sem rede, sem Google e sem cofre real. O cadastro responde como um e-mail que já tem conta. */
     private fun sampleRuntime(): AccountRuntime {
-        val transport = object : HttpTransport { override suspend fun execute(request: HttpRequest): HttpResponse = error("sem rede") }
+        val transport = object : HttpTransport {
+            override suspend fun execute(request: HttpRequest): HttpResponse {
+                val code = if ("accounts:signUp" in request.url) "EMAIL_EXISTS" else "INVALID_LOGIN_CREDENTIALS"
+                return HttpResponse(400, """{"error":{"message":"$code"}}""")
+            }
+        }
         val config = AccountConfig("example-key", "example-project", "https://example.firebaseio.com")
         val vault = object : SessionVault {
             override suspend fun load(): StoredSession? = null
@@ -64,9 +70,16 @@ class OnboardingFlowDeviceTest {
         return AccountRuntime(session, social, AccountDataRepository(session, social, AccountStateApi(config, transport, session)), CoroutineScope(SupervisorJob() + Dispatchers.Main))
     }
 
-    private fun open(dark: Boolean, signedIn: Boolean, reduceMotion: Boolean = true) {
+    private var ready: OnboardingResult? = null
+
+    /** Cada abertura é uma tela nova: sem isso a anterior devolveria o passo salvo. */
+    private var openings = 0
+
+    private fun open(dark: Boolean, signedIn: Boolean, reduceMotion: Boolean = true, remembered: olenastudy.app.data.onboarding.RememberedAccount? = null) {
+        val opening = ++openings
         compose.activity.runOnUiThread {
             compose.activity.setContent {
+              androidx.compose.runtime.key(opening) {
                 OlenaTheme(darkTheme = dark, reduceMotion = reduceMotion) {
                   CompositionLocalProvider(LocalAccountRuntime provides runtime) {
                     OnboardingFlow(
@@ -75,9 +88,12 @@ class OnboardingFlowDeviceTest {
                         saveAvatar = { savedAvatar = it },
                         search = { university, name, city -> searchInstitutions(context, university, name, city) },
                         onFinish = { result = it },
+                        remembered = remembered,
+                        onAnswersReady = { ready = it },
                     )
                   }
                 }
+              }
             }
         }
     }
@@ -93,7 +109,6 @@ class OnboardingFlowDeviceTest {
         File(folder, "$name.png").outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    /** O cartão é um diálogo (outra janela): a captura vem da tela inteira. */
     private fun shotWindow(name: String) {
         val folder = File(context.getExternalFilesDir(null), "onboarding-proof").apply { mkdirs() }
         Thread.sleep(900)
@@ -101,19 +116,74 @@ class OnboardingFlowDeviceTest {
         File(folder, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test fun the_cover_and_the_login_card_stay_light_even_when_the_app_is_dark_and_offer_no_guest_mode() {
-        open(dark = true, signedIn = false)
-        compose.waitUntilAtLeastOneExists(androidx.compose.ui.test.hasText("Começar agora"), 10_000)
-        shot("cover-light")
-        assertEquals(0, compose.onAllNodesWithText("Continuar sem conta", substring = true).fetchSemanticsNodes().size)
-        click("Começar agora")
-        compose.waitUntilAtLeastOneExists(androidx.compose.ui.test.hasText("Vamos começar?"), 10_000)
-        compose.waitForIdle()
-        shotWindow("login-card-light")
-        click("Já passei por isso")
-        compose.waitUntilAtLeastOneExists(androidx.compose.ui.test.hasText("Boas-vindas de volta!"), 10_000)
-        compose.onNodeWithContentDescription("Fechar").performClick()
-        assertEquals(0, compose.onAllNodesWithText("neste aparelho", substring = true).fetchSemanticsNodes().size)
+    private fun waitFor(text: String) = compose.waitUntilAtLeastOneExists(androidx.compose.ui.test.hasText(text, substring = true), 20_000)
+
+    private fun clickPart(text: String) {
+        waitFor(text)
+        compose.onNode(androidx.compose.ui.test.hasText(text, substring = true) and androidx.compose.ui.test.hasClickAction()).performScrollTo().performClick()
+    }
+
+    private fun signInScreens(dark: Boolean) {
+        val theme = if (dark) "dark" else "light"
+        open(dark = dark, signedIn = false)
+        waitFor("Criar nova conta")
+        shotWindow("entry-$theme")
+        click("Entrar")
+        waitFor("Vamos voltar a estudar")
+        shotWindow("sign-in-$theme")
+    }
+
+    @Test fun enter_without_a_remembered_account_opens_the_full_sign_in_screen() {
+        signInScreens(dark = false)
+    }
+
+    @Test fun enter_with_a_remembered_account_welcomes_it_back() {
+        for (dark in listOf(false, true)) {
+            open(dark = dark, signedIn = false, remembered = olenastudy.app.data.onboarding.RememberedAccount("Maria", "maria@example.com", false))
+            waitFor("Criar nova conta")
+            click("Entrar")
+            waitFor("Trocar para outra conta existente")
+            shotWindow("welcome-back-" + if (dark) "dark" else "light")
+            click("Entrar")
+            // Conta de e-mail: vai ao formulário com o e-mail já preenchido.
+            waitFor("maria@example.com")
+        }
+        open(dark = true, signedIn = false, remembered = olenastudy.app.data.onboarding.RememberedAccount("Maria", "maria@example.com", false))
+        waitFor("Criar nova conta")
+        click("Entrar")
+        click("Trocar para outra conta existente")
+        waitFor("Vamos voltar a estudar")
+        shotWindow("sign-in-dark")
+        assertEquals(0, compose.onAllNodesWithText("maria@example.com").fetchSemanticsNodes().size)
+    }
+
+    @Test fun creating_an_account_asks_everything_first_and_never_touches_an_existing_one() {
+        open(dark = false, signedIn = false)
+        click("Criar nova conta")
+        click("Prosseguir")
+        waitFor("Como devo te chamar?")
+        compose.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("Maria")
+        click("Avançar")
+        waitFor("Personalize seu visual!")
+        click("Avançar")
+        click("Estudo por conta própria"); click("Avançar")
+        answerRest()
+        waitFor("Continuar com e-mail")
+        shotWindow("create-account-light")
+        compose.waitUntil(5_000) { ready != null }
+        assertEquals("Maria", ready!!.details["name"])
+        assertEquals(OnboardingAnswer.One("15 minutos"), ready!!.answers[8])
+        // Antes de a conta existir nada é salvo nela.
+        assertEquals(null, savedName)
+        assertEquals(null, result)
+        click("Continuar com e-mail")
+        waitFor("Crie sua conta")
+        compose.onNodeWithContentDescription("E-mail").performTextInput("maria@example.com")
+        compose.onNodeWithContentDescription("Senha (8 caracteres ou mais)").performTextInput("senha-de-teste")
+        shotWindow("create-email-light")
+        clickPart("Criar conta")
+        waitFor("Já existe uma conta com este e-mail")
+        shotWindow("email-taken-light")
         assertEquals(null, result)
     }
 

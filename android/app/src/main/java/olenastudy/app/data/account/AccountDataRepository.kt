@@ -100,6 +100,8 @@ class AccountDataRepository(
     private val social: ProfileSocialApi,
     private val state: AccountStateApi,
     private val readWorkspace: (suspend () -> AccountResult<String?>)? = null,
+    /** Práticas jogadas neste aparelho que a conta ainda não recebeu: contam na tela desde já. */
+    private val pendingPractice: (uid: String) -> List<kotlinx.serialization.json.JsonObject> = { emptyList() },
 ) {
     /**
      * [onCore] recebe perfil, XP, cartas e conquistas assim que chegam (com `streaksPending`), sem esperar o histórico
@@ -146,7 +148,7 @@ class AccountDataRepository(
             onCore?.invoke(core)
             val workspaceResult = workspace.await()
             val computed = both(both(room.await(), profileResult) { a, b -> AccountXp.ledger(a, b)?.rewards.orEmpty() }, workspaceResult) { rewards, text ->
-                AccountPracticeXp.compute(rewards, text)
+                AccountPracticeXp.compute(rewards, text, pendingPractice(uid))
             }
             val practiceXp: AccountResult<List<PracticeXpEntry>> = when (computed) {
                 is AccountResult.Err -> computed

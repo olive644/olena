@@ -34,6 +34,8 @@ class AccountStreakData internal constructor(
     private val pomodoroDays: Set<LocalDate>,
     private val practice: Map<StreakKind, List<Long>>,
     private val pending: Set<StreakKind>,
+    /** Práticas da conta resumidas para o Espaço do aluno. */
+    val practiceSummary: olenastudy.app.domain.home.PracticeSummary = olenastudy.app.domain.home.PracticeSummary(),
 ) {
     /** Recalcular no relógio da tela; resposta atrasada de outra conta nunca pode aparecer. */
     fun valuesFor(currentUid: String?, nowMs: Long): AccountStreakValues? {
@@ -122,7 +124,9 @@ object AccountProfileStreaks {
         return AccountStreakData(items.uid, zone, focusTimes, dates, mapOf(
             StreakKind.Mathematics to practiceTimes(raw.filter { mathIsland.containsMatchIn(it.string("islandId").orEmpty()) }),
             StreakKind.English to practiceTimes(english.orEmpty().filter { it.string("islandId") in setOf("english", "languages") }),
-        ), pending)
+        ), pending, olenastudy.app.domain.home.PracticeSummary.of(
+            raw.filter { mathIsland.containsMatchIn(it.string("islandId").orEmpty()) } + english.orEmpty(),
+        ))
     }
 
     private fun JsonObject.string(key: String) = (get(key) as? JsonPrimitive)?.takeIf { it.isString }?.content

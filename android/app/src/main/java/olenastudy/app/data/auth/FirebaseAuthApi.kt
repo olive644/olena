@@ -23,6 +23,8 @@ class AuthTokens(
     val idToken: String,
     val refreshToken: String,
     val expiresAtMs: Long,
+    /** Verdadeiro só quando esta chamada acabou de criar a conta. */
+    val newAccount: Boolean = false,
 ) {
     override fun toString(): String = "AuthTokens(uid=$uid)"
 }
@@ -52,6 +54,58 @@ class FirebaseAuthApi(
         }
     }
 
+    /** Cria uma conta de e-mail e senha. E-mail já usado volta como [AccountFailure.EmailInUse]: nada é alterado. */
+    suspend fun signUpWithPassword(email: String, password: String): AccountResult<AuthTokens> {
+        if (!config.isComplete) return AccountResult.Err(AccountFailure.NotConfigured)
+        val body = buildJsonObject {
+            put("email", email)
+            put("password", password)
+            put("returnSecureToken", true)
+        }.toString()
+        return when (val response = post("$IDENTITY/accounts:signUp?key=${enc(config.apiKey)}", body, "application/json")) {
+            is AccountResult.Err -> response
+            is AccountResult.Ok -> when (val parsed = parseSignIn(response.value, refreshing = false)) {
+                is AccountResult.Err -> parsed
+                is AccountResult.Ok -> AccountResult.Ok(parsed.value.asNew())
+            }
+        }
+    }
+
+    /** Grava o nome de uma conta recém-criada, como o `updateProfile` do site. */
+    suspend fun updateDisplayName(idToken: String, name: String): AccountResult<Unit> {
+        val body = buildJsonObject {
+            put("idToken", idToken)
+            put("displayName", name)
+            put("returnSecureToken", false)
+        }.toString()
+        return post("$IDENTITY/accounts:update?key=${enc(config.apiKey)}", body, "application/json").map { }
+    }
+
+    suspend fun sendEmailVerification(idToken: String): AccountResult<Unit> {
+        val body = buildJsonObject {
+            put("requestType", "VERIFY_EMAIL")
+            put("idToken", idToken)
+        }.toString()
+        return post("$IDENTITY/accounts:sendOobCode?key=${enc(config.apiKey)}", body, "application/json").map { }
+    }
+
+    /** Pede o e-mail de redefinição. Conta inexistente também responde sucesso, para não revelar quem tem conta. */
+    suspend fun sendPasswordReset(email: String): AccountResult<Unit> {
+        if (!config.isComplete) return AccountResult.Err(AccountFailure.NotConfigured)
+        val body = buildJsonObject {
+            put("requestType", "PASSWORD_RESET")
+            put("email", email)
+        }.toString()
+        val response: HttpResponse =
+            try {
+                transport.execute(HttpRequest("POST", "$IDENTITY/accounts:sendOobCode?key=${enc(config.apiKey)}", jsonHeaders("application/json"), body))
+            } catch (failure: NetworkException) {
+                return AccountResult.Err(failure.toAccountFailure())
+            }
+        if (response.status in 200..299 || response.body.contains("EMAIL_NOT_FOUND")) return AccountResult.Ok(Unit)
+        return AccountResult.Err(errorFor(response))
+    }
+
     suspend fun refresh(refreshToken: String): AccountResult<AuthTokens> {
         if (!config.isComplete) return AccountResult.Err(AccountFailure.NotConfigured)
         val body = "grant_type=refresh_token&refresh_token=${enc(refreshToken)}"
@@ -79,13 +133,18 @@ class FirebaseAuthApi(
     private suspend fun post(url: String, body: String, contentType: String): AccountResult<String> {
         val response: HttpResponse =
             try {
-                transport.execute(HttpRequest("POST", url, mapOf("Content-Type" to contentType, "Accept" to "application/json"), body))
+                transport.execute(HttpRequest("POST", url, jsonHeaders(contentType), body))
             } catch (failure: NetworkException) {
                 return AccountResult.Err(failure.toAccountFailure())
             }
         if (response.status in 200..299) return AccountResult.Ok(response.body)
         return AccountResult.Err(errorFor(response))
     }
+
+    // O idioma vale para os e-mails de confirmação e de redefinição de senha.
+    private fun jsonHeaders(contentType: String) = mapOf("Content-Type" to contentType, "Accept" to "application/json", "X-Firebase-Locale" to "pt-BR")
+
+    private fun AuthTokens.asNew() = AuthTokens(uid, email, idToken, refreshToken, expiresAtMs, newAccount = true)
 
     /** O Firebase responde `{"error":{"message":"CODIGO : detalhe"}}`. Só o código importa, o texto nunca é mostrado. */
     internal fun errorFor(response: HttpResponse): AccountFailure {
@@ -101,6 +160,9 @@ class FirebaseAuthApi(
             }
         return when {
             code in INVALID_CREDENTIALS -> AccountFailure.InvalidCredentials
+            code == "EMAIL_EXISTS" -> AccountFailure.EmailInUse
+            code == "WEAK_PASSWORD" || code == "PASSWORD_DOES_NOT_MEET_REQUIREMENTS" -> AccountFailure.WeakPassword
+            code == "OPERATION_NOT_ALLOWED" -> AccountFailure.Forbidden
             code == "TOO_MANY_ATTEMPTS_TRY_LATER" -> AccountFailure.TooManyAttempts
             code == "USER_DISABLED" -> AccountFailure.AccountDisabled
             code in SESSION_ENDED -> AccountFailure.SessionExpired
@@ -114,6 +176,8 @@ class FirebaseAuthApi(
         return try {
             val root = json.parseToJsonElement(text).jsonObject
             fun str(vararg names: String): String? = names.firstNotNullOfOrNull { (root[it] as? JsonPrimitive)?.contentOrNull }
+            // Google com um e-mail que já tem outro método: o Firebase pede confirmação e não entrega sessão.
+            if (str("needConfirmation") == "true") return AccountResult.Err(AccountFailure.EmailInUse)
             val idToken = str("idToken", "id_token")
             val refreshToken = str("refreshToken", "refresh_token")
             val uid = str("localId", "user_id")
@@ -125,7 +189,7 @@ class FirebaseAuthApi(
             // O uid da resposta e o do token precisam ser o mesmo; conta anônima não entra (o servidor a recusa).
             if (claims.uid != uid) return AccountResult.Err(AccountFailure.InvalidResponse)
             if (claims.anonymous) return AccountResult.Err(if (refreshing) AccountFailure.SessionExpired else AccountFailure.InvalidResponse)
-            AccountResult.Ok(AuthTokens(uid, str("email"), idToken, refreshToken, clock() + seconds * 1000))
+            AccountResult.Ok(AuthTokens(uid, str("email"), idToken, refreshToken, clock() + seconds * 1000, newAccount = str("isNewUser") == "true"))
         } catch (_: SerializationException) {
             AccountResult.Err(AccountFailure.InvalidResponse)
         } catch (_: IllegalArgumentException) {

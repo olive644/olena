@@ -18,17 +18,38 @@ data class SkinTone(val name: String, val swatchHex: Long, val ops: List<SkinOp>
 
 /** Catálogo de peças do avatar. Os números e nomes seguem `previews/avatar-editor/editor.js`. */
 object AvatarCatalog {
-    const val CLOTHES = 6
+    const val CLOTHES = 26
     const val SKINS = 18
-    const val HAIRS = 26
+    const val HAIRS = 38
     const val EYES = 16
     const val BROWS = 6
     const val NOSES = 5
-    const val MOUTHS = 10
+    const val MOUTHS = 12
 
     /** Bocas desenhadas para as Expressões (`previews/avatar-editor/scripts/gerar-bocas.ps1`) ficam em PNG; as anteriores, em WebP. */
     const val FIRST_PNG_MOUTH = 2
-    const val ACCESSORIES = 2
+    const val ACCESSORIES = 7
+
+    /** Cabelos a partir deste índice vêm em tela larga (360 por 296, frente, e 360 por 382, fundo), como na prévia. */
+    const val WIDE_HAIR_FROM = 26
+
+    /**
+     * Peças retiradas do seletor e do sorteio, como `retired` do catálogo da prévia. Os índices ficam reservados: um
+     * avatar salvo com uma delas volta ao padrão do campo, sem reinterpretar composições antigas.
+     */
+    val retiredClothes: Set<Int> = setOf(22, 25)
+    val retiredHair: Set<Int> = setOf(11, 13, 14, 28, 29, 30, 31, 32, 33)
+    val retiredAccessories: Set<Int> = setOf(6)
+
+    val availableClothes: List<Int> = (0 until CLOTHES).filter { it !in retiredClothes }
+    val availableHair: List<Int> = (0 until HAIRS).filter { it !in retiredHair }
+    val availableAccessories: List<Int> = (0 until ACCESSORIES).filter { it !in retiredAccessories }
+
+    /** Ordem das roupas no editor: as novas primeiro, depois as de Natal e as originais. */
+    val clothesDisplayOrder: List<Int> = (listOf(24, 25, 22, 23, 16, 17, 18, 19, 20, 21) + (6..15) + (0..5)).filter { it !in retiredClothes }
+
+    /** Ordem dos cabelos no editor: os novos primeiro, depois os originais. */
+    val hairDisplayOrder: List<Int> = (listOf(36, 37, 34, 35, 26, 27, 28, 29, 30, 31, 32, 33) + (0..25)).filter { it !in retiredHair }
 
     /** Índice "sem cabelo": não tem imagem. */
     const val NO_HAIR = 5
@@ -45,7 +66,14 @@ object AvatarCatalog {
     const val DEFAULT_MOUTH = 0
     const val DEFAULT_ACCESSORY = 1
 
-    val clothesNames = listOf("Camiseta", "Moletom", "Jaqueta", "Polo", "Gola alta", "Camisa")
+    val clothesNames =
+        listOf(
+            "Camiseta", "Moletom", "Jaqueta", "Polo", "Gola alta", "Camisa",
+            "Rena Cósmica", "Neve Violeta", "Casaco Noel", "Biscoito Estelar", "Bosque Festivo", "Aurora Polar",
+            "Bengala Doce", "Presente Estelar", "Noite de Natal", "Ceia da Olena", "Guardião das Renas",
+            "Boneco de Neve", "Mestre Noel", "Duende do Bosque", "Quebra-nozes", "Árvore Encantada",
+            "Adidas vermelha com alça", "Adidas vermelha", "Camiseta branca com alça", "Blusa branca com contorno",
+        )
 
     val hairNames =
         listOf(
@@ -53,6 +81,9 @@ object AvatarCatalog {
             "Crespo curto", "Longo ruivo", "Tranças", "Pixie", "Moicano", "Degradê cacheado", "Topete branco",
             "Coque alto", "Coque baixo", "Rabo alto", "Rabo baixo", "Afro arredondado", "Cachos longos", "Dreads",
             "Box braids", "Longo com franja", "Liso repartido", "Trança lateral", "Coques trançados",
+            "Mullet grafite", "Wolf cut castanho", "Bob assimétrico", "Trança coroa", "Franja cortina", "Ondas retrô",
+            "Puff cacheado", "Crespo assimétrico", "Ondulado médio repartido", "Liso escuro com franja", "Modcut",
+            "Cachos vermelho-escuros com franja",
         )
 
     val eyesNames =
@@ -64,7 +95,7 @@ object AvatarCatalog {
 
     val browsNames = listOf("Anguladas", "Invertidas", "Retas", "Suaves", "Levantadas", "Assimétricas")
     val noseNames = listOf("Riscado", "Pequeno", "Arredondado", "Alongado", "Discreto")
-    val mouthNames = listOf("Concentrada", "Sorriso", "Sorriso aberto", "Risada", "Surpresa", "Neutra", "De lado", "Ondulada", "Língua", "Dentes")
+    val mouthNames = listOf("Concentrada", "Sorriso", "Sorriso aberto", "Risada", "Surpresa", "Neutra", "De lado", "Ondulada", "Língua", "Dentes", "Sorriso discreto", "Sorriso de canto")
 
     /**
      * Expressões do editor: cada uma junta sobrancelhas, nariz e boca. Os olhos não se escolhem mais; todo avatar usa
@@ -82,17 +113,22 @@ object AvatarCatalog {
             AvatarExpression("Sem graça", brows = 1, nose = 2, mouth = 7),
             AvatarExpression("Brincalhona", brows = 3, nose = 1, mouth = 8),
             AvatarExpression("Confiante", brows = 0, nose = 3, mouth = 9),
+            AvatarExpression("Sorriso discreto", brows = 3, nose = 1, mouth = 10),
+            AvatarExpression("Sorriso de canto", brows = 5, nose = 1, mouth = 11),
         )
 
     /** Índice da expressão que o avatar usa, ou -1 quando a combinação é de antes das Expressões. */
     /** Avatar novo sorteado: tom de pele, cabelo, expressão, roupa e acessório. */
     fun random(random: kotlin.random.Random = kotlin.random.Random): AvatarComposition =
+        draw(random, availableClothes, availableHair, availableAccessories)
+
+    private fun draw(random: kotlin.random.Random, clothes: List<Int>, hairs: List<Int>, accessories: List<Int>): AvatarComposition =
         expressions[random.nextInt(expressions.size)].applyTo(
             AvatarComposition(
-                clothes = random.nextInt(CLOTHES),
+                clothes = clothes[random.nextInt(clothes.size)],
                 skin = random.nextInt(SKINS),
-                hair = random.nextInt(HAIRS),
-                accessory = random.nextInt(ACCESSORIES),
+                hair = hairs[random.nextInt(hairs.size)],
+                accessory = accessories[random.nextInt(accessories.size)],
             ),
         )
 
@@ -102,15 +138,22 @@ object AvatarCatalog {
      */
     fun forPerson(username: String): AvatarComposition {
         val random = kotlin.random.Random(username.hashCode())
-        return random(random).copy(skin = HUMAN_SKINS[random.nextInt(HUMAN_SKINS.size)])
+        // Sorteia no catálogo de antes das peças novas, na mesma ordem de chamadas, para o mesmo @ continuar com o mesmo avatar.
+        val drawn = draw(random, LEGACY_CLOTHES, LEGACY_HAIR, LEGACY_ACCESSORIES)
+        return drawn.copy(skin = HUMAN_SKINS[random.nextInt(HUMAN_SKINS.size)]).normalized()
     }
+
+    private val LEGACY_CLOTHES = (0 until 6).toList()
+    private val LEGACY_HAIR = (0 until 26).toList()
+    private val LEGACY_ACCESSORIES = (0 until 2).toList()
 
     /** Tons de pele humanos do catálogo (de Pêssego a Ébano, sem Lilás): os de fantasia ficam para quem escolhe. */
     val HUMAN_SKINS: List<Int> = listOf(0, 1, 2, 3, 5, 6, 7, 8, 9, 10)
 
     fun expressionIndex(composition: AvatarComposition): Int =
         expressions.indexOfFirst { it.brows == composition.brows && it.nose == composition.nose && it.mouth == composition.mouth }
-    val accessoryNames = listOf("Sem acessório", "Estrela")
+    val accessoryNames =
+        listOf("Sem acessório", "Estrela", "Bigode e cavanhaque", "Óculos retangulares", "Bigode", "Óculos e bigode", "Argolas prateadas")
 
     /** Ordem em que o editor mostra os tons de pele (índices da paleta [skins]). */
     val skinDisplayOrder = listOf(5, 1, 0, 6, 7, 2, 8, 3, 9, 10, 11, 12, 4, 13, 14, 15, 16, 17)

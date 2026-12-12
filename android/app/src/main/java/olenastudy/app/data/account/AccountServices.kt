@@ -1,5 +1,9 @@
 package olenastudy.app.data.account
 
+import olenastudy.app.data.math.MathLocalStore
+import olenastudy.app.data.practice.PracticeQueue
+import olenastudy.app.data.practice.practiceStorage
+
 import android.content.Context
 import olenastudy.app.BuildConfig
 import olenastudy.app.data.auth.AccountConfig
@@ -35,11 +39,18 @@ class AccountServices(
 ) {
     val session = AccountSessionManager(config, FirebaseAuthApi(config, transport), DataStoreSessionVault(context.applicationContext))
     val social = ProfileSocialApi(config, transport, session)
+    val support = SupportApi(config, transport, session)
     private val state = AccountStateApi(config, transport, session)
     private val workspaceStreaks = AccountWorkspaceStreakApi(config, session)
-    val data = AccountDataRepository(session, social, state, workspaceStreaks::read)
+    private val practiceQueue = PracticeQueue(MathLocalStore(context.applicationContext).practiceStorage())
+    val data = AccountDataRepository(session, social, state, workspaceStreaks::read, practiceQueue::pending)
     val favoriteEdits = AccountProfileEdits.create(context.applicationContext, config, transport, session)
     val mathRewards: MathRewardsRemote = FirebaseMathRewardsRemote(config, transport, session)
+    /** O espaço de estudos, só para acrescentar práticas: é o único item com teto de 20 milhões de caracteres. */
+    val workspace: MathRewardsRemote = FirebaseMathRewardsRemote(
+        config, UrlConnectionTransport(maxResponseBytes = 24_000_000, maxErrorResponseBytes = UrlConnectionTransport.MAX_RESPONSE_BYTES), session,
+        allowedKeys = setOf(AccountProfileStreaks.WORKSPACE_KEY, AccountProfileStreaks.AGENDA_ZONE_KEY), maxItemChars = 20_000_000,
+    )
     suspend fun readFavoriteBaseline(uid: String) = readAccountFavoriteBaseline(uid, session, state)
 }
 

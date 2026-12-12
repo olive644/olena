@@ -5,8 +5,8 @@ import androidx.annotation.StringRes
 import olenastudy.app.R
 
 /**
- * Destinos da navegação principal, na mesma ordem da barra móvel do site (src/components/
- * app-navigation.tsx): Espaço, Agenda, Praticar, Foco, Biblioteca e Perfil.
+ * Destinos da navegação principal, na ordem da barra móvel do site (src/components/
+ * app-navigation.tsx). No app a Agenda não tem aba: só abre pelo Espaço do aluno ou por um link.
  *
  * Cada ícone de papel existe em três variantes, como no site: `claro` (tema claro), `escuro`
  * (tema escuro) e `roxo` (destino ativo). O Perfil tem ícone próprio para repouso e ativo.
@@ -38,6 +38,9 @@ enum class AppDestination(
     companion object {
         const val SETTINGS_ROUTE = "profile/settings"
         val start = Today
+
+        /** Os destinos que aparecem na barra. */
+        val tabs: List<AppDestination> get() = entries.filter { it != Planner }
 
         fun fromRoute(route: String?): AppDestination = entries.firstOrNull { it.route == route?.substringBefore('/') } ?: start
     }

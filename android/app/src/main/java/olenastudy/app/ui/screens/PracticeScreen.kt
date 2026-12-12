@@ -127,15 +127,46 @@ fun PracticeScreen(avatarId: String = "helena") {
     }
     var mathOpen by remember { mutableStateOf(false) }
     var englishOpen by remember { mutableStateOf(false) }
+    // Curso ou parte pedidos pelo Espaço do aluno (os `olena:enter-*` do site).
+    var startCourse by remember { mutableStateOf<String?>(null) }
+    var startPart by remember { mutableIntStateOf(0) }
+    val islandMemory = remember { olenastudy.app.data.home.IslandMemory(context) }
+    val owner = remember { olenastudy.app.data.math.MathLocalStore(context) }
     // enterMath da web: guarda o centro e a largura do retrato para o avatar sair voando dele.
     var portrait by remember { mutableStateOf<olenastudy.app.ui.math.MathEntryOrigin?>(null) }
     var entryOrigin by remember { mutableStateOf<olenastudy.app.ui.math.MathEntryOrigin?>(null) }
     val enter = {
         if (current.id == "mathematics") {
             entryOrigin = portrait
+            startCourse = null
+            islandMemory.remember(owner.syncOwner(), english = false)
             mathOpen = true
-        } else if (current.id == "english") englishOpen = true
-        else notice = current
+        } else if (current.id == "english") {
+            startPart = 0
+            islandMemory.remember(owner.syncOwner(), english = true)
+            englishOpen = true
+        } else notice = current
+    }
+    val request = olenastudy.app.ui.home.PracticeEntry.request
+    LaunchedEffect(request) {
+        val wanted = request ?: return@LaunchedEffect
+        olenastudy.app.ui.home.PracticeEntry.request = null
+        val id = if (wanted is olenastudy.app.domain.home.IslandChoice.English) "english" else "mathematics"
+        val target = islands.indexOfFirst { it.id == id }
+        if (target >= 0) visit(target)
+        when (wanted) {
+            is olenastudy.app.domain.home.IslandChoice.English -> {
+                startPart = wanted.part
+                islandMemory.remember(owner.syncOwner(), english = true, part = wanted.part)
+                englishOpen = true
+            }
+            is olenastudy.app.domain.home.IslandChoice.Mathematics -> {
+                entryOrigin = null
+                startCourse = wanted.course
+                islandMemory.remember(owner.syncOwner(), english = false)
+                mathOpen = true
+            }
+        }
     }
 
     Column(
@@ -145,8 +176,8 @@ fun PracticeScreen(avatarId: String = "helena") {
         IslandCarousel(islands, index, avatarId, onVisit = visit, onEnter = enter, onPortrait = { portrait = it })
         WorldCard(current, onExplore = enter)
     }
-    if (mathOpen) MathIslandDialog(avatarId, entryOrigin) { mathOpen = false }
-    if (englishOpen) EnglishIslandDialog(avatarId) { englishOpen = false }
+    if (mathOpen) MathIslandDialog(avatarId, entryOrigin, startCourse) { mathOpen = false }
+    if (englishOpen) EnglishIslandDialog(avatarId, startPart) { englishOpen = false }
     notice?.let { island ->
         AlertDialog(
             onDismissRequest = { notice = null },
@@ -320,7 +351,7 @@ private fun WorldCard(island: PracticeIsland, onExplore: () -> Unit) {
 
 /** Ilha de Matemática em tela cheia, por cima da navegação (como o portal da web). O banco carrega fora da tela. */
 @Composable
-private fun MathIslandDialog(avatarId: String, entryOrigin: olenastudy.app.ui.math.MathEntryOrigin?, onClose: () -> Unit) {
+private fun MathIslandDialog(avatarId: String, entryOrigin: olenastudy.app.ui.math.MathEntryOrigin?, startCourse: String?, onClose: () -> Unit) {
     val context = LocalContext.current
     val store = remember { olenastudy.app.data.math.MathLocalStore(context) }
     var bank by remember { mutableStateOf<olenastudy.app.domain.math.MathBank?>(null) }
@@ -350,7 +381,7 @@ private fun MathIslandDialog(avatarId: String, entryOrigin: olenastudy.app.ui.ma
             if (loaded == null) {
                 olenastudy.app.ui.components.HelenaLoading("Preparando conta", Modifier.align(Alignment.Center))
             } else {
-                olenastudy.app.ui.math.MathIslandJourney(loaded, store, avatarId, entryOrigin, onBack = onClose)
+                olenastudy.app.ui.math.MathIslandJourney(loaded, store, avatarId, entryOrigin, startCourse, onBack = onClose)
             }
         }
         }
@@ -359,12 +390,12 @@ private fun MathIslandDialog(avatarId: String, entryOrigin: olenastudy.app.ui.ma
 
 /** Mapa das oito partes do Cais dos Encontros em tela cheia. As regras carregam fora da tela. */
 @Composable
-private fun EnglishIslandDialog(avatarId: String, onClose: () -> Unit) {
+private fun EnglishIslandDialog(avatarId: String, startPart: Int, onClose: () -> Unit) {
     val context = LocalContext.current
     val store = remember { olenastudy.app.data.math.MathLocalStore(context) }
     var rules by remember { mutableStateOf<olenastudy.app.domain.english.EnglishRules?>(null) }
     var playing by remember { mutableStateOf<Int?>(null) }
-    var lastPart by remember { mutableStateOf(0) }
+    var lastPart by remember { mutableStateOf(startPart) }
     LaunchedEffect(Unit) {
         rules = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             olenastudy.app.domain.english.EnglishRules(context.assets.open("english/rules.json").bufferedReader().use { it.readText() })

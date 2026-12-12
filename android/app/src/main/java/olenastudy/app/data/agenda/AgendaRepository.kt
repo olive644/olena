@@ -37,10 +37,7 @@ object AgendaCodec {
         }
 }
 
-/**
- * Compromissos neste aparelho. Agenda pertence à conta e vai sincronizar quando o login entrar;
- * até lá isto é cache local, e o app diz isso na tela em vez de fingir que salvou na nuvem.
- */
+/** Compromissos neste aparelho: cache da Agenda da conta (quem envia é o [AgendaAccount]). */
 class AgendaRepository(private val context: Context) {
     val events: Flow<List<StudyEvent>> = context.agendaStore.data.map { AgendaCodec.decode(it[EventsKey]) }
 
@@ -49,6 +46,8 @@ class AgendaRepository(private val context: Context) {
     suspend fun add(event: StudyEvent) = change { it + event }
 
     suspend fun remove(id: String) = change { list -> list.filterNot { it.id == id } }
+
+    suspend fun replace(events: List<StudyEvent>) = change { events }
 
     private suspend fun change(transform: (List<StudyEvent>) -> List<StudyEvent>) {
         context.agendaStore.edit { prefs ->

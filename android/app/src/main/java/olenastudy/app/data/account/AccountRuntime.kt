@@ -62,8 +62,9 @@ class AccountRuntime(
     private val scope: CoroutineScope,
     private val favoriteEdits: AccountProfileEdits? = null,
     private val readFavoriteBaseline: (suspend (String) -> AccountResult<AccountFavoriteBaseline>)? = null,
+    val support: SupportApi? = null,
 ) {
-    constructor(services: AccountServices, scope: CoroutineScope) : this(services.session, services.social, services.data, scope, services.favoriteEdits, services::readFavoriteBaseline)
+    constructor(services: AccountServices, scope: CoroutineScope) : this(services.session, services.social, services.data, scope, services.favoriteEdits, services::readFavoriteBaseline, services.support)
 
 
     private val _snapshot = MutableStateFlow<Loadable<AccountSnapshot>>(Loadable.Idle)
@@ -463,6 +464,10 @@ class AccountRuntime(
     suspend fun signIn(email: String, password: String) = session.signIn(email, password)
 
     suspend fun signInWithGoogle(idToken: String) = session.signInWithGoogle(idToken)
+
+    suspend fun createAccount(email: String, password: String, name: String) = session.createAccount(email, password, name)
+
+    suspend fun sendPasswordReset(email: String) = session.sendPasswordReset(email)
 
     fun signOut() {
         scope.launch { session.signOut() }

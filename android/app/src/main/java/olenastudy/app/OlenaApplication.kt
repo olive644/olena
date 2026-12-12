@@ -1,5 +1,6 @@
 package olenastudy.app
 
+import olenastudy.app.data.practice.practiceStorage
 import olenastudy.app.data.account.publishAchievements
 import android.app.Activity
 import android.app.Application
@@ -21,6 +22,7 @@ import olenastudy.app.focus.ForegroundTracker
 import olenastudy.app.focus.TimerNotificationCoordinator
 import olenastudy.app.focus.TimerNotificationService
 import android.content.Intent
+import androidx.glance.appwidget.updateAll
 
 /**
  * Runtime único do app. O controlador do Foco vive aqui, no escopo do processo, para que a tela, o
@@ -53,6 +55,34 @@ class OlenaApplication : Application() {
         ).also { it.start(appScope, olenastudy.app.data.math.MathLocalStore.rewardsRevision) }
     }
 
+
+    /** Cada resposta jogada vai para o histórico de práticas da conta, como no site. */
+    val practice: olenastudy.app.data.practice.PracticeUploader by lazy {
+        val store = olenastudy.app.data.math.MathLocalStore(this)
+        val storage = store.practiceStorage()
+        olenastudy.app.data.practice.PracticeUploader(
+            olenastudy.app.data.practice.PracticeQueue(storage), storage, accountServices.workspace, accountServices.session.state,
+            onSent = { account.refresh() },
+        ).also { it.start(appScope, olenastudy.app.data.math.MathLocalStore.rewardsRevision) }
+    }
+
+    /** A Agenda da conta: o mesmo registro do site, com cache e fila neste aparelho. */
+    val agenda: olenastudy.app.data.agenda.AgendaAccount by lazy {
+        val events = olenastudy.app.data.agenda.AgendaRepository(this)
+        val tasks = olenastudy.app.data.agenda.TaskRepository(this)
+        olenastudy.app.data.agenda.AgendaAccount(
+            object : olenastudy.app.data.agenda.AgendaCache {
+                override suspend fun read() = olenastudy.app.domain.agenda.AgendaSnapshot(events.current(), tasks.current())
+                override suspend fun write(snapshot: olenastudy.app.domain.agenda.AgendaSnapshot) {
+                    events.replace(snapshot.events)
+                    tasks.replace(snapshot.tasks)
+                }
+            },
+            olenastudy.app.data.math.MathLocalStore(this).practiceStorage(),
+            accountServices.workspace,
+            accountServices.session.state,
+        ).also { it.start(appScope) }
+    }
 
     /** Conquistas de Inglês calculadas no app e publicadas no perfil (só acrescenta; ver EnglishAchievementPublisher). */
     val englishAchievements: olenastudy.app.data.english.EnglishAchievementPublisher by lazy {
@@ -101,6 +131,8 @@ class OlenaApplication : Application() {
         balloon.start()
         timerNotifications.start()
         mathSync
+        practice
+        agenda
         registerActivityLifecycleCallbacks(
             object : ActivityLifecycleCallbacks {
                 override fun onActivityStarted(activity: Activity) = foregroundTracker.onActivityStarted()
