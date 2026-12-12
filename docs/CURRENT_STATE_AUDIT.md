@@ -6778,6 +6778,10 @@ Desvios e limites (honestos):
 
 Branch feat/discord-support-bridge: ponte opt-in com outbox atômica no ticket, thread em canal privado, formulário assinado, autorização por cargo e resposta idempotente no histórico compartilhado web/Android. Android deixa de usar o botão de suporte demonstrativo. Sem Gateway. Ativação externa pendente, canal e cargos ainda não configurados por esta mudança. Limites, privacidade, reenvio e limpeza em docs/SUPPORT_DISCORD_SETUP.md.
 
+## Redes oficiais, 12/12/2026
+
+O rodapé das Configurações passa a apontar para Instagram olenastudy.app, TikTok olenastudy.com.br e X olenastudyapp, com ícone novo do X em papel recortado. Limite: sem captura do rodapé web.
+
 ## Suporte, encerramento, 12/12/2026
 
 Atendimento aceita POST com operation close/reopen, restrito ao dono da conversa ou equipe autorizada. closedAt é opcional para compatibilidade e mantém o histórico. Discord tem Fechar atendimento ao lado de Responder, com a mesma validação de administrador, servidor e thread. Mensagens para conversa encerrada são recusadas. Consentimento passa a aviso visível junto ao envio, sem checkbox. Android não foi alterado, recompilado nem instalado nesta entrega; integração pelo Claude em trabalho separado.
