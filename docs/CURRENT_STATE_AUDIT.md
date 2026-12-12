@@ -6851,7 +6851,6 @@ O editor Kotlin passou a usar as peças da prévia web (pasta natal-avatar, vers
 - Desvios da prévia, de propósito: as etiquetas "Natal · Poeira Cósmica" e "Grátis" não aparecem, porque o app não tem compra nem Poeira Cósmica e não deve sugerir que tem; e a miniatura dos acessórios novos mostra o rosto da pessoa com a peça, pois bigodes sozinhos ficam finos demais.
 - Verificação: 1175 testes unitários; capturas Paparazzi das peças novas em busto claro, busto escuro e cabeça, e das categorias Roupas, Cabelo e Acessórios; comparação visual com a prévia em http://127.0.0.1:8781 (Modcut com Rena Cósmica; Modcut com óculos e Sorriso discreto). Limites: não conferi todas as 5000 combinações no aparelho; pescoço e gola das 24 roupas foram vistos só em parte nas capturas.
 
-
 11/12/2026: o widget de pendências ("Pendências" e "Próximas tarefas") saiu do Espaço do aluno no app, junto com a Agenda. Ficou só a métrica de Foco.
 
 12/12/2026: o app passou a fechar e reabrir o atendimento de suporte (contrato da PR olive644/olena#721), sem a caixa de consentimento: o aviso fica junto ao botão Enviar. Testes unitários passaram e as telas aberta e encerrada foram vistas em capturas claro e escuro, em 360 e 840 dp. Falta testar no aparelho contra o servidor real.
