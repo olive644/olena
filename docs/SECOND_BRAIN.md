@@ -2326,3 +2326,7 @@ Fluxo e configuração em SUPPORT_DISCORD_SETUP.md. Núcleo: support-discord.ts;
 ## Suporte, encerramento, 12/12/2026
 
 Atendimento aceita POST com operation close/reopen, restrito ao dono da conversa ou equipe autorizada. closedAt é opcional para compatibilidade e mantém o histórico. Discord tem Fechar atendimento ao lado de Responder, com a mesma validação de administrador, servidor e thread. Mensagens para conversa encerrada são recusadas. Consentimento passa a aviso visível junto ao envio, sem checkbox. Android não foi alterado, recompilado nem instalado nesta entrega; integração pelo Claude em trabalho separado.
+
+## Atendimento: abrir, fechar e reabrir
+
+O usuário abre o ticket antes de escrever. POST em action=support aceita open, close e reopen, e cada mudança vira aviso no thread do Discord. Detalhes em docs/SUPPORT_DISCORD_SETUP.md.

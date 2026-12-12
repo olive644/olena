@@ -31,7 +31,7 @@ function isTicket(value: unknown): value is SupportTicket {
 }
 export async function requestSupport(
   options: {
-    operation?: "close" | "reopen";
+    operation?: "open" | "close" | "reopen";
     ticket?: string;
     inbox?: boolean;
     text?: string;

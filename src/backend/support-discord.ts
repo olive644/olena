@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { SupportTicket } from "../domain/support.js";
+import type { SupportEvent, SupportTicket } from "../domain/support.js";
 import type { KvStore } from "./kv-store.js";
 export const SUPPORT_TTL = 30 * 86400;
 export type StoredSupportTicket = SupportTicket & {
@@ -13,27 +13,25 @@ export type StoredSupportTicket = SupportTicket & {
 };
 export function changeSupportStatus(
   ticket: StoredSupportTicket,
-  operation: "close" | "reopen",
+  operation: SupportEvent,
   from: "user" | "team",
   at: number,
 ) {
   const closed = ticket.closedAt !== undefined;
-  if ((operation === "close") === closed) return;
-  if (operation === "close") ticket.closedAt = at;
+  // "open" abre um atendimento novo ou retoma um encerrado. "reopen" só retoma.
+  if (
+    operation === "close" ? closed : !closed && (operation === "reopen" || ticket.messages.length)
+  )
+    return;
+  const event: SupportEvent = operation === "close" ? "close" : closed ? "reopen" : "open";
+  if (event === "close") ticket.closedAt = at;
   else delete ticket.closedAt;
   ticket.updatedAt = at;
   if (ticket.messages.length < 100) {
     const id = randomUUID();
     const actor = from === "team" ? "pela equipe" : "pelo usuário";
-    ticket.messages.push({
-      id,
-      from,
-      at,
-      text:
-        operation === "close"
-          ? `Atendimento encerrado ${actor}.`
-          : `Atendimento reaberto ${actor}.`,
-    });
+    const verb = { open: "aberto", close: "encerrado", reopen: "reaberto" }[event];
+    ticket.messages.push({ id, from, at, event, text: `Atendimento ${verb} ${actor}.` });
     ticket.discord?.pending.push(id);
   }
 }
@@ -54,6 +52,7 @@ export type SupportDiscordTransport = {
     nonce: string,
     reference: string,
     fromTeam?: boolean,
+    event?: SupportEvent,
   ): Promise<void>;
 };
 type Options = {
@@ -135,7 +134,16 @@ export function createSupportDiscordBridge(options: Options) {
           .update(`${reference}:${messageId}`)
           .digest("hex")
           .slice(0, 24);
-        if (message.from === "team")
+        if (message.event)
+          await options.transport.send(
+            threadId,
+            message.text,
+            nonce,
+            reference,
+            message.from === "team",
+            message.event,
+          );
+        else if (message.from === "team")
           await options.transport.send(threadId, message.text, nonce, reference, true);
         else await options.transport.send(threadId, message.text, nonce, reference);
         if (
@@ -231,6 +239,7 @@ export function createSupportDiscordBridge(options: Options) {
       .slice(0, 32);
     const messageId = `${digest.slice(0, 8)}-${digest.slice(8, 12)}-${digest.slice(12, 16)}-${digest.slice(16, 20)}-${digest.slice(20)}`;
     let unavailable = false,
+      closed = false,
       full = false;
     const saved = await edit(id, (ticket) => {
       if (ticket.discord?.reference !== reference || ticket.discord.threadId !== channelId) {
@@ -238,7 +247,7 @@ export function createSupportDiscordBridge(options: Options) {
         return false;
       }
       if (ticket.closedAt !== undefined) {
-        unavailable = true;
+        closed = true;
         return false;
       }
       if (ticket.messages.some((message) => message.id === messageId)) return true;
@@ -251,6 +260,7 @@ export function createSupportDiscordBridge(options: Options) {
       ticket.updatedAt = now();
       return true;
     });
+    if (closed) return "Este ticket está fechado. A resposta não foi enviada.";
     if (!saved)
       return full
         ? "A conversa atingiu o limite de mensagens. A resposta não foi enviada."

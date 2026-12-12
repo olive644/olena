@@ -1,4 +1,11 @@
-export type SupportMessage = { id: string; text: string; at: number; from: "user" | "team" };
+export type SupportEvent = "open" | "close" | "reopen";
+export type SupportMessage = {
+  id: string;
+  text: string;
+  at: number;
+  from: "user" | "team";
+  event?: SupportEvent;
+};
 export type SupportTicket = {
   id: string;
   updatedAt: number;

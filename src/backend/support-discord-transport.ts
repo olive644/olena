@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import type { SupportEvent } from "../domain/support.js";
 import type { SupportDiscordTransport } from "./support-discord.js";
 
 type Configuration = {
@@ -145,7 +146,14 @@ export function createSupportDiscordTransport(
       }
       return starter.id;
     },
-    async send(threadId: string, text: string, nonce: string, reference: string, fromTeam = false) {
+    async send(
+      threadId: string,
+      text: string,
+      nonce: string,
+      reference: string,
+      fromTeam = false,
+      event?: SupportEvent,
+    ) {
       const channel = (await (await discord(`/channels/${threadId}`)).json()) as {
         type: number;
         parent_id: string;
@@ -162,13 +170,23 @@ export function createSupportDiscordTransport(
       if (channel.thread_metadata?.archived)
         await discord(`/channels/${threadId}`, { archived: false }, "PATCH");
       await discord(`/channels/${threadId}/messages`, {
-        ...(fromTeam
-          ? { embeds: [{ title: "Resposta enviada ao OlenaStudy", description: text }] }
-          : { content: text }),
+        ...(event
+          ? {
+              embeds: [
+                {
+                  title: `Ticket ${{ open: "aberto", close: "fechado", reopen: "reaberto" }[event]} ${
+                    fromTeam ? "pela equipe" : "pelo usuário"
+                  }`,
+                },
+              ],
+            }
+          : fromTeam
+            ? { embeds: [{ title: "Resposta enviada ao OlenaStudy", description: text }] }
+            : { content: text }),
         nonce,
         enforce_nonce: true,
         allowed_mentions: { parse: [] },
-        components: fromTeam
+        components: (event ? event === "close" : fromTeam)
           ? []
           : [
               {
@@ -179,12 +197,6 @@ export function createSupportDiscordTransport(
                     custom_id: `support:reply:${reference}`,
                     label: "Responder",
                     style: 1,
-                  },
-                  {
-                    type: 2,
-                    custom_id: `support:close:${reference}`,
-                    label: "Fechar atendimento",
-                    style: 2,
                   },
                   {
                     type: 2,

@@ -230,7 +230,7 @@ it("encerra por ambos os lados, bloqueia respostas e preserva o histórico ao re
     409,
   );
   expect(await s.bridge.respond(s.interaction(reference), reference, "Resposta tardia")).toContain(
-    "não está mais disponível",
+    "fechado",
   );
   await s.request("alice", { operation: "reopen" });
   expect(s.stored().closedAt).toBeUndefined();
@@ -262,6 +262,34 @@ it("encerra por ambos os lados, bloqueia respostas e preserva o histórico ao re
     expect.any(String),
     reference,
     true,
+    "close",
   );
   expect(complete).toHaveBeenCalledWith(expect.anything(), expect.stringContaining("encerrado"));
+});
+
+it("abre o ticket antes da primeira mensagem, avisa a equipe e lista na fila", async () => {
+  const s = setup();
+  expect((await s.request("bob", { operation: "close" })).status).toBe(404);
+  const opened = await (await s.request("alice", { operation: "open" })).json();
+  expect(opened.ticket.messages).toMatchObject([{ event: "open", from: "user" }]);
+  expect(opened.deliveryPending).toBe(false);
+  expect(s.transport.send).toHaveBeenLastCalledWith(
+    thread,
+    "Atendimento aberto pelo usuário.",
+    expect.any(String),
+    s.stored().discord!.reference,
+    false,
+    "open",
+  );
+  expect(JSON.parse(s.data.get("privateSupport/inbox")!)).toHaveProperty(s.id);
+  await s.request("alice", { operation: "open" });
+  expect(s.stored().messages).toHaveLength(1);
+  await s.request("alice", { operation: "close" });
+  const reopened = await (await s.request("alice", { operation: "open" })).json();
+  expect(reopened.ticket.closedAt).toBeUndefined();
+  expect(reopened.ticket.messages.map((message: { event?: string }) => message.event)).toEqual([
+    "open",
+    "close",
+    "reopen",
+  ]);
 });

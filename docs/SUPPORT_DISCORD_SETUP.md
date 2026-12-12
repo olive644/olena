@@ -62,3 +62,7 @@ Referências: [interações do Discord](https://docs.discord.com/developers/inte
 Na web, o consentimento deixa de ser checkbox: o aviso de encaminhamento fica junto ao botão Enviar. A ação de enviar aceita o encaminhamento. discordConsent antigo continua aceito como campo booleano opcional, mas não é exigido.
 
 POST /api/olena?action=support aceita também corpo exclusivo {"operation":"close"} ou {"operation":"reopen"}. O histórico não é apagado, e ticket.closedAt opcional indica encerramento. Sem closedAt, a conversa está aberta. Usuário só altera a própria conversa; equipe web mantém a autorização existente. Discord oferece Fechar atendimento e recusa respostas posteriores ao fechamento. Reabertura é explícita pela web/app, mantendo o limite existente de 100 mensagens. Mensagens comuns digitadas no canal seguem sem encaminhamento.
+
+## Abrir ticket e avisos no Discord
+
+O corpo {"operation":"open"} abre um atendimento novo ou retoma um encerrado. Web e Android pedem a abertura antes de mostrar o campo de mensagem. A conversa publica avisos próprios: Ticket aberto, fechado ou reaberto, pelo usuário ou pela equipe. O aviso de fechamento não tem botões. Publicar o servidor antes de distribuir um app com o botão Abrir atendimento.

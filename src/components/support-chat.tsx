@@ -169,41 +169,56 @@ export function SupportChat({
                 </time>
               </article>
             ))}
-            {!feed.ticket?.messages.length && <p>{uiText(1019)}</p>}
+            {feed.ticket && !feed.ticket.messages.length && <p>{uiText(1019)}</p>}
           </div>
           {feed.deliveryPending && <p role="status">{uiText(4099)}</p>}
-          {feed.ticket && (
-            <button
-              type="button"
-              className="secondary-button"
-              disabled={busy}
-              onClick={async () => {
-                if (sending.current) return;
-                const current = generation.current;
-                sending.current = true;
-                responseRevision.current++;
-                setBusy(true);
-                setError("");
-                try {
-                  const next = await request({
-                    ...(ticket ? { ticket } : {}),
-                    operation: feed.ticket?.closedAt !== undefined ? "reopen" : "close",
-                  });
-                  if (current === generation.current) setFeed(next);
-                } catch (cause) {
-                  if (current === generation.current)
-                    setError(cause instanceof Error ? cause.message : uiText(1020));
-                } finally {
-                  sending.current = false;
-                  setBusy(false);
-                }
-              }}
-            >
-              {feed.ticket.closedAt !== undefined ? uiText(4101) : uiText(4100)}
-            </button>
-          )}
           {feed.ticket?.closedAt !== undefined && <p role="status">{uiText(4102)}</p>}
-          {feed.ticket?.closedAt === undefined && (
+          {!feed.ticket && feed.discordAvailable && <p>{uiText(4104)}</p>}
+          {(!ticket || feed.ticket) && (
+            <div>
+              <button
+                type="button"
+                className={
+                  feed.ticket && feed.ticket.closedAt === undefined
+                    ? "secondary-button"
+                    : "primary-button"
+                }
+                disabled={busy}
+                onClick={async () => {
+                  if (sending.current) return;
+                  const current = generation.current;
+                  sending.current = true;
+                  responseRevision.current++;
+                  setBusy(true);
+                  setError("");
+                  try {
+                    const next = await request({
+                      ...(ticket ? { ticket } : {}),
+                      operation: !feed.ticket
+                        ? "open"
+                        : feed.ticket.closedAt !== undefined
+                          ? "reopen"
+                          : "close",
+                    });
+                    if (current === generation.current) setFeed(next);
+                  } catch (cause) {
+                    if (current === generation.current)
+                      setError(cause instanceof Error ? cause.message : uiText(1020));
+                  } finally {
+                    sending.current = false;
+                    setBusy(false);
+                  }
+                }}
+              >
+                {!feed.ticket
+                  ? uiText(4103)
+                  : feed.ticket.closedAt !== undefined
+                    ? uiText(4101)
+                    : uiText(4100)}
+              </button>
+            </div>
+          )}
+          {feed.ticket && feed.ticket.closedAt === undefined && (
             <form
               onSubmit={async (event) => {
                 event.preventDefault();

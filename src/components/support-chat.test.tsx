@@ -117,3 +117,14 @@ it("closes and reopens without losing history", async () => {
   await screen.findByLabelText("Sua mensagem");
   expect(mocks.request).toHaveBeenLastCalledWith({ operation: "reopen" });
 });
+
+it("opens a ticket before showing the composer", async () => {
+  mocks.request.mockResolvedValue({ staff: false, discordAvailable: true });
+  render(<SupportChat />);
+  const open = await screen.findByRole("button", { name: "Abrir atendimento" });
+  expect(screen.queryByLabelText("Sua mensagem")).toBeNull();
+  mocks.request.mockResolvedValueOnce(feed);
+  fireEvent.click(open);
+  await screen.findByLabelText("Sua mensagem");
+  expect(mocks.request).toHaveBeenLastCalledWith({ operation: "open" });
+});

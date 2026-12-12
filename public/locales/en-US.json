@@ -4101,5 +4101,7 @@
   "Message saved in OlenaStudy. Delivery to Discord is pending and will be retried.",
   "Close support ticket",
   "Reopen support ticket",
-  "This support ticket is closed. Your history is preserved. Reopen it to continue."
+  "This support ticket is closed. Your history is preserved. Reopen it to continue.",
+  "Open ticket",
+  "By opening a ticket and sending messages, you agree to forward them to the team's private support channel on Discord."
 ]

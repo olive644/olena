@@ -68,3 +68,29 @@ it("desativa menções e usa botão, nonce estável e somente o thread configura
     custom_id: "support:reply:ref",
   });
 });
+it("publica abertura e fechamento como aviso, sem repetir o id de botão", async () => {
+  const bodies: { embeds?: { title: string }[]; components: { components: unknown[] }[] }[] = [];
+  const fetchMock: typeof fetch = async (url, init) => {
+    if (init?.body) bodies.push(JSON.parse(String(init.body)));
+    return Response.json(
+      String(url).endsWith("/messages")
+        ? { id: "555555555" }
+        : { type: 11, parent_id: config.channelId, guild_id: config.guildId },
+    );
+  };
+  const transport = createSupportDiscordTransport(config, fetchMock);
+  await transport.send("555555555", "Aberto", "a", "ref", false, "open");
+  await transport.send("555555555", "Fechado", "b", "ref", true, "close");
+  await transport.send("555555555", "Fechado", "c", "ref", false, "close");
+  expect(bodies.map((body) => body.embeds?.[0]?.title)).toEqual([
+    "Ticket aberto pelo usuário",
+    "Ticket fechado pela equipe",
+    "Ticket fechado pelo usuário",
+  ]);
+  const ids = bodies[0]!.components[0]!.components.map(
+    (button) => (button as { custom_id: string }).custom_id,
+  );
+  expect(ids).toEqual(["support:reply:ref", "support:close:ref"]);
+  expect(bodies[1]!.components).toEqual([]);
+  expect(bodies[2]!.components).toEqual([]);
+});

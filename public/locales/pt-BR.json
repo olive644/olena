@@ -4101,5 +4101,7 @@
   "Mensagem salva no OlenaStudy. A entrega ao Discord está pendente e será tentada novamente.",
   "Fechar atendimento",
   "Reabrir atendimento",
-  "Atendimento encerrado. Seu histórico foi preservado. Reabra a conversa se precisar continuar."
+  "Atendimento encerrado. Seu histórico foi preservado. Reabra a conversa se precisar continuar.",
+  "Abrir atendimento",
+  "Ao abrir o atendimento e enviar mensagens, você concorda com o encaminhamento ao canal privado de suporte da equipe no Discord."
 ]

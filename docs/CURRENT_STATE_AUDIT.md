@@ -6781,3 +6781,7 @@ Branch feat/discord-support-bridge: ponte opt-in com outbox atômica no ticket, 
 ## Suporte, encerramento, 12/12/2026
 
 Atendimento aceita POST com operation close/reopen, restrito ao dono da conversa ou equipe autorizada. closedAt é opcional para compatibilidade e mantém o histórico. Discord tem Fechar atendimento ao lado de Responder, com a mesma validação de administrador, servidor e thread. Mensagens para conversa encerrada são recusadas. Consentimento passa a aviso visível junto ao envio, sem checkbox. Android não foi alterado, recompilado nem instalado nesta entrega; integração pelo Claude em trabalho separado.
+
+## Atendimento: abrir ticket e correção do fechamento, 12/12/2026
+
+O fechamento não funcionava no aparelho porque o servidor publicado ainda não tinha a PR #721. A #721 também repetia o botão Fechar atendimento com o mesmo custom_id, o que o Discord recusa: corrigido. Adicionados a operação open, o botão Abrir atendimento e os avisos de ticket no Discord. Provas: testes web de suporte e Discord, tsc, i18n:check, testes Android, capturas web em 360 e 1100 px e Android em 360 e 840 dp, claro e escuro. Limites: sem ensaio contra o Discord real, sem ensaio no aparelho e sem npm run verify ou e2e completos.
