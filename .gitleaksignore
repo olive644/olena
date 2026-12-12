@@ -44,3 +44,7 @@ b5c0e4da53861b71e3640ca53b64adf4c67a7161:firebase-room.rules.json:generic-api-ke
 # firebase-room.rules.json: mesma ocorrência já explicada acima (nomes de chave em base64 na allowlist das regras). A linha 44
 # mudou nesta PR com a chave olena.english.device.v1 e o commit que a alterou continua no histórico (não pode ser reescrito).
 63ba6697d117440b6cff3fe7f65ca08d1f9e1d04:firebase-room.rules.json:generic-api-key:44
+
+# Nome público da fila local de práticas no app Android, olena.practice.pending.v1, não credencial.
+# Somente a ocorrência histórica introduzida na PR 725.
+34ce84c966bbd89d848197d6ab0e85f30b991a5a:android/app/src/main/java/olenastudy/app/data/practice/PracticeQueue.kt:generic-api-key:67
