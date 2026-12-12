@@ -232,16 +232,22 @@ it("encerra por ambos os lados, bloqueia respostas e preserva o histórico ao re
   expect(await s.bridge.respond(s.interaction(reference), reference, "Resposta tardia")).toContain(
     "fechado",
   );
-  await s.request("alice", { operation: "reopen" });
+  await s.request("alice", { operation: "open" });
   expect(s.stored().closedAt).toBeUndefined();
-  expect(s.stored().messages[0]?.text).toBe("Ajuda");
-  expect(
-    await s.bridge.close({ ...s.interaction(reference), channel_id: "999999999" }, reference),
-  ).toContain("não está mais disponível");
+  expect(s.stored().messages.map((message) => message.event)).toEqual(["open"]);
+  expect(s.stored().pastThreads).toEqual([thread]);
+  expect(s.stored().discord!.reference).not.toBe(reference);
+  expect(await s.bridge.respond(s.interaction(reference), reference, "Antiga")).toContain(
+    "não está mais disponível",
+  );
+  const next = s.stored().discord!.reference;
+  expect(await s.bridge.close({ ...s.interaction(next), channel_id: "999999999" }, next)).toContain(
+    "não está mais disponível",
+  );
   expect(
     await s.bridge.close(
-      { ...s.interaction(reference), member: { roles: [], user: { id: "523456789012345678" } } },
-      reference,
+      { ...s.interaction(next), member: { roles: [], user: { id: "523456789012345678" } } },
+      next,
     ),
   ).toContain("não pode");
   const tasks: Promise<void>[] = [];
@@ -252,7 +258,7 @@ it("encerra por ambos os lados, bloqueia respostas e preserva o histórico ao re
     complete,
   });
   expect(
-    handle({ ...s.interaction(reference, 3), data: { custom_id: `support:close:${reference}` } }),
+    handle({ ...s.interaction(next, 3), data: { custom_id: `support:close:${next}` } }),
   ).toEqual({ type: 5, data: { flags: 64 } });
   await Promise.all(tasks);
   expect(s.stored().closedAt).toBeTypeOf("number");
@@ -260,7 +266,7 @@ it("encerra por ambos os lados, bloqueia respostas e preserva o histórico ao re
     thread,
     "Atendimento encerrado pela equipe.",
     expect.any(String),
-    reference,
+    next,
     true,
     "close",
   );
@@ -289,7 +295,5 @@ it("abre o ticket antes da primeira mensagem, avisa a equipe e lista na fila", a
   expect(reopened.ticket.closedAt).toBeUndefined();
   expect(reopened.ticket.messages.map((message: { event?: string }) => message.event)).toEqual([
     "open",
-    "close",
-    "reopen",
   ]);
 });

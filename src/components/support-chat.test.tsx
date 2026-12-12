@@ -104,18 +104,18 @@ it("does not let an older refresh erase a just-sent message", async () => {
   expect(screen.getByText("Nova mensagem")).toBeTruthy();
 });
 
-it("closes and reopens without losing history", async () => {
+it("closes for good and opens a new ticket", async () => {
   render(<SupportChat />);
   await screen.findByText("Mensagem privada");
   mocks.request.mockResolvedValueOnce({ ...feed, ticket: { ...feed.ticket!, closedAt: 123 } });
   fireEvent.click(screen.getByRole("button", { name: "Fechar atendimento" }));
-  await screen.findByRole("button", { name: "Reabrir atendimento" });
+  await screen.findByRole("button", { name: "Abrir novo atendimento" });
   expect(screen.queryByLabelText("Sua mensagem")).toBeNull();
   expect(screen.getByText("Mensagem privada")).toBeTruthy();
   mocks.request.mockResolvedValueOnce(feed);
-  fireEvent.click(screen.getByRole("button", { name: "Reabrir atendimento" }));
+  fireEvent.click(screen.getByRole("button", { name: "Abrir novo atendimento" }));
   await screen.findByLabelText("Sua mensagem");
-  expect(mocks.request).toHaveBeenLastCalledWith({ operation: "reopen" });
+  expect(mocks.request).toHaveBeenLastCalledWith({ operation: "open" });
 });
 
 it("opens a ticket before showing the composer", async () => {

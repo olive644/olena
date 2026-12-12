@@ -35,9 +35,10 @@ export const handleSupport = createSupportHandler({
 export async function removeSupportAccount(uid: string) {
   const id = createHash("sha256").update(uid).digest("hex");
   const saved = await store.get(`privateSupport/tickets/${id}`);
-  const threadId = saved
-    ? (JSON.parse(saved) as { discord?: { threadId?: string } }).discord?.threadId
+  const ticket = saved
+    ? (JSON.parse(saved) as { pastThreads?: string[]; discord?: { threadId?: string } })
     : undefined;
-  if (threadId) await queueSupportDiscordRemoval(threadId);
+  for (const threadId of [...(ticket?.pastThreads ?? []), ticket?.discord?.threadId])
+    if (threadId) await queueSupportDiscordRemoval(threadId);
   return deleteSupportAccount(store, uid);
 }

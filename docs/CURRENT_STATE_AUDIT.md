@@ -6785,3 +6785,7 @@ Atendimento aceita POST com operation close/reopen, restrito ao dono da conversa
 ## Atendimento: abrir ticket e correção do fechamento, 12/12/2026
 
 O fechamento não funcionava no aparelho porque o servidor publicado ainda não tinha a PR #721. A #721 também repetia o botão Fechar atendimento com o mesmo custom_id, o que o Discord recusa: corrigido. Adicionados a operação open, o botão Abrir atendimento e os avisos de ticket no Discord. Provas: testes web de suporte e Discord, tsc, i18n:check, testes Android, capturas web em 360 e 1100 px e Android em 360 e 840 dp, claro e escuro. Limites: sem ensaio contra o Discord real, sem ensaio no aparelho e sem npm run verify ou e2e completos.
+
+## Atendimento: encerramento definitivo, 12/12/2026
+
+A pedido do proprietário, atendimento encerrado não reabre: o próximo começa vazio, com outro thread no Discord, e o anterior é trancado e arquivado. No app, só as mensagens rolam. O aviso de encaminhamento fica na abertura, não mais em cada envio. O histórico antigo deixa de aparecer na conta e permanece no thread. Provas: testes web de suporte e Discord, testes Android, capturas claro e escuro. Limite: sem ensaio contra o Discord real.
