@@ -200,7 +200,7 @@
     0 0 0 3px #facc15;
   overflow: hidden;
 }
-.math-user-avatar .practice-user-portrait img {
+.math-user-avatar .practice-user-portrait :is(img, .avatar-art) {
   width: 100%;
   height: 100%;
   object-fit: cover;

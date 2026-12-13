@@ -11,7 +11,7 @@ import { PaperCardTitle } from "./paper-card-title";
 import { NavigationIcon } from "./navigation-icon";
 import { downloadExportBlob } from "../data/paper-export-art";
 import { createStudyDataExport } from "../data/study-data-export";
-import { profileAvatarSource } from "../domain/profile-avatars";
+import { OwnAvatar } from "./avatar-art";
 import { SignOutButton } from "./sign-out-button";
 import {
   useNotificationPreferences,
@@ -43,13 +43,7 @@ export function ProfileIdentity({
         {uiText(864)}
       </h2>
       <div className="profile-identity-preview">
-        <img
-          src={profileAvatarSource(profile.photoUrl)}
-          alt={uiText(865)}
-          width="72"
-          height="72"
-          draggable={false}
-        />
+        <OwnAvatar className="profile-identity-preview__avatar" label={uiText(865)} />
         <strong>{name}</strong>
       </div>
       <h3 className="profile-information-title">{uiText(866)}</h3>

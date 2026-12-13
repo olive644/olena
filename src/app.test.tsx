@@ -10,6 +10,14 @@ function openNotebooks() {
   });
 }
 
+/** A Agenda não tem aba: a tela continua só pelo endereço. */
+function openAgenda() {
+  act(() => {
+    window.history.pushState({}, "", "/planejador");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+}
+
 function navigate(label: string) {
   const navigation = screen.getByRole("navigation", { name: "Navegação principal" });
   fireEvent.click(within(navigation).getByRole("button", { name: label }));
@@ -90,7 +98,7 @@ describe("App", () => {
 
   it("não monta mais a conversa com a Olena (cota gratuita é do resumo)", async () => {
     render(<App />);
-    navigate("Agenda");
+    openAgenda();
     expect(screen.queryByRole("button", { name: "Conversar com Olena" })).toBeNull();
     expect(screen.queryByRole("complementary", { name: "Assistente Olena" })).toBeNull();
   });
@@ -102,11 +110,12 @@ describe("App", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: "Abrir foto do perfil" }, { timeout: 10000 }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Olena" }));
+    fireEvent.click(screen.getByRole("button", { name: "Acessórios" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sem acessório" }));
     fireEvent.click(screen.getByRole("button", { name: "Usar personagem" }));
-    expect(JSON.parse(localStorage.getItem("helena.profile.v1") ?? "{}")).toMatchObject({
-      photoUrl: "/profile-avatars/helena.webp",
-    });
+    expect(JSON.parse(localStorage.getItem("helena.profile.v1") ?? "{}").avatar).toMatch(
+      /^av1\..*a0$/,
+    );
   }, 15000);
 
   it("evita o widget duplicado de matérias e metas na Agenda", async () => {
@@ -115,13 +124,13 @@ describe("App", () => {
     navigate("Praticar");
     expect(screen.queryByRole("heading", { name: /metas de estudo/i })).toBeNull();
 
-    navigate("Agenda");
-    await screen.findByRole("heading", { name: "Minha agenda" }, { timeout: 5000 });
+    openAgenda();
+    await screen.findByRole("heading", { name: "Minha agenda" }, { timeout: 10000 });
     expect(screen.queryByText("Matérias e metas")).toBeNull();
     expect(screen.queryByRole("heading", { name: "Retomar com calma" })).toBeNull();
     expect(screen.queryByRole("group", { name: "Planejamento da semana selecionada" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Uma semana possível" })).toBeNull();
-  });
+  }, 20000);
 
   it("mantém as ferramentas na navegação sem duplicá-las no painel principal", () => {
     render(<App />);
@@ -140,11 +149,11 @@ describe("App", () => {
       mobileNavigation.querySelectorAll(
         ":scope > .mobile-nav__item, :scope > .appearance-picker > .mobile-nav__item",
       ),
-    ).toHaveLength(6);
+    ).toHaveLength(5);
     expect(within(mobileNavigation).queryByRole("button", { name: "Mais ferramentas" })).toBeNull();
-    // O Perfil é o sexto item da barra móvel, com o avatar da conta no lugar do ícone.
+    // O Perfil é o último item da barra móvel, com o avatar da conta no lugar do ícone.
     expect(
-      within(mobileNavigation).getByRole("button", { name: "Perfil" }).querySelector("img"),
+      within(mobileNavigation).getByRole("button", { name: "Perfil" }).querySelector(".avatar-art"),
     ).toBeTruthy();
     fireEvent.click(within(mobileNavigation).getByRole("button", { name: "Biblioteca" }));
     const createNotebook = await screen.findByRole("button", { name: /^Crie$/ }, { timeout: 5000 });
@@ -160,8 +169,8 @@ describe("App", () => {
     render(<App />);
     const navigation = screen.getByRole("navigation", { name: "Navegação móvel" });
     const practice = within(navigation).getByRole("button", { name: "Praticar" });
-    const agenda = within(navigation).getByRole("button", { name: "Agenda" });
-    expect(practice.className).toBe(agenda.className);
+    const focus = within(navigation).getByRole("button", { name: "Foco" });
+    expect(practice.className).toBe(focus.className);
     expect(practice.querySelectorAll(".navigation-icon--brand")).toHaveLength(1);
     fireEvent.click(practice);
     expect(practice.getAttribute("aria-current")).toBe("page");
@@ -173,7 +182,6 @@ describe("App", () => {
     const navigation = screen.getByRole("navigation", { name: "Navegação principal" });
     const icons = [
       ["Espaço do aluno", "today"],
-      ["Agenda", "planner"],
       ["Foco", "focus"],
       ["Praticar", "gamepad"],
       ["Biblioteca", "library"],
@@ -213,21 +221,12 @@ describe("App", () => {
     expect(document.querySelector(".page-header__theme")).toBeNull();
   });
 
-  it("cria uma tarefa, mostra no Espaço do aluno e permite concluí-la", async () => {
+  it("não mostra aba nem contadores de Agenda e Pendências, só o de Foco", () => {
     render(<App />);
-    navigate("Agenda");
-    const add = await screen.findByRole("button", { name: "Criar tarefa" });
-    expect(add.querySelector('[data-paper-icon="plus"]')).toBeTruthy();
-    fireEvent.click(add);
-    fireEvent.change(screen.getByLabelText("Título"), {
-      target: { value: "Revisar phrasal verbs" },
-    });
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Adicionar" }));
-
-    navigate("Espaço do aluno");
-    expect(screen.getByText("Revisar phrasal verbs")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /concluir revisar phrasal verbs/i }));
-    expect(screen.queryByText("Revisar phrasal verbs")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Agenda" })).toBeNull();
+    const summary = screen.getByRole("main").querySelector(".metric-row");
+    expect(summary?.querySelectorAll("article")).toHaveLength(1);
+    expect(summary?.textContent).toContain("Foco");
   });
 
   it("cria caderno sem exibir o módulo de hábitos removido", async () => {
@@ -269,7 +268,7 @@ describe("App", () => {
       screen.getByRole("navigation", { name: "Navegação principal" }),
     ).getByRole("button", { name: "Perfil" });
     expect(profile.getAttribute("aria-current")).toBe("page");
-    expect(profile.querySelector("img.navigation-profile__avatar")).toBeTruthy();
+    expect(profile.querySelector(".navigation-profile__avatar")).toBeTruthy();
   });
 
   it("mostra a rosa que cresce com o temporizador de foco", async () => {
@@ -370,8 +369,10 @@ describe("App", () => {
 
   it("mantém dados após remontar o aplicativo", async () => {
     const firstRender = render(<App />);
-    navigate("Agenda");
-    fireEvent.click(await screen.findByRole("button", { name: "Criar tarefa" }));
+    openAgenda();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Criar tarefa" }, { timeout: 10000 }),
+    );
     fireEvent.change(screen.getByLabelText("Título"), {
       target: { value: "Preparar apresentação" },
     });
@@ -380,7 +381,7 @@ describe("App", () => {
 
     render(<App />);
     expect(screen.getByRole("button", { name: "Editar Preparar apresentação" })).toBeTruthy();
-  });
+  }, 20000);
 
   it("oculta as ferramentas do professor da navegação por enquanto", () => {
     render(<App />);

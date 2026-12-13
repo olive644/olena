@@ -33,8 +33,8 @@ it("ícones de amigos e QR usam a arte original como recurso cacheável", () => 
   expect(container.querySelector("img")?.getAttribute("src")).toBe(
     "/navigation-icons/paper/profile-friend.svg",
   );
-  expect(container.querySelector("use")?.getAttribute("href")).toBe(
-    "/navigation-icons/paper/profile-qr.svg#qr",
+  expect(container.querySelector(".profile-qr-icon__light")?.getAttribute("src")).toBe(
+    "/navigation-icons/paper/qr-app.png",
   );
   for (const name of ["profile-friend", "profile-contacts", "profile-search", "profile-qr"]) {
     const art = readFileSync(`public/navigation-icons/paper/${name}.svg`, "utf8");

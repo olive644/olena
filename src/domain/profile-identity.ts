@@ -6,6 +6,8 @@ export type StoredProfile = {
   background?: ProfileBackground;
   name?: string;
   photoUrl?: string;
+  /** Personagem montado por peças, no formato "av1". */
+  avatar?: string;
   username?: string;
   bio?: string;
   pronouns?: string;

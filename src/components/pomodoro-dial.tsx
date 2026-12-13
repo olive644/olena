@@ -5,17 +5,15 @@ import { PaperDigits } from "./paper-digits";
 export function PomodoroDial({
   stage,
   time,
-  mini = false,
   children,
 }: {
   stage: number;
   time: string;
-  mini?: boolean;
   children?: ReactNode;
 }) {
   return (
     <div className="pomodoro-dial">
-      <AnimatedPomodoroTomato stage={stage} sound={!mini} />
+      <AnimatedPomodoroTomato stage={stage} />
       <div className="pomodoro-dial__time">
         <img
           className="pomodoro-worm"
@@ -26,7 +24,7 @@ export function PomodoroDial({
           height="120"
           draggable={false}
         />
-        <h2 id={mini ? undefined : "focus-timer-title"} className="timer">
+        <h2 id="focus-timer-title" className="timer">
           <PaperDigits value={time} />
         </h2>
         {children}

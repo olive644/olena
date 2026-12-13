@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createInitialWorkspace } from "../src/domain/workspace";
-test("painel usa agenda real, último foco, ilha e foco lado a lado e Oliver compacto", async ({
-  page,
-}) => {
+test("painel usa último foco, ilha e foco lado a lado e Oliver compacto", async ({ page }) => {
   const workspace = createInitialWorkspace();
   const now = new Date();
   const date = new Intl.DateTimeFormat("en-CA", {
@@ -77,12 +75,9 @@ test("painel usa agenda real, último foco, ilha e foco lado a lado e Oliver com
   await page.goto("/");
   await expect(page.getByText("Seu fogo azul apaga em", { exact: false })).toBeVisible();
   await expect(page.getByText("Uma aventura com Oliver", { exact: true })).toHaveCount(0);
-  const agenda = page.locator('[aria-labelledby="agenda-today-title"]');
-  await expect(agenda.getByText("Inglês · Compromisso", { exact: true })).toBeVisible();
-  await expect(agenda.getByText("Idiomas", { exact: true })).toHaveCount(0);
-  await expect(agenda.locator("li")).toHaveCSS("border-inline-start-color", "rgb(239, 71, 111)");
-  await expect(page.locator(".check-button")).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator(".check-button svg")).toHaveCSS("opacity", "0.45");
+  // A Agenda do dia saiu do Espaço do aluno.
+  await expect(page.locator('[aria-labelledby="agenda-today-title"]')).toHaveCount(0);
+  await expect(page.locator(".check-button")).toHaveCount(0);
   await expect(page.locator(".student-focus-art .pomodoro-tomato")).toBeVisible();
   await expect(page.locator(".student-destination--planner")).toHaveCount(0);
   // o widget de caderno saiu do Espaço do aluno
@@ -155,76 +150,4 @@ test("sino e configurações usam o mesmo número de publicação", async ({ pag
   await page.goto("/perfil");
   await page.getByRole("button", { name: "Configurações", exact: true }).click();
   await expect(page.locator(".settings-footer")).toContainText("beta.999");
-});
-
-test("check do Espaço e Agenda representam a mesma tarefa e card Hoje navega", async ({ page }) => {
-  const workspace = createInitialWorkspace();
-  workspace.tasks = [
-    {
-      id: "same-task",
-      title: "Tarefa consistente",
-      subjectId: "subject-english",
-      completed: false,
-      dueDate: new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/Sao_Paulo",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      }).format(new Date()),
-    },
-  ];
-  workspace.events = [
-    {
-      id: "today",
-      title: "Evento de hoje",
-      subjectId: "",
-      date: new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/Sao_Paulo",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      }).format(new Date()),
-      time: "18:00",
-    },
-  ];
-  await page.addInitScript((state) => {
-    localStorage.setItem("helena.onboarding.v1", '{"completed":true}');
-    localStorage.setItem("helena.guest.v1", "1");
-    localStorage.setItem("helenastudy.workspace.v1", JSON.stringify(state));
-  }, workspace);
-  await page.goto("/");
-  const check = page.locator(".check-button");
-  await expect(check).toHaveAttribute("aria-pressed", "false");
-  await expect(check.locator("svg")).toHaveCSS("opacity", "0.45");
-  await expect(page.locator(".check-list li")).toHaveCSS("padding-left", "12px");
-  await expect(page.locator(".check-list li")).toHaveCSS("column-gap", "12px");
-  const checkBackground = await check.evaluate((el) => getComputedStyle(el).backgroundColor);
-  await expect(page.locator(".metric-row button")).toHaveCount(0);
-  await page.locator(".student-agenda-open").click();
-  await expect(page).toHaveURL(/\/planejador$/);
-  const agendaCheck = page
-    .locator(".agenda-item--task")
-    .filter({ hasText: "Tarefa consistente" })
-    .locator(".agenda-check");
-  await expect(agendaCheck).toHaveAttribute("aria-pressed", "false");
-  await expect(agendaCheck).toHaveCSS("background-color", checkBackground);
-  await agendaCheck.click();
-  await expect(agendaCheck).toHaveAttribute("aria-pressed", "true");
-  await page
-    .getByRole("button", {
-      name: page.viewportSize()!.width <= 760 ? "Espaço" : "Espaço do aluno",
-      exact: true,
-    })
-    .click();
-  await expect(
-    page.locator(".check-list li").filter({ hasText: "Tarefa consistente" }),
-  ).toHaveCount(0);
-  expect(
-    await page.evaluate(
-      () =>
-        JSON.parse(localStorage.getItem("helenastudy.workspace.v1")!).tasks.find(
-          (task: { id: string }) => task.id === "same-task",
-        ).completed,
-    ),
-  ).toBe(true);
 });

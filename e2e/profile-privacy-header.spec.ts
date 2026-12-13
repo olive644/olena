@@ -33,7 +33,7 @@ for (const theme of ["light", "dark"]) {
     const navigation = page.getByRole("navigation", {
       name: info.project.name === "desktop" ? "Navegação principal" : "Navegação móvel",
     });
-    for (const tab of ["Agenda", "Foco", "Perfil"]) {
+    for (const tab of ["Foco", "Perfil"]) {
       await navigation.getByRole("button", { name: tab, exact: true }).click();
       await expect(page.locator(".page-header__theme")).toHaveCount(0);
       await expect(page.getByLabel(/Atualizações do sistema/)).toHaveCount(

@@ -81,9 +81,9 @@ describe("página da Política de Privacidade", () => {
     }
   });
 
-  it("explica que o app não usa microfone e preserva o prazo do áudio da sala", () => {
+  it("explica que o app não usa microfone e já não descreve as salas", () => {
     expect(text).toContain("Não pedimos localização nem acesso ao microfone");
-    expect(text).toContain("por até 4 horas após a criação da sala");
+    expect(text).not.toContain("Salas de estudo");
   });
 
   it("fala em linguagem simples: sem nomes de fornecedores nem termos técnicos", () => {
@@ -164,7 +164,7 @@ describe("página da Política de Privacidade", () => {
     expect(text).toContain("Só acontece se você permitir na tela dos exercícios");
     expect(text).toContain("somente com a sua permissão");
     expect(text).toContain("pode usar a voz do aparelho");
-    expect(text).toContain("Na sala, não há troca para a voz do aparelho");
+    expect(text).toContain("canal privado no Discord");
   });
 
   it("descreve o que fica só no aparelho e o que não é feito", () => {

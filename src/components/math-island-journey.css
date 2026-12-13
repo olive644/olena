@@ -245,7 +245,7 @@
 .math-journey.is-arrive .math-place-scene {
   animation: math-map-return 850ms both;
 }
-.math-journey-avatar .practice-user-portrait img {
+.math-journey-avatar .practice-user-portrait :is(img, .avatar-art) {
   width: 100%;
   height: 100%;
   object-fit: cover;

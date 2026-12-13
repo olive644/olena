@@ -1,0 +1,85 @@
+:root body .profile-practices {
+  box-sizing: border-box;
+  width: min(520px, 100vw);
+  max-width: 100vw;
+  max-height: 100dvh;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px 24px 8px 20px;
+  background: var(--surface);
+  color: var(--text);
+  overflow: auto;
+}
+:root body .profile-practices[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.profile-practices::backdrop {
+  background: rgb(23 21 28 / 72%);
+}
+.profile-practices > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.profile-practices > header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.profile-practices__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.profile-practices__list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px 16px 6px 12px;
+}
+.profile-practices__list span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.profile-practices__list strong {
+  font-size: 17px;
+}
+.profile-practices__list small,
+.profile-practices__note {
+  color: var(--muted);
+  font-size: 12px;
+}
+.profile-practices__list b {
+  font-size: 18px;
+}
+@media (max-width: 600px) {
+  :root body .profile-practices {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+.profile-practices > .primary-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.profile-practices__list li {
+  background: var(--surface);
+}
+.profile-practices > .primary-button {
+  margin-top: auto;
+}
+@media (max-width: 600px) {
+  :root body .profile-practices {
+    background: var(--page, var(--surface));
+  }
+}

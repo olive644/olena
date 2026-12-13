@@ -48,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.mutableFloatStateOf
@@ -237,11 +238,15 @@ fun FocusContent(
     val latestModeAction by rememberUpdatedState(actions.onMode)
     // Feedback visual ao apertar os botões do contador (afundar, pulinho do tomate e confete), como na web.
     val press = remember { FocusPressState() }
+    // Só a troca de modo desliza, sem esmaecer. Abrir a aba já tem a entrada própria da tela.
     val entrance = remember { Animatable(1f) }
+    val openedMode = remember { snapshot.mode }
+    var switched by remember { mutableStateOf(false) }
     LaunchedEffect(snapshot.mode, motion) {
-        if (motion) {
+        if (snapshot.mode != openedMode) switched = true
+        if (motion && switched) {
             entrance.snapTo(0f)
-            entrance.animateTo(1f, tween(550, easing = CubicBezierEasing(0f, 0f, .58f, 1f)))
+            entrance.animateTo(1f, tween(320, easing = CubicBezierEasing(0f, 0f, .58f, 1f)))
         } else {
             entrance.snapTo(1f)
         }
@@ -263,7 +268,7 @@ fun FocusContent(
             color = colors.violet,
             modifier = Modifier.padding(top = 8.dp),
         )
-        Box(Modifier.fillMaxWidth().testTag("focus_mode_carousel").pointerInput(locked, swipeThreshold) {
+        Box(Modifier.fillMaxWidth().clipToBounds().testTag("focus_mode_carousel").pointerInput(locked, swipeThreshold) {
             if (!locked) detectHorizontalDragGestures(
                 onDragStart = { swipeOffset = 0f },
                 onDragCancel = { swipeOffset = 0f },
@@ -280,8 +285,7 @@ fun FocusContent(
         }) {
         Column(
             modifier = Modifier.fillMaxWidth().graphicsLayer {
-                alpha = entrance.value
-                translationX = (1f - entrance.value) * 65.dp.toPx() * direction + swipeOffset.coerceIn(-120.dp.toPx(), 120.dp.toPx())
+                translationX = (1f - entrance.value) * size.width * direction + swipeOffset.coerceIn(-120.dp.toPx(), 120.dp.toPx())
             },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),

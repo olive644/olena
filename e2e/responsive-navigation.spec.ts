@@ -24,13 +24,14 @@ for (const width of [320, 360, 390, 768, 1280]) {
     const profile = navigation.getByRole("button", { name: "Perfil", exact: true });
     if (mobile) {
       await expect(profile).toBeVisible();
-      await expect(profile.locator("img").first()).toBeVisible();
+      // O avatar do Perfil na barra é o avatar montado por peças (svg), não uma img.
+      await expect(profile.locator(".avatar-art").first()).toBeVisible();
       // Sem menu extra: todas as ferramentas e o Perfil cabem na barra móvel.
       await expect(page.getByRole("button", { name: "Mais ferramentas", exact: true })).toHaveCount(
         0,
       );
       const practice = navigation.getByRole("button", { name: "Praticar", exact: true });
-      const agenda = navigation.getByRole("button", { name: "Agenda", exact: true });
+      const library = navigation.getByRole("button", { name: "Biblioteca", exact: true });
       await practice.click();
       await expect(practice).toHaveAttribute("aria-current", "page");
       await expect(page.locator(".loading-view")).toHaveCount(0);
@@ -39,14 +40,14 @@ for (const width of [320, 360, 390, 768, 1280]) {
       const practiceIcon = practice.locator(".mobile-nav__icon");
       const practiceBox = await practiceIcon.boundingBox();
       await expect(practiceIcon).toHaveCSS("margin-top", "0px");
-      await agenda.click();
-      await expect(agenda).toHaveAttribute("aria-current", "page");
+      await library.click();
+      await expect(library).toHaveAttribute("aria-current", "page");
       await expect(page.locator(".loading-view")).toHaveCount(0);
       await expect(page.getByRole("main")).toHaveCSS("opacity", "1");
-      const agendaBox = await agenda.locator(".mobile-nav__icon").boundingBox();
-      expect(practiceBox!.width).toBe(agendaBox!.width);
-      expect(practiceBox!.height).toBe(agendaBox!.height);
-      expect(practiceBox!.y).toBeCloseTo(agendaBox!.y, 0);
+      const libraryBox = await library.locator(".mobile-nav__icon").boundingBox();
+      expect(practiceBox!.width).toBe(libraryBox!.width);
+      expect(practiceBox!.height).toBe(libraryBox!.height);
+      expect(practiceBox!.y).toBeCloseTo(libraryBox!.y, 0);
     } else {
       await expect(profile).toBeVisible();
       await expect(page.locator(".page-header .user-profile")).toHaveCount(0);
@@ -80,13 +81,18 @@ for (const width of [320, 360, 390, 768, 1280]) {
       if (mode === "Pomodoro") {
         const tomatoes = page.locator(".streak-tomato");
         await expect(tomatoes).toHaveCount(7);
-        const week = await page.locator(".pomodoro-week").boundingBox();
-        for (const tomato of await tomatoes.all()) {
-          const box = await tomato.boundingBox();
-          expect(box!.width).toBeGreaterThan(20);
-          expect(box!.x).toBeGreaterThanOrEqual(week!.x);
-          expect(box!.x + box!.width).toBeLessThanOrEqual(week!.x + week!.width + 1);
-        }
+        // Mede tudo no mesmo instante e repete até a transição de troca de modo terminar.
+        await expect
+          .poll(() =>
+            page.evaluate(() => {
+              const week = document.querySelector(".pomodoro-week")!.getBoundingClientRect();
+              return Array.from(document.querySelectorAll(".streak-tomato")).every((tomato) => {
+                const box = tomato.getBoundingClientRect();
+                return box.width > 20 && box.x >= week.x && box.right <= week.right + 1;
+              });
+            }),
+          )
+          .toBe(true);
       }
       const finish = page.getByRole("button", { name: "Encerrar e registrar" });
       await finish.scrollIntoViewIfNeeded();

@@ -91,7 +91,7 @@
     0 8px 0 #29243220;
   box-sizing: border-box;
 }
-.practice-user-portrait img {
+.practice-user-portrait :is(img, .avatar-art) {
   display: block;
   width: 100%;
   height: 100%;

@@ -13,7 +13,7 @@ export function SettingsFooter() {
           [uiText(1946), "https://www.instagram.com/olenastudy.app/", "instagram"],
           [uiText(1947), "https://www.tiktok.com/@olenastudy.com.br", "tiktok"],
           ["X", "https://x.com/olenastudyapp", "x"],
-          ["Discord", "https://discord.gg/EHh6VpGUd", "discord"],
+          ["Discord", "https://discord.gg/9W7UdYY9Bv", "discord"],
         ].map(([label, href, icon]) => (
           <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
             <img

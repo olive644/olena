@@ -8,7 +8,7 @@ test("paper cursors use native assets only for mouse and preserve editing/tool s
     localStorage.setItem("helena.guest.v1", "1");
   });
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Agenda", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Foco", exact: true })).toBeVisible();
   const mouse = await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches);
   expect(mouse).toBe(info.project.name === "desktop");
   await page.evaluate(() => {

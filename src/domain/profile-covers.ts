@@ -9,6 +9,9 @@ export const PROFILE_COVERS = localizeResource([
   ...PRIDE_THEMES,
   { id: "mathematics", name: "Horizonte dos números" },
   { id: "english", name: "Horizonte das palavras" },
+  { id: "natal_noite", name: "Noite de Natal" },
+  { id: "natal_presentes", name: "Presentes de Natal" },
+  { id: "natal_luzes", name: "Luzes de Natal" },
 ] as const);
 export type ProfileCover = (typeof PROFILE_COVERS)[number]["id"];
 export function profileCover(value: unknown): ProfileCover {

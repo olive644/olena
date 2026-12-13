@@ -1,0 +1,197 @@
+:root body .avatar-customizer {
+  box-sizing: border-box;
+  width: min(760px, 100vw);
+  max-width: 100vw;
+  height: min(820px, 94dvh);
+  max-height: 100dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px 24px 8px 20px;
+  background: var(--page, var(--surface));
+  color: var(--text);
+  overflow: hidden;
+}
+:root body .avatar-customizer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.avatar-customizer::backdrop {
+  background: rgb(23 21 28 / 72%);
+}
+.avatar-customizer > header {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 52px;
+  padding: 0 8px;
+}
+.avatar-customizer > header h2 {
+  margin: 0;
+  font-size: 18px;
+  text-align: center;
+}
+.avatar-stage {
+  position: relative;
+  flex-shrink: 0;
+  height: 196px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.avatar-stage > img {
+  display: block;
+  width: 100%;
+  height: 168px;
+  object-fit: cover;
+}
+.avatar-stage__person {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  translate: -50% 0;
+  transform-origin: bottom;
+}
+.avatar-stage__person .avatar-art {
+  height: 150px;
+  width: 116px;
+}
+.avatar-stage__person[data-bounce="true"] {
+  animation: avatar-bounce 420ms cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+.avatar-stage__sparks {
+  position: absolute;
+  top: 92px;
+  left: 50%;
+  pointer-events: none;
+}
+.avatar-stage__sparks i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  background: #facc15;
+  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
+  animation: avatar-spark 700ms ease-out both;
+}
+.avatar-stage__sparks i:nth-child(3n) {
+  background: #a879f5;
+}
+.avatar-stage__sparks i:nth-child(3n + 1) {
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+  background: #fff9ef;
+}
+@keyframes avatar-bounce {
+  from {
+    scale: 0.9;
+  }
+}
+@keyframes avatar-spark {
+  from {
+    transform: rotate(calc(var(--spark) * 36deg)) translateY(-30px);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(calc(var(--spark) * 36deg)) translateY(-96px) rotate(140deg);
+    opacity: 0;
+  }
+}
+.avatar-customizer > .avatar-tabs {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  padding: 10px 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.avatar-customizer__options {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+}
+.avatar-headers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.avatar-headers > h3 {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid #8033ff;
+  color: var(--text);
+  font-size: 15px;
+}
+:root body .avatar-headers button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px 13px 6px 11px;
+  background: var(--soft);
+  box-shadow: 0 3px var(--line);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+:root body .avatar-headers button[aria-pressed="true"] {
+  border-color: #b88c13;
+  background: #facc15;
+  box-shadow: 0 4px #b88c13;
+  color: #17151c;
+}
+:root body .avatar-headers button[aria-disabled="true"] {
+  opacity: 0.65;
+  cursor: default;
+}
+.avatar-headers button > img {
+  width: 100%;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 3px 10px;
+}
+.avatar-headers small {
+  font-size: 10px;
+  font-weight: 500;
+}
+.avatar-customizer > footer {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 12px 16px;
+}
+@media (max-width: 600px) {
+  :root body .avatar-customizer {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar-stage__person[data-bounce="true"] {
+    animation: none;
+  }
+  .avatar-stage__sparks {
+    display: none;
+  }
+}
+:root[data-reduce-motion="true"] .avatar-stage__person {
+  animation: none;
+}
+:root[data-reduce-motion="true"] .avatar-stage__sparks {
+  display: none;
+}
+:root body .avatar-customizer > footer > .secondary-button {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+}

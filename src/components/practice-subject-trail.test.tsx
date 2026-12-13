@@ -48,13 +48,13 @@ describe("trilhas exploráveis por disciplina", () => {
         .getByRole("region", { name: `Trilha de ${island.subject}` })
         .querySelector(".practice-trail-walkway");
       expect(walkway).toBeNull();
-      const portrait = screen.getByAltText("Sua foto no nível 1");
+      const portrait = screen.getByRole("img", { name: "Sua foto no nível 1" });
       for (const [index, stage] of stages.entries()) {
         // All markers are checked above; sample journeys across the long map.
         if (island.id === "mathematics" && ![0, 15, 30, 49].includes(index)) continue;
         fireEvent.click(stage);
         expect(stage.getAttribute("aria-pressed")).toBe("true");
-        expect(screen.getByAltText(`Sua foto no nível ${index + 1}`)).toBe(portrait);
+        expect(screen.getByRole("img", { name: `Sua foto no nível ${index + 1}` })).toBe(portrait);
         expect(screen.getByRole("status").textContent).toContain("Indo para a etapa");
         act(() => vi.advanceTimersByTime(850));
         expect(stage.classList.contains("is-arrived")).toBe(true);
@@ -100,7 +100,7 @@ describe("trilhas exploráveis por disciplina", () => {
     act(() => vi.advanceTimersByTime(500));
     act(() => vi.advanceTimersByTime(260));
     expect(screen.getByRole("status").textContent).toContain("Etapa 2 selecionada");
-    expect(screen.getByAltText("Sua foto no nível 2")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Sua foto no nível 2" })).toBeTruthy();
   });
 
   it("abre diretamente quando o sistema reduz movimento", () => {
@@ -137,7 +137,7 @@ describe("trilhas exploráveis por disciplina", () => {
     expect(screen.getByRole("region", { name: "Trilha de Inglês" })).toBeTruthy();
     expect(levels[2]!.hasAttribute("disabled")).toBe(true);
     expect(levels[3]!.hasAttribute("disabled")).toBe(true);
-    expect(screen.getByAltText("Sua foto no nível 2")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Sua foto no nível 2" })).toBeTruthy();
     expect(onOpenLevel).not.toHaveBeenCalled();
     fireEvent.click(levels[0]!);
     act(() => vi.advanceTimersByTime(850));

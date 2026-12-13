@@ -48,7 +48,8 @@ test("English persists across reload and primary navigation in both themes", asy
     const nav = page.getByRole("navigation", {
       name: mobile ? "Mobile navigation" : "Main navigation",
     });
-    for (const name of ["Calendar", "Focus", "Practice", "Profile"]) {
+    // A Agenda saiu do menu principal.
+    for (const name of ["Focus", "Practice", "Profile"]) {
       await nav.getByRole("button", { name, exact: true }).click();
       await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
       await expect(page.locator("main")).not.toContainText("Carregando");

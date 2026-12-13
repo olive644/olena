@@ -13,14 +13,14 @@ test("saved preset pronouns follow the interface without rewriting the profile",
     );
   });
   await page.goto("/perfil");
-  await expect(page.locator(".profile-cover__handle")).toContainText("She/her");
+  await expect(page.locator(".profile-cover__tags")).toContainText("She/her");
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem("helena.profile.v1")!).pronouns),
   ).toBe("Ela/dela");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByRole("button", { name: "Switch language to Portuguese" }).click();
   await page.getByRole("button", { name: "Voltar ao perfil", exact: true }).click();
-  await expect(page.locator(".profile-cover__handle")).toContainText("Ela/dela");
+  await expect(page.locator(".profile-cover__tags")).toContainText("Ela/dela");
 });
 
 test("settings pulse once for entry, selection, checkbox and back, never on load", async ({

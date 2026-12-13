@@ -84,7 +84,7 @@ test("explora mundos com a foto do perfil e abre somente Matemática", async ({
     })
     .getByRole("button", { name: "Praticar", exact: true })
     .click();
-  await expect(page.getByAltText("Sua foto sobre a ilha")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Sua foto sobre a ilha" })).toBeVisible();
   await page.getByRole("button", { name: "Próximo mundo" }).click();
   await expect(page.locator(".is-current .solo-island-art")).toHaveAttribute(
     "src",
@@ -98,7 +98,7 @@ test("explora mundos com a foto do perfil e abre somente Matemática", async ({
   await expect(page.getByRole("region", { name: "Desafio de Matemática" })).toBeVisible();
   await expect(page.locator(".practice-trail-map")).toHaveCount(0);
   await page.getByRole("button", { name: "Voltar às ilhas" }).click();
-  await expect(page.getByAltText("Sua foto sobre a ilha")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Sua foto sobre a ilha" })).toBeVisible();
 });
 
 test("troca os modos de foco pelas setas laterais", async ({ page }, testInfo) => {
@@ -139,7 +139,9 @@ test("concentra as ferramentas na navegação lateral", async ({ page }, testInf
   const navigation = page.getByRole("navigation", { name: "Navegação principal" });
   const sidebar = page.locator(".sidebar");
 
-  await expect(navigation.getByRole("button")).toHaveCount(6);
+  // Espaço do aluno, Foco, Praticar, Biblioteca e Perfil. A Agenda saiu do site.
+  await expect(navigation.getByRole("button")).toHaveCount(5);
+  await expect(navigation.getByRole("button", { name: "Agenda", exact: true })).toHaveCount(0);
   await expect(navigation.getByRole("button", { name: "Hábitos", exact: true })).toHaveCount(0);
   await expect(navigation.getByRole("button", { name: "Modo Sala", exact: true })).toHaveCount(0);
   await expect(navigation.getByRole("button", { name: "Espaço do aluno" })).toHaveAttribute(
@@ -155,7 +157,9 @@ test("concentra as ferramentas na navegação lateral", async ({ page }, testInf
   const metricDecorations = await page
     .locator(".metric-row article")
     .evaluateAll((items) => items.map((item) => getComputedStyle(item, "::before").content));
-  expect(metricDecorations).toEqual(["none", "none", "none"]);
+  // A quantidade de cartões de métrica muda com o conteúdo do Espaço; o contrato é nenhum ter decoração.
+  expect(metricDecorations.length).toBeGreaterThan(0);
+  expect(metricDecorations.every((content) => content === "none")).toBe(true);
 
   // A barra lateral já nasce expandida: sem botão de expandir ou recolher.
   await expect(page.getByRole("button", { name: "Expandir menu lateral" })).toHaveCount(0);
@@ -193,12 +197,12 @@ test("troca o tema somente pela acessibilidade do Perfil", async ({ page }, test
   if (testInfo.project.name === "desktop") {
     const sidebar = page.locator(".sidebar");
     await expect(sidebar).toHaveCSS("background-color", "rgb(23, 21, 28)");
-    await expect(sidebar.getByRole("button", { name: "Agenda" })).toHaveCSS(
+    await expect(sidebar.getByRole("button", { name: "Foco" })).toHaveCSS(
       "color",
       "rgb(255, 249, 239)",
     );
     await page.getByRole("button", { name: "Claro", exact: true }).click();
-    await expect(sidebar.getByRole("button", { name: "Agenda" }).locator("span").last()).toHaveCSS(
+    await expect(sidebar.getByRole("button", { name: "Foco" }).locator("span").last()).toHaveCSS(
       "color",
       "rgb(15, 15, 20)",
     );
@@ -216,7 +220,9 @@ test("troca o tema somente pela acessibilidade do Perfil", async ({ page }, test
   }
 });
 
-test("organiza uma tarefa e mantém o dado após recarregar", async ({ page }, testInfo) => {
+test("a Agenda saiu do site e o endereço antigo cai na página de endereço inexistente", async ({
+  page,
+}) => {
   await expect(
     page.getByRole("button", { name: "Explorar Matemática", exact: true }),
   ).toBeVisible();
@@ -224,16 +230,10 @@ test("organiza uma tarefa e mantém o dado após recarregar", async ({ page }, t
   await expect(page.getByAltText(/rosto da helena/i)).toHaveCount(0);
   await expect(page.getByAltText("Olena, a mascote do OlenaStudy")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Agenda", exact: true }).click();
-  await page.getByRole("button", { name: "Criar tarefa", exact: true }).click();
-  const form = page.getByRole("dialog", { name: "Adicionar à agenda" });
-  await form.getByLabel("Título", { exact: true }).fill("Revisar Simple Past");
-  await form.getByRole("button", { name: "Adicionar", exact: true }).click();
-  await studentSpaceButton(page, testInfo.project.name).click();
-  await expect(page.getByText("Revisar Simple Past")).toBeVisible();
-
-  await page.reload();
-  await expect(page.getByText("Revisar Simple Past")).toBeVisible();
+  await page.goto("/agenda");
+  await expect(page.getByRole("heading", { name: "Esta página saiu do mapa." })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Criar tarefa", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Voltar ao início" })).toBeVisible();
 });
 
 test("oculta por enquanto as ferramentas do professor", async ({ page }) => {
@@ -251,15 +251,15 @@ test("mantém os módulos acessíveis e sem rolagem horizontal no celular", asyn
     navigation.locator(
       ":scope > .mobile-nav__item, :scope > .appearance-picker > .mobile-nav__item",
     ),
-  ).toHaveCount(6);
+  ).toHaveCount(5);
 
-  for (const label of ["Agenda", "Foco", "Praticar", "Espaço"]) {
+  for (const label of ["Foco", "Praticar", "Espaço"]) {
     await navigation.getByRole("button", { name: label, exact: true }).click();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     expect(overflow).toBe(false);
   }
 
-  // As cinco ferramentas e o Perfil (com o avatar da conta) cabem na barra: não há menu extra.
+  // As quatro ferramentas e o Perfil (com o avatar da conta) cabem na barra: não há menu extra.
   await expect(page.getByRole("button", { name: "Mais ferramentas", exact: true })).toHaveCount(0);
   await expect(navigation.getByRole("button", { name: "Perfil", exact: true })).toBeVisible();
   await navigation.getByRole("button", { name: "Biblioteca", exact: true }).click();
@@ -273,14 +273,14 @@ test("adapta a barra móvel ao tema e anima a troca de aba", async ({ page }, te
 
   await expect(navigation).toHaveCSS("background-color", "rgb(255, 249, 239)");
   await expect(navigation).toHaveCSS("color", "rgb(41, 36, 50)");
-  const agendaIcon = navigation
-    .getByRole("button", { name: "Agenda", exact: true })
+  const focusIcon = navigation
+    .getByRole("button", { name: "Foco", exact: true })
     .locator(".navigation-icon--brand img:visible")
     .first();
-  await expect(agendaIcon).toBeVisible();
+  await expect(focusIcon).toBeVisible();
 
-  await navigation.getByRole("button", { name: "Agenda", exact: true }).click();
-  await expect(navigation.getByRole("button", { name: "Agenda", exact: true })).toHaveAttribute(
+  await navigation.getByRole("button", { name: "Foco", exact: true }).click();
+  await expect(navigation.getByRole("button", { name: "Foco", exact: true })).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -293,11 +293,11 @@ test("adapta a barra móvel ao tema e anima a troca de aba", async ({ page }, te
   await setTestTheme(page, "dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(navigation).toHaveCSS("background-color", "rgb(41, 36, 50)");
-  const focusIcon = navigation
+  const focusIconDark = navigation
     .getByRole("button", { name: "Foco", exact: true })
     .locator(".navigation-icon--brand img:visible")
     .first();
-  await expect(focusIcon).toBeVisible();
+  await expect(focusIconDark).toBeVisible();
   await expect(navigation).toHaveCSS("color", "rgb(255, 249, 239)");
 });
 

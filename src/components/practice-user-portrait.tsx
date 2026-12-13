@@ -1,6 +1,7 @@
 import { uiText, useLanguage } from "../i18n/runtime";
 import type { StoredProfile } from "../hooks/use-stored-profile";
-import { profileAvatarSource } from "../domain/profile-avatars";
+import { decodeAvatar, DEFAULT_AVATAR } from "../domain/avatar";
+import { AvatarArt } from "./avatar-art";
 export function PracticeUserPortrait({
   profile,
   className = "",
@@ -14,14 +15,9 @@ export function PracticeUserPortrait({
 
   return (
     <span className={`practice-user-portrait ${className}`}>
-      <img
-        src={profileAvatarSource(profile.photoUrl)}
-        alt={level ? uiText(1887, [level]) : uiText(818)}
-        draggable={false}
-        onError={(event) => {
-          if (!event.currentTarget.src.endsWith("/profile-avatars/helena.webp"))
-            event.currentTarget.src = "/profile-avatars/helena.webp";
-        }}
+      <AvatarArt
+        avatar={decodeAvatar(profile.avatar) ?? DEFAULT_AVATAR}
+        label={level ? uiText(1887, [level]) : uiText(818)}
       />
     </span>
   );

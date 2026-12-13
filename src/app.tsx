@@ -290,9 +290,7 @@ function AppContent({ cloud, signedOut = false }: { cloud: CloudSyncState; signe
             </div>
           }
         >
-          {view === "today" && (
-            <TodayView workspace={workspace} dispatch={dispatch} onNavigate={setView} />
-          )}
+          {view === "today" && <TodayView workspace={workspace} onNavigate={setView} />}
           {view === "notifications" && (
             <NotificationsView page workspace={workspace} onBack={() => setView("today")} />
           )}
