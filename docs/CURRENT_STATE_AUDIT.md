@@ -6916,3 +6916,15 @@ Pendências antes de publicar: o teto de JavaScript subiu para 1996 KiB com auto
 Capa: textos das práticas reescritos, setas que alternam Matemática e Inglês com capturas atuais, cabeça da Olena na linha de direitos e colunas Recursos e OlenaStudy no rodapé. Páginas estáticas novas: seguranca.html e suporte.html.
 
 Política de Privacidade e Termos na versão 2026-12-13: saem as salas de estudo, que não são mais montadas no app, e entram perfil social, amigos, atendimento (com cópia em canal privado no Discord) e os recursos atuais. A nova versão da política faz o diálogo de renovação do aceite aparecer para contas autenticadas. Canal por e-mail, dados da empresa e foro seguem em definição. Os textos não passaram por revisão jurídica.
+
+## Web pausada e conta só no app, 13/12/2026
+
+- A versão web mostra só a capa (`src/domain/web-access.ts`). "Começar" e o rodapé levam ao botão
+  "Android em breve na Play Store", que pula e abre o aviso de teste beta pelo Discord. Nenhuma
+  sessão é iniciada e nenhum dado é apagado. `VITE_WEB_OPEN=1` reabre o app (testes de navegador).
+  Links de leitura de caderno continuam; a edição colaborativa fica fechada.
+- O Android passou a associar e desvincular Google e Discord, sair de todos os aparelhos e excluir
+  a conta sem abrir o site. Ver `docs/ANDROID_ACCOUNT_ACCESS.md`.
+- Página `excluir-conta.html` para o endereço de exclusão exigido pela Play Store.
+- Não verificado em aparelho real: Google, Discord e exclusão no app. O login Discord do app
+  depende do deploy do servidor.

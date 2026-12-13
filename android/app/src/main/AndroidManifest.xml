@@ -62,6 +62,13 @@
                 <data android:path="/habitos" />
                 <data android:path="/habitos/" />
             </intent-filter>
+            <!-- Volta do login Discord. O código recebido só vale com o segredo guardado no app. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="olenastudy" android:host="discord" />
+            </intent-filter>
         </activity>
         <receiver
             android:name=".focus.FocusAlarmReceiver"

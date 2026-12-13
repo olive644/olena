@@ -1,5 +1,8 @@
 package olenastudy.app
 
+import androidx.lifecycle.lifecycleScope
+import olenastudy.app.data.auth.AccountFailure
+import olenastudy.app.data.auth.AccountResult
 import androidx.compose.foundation.layout.fillMaxSize
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -163,6 +166,11 @@ class MainActivity : ComponentActivity() {
 
     private fun receiveLink(incoming: Intent, closeAfterForward: Boolean): Boolean {
         if (incoming.action != Intent.ACTION_VIEW) return true
+        val data = incoming.data
+        if (data?.scheme == "olenastudy" && data.host == "discord") {
+            finishDiscord(data.getQueryParameter("code"), data.getQueryParameter("error"))
+            return true
+        }
         when (val target = AppLinks.resolve(incoming.dataString)) {
             is AppLinkTarget.Native -> {
                 requestLink(target.destination)
@@ -179,6 +187,20 @@ class MainActivity : ComponentActivity() {
         }
         if (closeAfterForward) finish()
         return !closeAfterForward
+    }
+
+    private fun finishDiscord(code: String?, error: String?) {
+        val account = (application as OlenaApplication).account
+        lifecycleScope.launch {
+            account.session.restore()
+            val result = code?.let { account.access?.finishDiscord(it) }
+            val message = when {
+                result is AccountResult.Ok -> if (result.value) R.string.discord_linked else R.string.discord_signed_in
+                error == "discord-link" || (result as? AccountResult.Err)?.failure == AccountFailure.Conflict -> R.string.discord_needs_link
+                else -> R.string.discord_failed
+            }
+            Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+        }
     }
 
     private companion object {

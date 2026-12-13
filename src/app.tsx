@@ -1,4 +1,5 @@
 import { useTheme } from "./hooks/use-theme";
+import { webPaused } from "./domain/web-access";
 import { uiText, useLanguage } from "./i18n/runtime";
 import { lazy, Suspense, useState, useEffect } from "react";
 import { useAppView } from "./hooks/use-app-view";
@@ -339,6 +340,28 @@ function AppContent({ cloud, signedOut = false }: { cloud: CloudSyncState; signe
 }
 
 export function App() {
+  return webPaused() ? <PausedWeb /> : <OpenApp />;
+}
+
+// Web pausada: nada de sessão, sincronização ou telas do app. Os dados da conta não são
+// tocados, e o app Android continua usando o mesmo servidor.
+function PausedWeb() {
+  useTheme();
+  useLanguage();
+  return (
+    <Suspense fallback={<HelenaLoading label={uiText(0)} />}>
+      <OnboardingView
+        showCover
+        authenticated={false}
+        accountLoading={false}
+        loginOnly={false}
+        onFinish={() => {}}
+      />
+    </Suspense>
+  );
+}
+
+function OpenApp() {
   useLanguage();
 
   // Nunca bloqueia a primeira renderizacao esperando a sincronizacao com a

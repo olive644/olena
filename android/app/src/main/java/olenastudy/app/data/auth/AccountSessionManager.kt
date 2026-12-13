@@ -126,6 +126,34 @@ class AccountSessionManager(
             }
         }
 
+    /** Login do Discord. Com [expectedUid], outra conta é recusada sem trocar a sessão atual. */
+    suspend fun signInWithCustomToken(token: String, expectedUid: String? = null): AccountResult<AccountState.SignedIn> =
+        lock.withLock { adopt(api.signInWithCustomToken(token), expectedUid, google = false) }
+
+    /** Confirma que é a mesma pessoa antes de uma ação sensível, renovando a data do login. */
+    suspend fun confirmWithPassword(password: String): AccountResult<AccountState.SignedIn> =
+        lock.withLock {
+            val signedIn = _state.value as? AccountState.SignedIn
+            val email = signedIn?.email
+            if (signedIn == null || email.isNullOrBlank()) return@withLock AccountResult.Err(AccountFailure.NotSignedIn)
+            adopt(api.signInWithPassword(email, password), signedIn.uid, google = false)
+        }
+
+    suspend fun confirmWithGoogle(idToken: String): AccountResult<AccountState.SignedIn> =
+        lock.withLock {
+            val signedIn = _state.value as? AccountState.SignedIn ?: return@withLock AccountResult.Err(AccountFailure.NotSignedIn)
+            adopt(api.signInWithGoogle(idToken, autoCreate = false), signedIn.uid, google = true)
+        }
+
+    /** Precisa do [lock]. */
+    private suspend fun adopt(result: AccountResult<AuthTokens>, expectedUid: String?, google: Boolean): AccountResult<AccountState.SignedIn> =
+        when (result) {
+            is AccountResult.Err -> result
+            is AccountResult.Ok ->
+                if (expectedUid != null && result.value.uid != expectedUid) AccountResult.Err(AccountFailure.AccountChanged)
+                else AccountResult.Ok(enterLocked(result.value, null, google))
+        }
+
     /** Sai só deste aparelho: apaga a sessão local. Não revoga o refresh token no servidor (isso é "Sair de todos os aparelhos" da web). */
     suspend fun signOut() =
         lock.withLock {
