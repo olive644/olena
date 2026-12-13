@@ -784,7 +784,8 @@ test("weekly study opens focus without completing, records real minutes and retu
   });
   await page.reload();
   await page.getByRole("button", { name: "Encerrar e registrar" }).click();
-  await page.goto("/agenda");
+  // A aba Agenda saiu do site; o estudo concluído aparece no planejador.
+  await page.goto("/planejador");
   await expect(page.getByText("Concluído", { exact: true })).toBeVisible();
 });
 
