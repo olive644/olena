@@ -60,8 +60,9 @@ it.each([390, 1440])("monta somente uma jornada na largura %i", (width) => {
   expect(screen.getAllByRole("region", { name: "Complete seu perfil", hidden: true })).toHaveLength(
     1,
   );
-  expect(container.querySelector(".profile-journey-slot--below") !== null).toBe(width <= 1000);
-  expect(container.querySelector(".profile-journey-slot--side") !== null).toBe(width > 1000);
+  expect(container.querySelector(".profile-journey-slot--below") !== null).toBe(true);
+  // O computador usa a mesma coluna do celular, sem a jornada ao lado.
+  expect(container.querySelector(".profile-journey-slot--side")).toBeNull();
 });
 it("não reserva espaço para jornada carregando, completa ou sem recomendação", () => {
   const { rerender, container } = render(
@@ -129,8 +130,8 @@ it("mostra identidade real com capa compartilhada e uma só foto", () => {
     </ProfileShowcase>,
   );
   expect(screen.getByRole("heading", { name: "Andreyna" })).toBeTruthy();
-  expect(screen.getByRole("img", { name: "Sua foto de perfil" }).getAttribute("src")).toBe(
-    "/profile-avatars/andreyna.webp",
+  expect(screen.getByRole("img", { name: "Sua foto de perfil" }).getAttribute("data-framing")).toBe(
+    "bust",
   );
   expect(container.querySelectorAll(".profile-cover__avatar")).toHaveLength(1);
   expect(container.querySelector(".profile-cover__art img")?.getAttribute("data-cover")).toBe(
@@ -154,14 +155,15 @@ it("mantém dados opcionais, redes e os contadores sociais solicitados", () => {
       <button>Configurações</button>
     </ProfileShowcase>,
   );
-  expect(container.querySelector(".profile-cover__handle")?.textContent).toBe("@oliEle/dele");
-  expect(container.querySelector(".profile-cover__bio")?.textContent).toBe("Uma descoberta");
+  expect(container.querySelector(".profile-cover__user")?.textContent).toBe("@oli");
+  expect(container.querySelector(".profile-cover__tags")?.textContent).toBe("Ele/dele");
+  expect(container.querySelector(".profile-cover__bio")).toBeNull();
   const link = screen.getByRole("link", { name: "GitHub" });
   expect(link.textContent).toBe("");
   expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   expect(screen.getAllByRole("link")).toHaveLength(1);
   expect(screen.getByLabelText("Conexões do perfil").textContent).toContain(
-    "0 Seguidores0 Seguindo",
+    "Praticando0 Seguidores0 Seguindo",
   );
   expect(container.querySelector(".profile-about")).toBeNull();
 });
@@ -290,7 +292,7 @@ it("barra compacta contém só identidade, com tag no nome e pronomes junto ao @
   expect(compact.querySelector(".profile-labels")?.textContent).toBe("CREKS");
   expect(compact.children[1]?.textContent).toBe("@oliEle/dele");
   expect(compact.querySelector("button, nav")).toBeNull();
-  expect(compact.querySelector("img")?.getAttribute("src")).toBe("/profile-avatars/helena.webp");
+  expect(compact.querySelector(".avatar-art")?.getAttribute("data-framing")).toBe("head");
   expect(compact.textContent).not.toContain("Bio fora da barra");
 });
 

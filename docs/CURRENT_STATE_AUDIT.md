@@ -6874,3 +6874,45 @@ O fechamento não funcionava no aparelho porque o servidor publicado ainda não 
 ## Atendimento: encerramento definitivo, 12/12/2026
 
 A pedido do proprietário, atendimento encerrado não reabre: o próximo começa vazio, com outro thread no Discord, e o anterior é trancado e arquivado. No app, só as mensagens rolam. O aviso de encaminhamento fica na abertura, não mais em cada envio. O histórico antigo deixa de aparecer na conta e permanece no thread. Provas: testes web de suporte e Discord, testes Android, capturas claro e escuro. Limite: sem ensaio contra o Discord real.
+
+## Capa do site: recorte arredondado, faixa de recursos e redes, 12/12/2026
+
+- O amarelo da abertura termina com os dois cantos inferiores arredondados sobre o fundo escuro. A capa segue amarelo em cima, escuro no meio (faixa, práticas e QR code) e amarelo no rodapé, com o nome em preto. O cabeçalho ocupa a largura toda.
+- Abaixo, faixa que desliza com o que o app já oferece (Matemática, Inglês, Agenda, Foco e Pomodoro, Cadernos, Biblioteca, Conquistas, Ofensivas), com os ícones do próprio app. Não listar matéria ou recurso que não existe. Com movimento reduzido vira uma lista parada com rolagem.
+- Acima do rodapé, chamada do aplicativo com a Olena segurando um QR code que abre olenastudy.com.br (arquivo gerado, `public/olenastudy-site-qr.svg`). Android aparece como em breve, sem link de loja, e não há menção a iOS porque não existe app.
+- Acima dele, seção de práticas com capturas reais do app (pergunta de Matemática e mapa de ilha, em português e tema claro, também quando o site está em inglês). Refazer as capturas se essas telas mudarem.
+- Redes: Instagram e TikTok iguais aos do app, X adicionado na capa e convite novo do Discord no site e no Android, que passa a usar o ícone de Discord da capa.
+- Conferido no navegador em larguras de computador e 375 px. A capa tem uma só aparência nos dois temas. Não conferido em aparelho real.
+
+## Agenda fora da navegação e troca de modo do Foco, 12/12/2026
+
+- Site sem aba de Agenda e Espaço do aluno só com o contador de Foco, como no app Android. A tela e os dados da Agenda continuam em `/agenda`, sem link na navegação.
+- Cronômetro e Pomodoro trocam apenas deslizando para o lado, sem esmaecer, no site e no app. Abrir a tela de Foco não desliza.
+- Removida a janela flutuante do Pomodoro no site (botão, componente, carregamento da janela e testes). O balão do app Android continua.
+
+## Perfil do app Android trazido para a web, 12/12/2026
+
+Decisão: a web passa a usar o desenho de perfil do APK. Entraram o personagem montado por peças (`src/domain/avatar.ts`), o editor único com a aba Headers, o cabeçalho com busto, a tela Práticas, o cartão em PNG com tela de compartilhar, a visita a amigos e o passo do personagem no cadastro. Molduras, fundos de perfil, fotos prontas e bio saíram da interface, como no app.
+
+Diferenças que continuam:
+
+- Na web o personagem é salvo no campo `avatar` do perfil sincronizado. No Android ele fica só no aparelho, então um não lê o do outro.
+- Outras pessoas veem um personagem derivado do @, porque o servidor não publica o personagem escolhido.
+- As capas de Natal dependem de publicação, pois o servidor valida a lista de capas.
+- No Instagram a web salva a imagem, sem envio direto.
+
+Verificação: `tsc -b`, ESLint (sem erros), `i18n:check` (4248 entradas), 3425 testes do Vitest e `build` passaram. Conferido no navegador em largura de celular e de computador, claro e escuro, com amostras: cabeçalho, editor, cartões, tela de compartilhar, passo do cadastro e visita (os dois últimos com dados de teste, sem conta real).
+
+Pendências antes de publicar: o teto de JavaScript subiu para 1996 KiB com autorização da dona (medido 1992,1 KiB); há specs do Playwright escritas para o desenho antigo (32 falhas nos specs de perfil e cadastro).
+
+## Perfil e atendimento iguais ao app, 13/12/2026
+
+- O Perfil usa o desenho do celular em qualquer largura. No computador, fica numa coluna central de até 480 px.
+- A conversa com o time segue o app: sem moldura, nomes "Você" e "Time OlenaStudy" e envio em amarelo.
+- Verificado: 3425 testes unitários. Não verificado: tema claro destas duas telas após a mudança, conta real e os testes de navegador antigos.
+
+## Capa, rodapé e textos legais, 13/12/2026
+
+Capa: textos das práticas reescritos, setas que alternam Matemática e Inglês com capturas atuais, cabeça da Olena na linha de direitos e colunas Recursos e OlenaStudy no rodapé. Páginas estáticas novas: seguranca.html e suporte.html.
+
+Política de Privacidade e Termos na versão 2026-12-13: saem as salas de estudo, que não são mais montadas no app, e entram perfil social, amigos, atendimento (com cópia em canal privado no Discord) e os recursos atuais. A nova versão da política faz o diálogo de renovação do aceite aparecer para contas autenticadas. Canal por e-mail, dados da empresa e foro seguem em definição. Os textos não passaram por revisão jurídica.

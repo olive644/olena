@@ -1,6 +1,11 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { SocialDirectory } from "./profile-social";
+import { renderProfileCard } from "../data/profile-card-png";
+
+vi.mock("../data/profile-card-png", () => ({
+  renderProfileCard: vi.fn(async () => new Blob(["png"], { type: "image/png" })),
+}));
 import type { SocialFeed, SocialProfile } from "../domain/profile-social";
 const mocks = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock("../data/profile-social", () => ({
@@ -56,13 +61,8 @@ it("inspeção mostra nível, streak e redes, mas deixa atividades somente no si
   render(<SocialDirectory initialUsername="bob" nameFallback="Alice" onClose={vi.fn()} />);
   // Primeiro teste do arquivo: paga o carregamento dos módulos do perfil em cache frio.
   const badge = await screen.findByLabelText("Nível 7", {}, { timeout: 5000 });
-  expect(document.querySelector(".social-profile")?.getAttribute("data-profile-background")).toBe(
-    "trans",
-  );
-  expect(
-    document.querySelector(".social-visit-avatar .profile-frame-art")?.getAttribute("src"),
-  ).toBe("/profile-cosmetics/bi.svg");
-  expect(document.querySelector(".social-visit-cover img")?.getAttribute("src")).toBe(
+  expect(document.querySelector(".social-visit-avatar .avatar-art")).toBeTruthy();
+  expect(document.querySelector(".social-visit-hero > img")?.getAttribute("src")).toBe(
     "/profile-covers/mathematics.svg",
   );
   expect(badge.classList.contains("profile-level-badge")).toBe(true);
@@ -92,7 +92,7 @@ it("inspeção mostra nível, streak e redes, mas deixa atividades somente no si
       ?.contains(document.querySelector(".social-profile-streaks")),
   ).toBe(true);
   const counts = document.querySelector(".social-profile-counts")!;
-  expect(counts.previousElementSibling?.textContent).toBe("@bob");
+  expect(counts.previousElementSibling?.textContent).toBe("@bob · Segue você");
   expect(screen.queryByText(/400/)).toBeNull();
 });
 afterEach(() => {
@@ -106,7 +106,7 @@ it("abre diretamente o cartão pelo atalho de QR", async () => {
   mocks.request.mockResolvedValue(feed);
   render(<SocialDirectory initialSharing nameFallback="Alice" onClose={vi.fn()} />);
   await screen.findByRole("heading", { name: "Compartilhar perfil" });
-  await screen.findByLabelText("QR code do perfil");
+  await screen.findByRole("img", { name: /^Cartão de / });
   expect(screen.getByRole("button", { name: "Copiar link" })).toBeTruthy();
 });
 
@@ -132,27 +132,22 @@ it("busca, visita um perfil e segue de volta com resultado real da API", async (
   await screen.findByRole("button", { name: /^Seguindo$/ });
   expect(mocks.request).toHaveBeenCalledWith({ action: "follow", username: "bob" });
 });
-it("compartilha cartão com identidade local, QR real e link de visita, sem publicar implicitamente", async () => {
+it("compartilha cartão com identidade local e link de visita, sem publicar implicitamente", async () => {
   const copy = vi.fn(async () => {});
   vi.stubGlobal("navigator", { clipboard: { writeText: copy } });
-  localStorage.setItem(
-    "helena.profile.v1",
-    JSON.stringify({ name: "Alice do estudo", photoUrl: "/profile-avatars/oliver.webp" }),
-  );
+  localStorage.setItem("helena.profile.v1", JSON.stringify({ name: "Alice do estudo" }));
   mocks.request.mockResolvedValue({ ...feed, self: { ...alice, shared: false } });
   render(<SocialDirectory nameFallback="Alice" onClose={vi.fn()} />);
   const open = await screen.findByRole("button", { name: "Compartilhar perfil" });
   await waitFor(() => expect(open.hasAttribute("disabled")).toBe(false));
   fireEvent.click(open);
-  expect(screen.getByRole("heading", { name: "Alice do estudo" })).toBeTruthy();
-  expect(screen.getByRole("img", { name: "Avatar de Alice do estudo" }).getAttribute("src")).toBe(
-    "/profile-avatars/oliver.webp",
+  await screen.findByRole("img", { name: "Cartão de Alice do estudo" });
+  expect(renderProfileCard).toHaveBeenCalledWith(
+    expect.objectContaining({
+      name: "Alice do estudo",
+      link: expect.stringContaining("/perfil?usuario=alice"),
+    }),
   );
-  expect(
-    screen.getByRole("img", { name: "QR code do perfil" }).querySelectorAll("[data-qr-finder]"),
-  ).toHaveLength(3);
-  expect(screen.queryByLabelText("Link do perfil")).toBeNull();
-  expect(screen.queryByText("Sua apresentação")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Copiar link" }));
   await screen.findByText("Link copiado.");
   expect(copy).toHaveBeenCalledWith(expect.stringContaining("/perfil?usuario=alice"));
@@ -248,15 +243,12 @@ it("perfil aberto por link não oferece voltar, só fechar", async () => {
   expect(within(visit).queryByRole("button", { name: "Voltar" })).toBeNull();
   expect(within(visit).getByRole("button", { name: "Fechar" })).toBeTruthy();
 });
-it("cartão próprio mostra nível, etiquetas e destaques, com ações só de ícone", async () => {
-  vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn() } });
+it("cartão próprio leva nível, etiquetas e destaques para o PNG", async () => {
   localStorage.setItem(
     "helena.profile.v1",
     JSON.stringify({
       name: "Oliver",
       cover: "mathematics",
-      frame: "bi",
-      background: "trans",
       achievementFavorites: ["correct-10", "general-pomodoro-gold"],
     }),
   );
@@ -269,41 +261,16 @@ it("cartão próprio mostra nível, etiquetas e destaques, com ações só de í
     },
   });
   render(<SocialDirectory initialSharing nameFallback="Alice" onClose={vi.fn()} />);
-  const card = (await screen.findByLabelText("QR code do perfil")).closest(
-    ".social-share-card",
-  ) as HTMLElement;
-  expect(card.getAttribute("data-profile-background")).toBe("trans");
-  expect(card.querySelector(".profile-frame-art")?.getAttribute("src")).toBe(
-    "/profile-cosmetics/bi.svg",
-  );
-  expect(
-    within(card)
-      .getByLabelText(/^Nível \d+$/)
-      .closest(".social-share-avatar"),
-  ).not.toBeNull();
-  expect([...card.querySelectorAll(".profile-creks")].map((tag) => tag.textContent)).toEqual([
-    "CREKS",
-    "DEV",
-    "BETA TESTER",
-    "GALAXIA",
-  ]);
-  const highlights = within(card).getByLabelText("Destaques do perfil");
-  expect(highlights.querySelectorAll(".math-achievement-art")).toHaveLength(2);
-  expect(highlights.querySelector("image")?.getAttribute("href")).toContain("/thumb/");
-  const actions = card.parentElement!.querySelector(".social-share-actions")!;
-  for (const button of actions.querySelectorAll("button")) {
-    expect(button.textContent?.trim()).toBe("");
-    expect(button.getAttribute("aria-label")).toBeTruthy();
-  }
-  expect(within(actions as HTMLElement).getByRole("button", { name: "Copiar link" })).toBeTruthy();
-  expect(
-    within(actions as HTMLElement).getByRole("button", { name: "Salvar cartão" }),
-  ).toBeTruthy();
+  await screen.findByRole("img", { name: "Cartão de Oliver" });
+  const input = vi.mocked(renderProfileCard).mock.lastCall![0];
+  expect(input).toMatchObject({ cover: "mathematics", level: 1 });
+  expect(input.labels).toEqual(["CREKS", "DEV", "BETA TESTER", "GALAXIA"]);
+  expect(input.achievements).toHaveLength(2);
 });
 it("cartão sem destaques escolhidos não reserva espaço para eles", async () => {
   mocks.request.mockResolvedValue({ ...feed, self: { ...alice, achievements: ["correct-1"] } });
   render(<SocialDirectory initialSharing nameFallback="Alice" onClose={vi.fn()} />);
-  await screen.findByLabelText("QR code do perfil");
+  await screen.findByRole("img", { name: /^Cartão de / });
   expect(document.querySelector(".social-share-highlights")).toBeNull();
 });
 it("inspeção mostra logo abaixo do nome só os destaques que a pessoa escolheu", async () => {

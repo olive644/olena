@@ -181,7 +181,7 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
                     Triple(R.drawable.art_social_instagram, "Instagram", "https://www.instagram.com/olenastudy.app/"),
                     Triple(R.drawable.art_social_tiktok, "TikTok", "https://www.tiktok.com/@olenastudy.com.br"),
                     Triple(R.drawable.art_social_x, "X", "https://x.com/olenastudyapp"),
-                    Triple(R.drawable.art_social_discord, "Discord", "https://discord.gg/EHh6VpGUd"),
+                    Triple(R.drawable.art_social_discord, "Discord", "https://discord.gg/9W7UdYY9Bv"),
                 ).forEach { (icon, name, url) ->
                     SettingsTile(onClick = { openUrl(context, url) }, description = name, modifier = Modifier.size(width = 48.dp, height = 44.dp)) {
                         Image(painterResource(icon), null, Modifier.size(28.dp))

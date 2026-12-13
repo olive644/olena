@@ -11,21 +11,13 @@ import {
 } from "react";
 import { MobileMenuContext } from "./mobile-menu-context";
 import { useTheme } from "../hooks/use-theme";
-import { useStoredProfile, type StoredProfile } from "../hooks/use-stored-profile";
+import { useStoredProfile } from "../hooks/use-stored-profile";
 import { NavigationIcon, type NavigationIconName } from "./navigation-icon";
-import { PROFILE_AVATARS } from "../domain/profile-avatars";
-import { ProfileFrameArt } from "./profile-frame-art";
+import { OwnAvatar } from "./avatar-art";
 import { ProfileCoverArt } from "./profile-cover-art";
 import { profileCover } from "../domain/profile-covers";
-import { profileAvatarSource } from "../domain/profile-avatars";
 
-function NavigationProfile({
-  showCover = true,
-  showFrame = true,
-}: {
-  showCover?: boolean;
-  showFrame?: boolean;
-}) {
+function NavigationProfile({ showCover = true }: { showCover?: boolean }) {
   const [profile] = useStoredProfile();
   return (
     <span className="navigation-profile" aria-hidden="true">
@@ -35,12 +27,7 @@ function NavigationProfile({
         </span>
       )}
       <span className="navigation-profile__portrait">
-        <img
-          className="navigation-profile__avatar"
-          src={profileAvatarSource(profile.photoUrl)}
-          alt=""
-        />
-        {showFrame && <ProfileFrameArt frame={profile.frame} />}
+        <OwnAvatar className="navigation-profile__avatar" />
       </span>
     </span>
   );
@@ -74,47 +61,12 @@ type NavigationItem = {
   icon: NavigationIconName;
 };
 
-export function ProfileChoices({
-  onChoose,
-  selectedPhotoUrl,
-}: {
-  onChoose: (profile: StoredProfile) => void;
-  selectedPhotoUrl?: string;
-}) {
-  useLanguage();
-
-  return (
-    <section className="profile-picker">
-      <div className="profile-picker__heading">
-        <strong>{uiText(112)}</strong>
-      </div>
-      <div className="profile-picker__options">
-        {PROFILE_AVATARS.map((avatar) => (
-          <button
-            type="button"
-            aria-pressed={selectedPhotoUrl ? selectedPhotoUrl === avatar.photoUrl : undefined}
-            onClick={(event) => {
-              onChoose(avatar);
-              event.currentTarget.closest("details")?.removeAttribute("open");
-            }}
-            key={avatar.name}
-          >
-            <img src={avatar.photoUrl} alt="" width="72" height="72" />
-            <span>{avatar.name}</span>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 const NAVIGATION_SECTIONS: readonly { label: string; items: readonly NavigationItem[] }[] =
   localizeLabels(() => [
     {
       label: uiText(113),
       items: [
         { view: "today", label: uiText(114), mobileLabel: uiText(115), icon: "today" },
-        { view: "planner", label: uiText(1550), icon: "planner" },
         { view: "focus", label: uiText(99), icon: "focus" },
         { view: "learn", label: uiText(101), mobileLabel: uiText(101), icon: "gamepad" },
       ],
@@ -127,7 +79,6 @@ const NAVIGATION_SECTIONS: readonly { label: string; items: readonly NavigationI
 
 const MOBILE_ITEMS: readonly NavigationItem[] = localizeLabels(() => [
   { view: "today", label: uiText(114), mobileLabel: uiText(115), icon: "today" },
-  { view: "planner", label: uiText(1550), icon: "planner" },
   { view: "learn", label: uiText(101), mobileLabel: uiText(101), icon: "gamepad" },
   { view: "focus", label: uiText(99), icon: "focus" },
   { view: "library", label: uiText(1311), icon: "library" },
@@ -346,7 +297,7 @@ export function MobileNavigation({ view, onNavigate }: NavigationProps) {
           onClick={() => navigate("profile")}
         >
           <span className="mobile-nav__icon">
-            <NavigationProfile showCover={false} showFrame={false} />
+            <NavigationProfile showCover={false} />
           </span>
           <span>{uiText(120)}</span>
         </button>

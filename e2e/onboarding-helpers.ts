@@ -13,14 +13,10 @@ export async function welcomeOnboarding(page: Page) {
   await page.getByRole("textbox", { name: "Como devo te chamar?" }).fill("Ana Souza");
   await page.getByRole("button", { name: "Avançar", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Personalize seu visual!" })).toBeVisible();
-  const avatars = page.getByRole("group", { name: "Escolha seu avatar" });
-  await expect(avatars.getByRole("button")).toHaveCount(16);
-  await avatars.getByRole("button", { name: "Oliver", exact: true }).click();
-  await expect(avatars.getByRole("button", { name: "Oliver", exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await expect(avatars.locator(".onboarding__avatar-check")).toHaveCount(1);
+  const options = page.getByRole("group", { name: "Opções do personagem" });
+  const skin = options.getByRole("button", { name: "Mel", exact: true });
+  await skin.click();
+  await expect(skin).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Avançar", exact: true }).click();
 }
 

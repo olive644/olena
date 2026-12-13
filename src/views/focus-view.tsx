@@ -5,7 +5,6 @@ import { FocusRose } from "../components/focus-art";
 import { PomodoroDial } from "../components/pomodoro-dial";
 import { useDisplayedTomatoStage } from "../hooks/use-displayed-tomato-stage";
 import { focusFlowerState } from "../domain/focus-flower";
-import { PomodoroFloating } from "../components/pomodoro-floating";
 import { PomodoroControls } from "../components/pomodoro-controls";
 import { requestPomodoroNotifications, notifyPomodoroPhase } from "../data/pomodoro-notifications";
 import { playPomodoroSound } from "../data/pomodoro-sfx";
@@ -160,7 +159,8 @@ export function FocusView({ workspace, dispatch, initialMaterialId, onMaterial }
   useEffect(() => {
     saveStudentResume({ focus: { mode, at: Date.now() } });
   }, [mode]);
-  const [modeDirection, setModeDirection] = useState(1);
+  // Zero até a primeira troca: abrir a tela não desliza.
+  const [modeDirection, setModeDirection] = useState(0);
   const [pomodoroPhase, setPomodoroPhase] = useState<PomodoroPhase>(restored?.phase ?? "focus");
   const [completedPomodoros, setCompletedPomodoros] = useState(restored?.completed ?? 0);
   const [duration, setDuration] = useState<number>(
@@ -482,9 +482,8 @@ export function FocusView({ workspace, dispatch, initialMaterialId, onMaterial }
   const bloomProgress = flower.progress;
   const caredToday = todayMinutes > 0;
   const missedYesterday = flower.wilted;
-  const pomodoroControls = (collapsible?: boolean) => (
+  const pomodoroControls = () => (
     <PomodoroControls
-      collapsible={Boolean(collapsible)}
       label={running ? uiText(1960) : elapsedSeconds > 0 ? uiText(1436) : uiText(1172)}
       icon={<FocusPaperControlIcon paused={running} />}
       finishDisabled={elapsedSeconds < (agendaLink ? 60 : 1)}
@@ -549,7 +548,7 @@ export function FocusView({ workspace, dispatch, initialMaterialId, onMaterial }
                 {mode === "timer" ? uiText(103) : uiText(1606)}
               </span>
               <div
-                className={`focus-mode-slide${modeDirection < 0 ? " is-backward" : ""}`}
+                className={`focus-mode-slide${modeDirection ? " is-sliding" : ""}${modeDirection < 0 ? " is-backward" : ""}`}
                 key={mode}
               >
                 <div
@@ -648,11 +647,6 @@ export function FocusView({ workspace, dispatch, initialMaterialId, onMaterial }
           </div>
           {mode === "pomodoro" && (
             <>
-              <PomodoroFloating
-                time={formatTimer(secondsRemaining)}
-                stage={tomatoStage}
-                controls={pomodoroControls(true)}
-              />
               {(notificationStatus === "denied" || notificationStatus === "unsupported") && (
                 <p className="pomodoro-notification-note">
                   {uiText(notificationStatus === "denied" ? 2784 : 2785)}

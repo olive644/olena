@@ -516,3 +516,8 @@ html[data-reduce-motion="true"] .student-space *::after {
 .english-hero-art > img {
   animation: none;
 }
+
+/* O Espaço mostra só o contador de Foco, como no app. */
+.student-space .metric-row {
+  grid-template-columns: minmax(0, 1fr);
+}

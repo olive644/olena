@@ -699,7 +699,7 @@ html[data-reduce-motion="true"] .onboarding__form {
     grid-template-rows: 1fr auto auto 1fr;
   }
   .onboarding__welcome[data-step="avatar"] {
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto auto auto 1fr;
   }
   .onboarding__welcome .onboarding__message {
     animation: none;
@@ -714,27 +714,6 @@ html[data-reduce-motion="true"] .onboarding__form {
     overflow-wrap: anywhere;
   }
 
-  .onboarding__welcome-avatars {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    width: min(100%, 500px);
-  }
-  .onboarding__welcome-avatars button {
-    position: relative;
-    display: grid;
-    justify-items: center;
-  }
-  .onboarding__welcome-avatars button[aria-pressed="true"] {
-    background: linear-gradient(135deg, #ffe574 0 15%, #facc15 15% 86%, #e8b410 86%);
-    border-color: #e8b410;
-    box-shadow: 0 4px 0 #ba8a08;
-    color: #25202e;
-  }
-  .onboarding__avatar-check {
-    position: absolute;
-    top: 5px;
-    right: 5px;
-  }
   .onboarding__welcome + .onboarding__form,
   .onboarding__form .onboarding__intro {
     display: none;
@@ -1140,19 +1119,21 @@ html[data-theme="dark"] .onboarding__actions[data-first-question="true"] {
 .onboarding.olena-cover {
   display: flex;
   flex-direction: column;
-  background: #facc15;
+  background: #17131d;
   --cover-gutter: clamp(20px, 6vw, 96px);
   padding: 0 var(--cover-gutter);
   overflow: clip;
 }
 
-.olena-cover .onboarding__header {
+.onboarding.olena-cover .onboarding__header {
   position: sticky;
   top: 0;
   z-index: 3;
-  width: 100%;
+  width: calc(100% + 2 * var(--cover-gutter));
+  max-width: none;
   margin-block: 0;
-  padding-block: 20px;
+  margin-inline: calc(-1 * var(--cover-gutter));
+  padding: 20px var(--cover-gutter);
   background: #facc15;
 }
 
@@ -1162,6 +1143,59 @@ html[data-theme="dark"] .onboarding__actions[data-first-question="true"] {
   gap: 8px;
 }
 
+.onboarding.olena-cover .onboarding__header {
+  transition: background-color 280ms ease;
+}
+
+/* Sobre a parte escura não há barra: fica só o ícone, sem atrapalhar o toque no que passa por trás. */
+.onboarding.olena-cover .onboarding__header[data-dark="true"] {
+  background: transparent;
+  pointer-events: none;
+}
+
+.olena-cover .onboarding__header[data-dark="true"] .onboarding__brand {
+  pointer-events: auto;
+}
+
+:root body .olena-cover button.onboarding__brand {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.olena-cover .onboarding__brand img {
+  box-sizing: content-box;
+  padding: 2px;
+  background: transparent;
+  clip-path: polygon(0 12%, 12% 0, 92% 3%, 100% 14%, 98% 90%, 88% 100%, 8% 97%, 2% 86%);
+  transition: background-color 280ms ease;
+}
+
+.olena-cover .onboarding__header[data-dark="true"] .onboarding__brand img {
+  background: #facc15;
+}
+
+.olena-cover .onboarding__brand .paper-card-title {
+  transition:
+    opacity 280ms ease,
+    transform 280ms ease,
+    visibility 280ms;
+}
+
+.olena-cover .onboarding__header[data-dark="true"] .paper-card-title {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(-16px);
+}
+
+html[data-reduce-motion="true"] .olena-cover .onboarding__header,
+html[data-reduce-motion="true"] .olena-cover .onboarding__header * {
+  transition: none;
+}
+
 .olena-cover .paper-card-title {
   --digit-face: #292432;
   --digit-depth: #17131d;
@@ -1169,12 +1203,420 @@ html[data-theme="dark"] .onboarding__actions[data-first-question="true"] {
   --digit-edge: #211b29;
 }
 
+/* O amarelo é uma folha com os cantos de baixo recortados, sobre o fundo escuro. */
+.olena-cover__top {
+  flex: none;
+  margin-inline: calc(-1 * var(--cover-gutter));
+  padding-inline: var(--cover-gutter);
+  overflow: clip;
+  border-radius: 0 0 clamp(36px, 7vw, 104px) clamp(36px, 7vw, 104px);
+  background: #facc15;
+}
+
+.olena-cover__subjects {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-inline: calc(-1 * var(--cover-gutter));
+  padding: 18px 0 10px clamp(16px, 3vw, 48px);
+  color: #fff9ef;
+}
+
+.olena-cover__subjects h2 {
+  flex: none;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.olena-cover__subjects-track {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding-block: 8px;
+  mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+}
+
+.olena-cover__subjects ul {
+  display: flex;
+  flex: none;
+  justify-content: space-around;
+  gap: 12px;
+  min-width: 100%;
+  margin: 0;
+  padding: 0 12px 0 0;
+  list-style: none;
+  animation: olena-cover-subjects 45s linear infinite;
+}
+
+.olena-cover__subjects-track:hover ul {
+  animation-play-state: paused;
+}
+
+/* Fichas de papel recortado, com as cores e facetas das respostas das práticas. */
+.olena-cover__subjects li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 22px 0 16px;
+  clip-path: polygon(
+    0 12%,
+    9px 0,
+    100% 5%,
+    calc(100% - 7px) 55%,
+    100% 92%,
+    calc(100% - 14px) 100%,
+    5px 96%
+  );
+  background:
+    linear-gradient(158deg, #fff6 0 34%, transparent 34.5%),
+    linear-gradient(338deg, #0000000f 0 30%, transparent 30.5%),
+    linear-gradient(var(--face), var(--face)) top / 100% calc(100% - 6px) no-repeat,
+    var(--base);
+  padding-bottom: 6px;
+  color: #292432;
+  font-size: 0.875rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.olena-cover__subjects li:nth-child(odd) {
+  transform: rotate(-1.5deg);
+}
+
+.olena-cover__subjects li:nth-child(even) {
+  transform: rotate(1.5deg);
+}
+
+.olena-cover__subjects li:nth-child(1) {
+  --face: #86d9cf;
+  --base: #4f9d95;
+}
+
+.olena-cover__subjects li:nth-child(2) {
+  --face: #ffbf9b;
+  --base: #c97d58;
+}
+
+.olena-cover__subjects li:nth-child(3) {
+  --face: #f9d676;
+  --base: #bd9a34;
+}
+
+.olena-cover__subjects li:nth-child(4) {
+  --face: #9fc8f0;
+  --base: #5f89b8;
+}
+
+.olena-cover__subjects li:nth-child(5) {
+  --face: #f5a8c4;
+  --base: #bb6687;
+}
+
+.olena-cover__subjects li:nth-child(6) {
+  --face: #c4aaf5;
+  --base: #8565c2;
+}
+
+.olena-cover__subjects li:nth-child(7) {
+  --face: #a9dc9a;
+  --base: #679c5b;
+}
+
+.olena-cover__subjects li:nth-child(8) {
+  --face: #ffa99c;
+  --base: #c86256;
+}
+
+@keyframes olena-cover-subjects {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Sem animação, uma lista só, com rolagem pelo dedo ou pelo teclado. */
+html[data-reduce-motion="true"] .olena-cover__subjects-track {
+  overflow-x: auto;
+}
+
+html[data-reduce-motion="true"] .olena-cover__subjects ul {
+  animation: none;
+}
+
+html[data-reduce-motion="true"] .olena-cover__subjects ul[aria-hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .olena-cover__subjects-track {
+    overflow-x: auto;
+  }
+
+  .olena-cover__subjects ul {
+    animation: none;
+  }
+
+  .olena-cover__subjects ul[aria-hidden] {
+    display: none;
+  }
+}
+
+@media (max-width: 719px) {
+  .olena-cover__subjects {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding-left: 0;
+  }
+
+  .olena-cover__subjects h2 {
+    padding-inline: var(--cover-gutter);
+  }
+}
+
+.olena-cover__practice {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px clamp(24px, 6vw, 88px);
+  margin-inline: calc(-1 * var(--cover-gutter));
+  padding: clamp(40px, 7vw, 88px) var(--cover-gutter);
+  color: #fff9ef;
+}
+
+.olena-cover__practice header {
+  grid-column: 1 / -1;
+  max-width: 900px;
+}
+
+.olena-cover__practice h2 {
+  margin: 0;
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.olena-cover__practice header p {
+  margin: 12px 0 0;
+  font-weight: 700;
+}
+
+.olena-cover__practice-screens {
+  position: relative;
+  padding: 0 8% 8% 0;
+}
+
+/* Molduras em papel recortado: cantos cortados, facetas e base amarela deslocada. */
+.olena-cover__paper {
+  filter: drop-shadow(8px 10px 0 #ffcc18);
+}
+
+.olena-cover__paper > div {
+  position: relative;
+  padding: 12px;
+  background: #3a3147;
+  clip-path: polygon(0 5%, 4% 0, 92% 1%, 100% 9%, 99% 96%, 95% 100%, 7% 99%, 1% 92%);
+}
+
+.olena-cover__paper > div::before,
+.olena-cover__paper > div::after {
+  position: absolute;
+  content: "";
+}
+
+.olena-cover__paper > div::before {
+  top: 0;
+  left: 0;
+  width: 46%;
+  height: 34%;
+  background: #574a6b;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.olena-cover__paper > div::after {
+  right: 0;
+  bottom: 0;
+  width: 38%;
+  height: 40%;
+  background: #292233;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.olena-cover__paper img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  clip-path: polygon(0 3%, 3% 0, 95% 0.5%, 100% 5%, 99.5% 98%, 97% 100%, 4% 99.5%, 0.5% 96%);
+}
+
+.olena-cover__practice-tablet {
+  width: 100%;
+}
+
+.olena-cover__practice-phone {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26%;
+}
+
+.olena-cover__practice-phone > div {
+  padding: 8px;
+}
+
+.olena-cover__practice-stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(6px, 1.5vw, 18px);
+}
+
+:root body .olena-cover button.olena-cover__practice-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.olena-cover__practice-arrow svg {
+  width: 40px;
+  height: 40px;
+}
+
+.olena-cover__practice-arrow--next svg {
+  transform: scaleX(-1);
+}
+
+.olena-cover__practice-arrow .focus-paper-arrow__depth {
+  fill: #4c1d95;
+}
+
+.olena-cover__practice-arrow .focus-paper-arrow__face {
+  fill: #7c3aed;
+}
+
+.olena-cover__practice-arrow .focus-paper-arrow__fold {
+  fill: #a78bfa;
+}
+
+.olena-cover__paper img {
+  animation: olena-cover-screen 320ms ease;
+}
+
+@keyframes olena-cover-screen {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+
+html[data-reduce-motion="true"] .olena-cover__paper img {
+  animation: none;
+}
+
+.olena-cover__practice ul {
+  display: grid;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.olena-cover__practice li h3 {
+  margin: 10px 0 4px;
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.olena-cover__practice li p {
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (max-width: 899px) {
+  .olena-cover__practice {
+    grid-template-columns: 1fr;
+  }
+}
+
+.olena-cover__app {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 24px clamp(24px, 6vw, 80px);
+  margin-inline: calc(-1 * var(--cover-gutter));
+  padding: clamp(40px, 7vw, 88px) var(--cover-gutter);
+  color: #fff9ef;
+}
+
+.olena-cover__app-art {
+  position: relative;
+  width: min(100%, 420px);
+}
+
+.olena-cover__app-art > img:first-child {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Sobre o cartão branco que a Olena segura, medido na arte de 840 px. */
+.olena-cover__app-qr {
+  position: absolute;
+  top: 17.5%;
+  left: 18.5%;
+  width: 34%;
+  height: auto;
+}
+
+.olena-cover__app-copy {
+  max-width: 420px;
+}
+
+.olena-cover__app-copy h2 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.olena-cover__app-copy p {
+  margin: 16px 0 0;
+  font-weight: 700;
+}
+
+.olena-cover__app-copy .olena-cover__app-soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  margin-top: 24px;
+  padding: 0 22px 0 18px;
+  border-radius: 7px 18px 8px 15px;
+  background: #fff9ef;
+  box-shadow: 3px 4px 0 #d9cdb5;
+  color: #292432;
+  font-weight: 800;
+}
+
 .olena-cover__hero {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
-  min-height: calc(100svh - 80px);
+  min-height: calc(100svh - 170px);
   flex: none;
   clip-path: inset(0 -100vw);
   width: 100%;
@@ -1248,19 +1690,25 @@ html[data-theme="dark"] .onboarding__actions[data-first-question="true"] {
   place-items: center;
   min-height: clamp(280px, 62svh, 680px);
   overflow: clip;
-  border-radius: 0 0 clamp(20px, 5vw, 80px) clamp(20px, 5vw, 80px);
-  background: #7433e0;
+  border-radius: clamp(36px, 7vw, 104px);
+  background: #facc15;
   view-timeline: --olena-footer block;
 }
 
 .olena-cover__footer-stage .paper-card-title {
-  --digit-face: #ffcc18;
-  --digit-depth: #a97500;
-  --digit-fold: #ffe56d;
-  --digit-edge: #e4a800;
+  --digit-face: #292432;
+  --digit-depth: #17131d;
+  --digit-fold: #51465d;
+  --digit-edge: #211b29;
   font-size: min(16vw, 18rem);
   align-self: center;
-  margin-top: 105px;
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .olena-cover__footer-stage .paper-card-title {
+    margin-bottom: 130px;
+  }
 }
 
 .olena-cover__footer-stage .paper-card-word {
@@ -1272,10 +1720,51 @@ html[data-theme="dark"] .onboarding__actions[data-first-question="true"] {
   height: 1em;
 }
 
-.olena-cover__footer-controls {
-  position: absolute;
-  inset: 24px auto auto clamp(20px, 5vw, 96px);
+.olena-cover__footer-top {
+  position: relative;
   z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-self: start;
+  gap: 24px;
+  width: 100%;
+  padding: 24px clamp(20px, 5vw, 96px) 0;
+  box-sizing: border-box;
+  color: #292432;
+}
+
+.olena-cover__footer-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px clamp(32px, 6vw, 96px);
+}
+
+.olena-cover__footer-columns h2 {
+  margin: 0 0 10px;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.olena-cover__footer-columns ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:root body .olena-cover .olena-cover__footer-columns li :is(a, button) {
+  display: inline-block;
+  min-height: 0;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #292432;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .olena-cover__language {
@@ -1706,32 +2195,6 @@ html[data-theme="dark"] .onboarding__actions[data-first-question="true"] {
   .onboarding__welcome[data-authenticated="true"] .onboarding__helena {
     width: 130px;
   }
-
-  .onboarding__welcome[data-authenticated="true"] .onboarding__welcome-avatars {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .onboarding__welcome[data-authenticated="true"] .onboarding__welcome-avatars button {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    padding: 6px 2px;
-    font-size: 11px;
-  }
-
-  .onboarding__welcome[data-authenticated="true"]
-    .onboarding__welcome-avatars
-    button[aria-pressed="true"] {
-    background: #facc15;
-  }
-
-  .onboarding__welcome[data-authenticated="true"] .onboarding__avatar-check {
-    position: absolute;
-    top: 2px;
-    right: 2px;
-  }
 }
 
 .olena-cover__copy {
@@ -1767,4 +2230,24 @@ html[data-theme="dark"] .onboarding__actions[data-first-question="true"] {
   margin: 12px 0;
   max-width: 100%;
   background: var(--surface, #fffdf8);
+}
+
+/* Personagem montado por peças, o mesmo editor do Perfil. */
+.onboarding__avatar-preview {
+  width: 116px;
+  height: 150px;
+  margin: 0 auto;
+}
+.onboarding .onboarding__welcome-avatars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-self: center;
+  width: min(100vw - 32px, 500px);
+  max-height: 46dvh;
+  overflow: auto;
+  padding: 2px 2px 6px;
+}
+.onboarding .onboarding__welcome-avatars .avatar-tabs {
+  flex-shrink: 0;
 }

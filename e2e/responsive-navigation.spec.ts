@@ -30,7 +30,7 @@ for (const width of [320, 360, 390, 768, 1280]) {
         0,
       );
       const practice = navigation.getByRole("button", { name: "Praticar", exact: true });
-      const agenda = navigation.getByRole("button", { name: "Agenda", exact: true });
+      const library = navigation.getByRole("button", { name: "Biblioteca", exact: true });
       await practice.click();
       await expect(practice).toHaveAttribute("aria-current", "page");
       await expect(page.locator(".loading-view")).toHaveCount(0);
@@ -39,14 +39,14 @@ for (const width of [320, 360, 390, 768, 1280]) {
       const practiceIcon = practice.locator(".mobile-nav__icon");
       const practiceBox = await practiceIcon.boundingBox();
       await expect(practiceIcon).toHaveCSS("margin-top", "0px");
-      await agenda.click();
-      await expect(agenda).toHaveAttribute("aria-current", "page");
+      await library.click();
+      await expect(library).toHaveAttribute("aria-current", "page");
       await expect(page.locator(".loading-view")).toHaveCount(0);
       await expect(page.getByRole("main")).toHaveCSS("opacity", "1");
-      const agendaBox = await agenda.locator(".mobile-nav__icon").boundingBox();
-      expect(practiceBox!.width).toBe(agendaBox!.width);
-      expect(practiceBox!.height).toBe(agendaBox!.height);
-      expect(practiceBox!.y).toBeCloseTo(agendaBox!.y, 0);
+      const libraryBox = await library.locator(".mobile-nav__icon").boundingBox();
+      expect(practiceBox!.width).toBe(libraryBox!.width);
+      expect(practiceBox!.height).toBe(libraryBox!.height);
+      expect(practiceBox!.y).toBeCloseTo(libraryBox!.y, 0);
     } else {
       await expect(profile).toBeVisible();
       await expect(page.locator(".page-header .user-profile")).toHaveCount(0);

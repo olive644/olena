@@ -482,9 +482,7 @@ it("treats an unanswered deadline separately, deducts four extra seconds and doe
     42,
   );
   expect(document.querySelector('.math-answer-button[data-feedback="wrong"]')).toBeNull();
-  expect(document.querySelector(".math-user-avatar img")?.getAttribute("src")).toBe(
-    "/profile-avatars/helena.webp",
-  );
-  expect(document.querySelector(".math-user-avatar svg")).toBeNull();
+  // O retrato é o personagem montado por peças, sem trocar de desenho no erro.
+  expect(document.querySelector(".math-user-avatar .avatar-art")).toBeTruthy();
   localStorage.removeItem("helena.profile.v1");
 });

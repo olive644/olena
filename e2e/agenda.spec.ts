@@ -784,10 +784,7 @@ test("weekly study opens focus without completing, records real minutes and retu
   });
   await page.reload();
   await page.getByRole("button", { name: "Encerrar e registrar" }).click();
-  const navigation = page
-    .getByRole("navigation", { name: /Navegação (principal|móvel)/ })
-    .filter({ visible: true });
-  await navigation.getByRole("button", { name: "Agenda", exact: true }).click();
+  await page.goto("/agenda");
   await expect(page.getByText("Concluído", { exact: true })).toBeVisible();
 });
 

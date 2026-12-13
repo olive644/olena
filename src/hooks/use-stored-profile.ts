@@ -31,7 +31,7 @@ export function readStoredProfile(): StoredProfile {
     if ("frame" in profile) profile.frame = profileFrame(profile.frame);
     if ("background" in profile) profile.background = profileBackground(profile.background);
     if ("cover" in profile) profile.cover = profileCover(profile.cover);
-    for (const key of ["name", "photoUrl", "username", "bio", "pronouns"] as const) {
+    for (const key of ["name", "photoUrl", "avatar", "username", "bio", "pronouns"] as const) {
       if (typeof profile[key] !== "string") delete profile[key];
     }
     if (!Array.isArray(profile.socialLinks)) delete profile.socialLinks;

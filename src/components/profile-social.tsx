@@ -1,5 +1,4 @@
 import { profileFrame } from "../domain/profile-cosmetics";
-import { ProfileFrameArt } from "./profile-frame-art";
 import { profileBackground } from "../domain/profile-cosmetics";
 import "./profile-customization.css";
 import { uiText, useLanguage } from "../i18n/runtime";
@@ -13,6 +12,12 @@ import { readStoredProfile } from "../hooks/use-stored-profile";
 import { profileAvatarSource } from "../domain/profile-avatars";
 import "./profile-social.css";
 import { ProfileShareCard } from "./profile-share-card";
+import { PersonAvatar, OwnAvatar } from "./avatar-art";
+import { friendPractices } from "../domain/friend-practices";
+import { PRACTICE_SUBJECT_NAMES } from "../domain/practice-xp";
+import { PracticeChipContent } from "./profile-practices";
+import { ProfilePaperIcon } from "./profile-editor";
+import "./profile-visit.css";
 import { PaperEditorIcon } from "./paper-editor-icon";
 import { HelenaLoading } from "./helena-loading";
 
@@ -86,7 +91,15 @@ function ProfileVisitDialog({
   );
 }
 
-function Person({ person, onVisit }: { person: SocialProfile; onVisit(username: string): void }) {
+function Person({
+  person,
+  ownUsername,
+  onVisit,
+}: {
+  person: SocialProfile;
+  ownUsername?: string | undefined;
+  onVisit(username: string): void;
+}) {
   useLanguage();
 
   return (
@@ -97,8 +110,7 @@ function Person({ person, onVisit }: { person: SocialProfile; onVisit(username: 
       onClick={() => onVisit(person.username)}
     >
       <div className="social-person-portrait">
-        <img src={person.photoUrl} alt="" width="44" height="44" />
-        <ProfileFrameArt frame={person.details?.frame} />
+        <PersonAvatar username={person.username} ownUsername={ownUsername} />
       </div>
       <span>
         <strong title={person.name}>{person.name}</strong>
@@ -140,6 +152,7 @@ export function SocialDirectory({
     action: "unfollow" | "remove-follower";
   }>();
   const [openedAt] = useState(Date.now);
+  const [practicing, setPracticing] = useState<string>();
   const inspecting = !!feed?.profile && !list && !sharing;
   const contacts = (
     navigator as Navigator & {
@@ -323,7 +336,23 @@ export function SocialDirectory({
       </button>
     </section>
   );
-  if (person && feed && !list && !sharing)
+  if (person && feed && !list && !sharing) {
+    const recentStreaks =
+      person.details?.updatedAt !== undefined && openedAt - person.details.updatedAt < 86_400_000
+        ? person.details.streaks
+        : undefined;
+    const practices = friendPractices(person.achievements ?? [], recentStreaks);
+    const followButton = person.username !== feed.self.username && !person.blocked && (
+      <button
+        type="button"
+        className={`social-visit-follow ${person.followed ? "secondary-button" : "primary-button"}`}
+        disabled={busy}
+        onClick={() => void follow(person)}
+      >
+        <FriendIcon />
+        {person.followed ? uiText(918) : person.followsYou ? uiText(1917) : uiText(911)}
+      </button>
+    );
     return (
       <ProfileVisitDialog
         person={person}
@@ -345,36 +374,52 @@ export function SocialDirectory({
           : {})}
       >
         {" "}
-        <section
-          className="social-profile"
-          data-profile-background={profileBackground(person.details?.background)}
-          aria-label={uiText(1916, [person.username])}
-        >
-          <div className="social-visit-cover">
+        <section className="social-profile" aria-label={uiText(1916, [person.username])}>
+          <div className="social-visit-hero">
             <ProfileCoverArt theme={profileCover(person.cover)} />
-          </div>
-          <div className="social-visit-avatar">
-            <img src={person.photoUrl} width="140" height="140" alt={uiText(1910, [person.name])} />
-            <ProfileFrameArt frame={person.details?.frame} />
-            {person.details && <ProfileLevelBadge level={person.details.level} />}
+            <div className="social-visit-avatar">
+              <PersonAvatar
+                username={person.username}
+                ownUsername={feed.self.username}
+                framing="bust"
+                label={uiText(1910, [person.name])}
+              />
+              {person.details && <ProfileLevelBadge level={person.details.level} />}
+            </div>
           </div>
           <div className="social-profile-name">
             <h3>{person.name}</h3>{" "}
             <div className="social-profile-streaks" aria-label={uiText(919)}>
-              {person.details?.updatedAt !== undefined &&
-                openedAt - person.details.updatedAt < 86_400_000 && (
-                  <ProfileStreakValues streaks={person.details.streaks} />
-                )}
+              {recentStreaks && <ProfileStreakValues streaks={recentStreaks} />}
             </div>
+            <nav className="social-profile-networks" aria-label={uiText(913)}>
+              <ProfileNetworks links={person.details?.socialLinks ?? []} />
+            </nav>
           </div>
           <ProfileLabels username={person.username} creks={person.username === "oliver644"} />
-          <p>@{person.username}</p>{" "}
+          <p>
+            @{person.username}
+            {person.followsYou && <> · {uiText(924)}</>}
+          </p>{" "}
           <div className="social-profile-counts">
+            {practices.length > 0 && (
+              <button
+                type="button"
+                className="secondary-button"
+                aria-expanded={practicing === person.username}
+                onClick={() =>
+                  setPracticing(practicing === person.username ? undefined : person.username)
+                }
+              >
+                <PracticeChipContent entries={practices} />
+              </button>
+            )}
             <button
               type="button"
               className="secondary-button"
               onClick={() => void loadList("followers", person.username)}
             >
+              <ProfilePaperIcon name="followers" />
               {person.followers} {uiText(916)}
             </button>
             <button
@@ -382,9 +427,50 @@ export function SocialDirectory({
               className="secondary-button"
               onClick={() => void loadList("following", person.username)}
             >
+              <ProfilePaperIcon name="following" />
               {person.following} {uiText(918)}
             </button>
           </div>
+          {practicing === person.username && practices.length > 0 && (
+            <div className="social-visit-practices">
+              <ul>
+                {practices.map((practice) => (
+                  <li key={practice.subject}>
+                    <img
+                      src={`/navigation-icons/paper/achievement-${practice.subject}.svg`}
+                      alt=""
+                      width="44"
+                      height="44"
+                    />
+                    <span>
+                      <strong>{uiText(PRACTICE_SUBJECT_NAMES[practice.subject])}</strong>
+                      {practice.rounds > 0 && (
+                        <small>
+                          {practice.rounds === 1
+                            ? uiText("Pelo menos 1 rodada")
+                            : uiText("Pelo menos {0} rodadas", [practice.rounds])}
+                        </small>
+                      )}
+                      {practice.days > 0 && (
+                        <small>
+                          {practice.days === 1
+                            ? uiText("1 dia seguido")
+                            : uiText("{0} dias seguidos", [practice.days])}
+                        </small>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <small>
+                {uiText(
+                  "Rodadas contadas pelas conquistas que a pessoa publicou. O XP de prática fica na conta dela e não é publicado.",
+                )}
+              </small>
+            </div>
+          )}
+          {followButton}
+          {person.blocked && <p role="status">{uiText(2830)}</p>}
           {!person.blocked &&
             (person.achievements !== undefined ? (
               <AchievementCollection
@@ -400,22 +486,6 @@ export function SocialDirectory({
           {!person.blocked && !!person.cardFavorites?.length && (
             <PublicProfileCards person={person} />
           )}
-          <nav className="social-profile-networks" aria-label={uiText(913)}>
-            <ProfileNetworks links={person.details?.socialLinks ?? []} />
-          </nav>
-          {person.followsYou && <p>{uiText(924)}</p>}
-          {person.blocked && <p role="status">{uiText(2830)}</p>}
-          {person.username !== feed.self.username && !person.blocked && (
-            <button
-              type="button"
-              className="secondary-button"
-              disabled={busy}
-              onClick={() => void follow(person)}
-            >
-              <FriendIcon />
-              {person.followed ? uiText(918) : person.followsYou ? uiText(1917) : uiText(911)}
-            </button>
-          )}
           {person.username !== feed.self.username && (
             <ProfileSafety key={person.username} person={person} onChange={setFeed} />
           )}
@@ -425,6 +495,7 @@ export function SocialDirectory({
         {confirmationPanel}
       </ProfileVisitDialog>
     );
+  }
   return (
     <dialog
       ref={dialog}
@@ -503,7 +574,7 @@ export function SocialDirectory({
                   disabled={!feed}
                   onClick={() => setSharing(true)}
                 >
-                  {feed && <img src={feed.self.photoUrl} alt="" width="32" height="32" />}
+                  {feed && <OwnAvatar className="social-directory-actions__avatar" />}
                   <PaperEditorIcon name="share" />
                   {uiText(903)}
                 </button>
@@ -566,6 +637,7 @@ export function SocialDirectory({
                 <div key={item.username} className="social-connection-row">
                   <Person
                     person={item}
+                    ownUsername={feed.self.username}
                     onVisit={(username) => {
                       setOrigin(list);
                       void load(username);
@@ -613,6 +685,7 @@ export function SocialDirectory({
               <Person
                 key={item.username}
                 person={item}
+                ownUsername={feed?.self.username}
                 onVisit={(username) => void load(username)}
               />
             ))}
@@ -623,7 +696,11 @@ export function SocialDirectory({
               {feed.suggestions?.length ? (
                 feed.suggestions.map((item) => (
                   <div key={item.username}>
-                    <Person person={item} onVisit={(username) => void load(username)} />
+                    <Person
+                      person={item}
+                      ownUsername={feed.self.username}
+                      onVisit={(username) => void load(username)}
+                    />
                     <small>
                       {item.mutualCount} {uiText(947)}
                     </small>

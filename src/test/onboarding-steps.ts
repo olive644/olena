@@ -20,7 +20,6 @@ export async function welcomeOnboarding() {
   const welcome = () => within(document.querySelector<HTMLElement>(".onboarding__welcome")!);
   fireEvent.click(welcome().getByRole("button", { name: uiText("Avançar") }));
   await screen.findByRole("heading", { name: uiText("Personalize seu visual!") });
-  fireEvent.click(welcome().getByRole("button", { name: "Oliver" }));
   fireEvent.click(welcome().getByRole("button", { name: uiText("Avançar") }));
 }
 

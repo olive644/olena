@@ -1,0 +1,223 @@
+/* Busto no lugar da antiga foto redonda. */
+:root body .profile-view .profile-chrome button.profile-cover__portrait {
+  display: grid;
+  place-items: end center;
+  overflow: visible;
+}
+.profile-cover__portrait .profile-cover__avatar {
+  width: auto;
+  height: 100%;
+  border: 0;
+}
+.profile-compact-identity__avatar {
+  overflow: hidden;
+}
+
+/* Celular: nome em letras de papel dentro da capa e o personagem subindo da borda de baixo. */
+:root body .profile-view .profile-cover--app .profile-cover__stage {
+  position: relative;
+  height: 218px;
+}
+:root body .profile-view .profile-cover--app .profile-cover__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.profile-cover__lettering {
+  position: absolute;
+  top: 18px;
+  right: 56px;
+  left: 56px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 44px;
+  margin: 0;
+  overflow: hidden;
+  --digit-face: #fff9ef;
+  --digit-depth: #17151c;
+}
+.profile-cover__lettering .paper-card-title {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}
+.profile-cover__lettering .paper-card-word {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.profile-cover__lettering svg {
+  flex: 0 1 18px;
+  min-width: 0;
+}
+:root body .profile-view .profile-cover--app .profile-cover__choose {
+  top: auto;
+  right: 8px;
+  bottom: 8px;
+  width: 44px;
+  padding: 8px;
+  opacity: 1;
+}
+:root body .profile-view .profile-chrome button.profile-cover__portrait--app {
+  top: 68px;
+  left: calc(50% - 58px);
+  width: 116px;
+  height: 150px;
+}
+.profile-cover__portrait--app .profile-level-badge {
+  right: -12px;
+  bottom: 18px;
+}
+:root body .profile-view .profile-cover--app .profile-cover__details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 16px 20px;
+}
+.profile-cover__user {
+  display: grid;
+  grid-template-columns: 44px auto 44px;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  font-size: 13px;
+}
+.profile-cover__user > strong {
+  grid-column: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root body .profile-view .profile-cover__user .profile-cover__edit {
+  grid-column: 3;
+  opacity: 1;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.profile-cover__tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.profile-cover__tags:empty {
+  display: none;
+}
+:root body .profile-view .profile-cover--app .profile-cover__actions {
+  position: static;
+  display: flex;
+  gap: 8px;
+  width: auto;
+}
+.profile-cover--app .profile-cover__friends {
+  flex: 1;
+}
+:root body .profile-view .profile-cover--app .profile-cover__connections {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  position: static;
+  overflow: visible;
+  padding: 0;
+}
+:root body .profile-view .profile-cover--app .profile-cover__connections > button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+.profile-cover--app .profile-cover__connections .profile-paper-icon {
+  width: 24px;
+  height: 24px;
+  flex-basis: 24px;
+}
+.profile-cover--app .profile-cover__streaks {
+  flex-wrap: wrap;
+}
+.profile-cover--app .profile-cover__streaks:empty {
+  display: none;
+}
+:root body .profile-view .profile-cover--app .profile-cover__networks {
+  position: static;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+:root[data-theme="dark"] body .profile-view .profile-cover--app {
+  background: #201d26;
+}
+/* Posições e tamanhos do app (ProfileScreen.kt): botão de amigo alinhado à esquerda, fichas sem borda e redes soltas. */
+:root body .profile-view .profile-cover--app .profile-cover__actions > .profile-cover__friends {
+  justify-content: flex-start;
+  gap: 8px;
+  height: 44px;
+  padding: 0 0 0 11px;
+  font-size: 12px;
+}
+.profile-cover--app .profile-cover__friends > :is(img, svg) {
+  width: 24px;
+  height: 24px;
+}
+:root body .profile-view .profile-cover--app .profile-cover__actions > .profile-cover__qr {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+:root body .profile-view .profile-cover--app .profile-cover__connections > button {
+  justify-content: flex-start;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 5px 13px 6px 11px;
+  background: #fbf2e2;
+  box-shadow: none;
+  font-weight: 400;
+  font-size: 0.65rem;
+}
+:root[data-theme="dark"]
+  body
+  .profile-view
+  .profile-cover--app
+  .profile-cover__connections
+  > button {
+  background: #262230;
+}
+.profile-cover--app .profile-cover__connections > button > strong {
+  font-weight: 400;
+}
+:root body .profile-view .profile-cover--app .profile-cover__connections > button:first-child {
+  justify-content: center;
+}
+.profile-cover--app .profile-cover__connections > button:not(:first-child) .profile-paper-icon {
+  width: 18px;
+  height: 18px;
+  flex-basis: 18px;
+}
+:root body .profile-view .profile-cover--app .profile-cover__networks > a,
+:root body .social-profile .social-profile-networks > a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.profile-cover--app .profile-cover__networks .profile-paper-icon {
+  width: 32px;
+  height: 32px;
+}

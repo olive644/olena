@@ -1,5 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
-import { FocusPaperArrow } from "./focus-paper-arrow";
+import type { ReactNode } from "react";
 import { PaperEditorIcon } from "./paper-editor-icon";
 import { uiText } from "../i18n/runtime";
 
@@ -10,7 +9,6 @@ export function PomodoroControls({
   onToggle,
   onReset,
   onFinish,
-  collapsible = false,
 }: {
   label: string;
   icon: ReactNode;
@@ -18,29 +16,10 @@ export function PomodoroControls({
   onToggle(): void;
   onReset(): void;
   onFinish(): void;
-  collapsible?: boolean;
 }) {
-  const [expanded, setExpanded] = useState(false);
-  const id = useId();
   return (
     <div className="pomodoro-controls">
-      {collapsible && (
-        <button
-          className="focus-mode-arrow pomodoro-controls__toggle"
-          type="button"
-          aria-label={uiText(expanded ? 2786 : 2787)}
-          aria-expanded={expanded}
-          aria-controls={id}
-          onClick={() => setExpanded((value) => !value)}
-        >
-          <FocusPaperArrow />
-        </button>
-      )}
-      <div
-        className="timer-controls pomodoro-controls__row"
-        id={id}
-        hidden={collapsible && !expanded}
-      >
+      <div className="timer-controls pomodoro-controls__row">
         <button className="primary-button timer-primary" type="button" onClick={onToggle}>
           {icon}
           {label}

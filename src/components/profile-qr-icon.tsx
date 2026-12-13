@@ -1,7 +1,8 @@
 export function ProfileQrIcon() {
   return (
-    <svg className="profile-qr-icon" viewBox="0 0 32 32" aria-hidden="true">
-      <use href="/navigation-icons/paper/profile-qr.svg#qr" />
-    </svg>
+    <span className="profile-qr-icon" aria-hidden="true">
+      <img className="profile-qr-icon__light" src="/navigation-icons/paper/qr-app.png" alt="" />
+      <img className="profile-qr-icon__dark" src="/navigation-icons/paper/qr-app-dark.png" alt="" />
+    </span>
   );
 }

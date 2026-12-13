@@ -13,8 +13,15 @@ export type MathSoundCue =
   | "mastery";
 export type AchievementSoundCue =
   "achievementCommon" | "achievementUncommon" | "achievementRare" | "achievementPlace";
+export type AvatarSoundCue = "avatarPick" | "avatarExpression" | "avatarSparkle";
 export type ArcaneSoundCue = "arcaneUnlock" | "arcaneOpen" | "tarotReveal";
-const NOTES: Record<MathSoundCue | ArcaneSoundCue | AchievementSoundCue, number[]> = {
+const NOTES: Record<
+  MathSoundCue | ArcaneSoundCue | AchievementSoundCue | AvatarSoundCue,
+  number[]
+> = {
+  avatarPick: [784, 1175],
+  avatarExpression: [659, 880, 1175],
+  avatarSparkle: [1046, 1319, 1568, 2093],
   achievementCommon: [587, 740, 880],
   achievementUncommon: [494, 659, 988, 1319],
   achievementRare: [392, 587, 784, 1175, 1568, 2093],
@@ -66,7 +73,9 @@ export function createMathSound() {
       /* O jogo continua disponível sem saída de áudio. */
     }
   }
-  function play(cue: MathSoundCue | ArcaneSoundCue | AchievementSoundCue | 1 | 2 | 3) {
+  function play(
+    cue: MathSoundCue | ArcaneSoundCue | AchievementSoundCue | AvatarSoundCue | 1 | 2 | 3,
+  ) {
     if (!areSoundEffectsEnabled()) return;
     const active = context;
     if (!active || disposed || active.state === "closed") return;

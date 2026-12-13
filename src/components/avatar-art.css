@@ -1,0 +1,16 @@
+.avatar-art {
+  display: block;
+  flex: none;
+  max-width: 100%;
+}
+.avatar-art[data-framing="head"] {
+  aspect-ratio: 1;
+}
+.avatar-art[data-framing="bust"] {
+  aspect-ratio: 296 / 382;
+}
+
+.profile-identity-preview__avatar {
+  width: 72px;
+  height: 72px;
+}

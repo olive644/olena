@@ -1,5 +1,3 @@
-import { ProfileFrameArt } from "./profile-frame-art";
-import { profileBackground } from "../domain/profile-cosmetics";
 import "./profile-customization.css";
 import { uiText, useLanguage } from "../i18n/runtime";
 import { profilePronounsLabel } from "../i18n/profile-pronouns";
@@ -12,7 +10,10 @@ import { ProfileEditor, ProfilePaperIcon } from "./profile-editor";
 import { ProfileNetworks } from "./profile-networks";
 import { PaperEditorIcon } from "./paper-editor-icon";
 import { ProfileAvatarDialog } from "./profile-avatar-dialog";
-import { profileAvatarSource } from "../domain/profile-avatars";
+import { OwnAvatar } from "./avatar-art";
+import { PaperCardTitle } from "./paper-card-title";
+import { PracticeChipContent, ProfilePractices } from "./profile-practices";
+import { usePracticeXp } from "../hooks/use-practice-xp";
 import { ProfileStreaks } from "./profile-streaks";
 import { useProfileHandle } from "../hooks/use-profile-handle";
 import { ProfileCoverArt } from "./profile-cover-art";
@@ -23,6 +24,7 @@ import { useSocialFeed } from "../hooks/use-social-feed";
 import { readProfileSnapshot } from "../data/profile-snapshot";
 import { HelenaLoading } from "./helena-loading";
 import "./profile-social.css";
+import "./profile-header.css";
 const SocialDirectory = lazy(() =>
   import("./profile-social").then((module) => ({ default: module.SocialDirectory })),
 );
@@ -61,14 +63,6 @@ export function ProfileShowcase({
 
   const [profile] = useStoredProfile();
   const [dismissedRecommendation, setDismissedRecommendation] = useState<string>();
-  const [belowJourney, setBelowJourney] = useState(() => window.innerWidth <= 1000);
-  useEffect(() => {
-    const media = window.matchMedia?.("(max-width: 1000px)");
-    if (!media) return;
-    const update = () => setBelowJourney(media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
   const { handle } = useProfileHandle(guest);
   const [editing, setEditing] = useState(false);
   const [choosingAvatar, setChoosingAvatar] = useState(false);
@@ -80,6 +74,8 @@ export function ProfileShowcase({
     return username && /^[a-z0-9._]{1,30}$/.test(username) ? username : undefined;
   });
   const social = useSocialFeed(!guest);
+  const practices = usePracticeXp(workspace);
+  const [practicing, setPracticing] = useState(false);
   // Números da última visita, só até o servidor responder: o Perfil não abre com buracos.
   const [lastCounts] = useState(() => (guest ? undefined : readProfileSnapshot()));
   const friendButton = useRef<HTMLButtonElement>(null);
@@ -103,9 +99,7 @@ export function ProfileShowcase({
       const distance = -origin.getBoundingClientRect().top;
       const start = window.scrollY - distance;
       const availableScroll = document.documentElement.scrollHeight - window.innerHeight - start;
-      const reservedHeight = element.nextElementSibling?.getBoundingClientRect().height ?? 398;
-      const mobile = window.matchMedia?.("(max-width: 600px)").matches ?? window.innerWidth <= 600;
-      const range = Math.max(1, Math.min(mobile ? 168 : reservedHeight, availableScroll));
+      const range = Math.max(1, Math.min(168, availableScroll));
       const progress = Math.min(1, Math.max(0, distance / range));
       element.style.setProperty(
         "--profile-collapse",
@@ -119,11 +113,6 @@ export function ProfileShowcase({
           String(motion?.matches || reduceMotion ? Number(progress > 0.5) : progress),
         );
       }
-      if (editButton.current) editButton.current.inert = !mobile && progress > 0.2;
-      if (coverButton.current) coverButton.current.inert = !mobile && progress > 0.2;
-      if (friendButton.current) friendButton.current.inert = !mobile && progress > 0.2;
-      if (friendActions.current) friendActions.current.inert = !mobile && progress > 0.2;
-      if (connections.current) connections.current.inert = !mobile && progress > 0.2;
       if (journey.current) journey.current.inert = progress > 0.2;
     };
     const schedule = () => {
@@ -163,6 +152,84 @@ export function ProfileShowcase({
         }}
       />
     ) : null;
+  const chooseCover = (
+    <button
+      ref={coverButton}
+      className="secondary-button profile-cover__choose"
+      type="button"
+      onClick={() => setChoosingCover(true)}
+      aria-label={uiText(910)}
+      title={uiText(910)}
+    >
+      <PaperEditorIcon name="pen" />
+    </button>
+  );
+  const editName = (
+    <button
+      ref={editButton}
+      type="button"
+      className="secondary-button profile-cover__edit"
+      aria-label={uiText(836)}
+      title={uiText(836)}
+      onClick={() => setEditing(true)}
+    >
+      <PaperEditorIcon name="pen" />
+    </button>
+  );
+  const openSocial = (sharingCard: boolean, list?: "followers" | "following") => {
+    setSharingProfile(sharingCard);
+    setConnectionList(list);
+    setFriends("");
+  };
+  const actions = (
+    <div ref={friendActions} className="profile-cover__actions">
+      <button
+        ref={friendButton}
+        type="button"
+        className="secondary-button profile-cover__friends"
+        onClick={() => openSocial(false)}
+      >
+        <FriendIcon />
+        {uiText(911)}
+      </button>
+      <button
+        type="button"
+        className="secondary-button profile-cover__qr"
+        aria-label={uiText(912)}
+        onClick={() => openSocial(true)}
+      >
+        <ProfileQrIcon />
+      </button>
+    </div>
+  );
+  const networks = (
+    <nav className="profile-cover__networks" aria-label={uiText(913)}>
+      <ProfileNetworks links={profile.socialLinks ?? []} />
+    </nav>
+  );
+  const practiceChip = (
+    <button type="button" onClick={() => setPracticing(true)}>
+      <PracticeChipContent entries={practices} />
+    </button>
+  );
+  const counts = (
+    <>
+      <button type="button" onClick={() => openSocial(false, "followers")} title={uiText(915)}>
+        <ProfilePaperIcon name="followers" />
+        <strong>
+          {social?.self.followers ?? lastCounts?.followers ?? (guest ? 0 : null)}
+        </strong>{" "}
+        {uiText(916)}
+      </button>
+      <button type="button" onClick={() => openSocial(false, "following")} title={uiText(917)}>
+        <ProfilePaperIcon name="following" />
+        <strong>
+          {social?.self.following ?? lastCounts?.following ?? (guest ? 0 : null)}
+        </strong>{" "}
+        {uiText(918)}
+      </button>
+    </>
+  );
   return (
     <>
       <div ref={anchor} className="profile-scroll-anchor" aria-hidden="true" />
@@ -178,177 +245,67 @@ export function ProfileShowcase({
               {profile.pronouns && <span>{profilePronounsLabel(profile.pronouns)}</span>}
             </div>
             <ProfileLabels creks={handle.creks} username={handle.username} />
-            <img
-              className="profile-compact-identity__avatar"
-              src={profileAvatarSource(profile.photoUrl)}
-              alt=""
-              width="40"
-              height="40"
-              draggable={false}
-            />
+            <OwnAvatar className="profile-compact-identity__avatar" />
           </div>
         )}
       </div>
       <div ref={chrome} className="profile-chrome" data-settings={settingsOpen}>
-        {!settingsOpen && completion && !belowJourney && (
-          <div ref={journey} className="profile-journey-slot--side">
-            {completion}
-          </div>
-        )}
         {!settingsOpen && (
-          <section
-            className="profile-cover"
-            data-profile-background={profileBackground(profile.background)}
-            aria-label={uiText(863)}
-          >
-            <div className="profile-cover__art">
-              <ProfileCoverArt theme={profileCover(profile.cover)} />
-            </div>
-            <button
-              ref={coverButton}
-              className="secondary-button profile-cover__choose"
-              type="button"
-              onClick={() => setChoosingCover(true)}
-              aria-label={uiText(910)}
-              title={uiText(910)}
-            >
-              <PaperEditorIcon name="pen" />
-            </button>
-            <div className="profile-cover__shade" />
-            <div className="profile-cover__details">
-              <div className="profile-cover__identity">
-                <h1 className="profile-cover__name" title={name}>
-                  {name}
-                </h1>
-                <button
-                  ref={editButton}
-                  type="button"
-                  className="secondary-button profile-cover__edit"
-                  aria-label={uiText(836)}
-                  title={uiText(836)}
-                  onClick={() => setEditing(true)}
-                >
-                  <PaperEditorIcon name="pen" />
-                </button>
+          <section className="profile-cover profile-cover--app" aria-label={uiText(863)}>
+            <div className="profile-cover__stage">
+              <div className="profile-cover__art">
+                <ProfileCoverArt theme={profileCover(profile.cover)} />
               </div>
-              <div className="profile-cover__handle">
+              <h1 className="profile-cover__lettering" title={name}>
+                <PaperCardTitle value={name} />
+              </h1>
+              {chooseCover}
+            </div>
+            <div className="profile-cover__details">
+              <div className="profile-cover__user">
+                <span aria-hidden="true" />
                 {handle.username && <strong>@{handle.username}</strong>}
+                {editName}
+              </div>
+              <div className="profile-cover__tags">
                 <ProfileLabels creks={handle.creks} username={handle.username} />
                 {profile.pronouns && <span>{profilePronounsLabel(profile.pronouns)}</span>}
               </div>
               <ProfileXpBar />
-              <div ref={friendActions} className="profile-cover__actions">
-                <button
-                  ref={friendButton}
-                  type="button"
-                  className="secondary-button profile-cover__friends"
-                  onClick={() => {
-                    setSharingProfile(false);
-                    setConnectionList(undefined);
-                    setFriends("");
-                  }}
-                >
-                  <FriendIcon />
-                  {uiText(911)}
-                </button>
-                <button
-                  type="button"
-                  className="secondary-button profile-cover__qr"
-                  aria-label={uiText(912)}
-                  onClick={() => {
-                    setSharingProfile(true);
-                    setConnectionList(undefined);
-                    setFriends("");
-                  }}
-                >
-                  <ProfileQrIcon />
-                </button>
-              </div>
-              {profile.bio && (
-                <p className="profile-cover__bio" title={profile.bio}>
-                  {profile.bio}
-                </p>
-              )}
-              <nav className="profile-cover__networks" aria-label={uiText(913)}>
-                <ProfileNetworks links={profile.socialLinks ?? []} />
-              </nav>
+              {actions}
               <div
                 ref={connections}
                 className="profile-cover__connections"
                 aria-label={uiText(914)}
               >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSharingProfile(false);
-                    setConnectionList("followers");
-                    setFriends("");
-                  }}
-                  title={uiText(915)}
-                >
-                  <ProfilePaperIcon name="followers" />
-                  <strong>
-                    {social?.self.followers ?? lastCounts?.followers ?? (guest ? 0 : null)}
-                  </strong>{" "}
-                  {uiText(916)}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSharingProfile(false);
-                    setConnectionList("following");
-                    setFriends("");
-                  }}
-                  title={uiText(917)}
-                >
-                  <ProfilePaperIcon name="following" />
-                  <strong>
-                    {social?.self.following ?? lastCounts?.following ?? (guest ? 0 : null)}
-                  </strong>{" "}
-                  {uiText(918)}
-                </button>
-                <div className="profile-cover__streaks" aria-label={uiText(919)}>
-                  {workspace && <ProfileStreaks workspace={workspace} />}
-                </div>
+                {practiceChip}
+                {counts}
               </div>
+              <div className="profile-cover__streaks" aria-label={uiText(919)}>
+                {workspace && <ProfileStreaks workspace={workspace} />}
+              </div>
+              {networks}
             </div>
-            <span className="profile-cover__spark profile-cover__spark--one" aria-hidden="true">
-              ✦
-            </span>
-            <span className="profile-cover__spark profile-cover__spark--two" aria-hidden="true">
-              ✦
-            </span>
           </section>
         )}
         {!settingsOpen && (
           <button
             type="button"
-            className="profile-cover__portrait"
+            className="profile-cover__portrait profile-cover__portrait--app"
             aria-label={uiText(920)}
             title={uiText(921)}
             onClick={() => setChoosingAvatar(true)}
           >
-            <img
-              className="profile-cover__avatar"
-              draggable={false}
-              src={profileAvatarSource(profile.photoUrl)}
-              alt={uiText(922)}
-              width="144"
-              height="144"
-              onError={(event) => {
-                event.currentTarget.onerror = null;
-                if (!event.currentTarget.src.endsWith("/profile-avatars/helena.webp"))
-                  event.currentTarget.src = "/profile-avatars/helena.webp";
-              }}
-            />
-            <ProfileFrameArt frame={profile.frame} />
+            <OwnAvatar className="profile-cover__avatar" framing="bust" label={uiText(922)} />
             <ProfileLevelBadge />
           </button>
         )}
       </div>
       {!settingsOpen && <div className="profile-cover-spacer" aria-hidden="true" />}
-      {!settingsOpen && completion && belowJourney && (
-        <div className="profile-journey-slot--below">{completion}</div>
+      {!settingsOpen && completion && (
+        <div ref={journey} className="profile-journey-slot--below">
+          {completion}
+        </div>
       )}
       {editing && (
         <ProfileEditor
@@ -362,6 +319,15 @@ export function ProfileShowcase({
       )}
       {choosingCover && (
         <ProfileCoverDialog onClose={() => setChoosingCover(false)} workspace={workspace} />
+      )}
+      {practicing && (
+        <ProfilePractices
+          entries={practices}
+          name={name}
+          username={handle.username}
+          signedOut={guest}
+          onClose={() => setPracticing(false)}
+        />
       )}
       {friends !== undefined && (
         <Suspense fallback={<HelenaLoading label={uiText(923)} compact />}>

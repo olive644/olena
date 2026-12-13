@@ -136,13 +136,11 @@
     top: calc(420px - 402px * var(--profile-collapse));
   }
 }
-@media (max-width: 600px) {
-  .profile-chrome:has(.profile-journey-slot--side) .profile-cover__bio {
-    width: auto;
-  }
-  .profile-journey-slot--below {
-    margin: 18px 12px 8px;
-  }
+.profile-chrome:has(.profile-journey-slot--side) .profile-cover__bio {
+  width: auto;
+}
+.profile-journey-slot--below {
+  margin: 18px 12px 8px;
 }
 @media (prefers-reduced-motion: reduce) {
   .profile-journey__copy,

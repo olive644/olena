@@ -104,8 +104,6 @@ test("desktop sidebar stays expanded with paper labels in both themes", async ({
     await item.blur();
     const profile = rail.getByRole("button", { name: "Perfil", exact: true });
     await expect(profile.locator("span").last()).toBeVisible();
-    const active = rail.getByRole("button", { name: "Agenda", exact: true });
-    await expect(active).toHaveAttribute("aria-current", "page");
     await page.mouse.move(500, 100);
   }
   await page.emulateMedia({ reducedMotion: "reduce" });

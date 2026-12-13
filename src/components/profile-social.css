@@ -56,12 +56,10 @@
   user-select: none;
   -webkit-user-drag: none;
 }
-@media (max-width: 600px) {
-  .profile-cover__actions {
-    position: static;
-    order: 2;
-    opacity: 1;
-  }
+.profile-cover__actions {
+  position: static;
+  order: 2;
+  opacity: 1;
 }
 :root .social-directory {
   width: min(560px, calc(100vw - 24px));
@@ -428,13 +426,11 @@ html[data-reduce-motion="true"] .social-directory {
   padding: 6px 10px;
   font-size: 0.75rem;
 }
-@media (max-width: 600px) {
-  .profile-cover__friends {
-    position: static;
-    order: 2;
-    align-self: flex-start;
-    opacity: 1;
-  }
+.profile-cover__friends {
+  position: static;
+  order: 2;
+  align-self: flex-start;
+  opacity: 1;
 }
 /* Voltar do perfil visitado: seta amarela à esquerda, na mesma linha do X, sem placa. */
 :root body .profile-visit-dialog .social-visit-back {
@@ -570,4 +566,16 @@ html[data-reduce-motion="true"] .social-directory {
 .social-connections > .social-visit-back .onboarding-paper-arrow {
   width: 32px;
   height: 32px;
+}
+.profile-qr-icon > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.profile-qr-icon__dark,
+:root[data-theme="dark"] .profile-qr-icon__light {
+  display: none;
+}
+:root[data-theme="dark"] .profile-qr-icon__dark {
+  display: inline;
 }

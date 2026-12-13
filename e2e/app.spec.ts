@@ -193,12 +193,12 @@ test("troca o tema somente pela acessibilidade do Perfil", async ({ page }, test
   if (testInfo.project.name === "desktop") {
     const sidebar = page.locator(".sidebar");
     await expect(sidebar).toHaveCSS("background-color", "rgb(23, 21, 28)");
-    await expect(sidebar.getByRole("button", { name: "Agenda" })).toHaveCSS(
+    await expect(sidebar.getByRole("button", { name: "Foco" })).toHaveCSS(
       "color",
       "rgb(255, 249, 239)",
     );
     await page.getByRole("button", { name: "Claro", exact: true }).click();
-    await expect(sidebar.getByRole("button", { name: "Agenda" }).locator("span").last()).toHaveCSS(
+    await expect(sidebar.getByRole("button", { name: "Foco" }).locator("span").last()).toHaveCSS(
       "color",
       "rgb(15, 15, 20)",
     );
@@ -216,7 +216,7 @@ test("troca o tema somente pela acessibilidade do Perfil", async ({ page }, test
   }
 });
 
-test("organiza uma tarefa e mantém o dado após recarregar", async ({ page }, testInfo) => {
+test("organiza uma tarefa e mantém o dado após recarregar", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Explorar Matemática", exact: true }),
   ).toBeVisible();
@@ -224,12 +224,11 @@ test("organiza uma tarefa e mantém o dado após recarregar", async ({ page }, t
   await expect(page.getByAltText(/rosto da helena/i)).toHaveCount(0);
   await expect(page.getByAltText("Olena, a mascote do OlenaStudy")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Agenda", exact: true }).click();
+  await page.goto("/agenda");
   await page.getByRole("button", { name: "Criar tarefa", exact: true }).click();
   const form = page.getByRole("dialog", { name: "Adicionar à agenda" });
   await form.getByLabel("Título", { exact: true }).fill("Revisar Simple Past");
   await form.getByRole("button", { name: "Adicionar", exact: true }).click();
-  await studentSpaceButton(page, testInfo.project.name).click();
   await expect(page.getByText("Revisar Simple Past")).toBeVisible();
 
   await page.reload();
@@ -251,15 +250,15 @@ test("mantém os módulos acessíveis e sem rolagem horizontal no celular", asyn
     navigation.locator(
       ":scope > .mobile-nav__item, :scope > .appearance-picker > .mobile-nav__item",
     ),
-  ).toHaveCount(6);
+  ).toHaveCount(5);
 
-  for (const label of ["Agenda", "Foco", "Praticar", "Espaço"]) {
+  for (const label of ["Foco", "Praticar", "Espaço"]) {
     await navigation.getByRole("button", { name: label, exact: true }).click();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     expect(overflow).toBe(false);
   }
 
-  // As cinco ferramentas e o Perfil (com o avatar da conta) cabem na barra: não há menu extra.
+  // As quatro ferramentas e o Perfil (com o avatar da conta) cabem na barra: não há menu extra.
   await expect(page.getByRole("button", { name: "Mais ferramentas", exact: true })).toHaveCount(0);
   await expect(navigation.getByRole("button", { name: "Perfil", exact: true })).toBeVisible();
   await navigation.getByRole("button", { name: "Biblioteca", exact: true }).click();
@@ -273,14 +272,14 @@ test("adapta a barra móvel ao tema e anima a troca de aba", async ({ page }, te
 
   await expect(navigation).toHaveCSS("background-color", "rgb(255, 249, 239)");
   await expect(navigation).toHaveCSS("color", "rgb(41, 36, 50)");
-  const agendaIcon = navigation
-    .getByRole("button", { name: "Agenda", exact: true })
+  const focusIcon = navigation
+    .getByRole("button", { name: "Foco", exact: true })
     .locator(".navigation-icon--brand img:visible")
     .first();
-  await expect(agendaIcon).toBeVisible();
+  await expect(focusIcon).toBeVisible();
 
-  await navigation.getByRole("button", { name: "Agenda", exact: true }).click();
-  await expect(navigation.getByRole("button", { name: "Agenda", exact: true })).toHaveAttribute(
+  await navigation.getByRole("button", { name: "Foco", exact: true }).click();
+  await expect(navigation.getByRole("button", { name: "Foco", exact: true })).toHaveAttribute(
     "aria-current",
     "page",
   );

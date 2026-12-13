@@ -10299,12 +10299,12 @@ select {
   text-transform: uppercase;
 }
 
-.focus-mode-slide {
-  animation: focus-mode-arrive 550ms ease-out both;
+.focus-mode-slide.is-sliding {
+  animation: focus-mode-arrive 320ms ease-out both;
 }
 
 .focus-mode-slide.is-backward {
-  --focus-mode-from: -65px;
+  --focus-mode-from: -100%;
 }
 
 .focus-mode-arrow {
@@ -10402,12 +10402,10 @@ select {
 
 @keyframes focus-mode-arrive {
   from {
-    opacity: 0;
-    transform: translateX(var(--focus-mode-from, 65px));
+    transform: translateX(var(--focus-mode-from, 100%));
   }
 
   to {
-    opacity: 1;
     transform: translateX(0);
   }
 }

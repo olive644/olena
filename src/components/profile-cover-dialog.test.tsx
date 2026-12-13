@@ -8,9 +8,7 @@ it("oferece capas originais e novas, cancelar não grava e salvar preserva a fic
   localStorage.setItem("helena.profile.v1", JSON.stringify({ name: "Oli", cover: "forest" }));
   const close = vi.fn();
   const { rerender } = render(<ProfileCoverDialog onClose={close} />);
-  expect(
-    screen.getByRole("group", { name: "Temas de capa" }).querySelectorAll("button"),
-  ).toHaveLength(19);
+  expect(document.querySelectorAll(".avatar-headers button")).toHaveLength(22);
   fireEvent.click(screen.getByRole("button", { name: "Oceano" }));
   expect(screen.getByRole("button", { name: "Oceano" }).getAttribute("aria-pressed")).toBe("true");
   fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
@@ -21,7 +19,7 @@ it("oferece capas originais e novas, cancelar não grava e salvar preserva a fic
     "helena.profile.v1",
     JSON.stringify({ name: "Novo nome", photoUrl: "/original.webp", bio: "Bio" }),
   );
-  fireEvent.click(screen.getByRole("button", { name: "Usar capa" }));
+  fireEvent.click(screen.getByRole("button", { name: "Usar personagem" }));
   expect(readStoredProfile()).toMatchObject({
     name: "Novo nome",
     photoUrl: "/original.webp",
@@ -36,7 +34,7 @@ it("mantém a seleção e avisa quando falha o armazenamento", () => {
   const write = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
     throw new Error("Quota");
   });
-  fireEvent.click(screen.getByRole("button", { name: "Usar capa" }));
+  fireEvent.click(screen.getByRole("button", { name: "Usar personagem" }));
   expect(screen.getByRole("alert").textContent).toContain("Sua escolha continua aqui");
   expect(screen.getByRole("button", { name: "Eclipse Solar" }).getAttribute("aria-pressed")).toBe(
     "true",

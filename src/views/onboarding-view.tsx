@@ -24,7 +24,16 @@ import { accountHasProgress } from "../data/account-progress";
 import { requestOnboardingConfiguration } from "../data/onboarding-client";
 import { ACCOUNT_OWNER_KEY } from "../data/personal-data";
 import { PaperDigits } from "../components/paper-digits";
-import { PROFILE_AVATARS } from "../domain/profile-avatars";
+import { AvatarArt } from "../components/avatar-art";
+import {
+  AVATAR_CATEGORIES,
+  AvatarOptions,
+  CategoryTabs,
+  type AvatarCategory,
+} from "../components/avatar-editor";
+import { decodeAvatar, DEFAULT_AVATAR, encodeAvatar } from "../domain/avatar";
+import { readStoredProfile } from "../hooks/use-stored-profile";
+import { writeSyncedStorage } from "../data/synced-storage";
 
 type OnboardingAnswer = string | string[];
 
@@ -164,6 +173,238 @@ function calculationAccent(text: string) {
   );
 }
 
+const COVER_FEATURES = [
+  ["achievement-mathematics", "Matemática"],
+  ["achievement-english", "Inglês"],
+  ["student-focus", "Foco e Pomodoro"],
+  ["settings-notebooks", "Cadernos"],
+  ["roxo/library", "Biblioteca"],
+  ["achievement-general", "Conquistas"],
+  ["streak-flower-active", "Ofensivas"],
+] as const;
+
+/** Faixa do que o app já oferece. A segunda lista só completa o giro e fica fora da leitura de tela. */
+function CoverSubjects() {
+  return (
+    <section className="olena-cover__subjects">
+      <h2>{uiText("O que você encontra aqui:")}</h2>
+      <div className="olena-cover__subjects-track">
+        {[false, true].map((copy) => (
+          <ul key={String(copy)} aria-hidden={copy || undefined}>
+            {COVER_FEATURES.map(([icon, name]) => (
+              <li key={icon}>
+                <img src={`/navigation-icons/paper/${icon}.svg`} width={28} height={28} alt="" />
+                {uiText(name)}
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const COVER_PRACTICE = [
+  [
+    "cover-practice",
+    "Escolha a matéria",
+    "Hoje tem Matemática e Inglês. Comece por onde quiser e vá no seu ritmo, que ainda vem mais.",
+  ],
+  [
+    "cover-cards",
+    "Junte suas cartas",
+    "Nos baús do caminho saem cartas do Arcano. Deixe suas três favoritas à mostra no perfil.",
+  ],
+  [
+    "streak-flower-active",
+    "Volte amanhã",
+    "Cada dia seguido aumenta sua ofensiva, e as conquistas vão se acumulando.",
+  ],
+] as const;
+
+/**
+ * Barra da capa: sobre o amarelo mostra o nome, sobre o fundo escuro a barra some e fica só o ícone.
+ * O ícone sempre leva de volta ao começo.
+ */
+function CoverHeader() {
+  const header = useRef<HTMLElement>(null);
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const bar = header.current;
+    const page = bar?.parentElement;
+    if (!bar || !page) return;
+    const update = () => {
+      const height = bar.getBoundingClientRect().height;
+      const middle = height / 2;
+      const yellow = [".olena-cover__top", ".olena-cover__footer-stage"].some((selector) => {
+        const box = page.querySelector(selector)?.getBoundingClientRect();
+        // No começo da página o amarelo começa logo abaixo da barra, e conta também.
+        return !!box && box.top <= height + 1 && box.bottom > middle;
+      });
+      // Sem medidas (antes do desenho) a barra continua amarela.
+      setDark(middle > 0 && !yellow);
+    };
+    // Captura: quem rola pode ser a janela ou a própria capa.
+    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  const backToStart = () => {
+    const reduce =
+      document.documentElement.dataset["reduceMotion"] === "true" ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const options: ScrollToOptions = { top: 0, behavior: reduce ? "auto" : "smooth" };
+    header.current?.parentElement?.scrollTo?.(options);
+    window.scrollTo(options);
+  };
+  return (
+    <header ref={header} className="onboarding__header" data-dark={dark}>
+      <button
+        type="button"
+        className="onboarding__brand"
+        aria-label={uiText("Voltar ao começo")}
+        onClick={backToStart}
+      >
+        <img src="/olena-favicon-180.png" alt="" width={40} height={40} />
+        <PaperCardTitle value="OlenaStudy" />
+      </button>
+    </header>
+  );
+}
+
+const COVER_SCREENS = [
+  {
+    question: "/cover-practice-question.webp",
+    questionAlt: "Tela de uma pergunta de adição com quatro respostas",
+    island: "/cover-practice-island.webp",
+    islandAlt: "Tela do mapa de uma ilha de Matemática no celular",
+  },
+  {
+    question: "/cover-practice-english-question.webp",
+    questionAlt: "Tela de uma pergunta de Inglês com três respostas",
+    island: "/cover-practice-english-island.webp",
+    islandAlt: "Tela do mapa de uma ilha de Inglês no celular",
+  },
+] as const;
+
+const BRAND = "OlenaStudy";
+const FOOTER_FEATURES = [
+  "Matemática",
+  "Inglês",
+  "Foco e Pomodoro",
+  "Cadernos",
+  "Biblioteca",
+  "Flashcards",
+  "Quizzes e simulados",
+  "Redação",
+  "Provas do Enem",
+  "Cartas e conquistas",
+  "Perfil e amigos",
+];
+
+/** Mostra as práticas com capturas do próprio app. As setas trocam entre Matemática e Inglês. */
+function CoverPractice() {
+  const [subject, setSubject] = useState(0);
+  const screen = COVER_SCREENS[subject] ?? COVER_SCREENS[0];
+  const turn = (step: number) =>
+    setSubject((value) => (value + step + COVER_SCREENS.length) % COVER_SCREENS.length);
+  const arrow = (step: number, label: string) => (
+    <button
+      type="button"
+      className={`olena-cover__practice-arrow olena-cover__practice-arrow--${step < 0 ? "previous" : "next"}`}
+      aria-label={uiText(label)}
+      onClick={() => turn(step)}
+    >
+      <FocusPaperArrow />
+    </button>
+  );
+  return (
+    <section className="olena-cover__practice">
+      <header>
+        <h2>{uiText("Estudar vira jogo")}</h2>
+        <p>
+          {uiText(
+            "Responda antes do tempo acabar, cuide das três vidas e vá juntando estrelas pelo mapa.",
+          )}
+        </p>
+      </header>
+      <div className="olena-cover__practice-stage">
+        {arrow(-1, "Matéria anterior")}
+        <div className="olena-cover__practice-screens" aria-live="polite">
+          <div className="olena-cover__paper olena-cover__practice-tablet">
+            <div>
+              <img
+                key={screen.question}
+                src={screen.question}
+                width={1200}
+                height={844}
+                alt={uiText(screen.questionAlt)}
+                loading="lazy"
+              />
+            </div>
+          </div>
+          <div className="olena-cover__paper olena-cover__practice-phone">
+            <div>
+              <img
+                key={screen.island}
+                src={screen.island}
+                width={420}
+                height={818}
+                alt={uiText(screen.islandAlt)}
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </div>
+        {arrow(1, "Próxima matéria")}
+      </div>
+      <ul>
+        {COVER_PRACTICE.map(([icon, title, text]) => (
+          <li key={icon}>
+            <img src={`/navigation-icons/paper/${icon}.svg`} width={44} height={44} alt="" />
+            <h3>{uiText(title)}</h3>
+            <p>{uiText(text)}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Chamada do aplicativo. O Android segue em teste, então não há botão de loja. */
+function CoverAppCall() {
+  return (
+    <section className="olena-cover__app">
+      <div className="olena-cover__app-art">
+        <img src="/helena-room-invite.webp" width={840} height={840} alt="" loading="lazy" />
+        <img
+          className="olena-cover__app-qr"
+          src="/olenastudy-site-qr.svg"
+          width={290}
+          height={290}
+          alt={uiText("QR code para abrir olenastudy.com.br")}
+          loading="lazy"
+        />
+      </div>
+      <div className="olena-cover__app-copy">
+        <h2>{uiText("Leve o OlenaStudy no bolso")}</h2>
+        <p>{uiText("Aponte a câmera para o QR code e abra o site no celular.")}</p>
+        <p className="olena-cover__app-soon">
+          <svg viewBox="0 0 40 40" width="28" height="28" aria-hidden="true">
+            <path fill="#51A477" d="m8 4 28 16L8 36Z" />
+            <path fill="#2F7A55" d="m8 20 28 0L8 36Z" />
+            <path fill="#FFCC18" d="m22 12 14 8-14 8-6-8Z" />
+          </svg>
+          {uiText("Android em breve na Play Store")}
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export default function OnboardingView({
   onFinish,
   loginOnly = false,
@@ -258,7 +499,10 @@ export default function OnboardingView({
       .catch(() => {});
     return () => controller.abort();
   }, [catalogKey, institutions, schoolStep]);
-  const [introAvatar, setIntroAvatar] = useState("");
+  const [introAvatar, setIntroAvatar] = useState(
+    () => decodeAvatar(readStoredProfile().avatar) ?? DEFAULT_AVATAR,
+  );
+  const [avatarCategory, setAvatarCategory] = useState<AvatarCategory>("skin");
   const [introLine, setIntroLine] = useState(0);
   const [introCharacters, setIntroCharacters] = useState(1);
   const introLines = [
@@ -456,7 +700,7 @@ export default function OnboardingView({
       () => {
         const details = {
           name: introName.trim(),
-          avatar: introAvatar,
+          avatar: encodeAvatar(introAvatar),
           schoolLevel,
           schoolYear,
           institution: schoolName.trim(),
@@ -547,101 +791,128 @@ export default function OnboardingView({
   if (accountLoading || (awaitingAccount && !authenticated))
     return <HelenaLoading label={uiText("Carregando sua conta…")} />;
 
+  const start = () => {
+    setRegisterFirst(true);
+    setDirectLogin(false);
+    setShowLogin(true);
+    setCoverDismissed(true);
+  };
+
   if (cover || coverLogin)
     return (
       <main className="onboarding olena-cover" id="main-content">
-        <header className="onboarding__header">
-          <span className="onboarding__brand">
-            <img src="/olena-favicon-180.png" alt="" width={40} height={40} />
-            <PaperCardTitle value="OlenaStudy" />
-          </span>
-        </header>
-        <section className="olena-cover__hero">
-          <div className="olena-cover__copy">
-            <h1>
-              <PaperCardTitle value={uiText("Estude do seu jeito")} />
-            </h1>
-            <div className="onboarding__actions onboarding__actions--chat">
-              <button
-                type="button"
-                onClick={() => {
-                  setRegisterFirst(true);
-                  setDirectLogin(false);
-                  setShowLogin(true);
-                  setCoverDismissed(true);
-                }}
-              >
-                {uiText("Começar agora")} <PaperArrow />
-              </button>
+        <CoverHeader />
+        <div className="olena-cover__top">
+          <section className="olena-cover__hero">
+            <div className="olena-cover__copy">
+              <h1>
+                <PaperCardTitle value={uiText("Estude do seu jeito")} />
+              </h1>
+              <div className="onboarding__actions onboarding__actions--chat">
+                <button type="button" onClick={start}>
+                  {uiText("Começar agora")} <PaperArrow />
+                </button>
+              </div>
             </div>
-          </div>
-          <img
-            className="olena-cover__art"
-            src="/olena-cover-hires.webp"
-            width={1254}
-            height={1254}
-            alt=""
-          />
-        </section>
+            <img
+              className="olena-cover__art"
+              src="/olena-cover-hires.webp"
+              width={1254}
+              height={1254}
+              alt=""
+            />
+          </section>
+        </div>
+        <CoverSubjects />
+        <CoverPractice />
+        <CoverAppCall />
         <footer className="olena-cover__footer">
           <div className="olena-cover__footer-stage">
-            <div className="olena-cover__footer-controls">
-              <details className="olena-cover__language">
-                <summary>
-                  <OnboardingPaperIcon name={uiLocale() === "pt-BR" ? "flag-br" : "flag-us"} />
-                  {uiLocale() === "pt-BR" ? "Português" : "English"}
-                  <FocusPaperArrow />
-                </summary>
-                <div className="olena-cover__language-options">
-                  {(["pt-BR", "en-US"] as const).map((locale) => (
-                    <button
-                      key={locale}
-                      type="button"
-                      aria-pressed={uiLocale() === locale}
-                      onClick={(event) => {
-                        const menu = event.currentTarget.closest("details");
-                        void changeLanguage(locale)
-                          .then(() => {
-                            if (menu) {
-                              menu.open = false;
-                              menu.querySelector("summary")?.focus();
-                            }
-                          })
-                          .catch(console.error);
-                      }}
-                    >
-                      <OnboardingPaperIcon name={locale === "pt-BR" ? "flag-br" : "flag-us"} />
-                      {locale === "pt-BR" ? "Português" : "English"}
-                    </button>
+            <div className="olena-cover__footer-top">
+              <div className="olena-cover__footer-controls">
+                <details className="olena-cover__language">
+                  <summary>
+                    <OnboardingPaperIcon name={uiLocale() === "pt-BR" ? "flag-br" : "flag-us"} />
+                    {uiLocale() === "pt-BR" ? "Português" : "English"}
+                    <FocusPaperArrow />
+                  </summary>
+                  <div className="olena-cover__language-options">
+                    {(["pt-BR", "en-US"] as const).map((locale) => (
+                      <button
+                        key={locale}
+                        type="button"
+                        aria-pressed={uiLocale() === locale}
+                        onClick={(event) => {
+                          const menu = event.currentTarget.closest("details");
+                          void changeLanguage(locale)
+                            .then(() => {
+                              if (menu) {
+                                menu.open = false;
+                                menu.querySelector("summary")?.focus();
+                              }
+                            })
+                            .catch(console.error);
+                        }}
+                      >
+                        <OnboardingPaperIcon name={locale === "pt-BR" ? "flag-br" : "flag-us"} />
+                        {locale === "pt-BR" ? "Português" : "English"}
+                      </button>
+                    ))}
+                  </div>
+                </details>
+                <div className="olena-cover__social">
+                  {(
+                    [
+                      [
+                        "Instagram",
+                        "https://www.instagram.com/olenastudy.app/",
+                        "profile-instagram",
+                      ],
+                      [
+                        "LinkedIn",
+                        "https://www.linkedin.com/company/olenastudy/",
+                        "profile-linkedin",
+                      ],
+                      ["TikTok", "https://www.tiktok.com/@olenastudy.com.br", "profile-tiktok"],
+                      ["X", "https://x.com/olenastudyapp", "profile-x"],
+                      ["Discord", "https://discord.gg/9W7UdYY9Bv", "discord-access"],
+                    ] as const
+                  ).map(([name, href, icon]) => (
+                    <a key={name} href={href} aria-label={name}>
+                      <img
+                        src={`/navigation-icons/paper/${icon}.svg`}
+                        width={name === "Discord" ? 32 : 36}
+                        height={name === "Discord" ? 32 : 36}
+                        alt=""
+                      />
+                    </a>
                   ))}
                 </div>
-              </details>
-              <div className="olena-cover__social">
-                {(
-                  [
-                    [
-                      "Instagram",
-                      "https://www.instagram.com/olenastudy.com.br/",
-                      "profile-instagram",
-                    ],
-                    [
-                      "LinkedIn",
-                      "https://www.linkedin.com/company/olenastudy/",
-                      "profile-linkedin",
-                    ],
-                    ["TikTok", "https://www.tiktok.com/@olenastudy.app", "footer-tiktok"],
-                    ["Discord", "https://discord.gg/VVba3Tbvq", "discord-access"],
-                  ] as const
-                ).map(([name, href, icon]) => (
-                  <a key={name} href={href} aria-label={name}>
-                    <img
-                      src={`/navigation-icons/paper/${icon}.svg`}
-                      width={name === "Discord" ? 32 : 36}
-                      height={name === "Discord" ? 32 : 36}
-                      alt=""
-                    />
-                  </a>
-                ))}
+              </div>
+              <div className="olena-cover__footer-columns">
+                <nav aria-label={uiText("Recursos")}>
+                  <h2>{uiText("Recursos")}</h2>
+                  <ul>
+                    {FOOTER_FEATURES.map((name) => (
+                      <li key={name}>
+                        <button type="button" onClick={start}>
+                          {uiText(name)}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+                <nav aria-label={BRAND}>
+                  <h2>{BRAND}</h2>
+                  <ul>
+                    <li>
+                      <a href="/seguranca.html">{uiText("Segurança")}</a>
+                    </li>
+                    <li>
+                      <a href="/suporte.html">{uiText("Suporte")}</a>
+                    </li>
+                  </ul>
+                </nav>
               </div>
             </div>
             <PaperCardTitle value="OlenaStudy" />
@@ -655,7 +926,7 @@ export default function OnboardingView({
             />
           </div>
           <small className="olena-cover__footer-rights">
-            <img src="/galeria-oli-icon.svg" alt="" width={24} height={24} />
+            <img src="/olena-icon-outlined.svg" alt="" width={32} height={32} />
             <span>
               © {new Date().getFullYear()} {uiText(1635)}
             </span>
@@ -767,31 +1038,23 @@ export default function OnboardingView({
               <h2 ref={avatarHeading} tabIndex={-1}>
                 {uiText("Personalize seu visual!")}
               </h2>
-              <div
-                className="onboarding__choices onboarding__welcome-avatars"
-                role="group"
-                aria-label={uiText("Escolha seu avatar")}
-              >
-                {PROFILE_AVATARS.map(({ name, photoUrl }) => (
-                  <button
-                    type="button"
-                    key={photoUrl}
-                    aria-pressed={introAvatar === photoUrl}
-                    onClick={() => setIntroAvatar(photoUrl)}
-                  >
-                    <img src={photoUrl} alt="" width={40} height={40} />
-                    <span>{name}</span>
-                    {introAvatar === photoUrl && (
-                      <img
-                        className="onboarding__avatar-check"
-                        src="/room-icons/check.svg"
-                        alt=""
-                        width={20}
-                        height={20}
-                      />
-                    )}
-                  </button>
-                ))}
+              <AvatarArt
+                avatar={introAvatar}
+                framing="bust"
+                className="onboarding__avatar-preview"
+                label={uiText("Seu avatar")}
+              />
+              <div className="onboarding__welcome-avatars">
+                <CategoryTabs
+                  categories={AVATAR_CATEGORIES}
+                  selected={avatarCategory}
+                  onSelect={(category) => setAvatarCategory(category as AvatarCategory)}
+                />
+                <AvatarOptions
+                  avatar={introAvatar}
+                  category={avatarCategory}
+                  onChange={setIntroAvatar}
+                />
               </div>
             </>
           )}
@@ -816,11 +1079,7 @@ export default function OnboardingView({
               <button
                 ref={welcomeAdvance}
                 type="button"
-                disabled={
-                  welcomeStep === "name"
-                    ? !introName.trim() || savingName
-                    : welcomeStep === "avatar" && !introAvatar
-                }
+                disabled={welcomeStep === "name" ? !introName.trim() || savingName : false}
                 onClick={() => {
                   if (welcomeStep === "intro") {
                     setWelcomeStep("name");
@@ -854,6 +1113,14 @@ export default function OnboardingView({
                       .catch(() => setNameError(true))
                       .finally(() => setSavingName(false));
                     return;
+                  }
+                  try {
+                    writeSyncedStorage(
+                      "helena.profile.v1",
+                      JSON.stringify({ ...readStoredProfile(), avatar: encodeAvatar(introAvatar) }),
+                    );
+                  } catch {
+                    /* Sem espaço: o personagem pode ser escolhido depois, no Perfil. */
                   }
                   setIntroDismissed(true);
                   requestAnimationFrame(() => focusTarget.current?.focus());

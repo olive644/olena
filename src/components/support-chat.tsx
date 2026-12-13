@@ -107,13 +107,7 @@ export function SupportChat({
     };
   }, [ticket, inbox, accountRevision, request]);
   return (
-    <section
-      className="profile-card profile-card--wide support-chat"
-      aria-labelledby="support-title"
-    >
-      <span className="section-label">{uiText(1010)}</span>
-      <h2 id="support-title">{uiText(1011)}</h2>
-      <p>{uiText(1012)}</p>
+    <section className="support-chat" aria-label={uiText(1011)}>
       {feed?.staff && (
         <div className="support-team-tools">
           <button
@@ -155,6 +149,7 @@ export function SupportChat({
       )}
       {!inbox && feed && (
         <>
+          {!feed.ticket && <p className="support-note">{uiText(1012)}</p>}
           <div
             ref={log}
             className="support-messages"
@@ -169,7 +164,13 @@ export function SupportChat({
                 className={`support-message support-message--${message.event ? "event" : message.from}`}
               >
                 {!message.event && (
-                  <strong>{message.from === "team" ? uiText(1951) : uiText(1018)}</strong>
+                  <strong>
+                    {message.from === "team"
+                      ? uiText("Time OlenaStudy")
+                      : ticket
+                        ? uiText(1018)
+                        : uiText("Você")}
+                  </strong>
                 )}
                 <p>{message.text}</p>
                 <time dateTime={new Date(message.at).toISOString()}>
@@ -214,10 +215,13 @@ export function SupportChat({
                 }
               }}
             >
-              <label htmlFor="support-message">{uiText(1021)}</label>
+              <label className="visually-hidden" htmlFor="support-message">
+                {uiText(1021)}
+              </label>
               <textarea
                 id="support-message"
-                rows={3}
+                rows={2}
+                placeholder={uiText(1021)}
                 maxLength={2000}
                 value={text}
                 disabled={busy}
@@ -226,17 +230,13 @@ export function SupportChat({
                   requestId.current = "";
                 }}
               />
-              <small>
-                {text.length}
-                {uiText(2566)}
-              </small>
               <button type="submit" disabled={busy || !text.trim()} className="primary-button">
                 {busy ? uiText(584) : uiText(393)}
               </button>
             </form>
           )}
           {(ticket ? feed.ticket?.closedAt === undefined && feed.ticket : true) && (
-            <div>
+            <div className="support-actions">
               <button
                 type="button"
                 className={
@@ -276,7 +276,6 @@ export function SupportChat({
               </button>
             </div>
           )}
-          <small>{uiText(1022)}</small>
         </>
       )}
     </section>

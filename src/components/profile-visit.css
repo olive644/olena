@@ -1,0 +1,155 @@
+/* Visita no desenho do app: header arredondado com o personagem de corpo subindo da borda. */
+.social-visit-hero {
+  position: relative;
+  width: 100%;
+  height: 260px;
+  overflow: hidden;
+  border-radius: 8px 24px 8px 20px;
+}
+:root body .social-profile .social-visit-hero > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  object-fit: cover;
+}
+:root body .social-visit-hero > .social-visit-avatar {
+  position: absolute;
+  inset: auto auto 0 50%;
+  width: 171px;
+  height: 220px;
+  margin: 0;
+  translate: -50% 0;
+  overflow: visible;
+}
+.social-visit-avatar .avatar-art {
+  width: 100%;
+  height: 100%;
+}
+:root body .social-visit-hero .profile-level-badge {
+  position: absolute;
+  right: -18px;
+  bottom: 14px;
+}
+:root body .social-profile .social-visit-follow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+}
+.social-visit-practices {
+  width: 100%;
+  text-align: left;
+}
+.social-visit-practices ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.social-visit-practices li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+}
+.social-visit-practices li > span {
+  display: flex;
+  flex-direction: column;
+}
+.social-visit-practices small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.social-person-portrait > .avatar-art,
+.social-directory-actions__avatar {
+  width: 44px;
+  height: 44px;
+}
+.social-directory-actions__avatar {
+  width: 32px;
+  height: 32px;
+}
+/* Os três contadores são fichas, como no cabeçalho, e valem para os dois temas. */
+.social-profile .social-profile-counts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+:root body .social-profile .social-profile-counts > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 0.68rem;
+  white-space: nowrap;
+  border: 0;
+  background: color-mix(in srgb, currentcolor 9%, transparent);
+  box-shadow: none;
+  color: inherit;
+}
+.social-profile-counts .profile-paper-icon {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+}
+/* Visita como no app: tudo alinhado à esquerda, com sequências e redes ao lado do nome. */
+:root body .social-profile:has(.social-visit-hero) {
+  text-align: left;
+}
+:root body .social-profile:has(.social-visit-hero) .social-profile-name {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 16px;
+}
+:root body .social-profile:has(.social-visit-hero) .social-profile-name h3 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 30px;
+}
+:root body .social-profile:has(.social-visit-hero) .social-profile-name + .profile-labels {
+  justify-content: flex-start;
+}
+:root body .social-profile:has(.social-visit-hero) .social-profile-name ~ p {
+  margin: 6px 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-align: left;
+}
+:root body .social-profile .social-profile-networks .profile-paper-icon {
+  width: 26px;
+  height: 26px;
+}
+:root
+  body
+  .social-profile
+  .social-profile-counts
+  > button:not(:has(img[src*="achievement-"]))
+  .profile-paper-icon {
+  width: 18px;
+  height: 18px;
+  flex-basis: 18px;
+}
+:root body .social-profile .social-visit-follow {
+  justify-content: flex-start;
+  padding-left: 16px;
+}
+:root body .social-profile:has(.social-visit-hero) .profile-safety summary {
+  justify-content: flex-start;
+}

@@ -264,23 +264,21 @@
     grid-template-columns: 1fr;
   }
 }
-@media (max-width: 600px) {
-  .profile-view .profile-cover__connections {
-    top: auto;
-  }
-  .profile-cover__connections > button {
-    font-size: 0.7rem;
-    padding: 6px;
-  }
-  .profile-xp {
-    position: static;
-    width: 100%;
-    order: 2;
-    opacity: 1;
-  }
-  .profile-level-badge {
-    opacity: 1;
-  }
+.profile-view .profile-cover__connections {
+  top: auto;
+}
+.profile-cover__connections > button {
+  font-size: 0.7rem;
+  padding: 6px;
+}
+.profile-xp {
+  position: static;
+  width: 100%;
+  order: 2;
+  opacity: 1;
+}
+.profile-level-badge {
+  opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
   .profile-xp progress::-webkit-progress-value {
