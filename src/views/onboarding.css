@@ -2570,3 +2570,10 @@ html[data-reduce-motion="true"] .olena-cover__app-soon.is-called {
     width: 100%;
   }
 }
+
+/* O título ocupa a mesma largura do botão Começar, que fica a 16 px de cada lado. */
+@media (max-width: 719px) {
+  .olena-cover__copy h1 {
+    margin-inline: 16px;
+  }
+}
