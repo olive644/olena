@@ -104,7 +104,11 @@ test("mathematics islands use the shared adaptive engine and resume mastery", as
   expect(audioProof.contexts).toBe(1);
   expect(audioProof.running).toBe(true);
   expect(audioProof.tones).toBeGreaterThan(10);
-  await expect(page.locator(".math-user-avatar svg")).toHaveCount(0);
+  // O avatar do jogador é o avatar montado por peças: um SVG com camadas de imagem.
+  const portrait = page.locator(".math-user-avatar .avatar-art");
+  await expect(portrait).toHaveCount(1);
+  await expect(portrait).toHaveAttribute("data-avatar", /^av1\./);
+  await expect(portrait.locator("image").first()).toHaveAttribute("href", /^\/avatar\/.+\.webp$/);
   await page.screenshot({ path: testInfo.outputPath("math-playing.png") });
   const geometry = await page.locator(".math-answers").boundingBox();
   await expect(page.locator(".math-game-stats")).toBeInViewport({ ratio: 1 });

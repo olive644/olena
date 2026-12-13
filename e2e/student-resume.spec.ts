@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createInitialWorkspace } from "../src/domain/workspace";
-test("painel usa agenda real, último foco, ilha e foco lado a lado e Oliver compacto", async ({
-  page,
-}) => {
+test("painel usa último foco, ilha e foco lado a lado e Oliver compacto", async ({ page }) => {
   const workspace = createInitialWorkspace();
   const now = new Date();
   const date = new Intl.DateTimeFormat("en-CA", {
@@ -77,12 +75,9 @@ test("painel usa agenda real, último foco, ilha e foco lado a lado e Oliver com
   await page.goto("/");
   await expect(page.getByText("Seu fogo azul apaga em", { exact: false })).toBeVisible();
   await expect(page.getByText("Uma aventura com Oliver", { exact: true })).toHaveCount(0);
-  const agenda = page.locator('[aria-labelledby="agenda-today-title"]');
-  await expect(agenda.getByText("Inglês · Compromisso", { exact: true })).toBeVisible();
-  await expect(agenda.getByText("Idiomas", { exact: true })).toHaveCount(0);
-  await expect(agenda.locator("li")).toHaveCSS("border-inline-start-color", "rgb(239, 71, 111)");
-  await expect(page.locator(".check-button")).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator(".check-button svg")).toHaveCSS("opacity", "0.45");
+  // A Agenda do dia saiu do Espaço do aluno.
+  await expect(page.locator('[aria-labelledby="agenda-today-title"]')).toHaveCount(0);
+  await expect(page.locator(".check-button")).toHaveCount(0);
   await expect(page.locator(".student-focus-art .pomodoro-tomato")).toBeVisible();
   await expect(page.locator(".student-destination--planner")).toHaveCount(0);
   // o widget de caderno saiu do Espaço do aluno

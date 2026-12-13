@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { upgradeMasteryProgress, validMasteryProgress } from "../src/domain/math-mastery-progress";
 for (const theme of ["light", "dark"])
   test(
-    "personalização original, bandeiras e recompensa matemática: " + theme,
+    "personalização de headers, bandeiras e recompensa matemática: " + theme,
     async ({ page }, info) => {
       const progress = {
         ...upgradeMasteryProgress(),
@@ -32,25 +32,25 @@ for (const theme of ["light", "dark"])
       );
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/perfil");
-      await page.locator(".profile-cover__portrait").click();
+      await page.getByRole("button", { name: "Editar capa", exact: true }).click();
       const dialog = page.getByRole("dialog", { name: "Personalize seu perfil" });
       await expect(dialog).toBeVisible();
-      await dialog.getByRole("button", { name: "Molduras", exact: true }).click();
-      await dialog.getByRole("button", { name: "Bissexual" }).click();
-      await expect(
-        dialog.locator(".profile-customizer-preview .profile-frame-art"),
-      ).toHaveAttribute("src", "/profile-cosmetics/bi.svg");
-      await expect(
-        dialog.getByRole("button", { name: "Guardião dos números" }),
-      ).not.toHaveAttribute("aria-disabled", "true");
+      await expect(dialog.getByRole("button", { name: "Headers", exact: true })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await dialog.getByRole("button", { name: "Bissexual", exact: true }).click();
+      await expect(dialog.getByRole("button", { name: "Bissexual", exact: true })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      // A recompensa de Matemática liberada pelo progresso; a de Inglês continua travada.
+      await expect(dialog.getByRole("button", { name: /^Horizonte dos números/ })).toBeEnabled();
+      await expect(dialog.getByRole("button", { name: /^Horizonte das palavras/ })).toBeDisabled();
       await dialog.evaluate((node) => {
         node.scrollTop = 0;
       });
-      await dialog.screenshot({ path: info.outputPath("molduras-" + theme + ".png") });
-      await dialog.getByRole("button", { name: "Headers", exact: true }).click();
-      await dialog.getByRole("button", { name: "Horizonte dos números" }).click();
-      await dialog.getByRole("button", { name: "Fundo do perfil", exact: true }).click();
-      await dialog.getByRole("button", { name: "Assexual", exact: true }).click();
+      await dialog.screenshot({ path: info.outputPath("headers-" + theme + ".png") });
       for (const id of [
         "pride",
         "lesbian",
@@ -84,35 +84,24 @@ for (const theme of ["light", "dark"])
           }, id),
         ).toBe(255);
       }
+      await dialog.getByRole("button", { name: /^Horizonte dos números/ }).click();
       await dialog.screenshot({ path: info.outputPath("personalizar-" + theme + ".png") });
       expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-      await dialog.getByRole("button", { name: "Salvar personalização" }).click();
+      await dialog.getByRole("button", { name: "Usar personagem" }).click();
       await expect(dialog).not.toBeVisible();
-      await expect(page.locator(".profile-cover")).toHaveAttribute(
-        "data-profile-background",
-        "ace",
-      );
-      await expect(page.locator(".profile-cover__portrait .profile-frame-art")).toHaveAttribute(
-        "src",
-        "/profile-cosmetics/bi.svg",
-      );
       await expect(page.locator(".profile-cover__art img")).toHaveAttribute(
         "src",
         "/profile-covers/mathematics.svg",
       );
-      expect(
-        await page
-          .locator(".profile-cover")
-          .evaluate((node) => getComputedStyle(node).backgroundImage),
-      ).not.toBe("none");
-      await page
-        .locator(".profile-cover")
-        .screenshot({ path: info.outputPath("fundo-" + theme + ".png") });
+      await expect(page.locator(".profile-cover__art img")).toHaveAttribute(
+        "data-cover",
+        "mathematics",
+      );
       await page.screenshot({ path: info.outputPath("perfil-" + theme + ".png"), fullPage: true });
       await page.reload();
-      await expect(page.locator(".profile-cover__portrait .profile-frame-art")).toHaveAttribute(
-        "src",
-        "/profile-cosmetics/bi.svg",
+      await expect(page.locator(".profile-cover__art img")).toHaveAttribute(
+        "data-cover",
+        "mathematics",
       );
     },
   );
