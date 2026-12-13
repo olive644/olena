@@ -30,14 +30,20 @@ test("barra comporta cinco redes e dados longos sem cobrir a engrenagem", async 
         return chrome.getAttribute("data-compact");
       })
       .toBe("true");
+    // A foto continua visível e as redes ficam abaixo ou ao lado dela, nunca por cima.
+    await expect(page.getByRole("button", { name: "Abrir foto do perfil" })).toBeVisible();
     await expect
       .poll(() =>
         page.evaluate(() => {
-          const portrait = document
-            .querySelector(".profile-cover__portrait")!
+          const photo = document
+            .querySelector('button[aria-label="Abrir foto do perfil"], [aria-label="Abrir foto do perfil"]')!
             .getBoundingClientRect();
-          const bio = document.querySelector(".profile-cover__bio")!.getBoundingClientRect();
-          return bio.y >= portrait.bottom || bio.x >= portrait.right;
+          return Array.from(document.querySelectorAll(".profile-cover__networks a")).every(
+            (link) => {
+              const rect = link.getBoundingClientRect();
+              return rect.y >= photo.bottom || rect.x >= photo.right || rect.right <= photo.x;
+            },
+          );
         }),
       )
       .toBe(true);
@@ -123,13 +129,15 @@ for (const theme of ["light", "dark"]) {
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     const chrome = page.locator(".profile-chrome");
     const avatar = page.getByRole("img", { name: "Sua foto de perfil" });
-    await expect(avatar).toHaveAttribute("src", "/profile-avatars/andreyna.webp");
-    await expect(page.locator(".profile-cover__name")).toHaveText("Guest");
+    // O avatar é o montado por peças (svg), não mais a foto do perfil antigo.
+    await expect(page.locator(".avatar-art").first()).toHaveAttribute("data-avatar", /^av1\./);
+    await expect(page.getByRole("heading", { name: "Guest", level: 1 })).toBeVisible();
     await expect(page.locator(".profile-cover__art img")).toHaveAttribute("data-cover", "helena");
     const artBox = await page.locator(".profile-cover__art").boundingBox();
     const expandedPhoto = await avatar.boundingBox();
-    expect(expandedPhoto!.y).toBeLessThan(artBox!.y + artBox!.height);
-    expect(expandedPhoto!.y + expandedPhoto!.height).toBeGreaterThan(artBox!.y + artBox!.height);
+    // No cabeçalho novo a foto fica sobre a arte da capa, sem passar da borda de baixo dela.
+    expect(expandedPhoto!.y).toBeGreaterThanOrEqual(artBox!.y);
+    expect(expandedPhoto!.y + expandedPhoto!.height).toBeLessThanOrEqual(artBox!.y + artBox!.height + 1);
     await expect(page.getByLabel("Conexões do perfil")).toContainText("0 Seguidores0 Seguindo");
     const activityItems = page.locator(".profile-activity li");
     await expect(activityItems).toHaveCount(0);
@@ -146,41 +154,46 @@ for (const theme of ["light", "dark"]) {
     await expect(chrome).toHaveAttribute("data-compact", "true");
     const mobileWidth = (page.viewportSize()?.width ?? 1280) <= 600;
     if (!mobileWidth) {
-      await expect(page.locator(".profile-toolbar .page-header")).toHaveCSS(
+      // Compacta, a barra do desktop ganha fundo opaco para o conteúdo não aparecer por baixo.
+      await expect(page.locator(".profile-toolbar .page-header")).not.toHaveCSS(
         "background-color",
         "rgba(0, 0, 0, 0)",
       );
-      await expect.poll(async () => (await chrome.boundingBox())?.y).toBeCloseTo(0, 0);
+      // No desktop compacto o que fica fixo no topo é a barra; o bloco da capa rola para fora.
+      await expect
+        .poll(async () => (await page.locator(".profile-toolbar").boundingBox())?.y)
+        .toBeCloseTo(0, 0);
     } else {
       await expect(page.locator(".profile-compact-identity")).toHaveCSS("opacity", "1");
       await expect(page.locator(".profile-compact-identity")).toHaveText("GuestEla/dela");
       await expect(page.locator(".profile-compact-identity nav")).toHaveCount(0);
       await expect(page.locator(".profile-compact-identity__avatar")).toHaveAttribute(
-        "src",
-        "/profile-avatars/andreyna.webp",
+        "data-avatar",
+        /^av1\./,
       );
       await expect
         .poll(async () => (await page.locator(".profile-toolbar").boundingBox())?.y)
         .toBeCloseTo(0, 0);
     }
     const photoBox = await avatar.boundingBox();
-    expect(photoBox!.width).toBeCloseTo(mobileWidth ? 112 : 80, 0);
-    if (!mobileWidth) expect((await chrome.boundingBox())!.height).toBe(88);
+    // A foto tem o mesmo tamanho do app, no celular e no desktop.
+    expect(photoBox!.width).toBeCloseTo(116, 0);
+    await expect(page.locator(".profile-toolbar")).toHaveCSS("position", "sticky");
     if (!mobileWidth) {
       const coverBox = await page.locator(".profile-cover").boundingBox();
       expect(photoBox!.y).toBeGreaterThanOrEqual(coverBox!.y);
       expect(photoBox!.y + photoBox!.height).toBeLessThanOrEqual(coverBox!.y + coverBox!.height);
-      await expect(page.locator(".profile-cover__portrait")).toHaveCSS("overflow", "visible");
     }
-    const nameBox = await page.locator(".profile-cover__name").boundingBox();
+    // Compacta, o título grande rola para fora; o nome que fica na barra é o da identidade compacta.
+    const compactIdentity = page.locator(".profile-compact-identity");
+    const nameBox = await compactIdentity.locator("strong").boundingBox();
     const gearBox = await page
       .getByRole("button", { name: "Configurações", exact: true })
       .boundingBox();
     if (!mobileWidth) expect(nameBox!.x + nameBox!.width).toBeLessThan(gearBox!.x);
-    const handleBox = await page.locator(".profile-cover__handle").boundingBox();
-    expect(handleBox!.y).toBeGreaterThan(nameBox!.y);
-    await expect(page.locator(".profile-cover__handle")).toHaveText("Ela/dela");
-    await expect(page.locator(".profile-cover__bio")).toBeVisible();
+    const tagsBox = await compactIdentity.locator("span").last().boundingBox();
+    expect(tagsBox!.y).toBeGreaterThan(nameBox!.y);
+    await expect(compactIdentity).toContainText("Ela/dela");
     const socialBox = await page.getByRole("link", { name: "GitHub", exact: true }).boundingBox();
     const chromeBox = await chrome.boundingBox();
     expect(socialBox!.y).toBeGreaterThanOrEqual(chromeBox!.y);
@@ -199,11 +212,10 @@ for (const theme of ["light", "dark"]) {
     await expect(chrome).toHaveAttribute("data-compact", "false");
     await expect
       .poll(async () => (await avatar.boundingBox())?.width)
-      .toBeCloseTo(mobileWidth ? 112 : 144, 0);
+      .toBeCloseTo(116, 0);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.evaluate(() => window.scrollTo(0, 540));
     await expect(chrome).toHaveCSS("--profile-collapse", "1");
-    await expect(page.locator(".profile-cover__spark").first()).toHaveCSS("animation-name", "none");
   });
 }
 
@@ -226,7 +238,6 @@ test("perfil vazio também se recolhe em tela alta e respeita movimento reduzido
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(page.locator(".profile-chrome")).toHaveAttribute("data-compact", "true");
   await expect(page.locator(".profile-chrome")).toHaveCSS("--profile-collapse", "1");
-  await expect(page.locator(".profile-cover__spark").first()).toHaveCSS("animation-name", "none");
   for (const width of [320, 820]) {
     await page.setViewportSize({ width, height: 800 });
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
