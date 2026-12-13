@@ -37,7 +37,8 @@ for (const theme of ["light", "dark"]) {
     ).toBeVisible();
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Editar capa", exact: true }).click();
-    const covers = page.getByRole("group", { name: "Temas de capa" });
+    // As capas ficam no grupo Padrões da aba Headers do diálogo de personalização.
+    const covers = page.getByRole("region", { name: "Padrões" });
     const ocean = covers.getByRole("button", { name: "Oceano", exact: true });
     const art = ocean.locator("img");
     // Mede as duas caixas no mesmo frame e aguarda a geometria estabilizar após abrir o diálogo.

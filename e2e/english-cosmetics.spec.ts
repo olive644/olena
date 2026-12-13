@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const theme of ["light", "dark"]) {
-  test(`Teco e cosméticos ingleses com requisitos: ${theme}`, async ({ page }, info) => {
+  test(`header de Inglês com requisito de progresso: ${theme}`, async ({ page }, info) => {
     if (info.project.name === "mobile") await page.setViewportSize({ width: 320, height: 568 });
     await page.addInitScript((theme) => {
       localStorage.setItem("helena.onboarding.v1", '{"completed":true}');
@@ -17,22 +17,9 @@ for (const theme of ["light", "dark"]) {
     const avatar = page.getByRole("button", { name: "Abrir foto do perfil", exact: true });
     await avatar.click();
     const dialog = page.getByRole("dialog", { name: "Personalize seu perfil", exact: true });
-    await dialog.getByRole("button", { name: "Teco", exact: true }).click();
-    await dialog.getByRole("button", { name: "Molduras", exact: true }).click();
-    await expect(dialog.getByRole("button", { name: /Guardião das palavras/ })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
+    // Sem progresso em Inglês, o header de Inglês continua travado.
     await dialog.getByRole("button", { name: "Headers", exact: true }).click();
-    await expect(dialog.getByRole("button", { name: /Horizonte das palavras/ })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
-    await dialog.getByRole("button", { name: "Fundo do perfil", exact: true }).click();
-    await expect(dialog.getByRole("button", { name: /Guardião das palavras/ })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
+    await expect(dialog.getByRole("button", { name: /^Horizonte das palavras/ })).toBeDisabled();
     await dialog.getByRole("button", { name: "Cancelar", exact: true }).click();
     await page.evaluate(() => {
       const solved = Array.from({ length: 100 }, (_, index) => index);
@@ -45,27 +32,12 @@ for (const theme of ["light", "dark"]) {
     });
     await page.reload();
     await avatar.click();
-    await dialog.getByRole("button", { name: "Teco", exact: true }).click();
-    for (const category of ["Molduras", "Headers", "Fundo do perfil"]) {
-      await dialog.getByRole("button", { name: category, exact: true }).click();
-      const option = dialog.getByRole("button", {
-        name: category === "Headers" ? "Horizonte das palavras" : "Guardião das palavras",
-        exact: true,
-      });
-      await expect(option).toHaveAttribute("aria-disabled", "false");
-      await option.click();
-    }
-    await dialog.getByRole("button", { name: "Salvar personalização", exact: true }).click();
+    await dialog.getByRole("button", { name: "Headers", exact: true }).click();
+    const option = dialog.getByRole("button", { name: /^Horizonte das palavras/ });
+    await expect(option).toBeEnabled();
+    await option.click();
+    await dialog.getByRole("button", { name: "Usar personagem", exact: true }).click();
     const cover = page.locator(".profile-cover");
-    await expect(cover).toHaveAttribute("data-profile-background", "english");
-    await expect(avatar.locator("img").first()).toHaveAttribute(
-      "src",
-      "/profile-avatars/teco.webp",
-    );
-    await expect(avatar.locator(".profile-frame-art")).toHaveAttribute(
-      "src",
-      "/profile-cosmetics/english.svg",
-    );
     await expect(cover.locator(".profile-cover__art img")).toHaveAttribute(
       "src",
       "/profile-covers/english.svg",
@@ -78,10 +50,9 @@ for (const theme of ["light", "dark"]) {
       true,
     );
     await page.reload();
-    await expect(cover).toHaveAttribute("data-profile-background", "english");
-    await expect(avatar.locator("img").first()).toHaveAttribute(
+    await expect(cover.locator(".profile-cover__art img")).toHaveAttribute(
       "src",
-      "/profile-avatars/teco.webp",
+      "/profile-covers/english.svg",
     );
   });
 }
