@@ -292,11 +292,11 @@ test("adapta a barra móvel ao tema e anima a troca de aba", async ({ page }, te
   await setTestTheme(page, "dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(navigation).toHaveCSS("background-color", "rgb(41, 36, 50)");
-  const focusIcon = navigation
+  const focusIconDark = navigation
     .getByRole("button", { name: "Foco", exact: true })
     .locator(".navigation-icon--brand img:visible")
     .first();
-  await expect(focusIcon).toBeVisible();
+  await expect(focusIconDark).toBeVisible();
   await expect(navigation).toHaveCSS("color", "rgb(255, 249, 239)");
 });
 
