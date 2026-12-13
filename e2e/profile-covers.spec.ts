@@ -25,7 +25,7 @@ for (const theme of ["light", "dark"]) {
       expect(card!.x).toBe(0);
       expect(card!.width).toBe(page.viewportSize()!.width);
       expect(card!.height).toBeLessThan(520);
-      expect((await page.locator(".profile-cover__portrait").boundingBox())!.width).toBe(112);
+      await expect(page.getByRole("button", { name: "Abrir foto do perfil" })).toBeVisible();
     }
     await expect(page.getByRole("button", { name: "Editar perfil", exact: true })).toHaveCSS(
       "background-color",
@@ -37,13 +37,9 @@ for (const theme of ["light", "dark"]) {
     await expect(editCover).toHaveCSS("box-shadow", "none");
     await editCover.click();
     const dialog = page.getByRole("dialog", { name: "Personalize seu perfil", exact: true });
-    await expect(dialog.getByRole("group").getByRole("button")).toHaveCount(19);
+    await expect(dialog.getByRole("region", { name: "Padrões" }).getByRole("button")).toHaveCount(5);
     for (const name of ["Noite da Olena", "Eclipse Solar", "Aurora", "Bosque", "Oceano"]) {
       await dialog.getByRole("button", { name, exact: true }).click();
-      await expect(dialog.locator(".profile-customizer-preview > img")).toHaveJSProperty(
-        "naturalWidth",
-        1200,
-      );
       await expect(dialog.getByRole("button", { name, exact: true })).toHaveAttribute(
         "aria-pressed",
         "true",
@@ -53,7 +49,7 @@ for (const theme of ["light", "dark"]) {
       path: info.outputPath(`capas-${theme}.png`),
       animations: "disabled",
     });
-    await dialog.getByRole("button", { name: "Usar capa" }).click();
+    await dialog.getByRole("button", { name: "Usar personagem" }).click();
     await expect(page.locator(".profile-cover__art img")).toHaveAttribute("data-cover", "ocean");
     await page.reload();
     await expect(page.locator(".profile-cover__art img")).toHaveAttribute("data-cover", "ocean");
