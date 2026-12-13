@@ -50,7 +50,7 @@ test("configurações móveis começam no menu e voltam sem rolagem herdada", as
   );
   const legal = await page.request.get("/termos-de-uso.html");
   expect(legal.ok()).toBe(true);
-  expect(await legal.text()).toContain('data-terms-version="2026-10-18"');
+  expect(await legal.text()).toContain('data-terms-version="2026-12-13"');
 });
 
 test("preferências por tipo persistem e atendimento sem login não inventa conversa", async ({
