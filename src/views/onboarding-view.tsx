@@ -440,15 +440,6 @@ function CoverAppCall({ calls }: { calls: number }) {
   return (
     <section className="olena-cover__app">
       <div className="olena-cover__app-art">
-        <img src="/helena-room-invite.webp" width={840} height={840} alt="" loading="lazy" />
-        <img
-          className="olena-cover__app-qr"
-          src="/olenastudy-site-qr.svg"
-          width={290}
-          height={290}
-          alt={uiText("QR code para abrir olenastudy.com.br")}
-          loading="lazy"
-        />
         <img
           className="olena-cover__app-sleep"
           src="/olena-shelf-sleeping.webp"
@@ -464,7 +455,7 @@ function CoverAppCall({ calls }: { calls: number }) {
           {uiText(
             webPaused()
               ? "A versão web está pausada. Agora o nosso foco é o OlenaStudy no Android."
-              : "Aponte a câmera para o QR code e abra o site no celular.",
+              : "O aplicativo para Android está em fase de testes.",
           )}
         </p>
         <button

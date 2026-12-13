@@ -1565,38 +1565,12 @@ html[data-reduce-motion="true"] .olena-cover__paper img {
   width: min(100%, 420px);
 }
 
-.olena-cover__app-art > img:first-child {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* No celular a Olena dormindo (a mesma da biblioteca) substitui a do QR code. */
+/* A Olena dormindo, a mesma da biblioteca. */
 .olena-cover__app-sleep {
-  display: none;
-}
-
-@media (max-width: 719px) {
-  .olena-cover__app-art > img:first-child,
-  .olena-cover__app-art > .olena-cover__app-qr {
-    display: none;
-  }
-
-  .olena-cover__app-art > .olena-cover__app-sleep {
-    display: block;
-    width: min(100%, 360px);
-    height: auto;
-    margin-inline: auto;
-  }
-}
-
-/* Sobre o cartão branco que a Olena segura, medido na arte de 840 px. */
-.olena-cover__app-qr {
-  position: absolute;
-  top: 17.5%;
-  left: 18.5%;
-  width: 34%;
+  display: block;
+  width: min(100%, 360px);
   height: auto;
+  margin-inline: auto;
 }
 
 .olena-cover__app-copy {

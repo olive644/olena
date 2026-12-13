@@ -6928,3 +6928,5 @@ Política de Privacidade e Termos na versão 2026-12-13: saem as salas de estudo
 - Página `excluir-conta.html` para o endereço de exclusão exigido pela Play Store.
 - Não verificado em aparelho real: Google, Discord e exclusão no app. O login Discord do app
   depende do deploy do servidor.
+
+A capa deixou de mostrar QR code, em todas as larguras: o aplicativo ainda não está publicado. No lugar entra a Olena dormindo, a mesma da biblioteca.
