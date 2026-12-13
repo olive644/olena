@@ -36,7 +36,9 @@ test("barra comporta cinco redes e dados longos sem cobrir a engrenagem", async 
       .poll(() =>
         page.evaluate(() => {
           const photo = document
-            .querySelector('button[aria-label="Abrir foto do perfil"], [aria-label="Abrir foto do perfil"]')!
+            .querySelector(
+              'button[aria-label="Abrir foto do perfil"], [aria-label="Abrir foto do perfil"]',
+            )!
             .getBoundingClientRect();
           return Array.from(document.querySelectorAll(".profile-cover__networks a")).every(
             (link) => {
@@ -137,7 +139,9 @@ for (const theme of ["light", "dark"]) {
     const expandedPhoto = await avatar.boundingBox();
     // No cabeçalho novo a foto fica sobre a arte da capa, sem passar da borda de baixo dela.
     expect(expandedPhoto!.y).toBeGreaterThanOrEqual(artBox!.y);
-    expect(expandedPhoto!.y + expandedPhoto!.height).toBeLessThanOrEqual(artBox!.y + artBox!.height + 1);
+    expect(expandedPhoto!.y + expandedPhoto!.height).toBeLessThanOrEqual(
+      artBox!.y + artBox!.height + 1,
+    );
     await expect(page.getByLabel("Conexões do perfil")).toContainText("0 Seguidores0 Seguindo");
     const activityItems = page.locator(".profile-activity li");
     await expect(activityItems).toHaveCount(0);
@@ -210,9 +214,7 @@ for (const theme of ["light", "dark"]) {
     await page.getByRole("button", { name: "Voltar ao perfil" }).click();
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(chrome).toHaveAttribute("data-compact", "false");
-    await expect
-      .poll(async () => (await avatar.boundingBox())?.width)
-      .toBeCloseTo(116, 0);
+    await expect.poll(async () => (await avatar.boundingBox())?.width).toBeCloseTo(116, 0);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.evaluate(() => window.scrollTo(0, 540));
     await expect(chrome).toHaveCSS("--profile-collapse", "1");

@@ -37,7 +37,9 @@ for (const theme of ["light", "dark"]) {
     await expect(editCover).toHaveCSS("box-shadow", "none");
     await editCover.click();
     const dialog = page.getByRole("dialog", { name: "Personalize seu perfil", exact: true });
-    await expect(dialog.getByRole("region", { name: "Padrões" }).getByRole("button")).toHaveCount(5);
+    await expect(dialog.getByRole("region", { name: "Padrões" }).getByRole("button")).toHaveCount(
+      5,
+    );
     for (const name of ["Noite da Olena", "Eclipse Solar", "Aurora", "Bosque", "Oceano"]) {
       await dialog.getByRole("button", { name, exact: true }).click();
       await expect(dialog.getByRole("button", { name, exact: true })).toHaveAttribute(

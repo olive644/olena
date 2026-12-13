@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createInitialWorkspace } from "../src/domain/workspace";
-test("painel usa último foco, ilha e foco lado a lado e Oliver compacto", async ({
-  page,
-}) => {
+test("painel usa último foco, ilha e foco lado a lado e Oliver compacto", async ({ page }) => {
   const workspace = createInitialWorkspace();
   const now = new Date();
   const date = new Intl.DateTimeFormat("en-CA", {

@@ -24,7 +24,8 @@ for (const width of [320, 360, 390, 768, 1280]) {
     const profile = navigation.getByRole("button", { name: "Perfil", exact: true });
     if (mobile) {
       await expect(profile).toBeVisible();
-      await expect(profile.locator("img").first()).toBeVisible();
+      // O avatar do Perfil na barra é o avatar montado por peças (svg), não uma img.
+      await expect(profile.locator(".avatar-art").first()).toBeVisible();
       // Sem menu extra: todas as ferramentas e o Perfil cabem na barra móvel.
       await expect(page.getByRole("button", { name: "Mais ferramentas", exact: true })).toHaveCount(
         0,
@@ -80,13 +81,18 @@ for (const width of [320, 360, 390, 768, 1280]) {
       if (mode === "Pomodoro") {
         const tomatoes = page.locator(".streak-tomato");
         await expect(tomatoes).toHaveCount(7);
-        const week = await page.locator(".pomodoro-week").boundingBox();
-        for (const tomato of await tomatoes.all()) {
-          const box = await tomato.boundingBox();
-          expect(box!.width).toBeGreaterThan(20);
-          expect(box!.x).toBeGreaterThanOrEqual(week!.x);
-          expect(box!.x + box!.width).toBeLessThanOrEqual(week!.x + week!.width + 1);
-        }
+        // Mede tudo no mesmo instante e repete até a transição de troca de modo terminar.
+        await expect
+          .poll(() =>
+            page.evaluate(() => {
+              const week = document.querySelector(".pomodoro-week")!.getBoundingClientRect();
+              return Array.from(document.querySelectorAll(".streak-tomato")).every((tomato) => {
+                const box = tomato.getBoundingClientRect();
+                return box.width > 20 && box.x >= week.x && box.right <= week.right + 1;
+              });
+            }),
+          )
+          .toBe(true);
       }
       const finish = page.getByRole("button", { name: "Encerrar e registrar" });
       await finish.scrollIntoViewIfNeeded();
