@@ -6930,3 +6930,7 @@ Política de Privacidade e Termos na versão 2026-12-13: saem as salas de estudo
   depende do deploy do servidor.
 
 A capa deixou de mostrar QR code, em todas as larguras: o aplicativo ainda não está publicado. No lugar entra a Olena dormindo, a mesma da biblioteca.
+
+## Endereços do site não abrem mais o app, 13/12/2026
+
+O app Android nativo deixa de declarar olenastudy.com.br como link verificado: o site abre no navegador. O assetlinks.json continua publicado, porque a versão TWA depende dele. Vale a partir da próxima instalação do app. O JSON-LD da página inicial passa a informar os nomes alternativos Olena Study e Olena. Não verificado: efeito na busca do Google e em aparelho real.
