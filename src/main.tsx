@@ -15,6 +15,7 @@ import "./accessibility.css";
 import "./room-social.css";
 import { initializeAccessibility } from "./data/accessibility-preferences";
 import { initializeAppHaptics } from "./data/settings-haptics";
+import { webPaused } from "./domain/web-access";
 import { PaperRecoveryPage } from "./components/paper-recovery-page";
 
 initializeAccessibility();
@@ -42,7 +43,7 @@ async function boot() {
     const { App } = await import("./app");
     appRoot.render(
       <StrictMode>
-        {viewToken || collaborationCode ? (
+        {viewToken || (collaborationCode && !webPaused()) ? (
           <Suspense fallback={<HelenaLoading label={uiText(1147)} />}>
             {viewToken ? (
               <NotebookReader token={viewToken} />

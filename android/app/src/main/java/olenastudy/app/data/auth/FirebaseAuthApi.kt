@@ -115,7 +115,7 @@ class FirebaseAuthApi(
         }
     }
 
-    suspend fun signInWithGoogle(googleIdToken: String): AccountResult<AuthTokens> {
+    suspend fun signInWithGoogle(googleIdToken: String, autoCreate: Boolean = true): AccountResult<AuthTokens> {
         if (!config.isComplete) return AccountResult.Err(AccountFailure.NotConfigured)
         if (googleIdToken.isBlank() || googleIdToken.length > 65_536) return AccountResult.Err(AccountFailure.InvalidCredentials)
         val body = buildJsonObject {
@@ -123,11 +123,54 @@ class FirebaseAuthApi(
             put("requestUri", config.origin)
             put("returnSecureToken", true)
             put("returnIdpCredential", false)
+            // Confirmação de identidade nunca pode criar uma conta nova.
+            if (!autoCreate) put("autoCreate", false)
         }.toString()
         return when (val response = post("$IDENTITY/accounts:signInWithIdp?key=${enc(config.apiKey)}", body, "application/json")) {
             is AccountResult.Err -> response
             is AccountResult.Ok -> parseSignIn(response.value, refreshing = false)
         }
+    }
+
+    /** Entra com o token que o servidor assina depois do login Discord. */
+    suspend fun signInWithCustomToken(token: String): AccountResult<AuthTokens> {
+        if (!config.isComplete) return AccountResult.Err(AccountFailure.NotConfigured)
+        val body = buildJsonObject {
+            put("token", token)
+            put("returnSecureToken", true)
+        }.toString()
+        return when (val response = post("$IDENTITY/accounts:signInWithCustomToken?key=${enc(config.apiKey)}", body, "application/json")) {
+            is AccountResult.Err -> response
+            is AccountResult.Ok -> {
+                // Esta rota não devolve o uid; ele vem de dentro do próprio token.
+                val root = try { json.parseToJsonElement(response.value) as? JsonObject } catch (_: IllegalArgumentException) { null }
+                val idToken = (root?.get("idToken") as? JsonPrimitive)?.contentOrNull
+                val uid = idToken?.let { JwtClaims.parse(it)?.uid }
+                if (root == null || uid == null) AccountResult.Err(AccountFailure.InvalidResponse)
+                else parseSignIn(JsonObject(root + ("localId" to JsonPrimitive(uid))).toString(), refreshing = false)
+            }
+        }
+    }
+
+    /** Associa o Google à conta do [idToken]. [AccountFailure.EmailInUse]: esse Google já é de outra conta. */
+    suspend fun linkGoogle(idToken: String, googleIdToken: String): AccountResult<Unit> {
+        val body = buildJsonObject {
+            put("idToken", idToken)
+            put("postBody", "id_token=${enc(googleIdToken)}&providerId=google.com")
+            put("requestUri", config.origin)
+            put("returnSecureToken", false)
+        }.toString()
+        return when (val response = post("$IDENTITY/accounts:signInWithIdp?key=${enc(config.apiKey)}", body, "application/json")) {
+            is AccountResult.Err -> response
+            is AccountResult.Ok ->
+                if (response.value.contains("\"errorMessage\"") || response.value.contains("\"needConfirmation\": true")) AccountResult.Err(AccountFailure.EmailInUse)
+                else AccountResult.Ok(Unit)
+        }
+    }
+
+    suspend fun deleteUser(idToken: String): AccountResult<Unit> {
+        val body = buildJsonObject { put("idToken", idToken) }.toString()
+        return post("$IDENTITY/accounts:delete?key=${enc(config.apiKey)}", body, "application/json").map { }
     }
 
     private suspend fun post(url: String, body: String, contentType: String): AccountResult<String> {

@@ -1,2 +1,2 @@
-export const CATALOG_VERSION = "d09cd5cb61c5d548";
-export const CATALOG_SIZE = 4264;
+export const CATALOG_VERSION = "75f45b0c99cf509d";
+export const CATALOG_SIZE = 4268;

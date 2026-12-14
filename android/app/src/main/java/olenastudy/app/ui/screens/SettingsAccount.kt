@@ -1,6 +1,14 @@
 package olenastudy.app.ui.screens
 
 import androidx.compose.foundation.Image
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import olenastudy.app.data.auth.AccountFailure
+import olenastudy.app.data.auth.GoogleSignInResult
+import olenastudy.app.data.auth.requestGoogleSignIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,13 +60,8 @@ import olenastudy.app.ui.components.PaperButton
 import olenastudy.app.ui.components.PaperCheckbox
 import olenastudy.app.ui.components.paperPanel
 
-private const val SITE_ACCOUNT_URL = "https://www.olenastudy.com.br/perfil"
 private val GreenLine = Color(0xFF267B57)
 private val DangerRed = Color(0xFFB3261E)
-
-private fun openSite(context: android.content.Context) {
-    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(SITE_ACCOUNT_URL)))
-}
 
 /** Estado da conta neste aparelho, para as Configurações: [AccountState.Restoring] enquanto o cofre é lido. */
 @Composable
@@ -297,20 +300,29 @@ private fun AccessCard(uid: String, email: String?) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { context.getSharedPreferences("account_access", android.content.Context.MODE_PRIVATE) }
+    val session = LocalAccountRuntime.current?.session
     var consent by remember(uid) { mutableStateOf(prefs.getBoolean("consent:$uid", false)) }
     var providers by remember(uid) { mutableStateOf<AccountProviders?>(null) }
     var failed by remember(uid) { mutableStateOf(false) }
-    var sitePrompt by rememberSaveable { mutableStateOf<String?>(null) }
+    var pending by rememberSaveable { mutableStateOf<String?>(null) }
+    var version by remember(uid) { mutableStateOf(0) }
+    val activity = LocalActivity.current
+    val access = LocalAccountRuntime.current?.access
     var resetNotice by rememberSaveable { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var sentAt by remember(uid) { mutableStateOf(prefs.getLong("reset:$uid", 0L)) }
     var clock by remember { mutableStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(uid) {
+    LaunchedEffect(uid, version) {
         when (val result = actions?.providers?.read()) {
-            is AccountResult.Ok -> providers = result.value
+            is AccountResult.Ok -> { providers = result.value; failed = false }
             else -> failed = true
         }
+    }
+    // A volta do Discord passa pelo navegador: ao retornar, a associação é conferida de novo.
+    androidx.lifecycle.compose.LifecycleResumeEffect(uid) {
+        version++
+        onPauseOrDispose { }
     }
     LaunchedEffect(sentAt) {
         while (sentAt > 0 && System.currentTimeMillis() - sentAt < 60_000) {
@@ -323,6 +335,49 @@ private fun AccessCard(uid: String, email: String?) {
     val google = providers?.google == true
     val discord = providers?.discordLinked == true
     val muted12 = TextAlign.Center
+    fun unlinkMessage(result: AccountResult<Unit>?) = when {
+        result is AccountResult.Ok -> "Método desvinculado."
+        (result as? AccountResult.Err)?.failure == AccountFailure.Conflict -> "Adicione outro método de acesso antes de desvincular este."
+        else -> "Não foi possível concluir. Tente novamente em instantes."
+    }
+    // A identidade já foi confirmada quando isto roda.
+    fun run(what: String) {
+        if (access == null || busy) return
+        busy = true
+        message = ""
+        scope.launch {
+            try {
+                when (what) {
+                    "sessions" -> {
+                        if (access.revokeSessions() is AccountResult.Ok) session?.signOut()
+                        else message = "Não foi possível encerrar as sessões. Tente novamente."
+                    }
+                    "unlinkGoogle" -> message = unlinkMessage(access.unlink("google"))
+                    "unlinkDiscord" -> message = unlinkMessage(access.unlink("discord"))
+                    "linkGoogle" -> if (activity != null) when (val credential = requestGoogleSignIn(activity)) {
+                        is GoogleSignInResult.Token -> {
+                            val result = access.linkGoogle(credential.value)
+                            message = when {
+                                result is AccountResult.Ok -> "Google associado."
+                                (result as? AccountResult.Err)?.failure == AccountFailure.EmailInUse -> "Este Google já está em outra conta."
+                                else -> "Não foi possível associar o Google. Tente novamente."
+                            }
+                        }
+                        GoogleSignInResult.Cancelled -> Unit
+                        else -> message = "Não foi possível associar o Google. Tente novamente."
+                    }
+                    "linkDiscord" -> when (val result = access.startDiscord(link = true)) {
+                        is AccountResult.Ok ->
+                            if (!openDiscord(context, result.value)) message = "Não há navegador disponível neste aparelho."
+                        is AccountResult.Err -> message = "Não foi possível abrir o Discord. Tente novamente."
+                    }
+                }
+                version++
+            } finally {
+                busy = false
+            }
+        }
+    }
     StCard {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text("Segurança e acesso", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = colors.text)
@@ -336,12 +391,12 @@ private fun AccessCard(uid: String, email: String?) {
             }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ProviderButton(R.drawable.art_provider_google, google, providers != null && (google || consent), if (google) "Google associado" else "Associar Google") { sitePrompt = "Google" }
+                    ProviderButton(R.drawable.art_provider_google, google, providers != null && (google || consent), if (google) "Google associado" else "Associar Google") { pending = if (google) "unlinkGoogle" else "linkGoogle" }
                     Text("Google", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = colors.text)
                     Text(if (google) (email ?: "Associado") else if (providers != null) "Não associado" else if (failed) "Não foi possível conferir a associação." else "Verificando associação…", fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.muted, textAlign = muted12)
                 }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ProviderButton(R.drawable.art_provider_discord, discord, failed || (providers != null && (discord || consent)), if (discord) "Discord associado" else "Associar Discord") { sitePrompt = "Discord" }
+                    ProviderButton(R.drawable.art_provider_discord, discord, failed || (providers != null && (discord || consent)), if (discord) "Discord associado" else "Associar Discord") { pending = if (discord) "unlinkDiscord" else "linkDiscord" }
                     Text("Discord", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = colors.text)
                     Text(
                         when {
@@ -392,26 +447,19 @@ private fun AccessCard(uid: String, email: String?) {
             }
             if (busy) HelenaLoading(modifier = Modifier.fillMaxWidth())
             if (message.isNotEmpty()) StBody(message, 16f, muted = false)
-            PaperButton("Sair de todos os aparelhos", { sitePrompt = "sessions" }, Modifier.fillMaxWidth(), enabled = !busy)
+            PaperButton("Sair de todos os aparelhos", { pending = "sessions" }, Modifier.fillMaxWidth(), enabled = !busy)
         }
     }
-    sitePrompt?.let { what ->
-        AlertDialog(
-            onDismissRequest = { sitePrompt = null },
-            containerColor = StSurface,
-            title = { Text("Confirme que é você", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, color = colors.text) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    StBody(
-                        if (what == "sessions") "Isto encerra todas as sessões desta conta, inclusive neste aparelho. Seus estudos continuam salvos."
-                        else "Por segurança, confirme seu acesso antes de associar ou desvincular o método $what.",
-                        16f, muted = false,
-                    )
-                    StBody("No app, essa confirmação de identidade ainda é feita no site.", 13.33f)
-                }
+    pending?.let { what ->
+        ConfirmIdentityDialog(
+            body = when (what) {
+                "sessions" -> "Isto encerra todas as sessões desta conta, inclusive neste aparelho. Seus estudos continuam salvos."
+                "linkGoogle", "linkDiscord" -> "Por segurança, confirme seu acesso antes de associar o método."
+                else -> "Por segurança, confirme seu acesso antes de desvincular o método."
             },
-            confirmButton = { StButton("Abrir no site") { sitePrompt = null; openSite(context) } },
-            dismissButton = { StButton("Cancelar") { sitePrompt = null } },
+            providers = providers,
+            onDismiss = { pending = null },
+            onConfirmed = { pending = null; run(what) },
         )
     }
     if (resetNotice) {
@@ -446,23 +494,147 @@ private fun DeleteAccountCard() {
             ) { Text("Excluir minha conta", fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = DangerRed) }
         }
     }
-    if (open) {
-        AlertDialog(
-            onDismissRequest = { open = false },
-            containerColor = StSurface,
-            title = { Text("Tem certeza de que quer excluir a conta?", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, color = colors.text) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    StBody("Isto vai apagar para sempre:", 16f, muted = false)
-                    StBody("• a sua conta e o acesso com o Google;", 16f, muted = false)
-                    StBody("• todos os estudos, cadernos e anotações guardados na nuvem;", 16f, muted = false)
-                    StBody("• os dados deste aparelho.", 16f, muted = false)
-                    StBody("Outros aparelhos com esta conta também deixam de ter acesso. Salas e cadernos compartilhados já abertos expiram sozinhos.", 16f, muted = false)
-                    StBody("No app, a exclusão é concluída no site: lá você digita o nome da conta e confirmamos sua identidade novamente antes de apagar.", 13.33f)
-                }
-            },
-            confirmButton = { StButton("Abrir no site") { open = false; openSite(context) } },
-            dismissButton = { StButton("Cancelar") { open = false } },
-        )
+    if (open) DeleteAccountDialog(onDismiss = { open = false })
+}
+
+/** Exclusão feita no app, como `delete-account-panel.tsx`: nome digitado, identidade confirmada e só então apaga. */
+@Composable
+private fun DeleteAccountDialog(onDismiss: () -> Unit) {
+    val colors = OlenaTheme.colors
+    val context = LocalContext.current
+    val runtime = LocalAccountRuntime.current
+    val actions = LocalIdentityActions.current
+    val scope = rememberCoroutineScope()
+    val signedIn = rememberSettingsAccountState() as? AccountState.SignedIn
+    val expected = LocalProfileInfo.current.name.ifBlank { signedIn?.email.orEmpty() }
+    var typed by rememberSaveable { mutableStateOf("") }
+    var confirming by rememberSaveable { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf("") }
+    var providers by remember { mutableStateOf<AccountProviders?>(null) }
+    LaunchedEffect(signedIn?.uid) { providers = (actions?.providers?.read() as? AccountResult.Ok)?.value }
+    fun delete() {
+        val access = runtime?.access ?: return
+        busy = true
+        error = ""
+        scope.launch {
+            if (access.deleteAccount() is AccountResult.Ok) {
+                // Como a limpeza do site: apaga todos os dados do app neste aparelho (o app fecha).
+                (context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).clearApplicationUserData()
+            } else {
+                error = "Não foi possível excluir a conta. Confira a internet e tente novamente."
+                busy = false
+            }
+        }
     }
+    if (confirming) {
+        ConfirmIdentityDialog(
+            body = "Confirme que é você antes de apagar a conta para sempre.",
+            providers = providers,
+            onDismiss = { confirming = false },
+            onConfirmed = { confirming = false; delete() },
+        )
+        return
+    }
+    AlertDialog(
+        onDismissRequest = { if (!busy) onDismiss() },
+        containerColor = StSurface,
+        title = { Text("Tem certeza de que quer excluir a conta?", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, color = colors.text) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                StBody("Isto vai apagar para sempre:", 16f, muted = false)
+                StBody("• a sua conta e o acesso a ela;", 16f, muted = false)
+                StBody("• todos os estudos, cadernos e anotações guardados na nuvem;", 16f, muted = false)
+                StBody("• os dados deste aparelho (o app fecha ao terminar).", 16f, muted = false)
+                StBody("Outros aparelhos com esta conta também deixam de ter acesso.", 16f, muted = false)
+                StBody("Para confirmar, digite o nome da conta: $expected", 14f, muted = false)
+                OutlinedTextField(typed, { typed = it }, Modifier.fillMaxWidth(), enabled = !busy, singleLine = true, label = { Text("Nome da conta") })
+                if (busy) HelenaLoading(modifier = Modifier.fillMaxWidth())
+                if (error.isNotEmpty()) StBody(error, 14f, muted = false)
+            }
+        },
+        confirmButton = {
+            StButton(if (busy) "Excluindo…" else "Excluir para sempre") {
+                if (!busy && expected.isNotBlank() && typed.trim() == expected.trim()) confirming = true
+                else if (!busy) error = "O nome digitado não confere."
+            }
+        },
+        dismissButton = { StButton("Cancelar") { if (!busy) onDismiss() } },
+    )
+}
+
+private fun openDiscord(context: android.content.Context, url: String): Boolean = try {
+    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+    true
+} catch (_: android.content.ActivityNotFoundException) {
+    false
+}
+
+/**
+ * Confirmação de identidade antes de ação sensível. Login com menos de quatro minutos já vale; senão
+ * pede a senha, o Google ou, para quem só tem Discord, um novo login pelo Discord.
+ */
+@Composable
+private fun ConfirmIdentityDialog(body: String, providers: AccountProviders?, onDismiss: () -> Unit, onConfirmed: () -> Unit) {
+    val colors = OlenaTheme.colors
+    val runtime = LocalAccountRuntime.current
+    val activity = LocalActivity.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var password by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf("") }
+    fun confirm() {
+        val session = runtime?.session ?: return
+        val access = runtime.access ?: return
+        busy = true
+        error = ""
+        scope.launch {
+            try {
+                when {
+                    access.isRecent() -> onConfirmed()
+                    providers?.password == true ->
+                        if (password.isEmpty()) error = "Digite sua senha."
+                        else if (session.confirmWithPassword(password) is AccountResult.Ok) onConfirmed()
+                        else error = "Senha incorreta ou sem conexão."
+                    providers?.google == true && activity != null -> when (val credential = requestGoogleSignIn(activity)) {
+                        is GoogleSignInResult.Token ->
+                            if (session.confirmWithGoogle(credential.value) is AccountResult.Ok) onConfirmed()
+                            else error = "Entre com o mesmo Google desta conta."
+                        GoogleSignInResult.Cancelled -> Unit
+                        else -> error = "Não foi possível confirmar com o Google."
+                    }
+                    providers?.discordLinked == true -> when (val started = access.startDiscord(link = false)) {
+                        is AccountResult.Ok ->
+                            if (openDiscord(context, started.value)) error = "Depois de entrar pelo Discord, toque em Confirmar de novo."
+                            else error = "Não há navegador disponível neste aparelho."
+                        is AccountResult.Err -> error = "Não foi possível abrir o Discord."
+                    }
+                    else -> error = "Saia da conta, entre de novo e repita em até quatro minutos."
+                }
+            } finally {
+                busy = false
+            }
+        }
+    }
+    AlertDialog(
+        onDismissRequest = { if (!busy) onDismiss() },
+        containerColor = StSurface,
+        title = { Text("Confirme que é você", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, color = colors.text) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                StBody(body, 16f, muted = false)
+                if (providers?.password == true) {
+                    OutlinedTextField(
+                        password, { password = it }, Modifier.fillMaxWidth(), enabled = !busy, singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(), label = { Text("Sua senha") },
+                    )
+                }
+                if (busy) HelenaLoading(modifier = Modifier.fillMaxWidth())
+                if (error.isNotEmpty()) StBody(error, 14f, muted = false)
+            }
+        },
+        confirmButton = { StButton("Confirmar") { if (!busy) confirm() } },
+        dismissButton = { StButton("Cancelar") { if (!busy) onDismiss() } },
+    )
 }

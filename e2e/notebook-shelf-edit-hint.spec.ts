@@ -23,10 +23,17 @@ test("lápis pulando acima de cada caderno no modo de edição da prateleira", a
   const hints = page.locator("[data-shelf-edit-hint]");
   await expect(hints).toHaveCount(2);
   for (let index = 0; index < 2; index += 1) {
+    // A prateleira ainda se ajeita ao entrar na edição: espera o lápis assentar antes de medir.
+    await expect
+      .poll(async () => {
+        const hint = (await hints.nth(index).boundingBox())!;
+        const book = (await books.nth(index).boundingBox())!;
+        return Math.abs(hint.x + hint.width / 2 - (book.x + book.width / 2));
+      })
+      .toBeLessThanOrEqual(2);
     const hint = (await hints.nth(index).boundingBox())!;
     const book = (await books.nth(index).boundingBox())!;
     expect(hint.y + hint.height).toBeLessThanOrEqual(book.y + 1);
-    expect(Math.abs(hint.x + hint.width / 2 - (book.x + book.width / 2))).toBeLessThanOrEqual(2);
   }
   await expect(hints.first().locator("svg")).toHaveCSS("animation-name", "shelf-edit-hint-hop");
 

@@ -302,4 +302,8 @@
     <string name="practices_share_failed">Não foi possível gerar ou compartilhar o cartão.</string>
     <string name="practices_card_preview">Cartão de Práticas de %1$s</string>
     <string name="practices_share_text">Minhas Práticas no OlenaStudy</string>
+    <string name="discord_signed_in">Você entrou com o Discord.</string>
+    <string name="discord_linked">Discord associado à sua conta.</string>
+    <string name="discord_needs_link">Já existe uma conta com este e-mail. Entre nela e associe o Discord nas Configurações.</string>
+    <string name="discord_failed">Não foi possível concluir com o Discord. Tente novamente.</string>
 </resources>

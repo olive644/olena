@@ -193,3 +193,46 @@ describe("Discord OAuth", () => {
     expect((await s.request("start")).status).toBe(200);
   });
 });
+
+describe("Discord no aplicativo, sem cookie", () => {
+  const secret = "s".repeat(43);
+  const challenge = createHash("sha256").update(secret).digest("base64url");
+  async function authorize(headers: Record<string, string> = {}) {
+    const s = setup();
+    const started = await s.request(`start&app=${challenge}`, headers);
+    expect(started.headers.get("set-cookie")).toBeNull();
+    const { url } = (await started.json()) as { url: string };
+    const response = await s.callback(new URL(url).searchParams.get("state")!, "");
+    const location = new URL(response.headers.get("location")!);
+    expect(location.protocol).toBe("olenastudy:");
+    return { s, code: location.searchParams.get("code")! };
+  }
+
+  it("só entrega a sessão a quem prova o segredo, uma única vez", async () => {
+    const { s, code } = await authorize();
+    expect(s.resolve).not.toHaveBeenCalled();
+    const stranger = await s.request(`exchange&code=${code}`, {
+      "x-olena-app-secret": "x".repeat(43),
+    });
+    expect(stranger.status).toBe(403);
+    expect(s.resolve).not.toHaveBeenCalled();
+    const owner = await s.request(`exchange&code=${code}`, { "x-olena-app-secret": secret });
+    expect(await owner.json()).toEqual({ token: "signed-custom-token", linked: false });
+    const again = await s.request(`exchange&code=${code}`, { "x-olena-app-secret": secret });
+    expect(again.status).toBe(403);
+  });
+
+  it("só associa quando a troca vem da conta que pediu", async () => {
+    const { s, code } = await authorize({ authorization: "Bearer owner" });
+    expect(s.resolve).not.toHaveBeenCalled();
+    s.identify.mockResolvedValueOnce({ uid: "someone-else" });
+    const other = await s.request(`exchange&code=${code}`, { "x-olena-app-secret": secret });
+    expect(other.status).toBe(401);
+    expect(s.resolve).not.toHaveBeenCalled();
+  });
+
+  it("recusa desafio malformado", async () => {
+    const s = setup();
+    expect((await s.request("start&app=abc")).status).toBe(400);
+  });
+});

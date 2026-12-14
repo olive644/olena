@@ -4,7 +4,15 @@ import { clientAddress } from "./client-address.js";
 import { checkRateLimit } from "./rate-limit.js";
 
 type DiscordIdentity = { id: string; name: string; email?: string; verified?: boolean };
-type AuthRecord = { binding: string; uid?: string; linked?: boolean; verifier?: string };
+type AuthRecord = {
+  binding: string;
+  uid?: string;
+  linked?: boolean;
+  verifier?: string;
+  /** Fluxo do aplicativo: sem cookie, preso a um segredo que só o app tem. */
+  app?: boolean;
+  profile?: DiscordIdentity;
+};
 type Dependencies = {
   clientId: string;
   clientSecret: string;
@@ -20,10 +28,13 @@ type Dependencies = {
 const COOKIE = "__Host-olena_discord_oauth";
 // Vincular um método dá acesso permanente à conta, então exige o mesmo login recente da desvinculação.
 const RECENT_LOGIN_SECONDS = 240;
+/** Endereço de retorno do app Android. O código que ele leva não vale sem o segredo do app. */
+export const DISCORD_APP_REDIRECT = "olenastudy://discord";
 const nonce = () => randomBytes(32).toString("base64url");
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 const isNonce = (value: string | null): value is string =>
   !!value && /^[A-Za-z0-9_-]{43}$/.test(value);
+const challengeOf = (secret: string) => createHash("sha256").update(secret).digest("base64url");
 
 export function createDiscordAuthHandler(deps: Dependencies) {
   const fetcher = deps.fetchImpl ?? fetch;
@@ -93,13 +104,16 @@ export function createDiscordAuthHandler(deps: Dependencies) {
           )
         )
           return json(401, { error: "recent-login" });
+        const app = url.searchParams.get("app");
+        if (app !== null && !isNonce(app)) return json(400, { error: "app" });
         const state = nonce();
         const secret = nonce();
         const verifier = nonce();
         await deps.store.set(
           `room-limits/oauth-state-${digest(state)}`,
           JSON.stringify({
-            binding: digest(secret),
+            binding: app ?? digest(secret),
+            ...(app ? { app: true } : {}),
             verifier,
             ...(identity ? { uid: identity.uid } : {}),
           }),
@@ -116,26 +130,39 @@ export function createDiscordAuthHandler(deps: Dependencies) {
           code_challenge: createHash("sha256").update(verifier).digest("base64url"),
           code_challenge_method: "S256",
         }).toString();
-        return json(200, { url: authorize.toString() }, { "Set-Cookie": cookie(secret) });
+        return json(
+          200,
+          { url: authorize.toString() },
+          app ? {} : { "Set-Cookie": cookie(secret) },
+        );
       }
-      if (!isNonce(cookieValue)) return json(403, { error: "session" });
       if (step === "callback") {
         const state = url.searchParams.get("state");
         if (!isNonce(state)) return json(403, { error: "state" });
-        const record = await consume(
-          `room-limits/oauth-state-${digest(state)}`,
-          digest(cookieValue),
-        );
+        const key = `room-limits/oauth-state-${digest(state)}`;
+        const pending = await deps.store.readVersion!(key);
+        const saved: AuthRecord | undefined =
+          pending.value && pending.value !== "used" ? JSON.parse(pending.value) : undefined;
+        if (!saved?.app && !isNonce(cookieValue)) return json(403, { error: "session" });
+        const record = await consume(key, saved?.app ? saved.binding : digest(cookieValue));
         if (!record) return json(403, { error: "state" });
-        const failure = (association = false) =>
+        const back = (location: string) =>
           new Response(null, {
             status: 303,
             headers: {
               ...headers,
-              Location: `${deps.origin}/?login=1&authError=${association ? "discord-link" : "discord"}`,
-              "Set-Cookie": cookie("", 0),
+              Location: location,
+              ...(record.app ? {} : { "Set-Cookie": cookie("", 0) }),
             },
           });
+        const failure = (association = false) => {
+          const reason = association ? "discord-link" : "discord";
+          return back(
+            record.app
+              ? `${DISCORD_APP_REDIRECT}?error=${reason}`
+              : `${deps.origin}/?login=1&authError=${reason}`,
+          );
+        };
         if (url.searchParams.has("error")) return failure();
         const code = url.searchParams.get("code");
         if (
@@ -185,43 +212,70 @@ export function createDiscordAuthHandler(deps: Dependencies) {
           typeof profile.username !== "string"
         )
           return failure();
+        const identity: DiscordIdentity = {
+          id: profile.id,
+          name: profile.username.slice(0, 80),
+          ...("email" in profile && typeof profile.email === "string" && profile.email.length <= 320
+            ? { email: profile.email, verified: "verified" in profile && profile.verified === true }
+            : {}),
+        };
+        const exchange = nonce();
+        const exchangeKey = `room-limits/oauth-exchange-${digest(exchange)}`;
+        // No app, nada é criado ou associado aqui: quem abriu o endereço de autorização pode não
+        // ser quem pediu. A conta só é resolvida na troca, por quem provar o segredo do app.
+        if (record.app) {
+          await deps.store.set(
+            exchangeKey,
+            JSON.stringify({
+              binding: record.binding,
+              app: true,
+              profile: identity,
+              ...(record.uid ? { uid: record.uid } : {}),
+            }),
+            60,
+          );
+          return back(`${DISCORD_APP_REDIRECT}?code=${exchange}`);
+        }
         let uid: string;
         try {
-          uid = await deps.resolve(
-            {
-              id: profile.id,
-              name: profile.username.slice(0, 80),
-              ...("email" in profile &&
-              typeof profile.email === "string" &&
-              profile.email.length <= 320
-                ? {
-                    email: profile.email,
-                    verified: "verified" in profile && profile.verified === true,
-                  }
-                : {}),
-            },
-            record.uid,
-          );
+          uid = await deps.resolve(identity, record.uid);
         } catch (cause) {
           if (cause instanceof Error && cause.message === "email-association-required")
             return failure(true);
           throw cause;
         }
-        const exchange = nonce();
         await deps.store.set(
-          `room-limits/oauth-exchange-${digest(exchange)}`,
+          exchangeKey,
           JSON.stringify({ binding: record.binding, uid, linked: !!record.uid }),
           60,
         );
-        return new Response(null, {
-          status: 303,
-          headers: { ...headers, Location: `${deps.origin}/?login=1&discord=${exchange}` },
-        });
+        return back(`${deps.origin}/?login=1&discord=${exchange}`);
       }
       if (step === "exchange") {
         // A requisição só transporta o código descartável, nunca o token do Discord.
         const code = url.searchParams.get("code");
         if (!isNonce(code)) return json(400, { error: "code" });
+        const secret = request.headers.get("x-olena-app-secret");
+        if (secret !== null) {
+          if (!isNonce(secret)) return json(403, { error: "session" });
+          const record = await consume(
+            `room-limits/oauth-exchange-${digest(code)}`,
+            challengeOf(secret),
+          );
+          if (!record?.app || !record.profile) return json(403, { error: "code" });
+          // Associar exige que a troca venha da mesma conta que pediu.
+          if (record.uid && (await deps.identify(request))?.uid !== record.uid)
+            return json(401, { error: "identity" });
+          try {
+            const uid = await deps.resolve(record.profile, record.uid);
+            return json(200, { token: await deps.mint(uid), linked: !!record.uid });
+          } catch (cause) {
+            if (cause instanceof Error && cause.message === "email-association-required")
+              return json(409, { error: "discord-link" });
+            throw cause;
+          }
+        }
+        if (!isNonce(cookieValue)) return json(403, { error: "session" });
         const record = await consume(
           `room-limits/oauth-exchange-${digest(code)}`,
           digest(cookieValue),

@@ -1,4 +1,6 @@
 import { OlenaReadingArt } from "../components/olena-reading-art";
+import { LibraryDialog } from "../components/library-dialog";
+import { webPaused } from "../domain/web-access";
 import { getFirebaseAccountServices } from "../data/firebase-account";
 import { uiText, useLanguage, localizeLabels, changeLanguage, uiLocale } from "../i18n/runtime";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -307,6 +309,23 @@ const FOOTER_FEATURES = [
 
 /** Mostra as práticas com capturas do próprio app. As setas trocam entre Matemática e Inglês. */
 function CoverPractice() {
+  const row = useRef<HTMLUListElement>(null);
+  // No celular, as fichas saem de trás da primeira quando a fileira aparece na tela.
+  useEffect(() => {
+    const list = row.current;
+    if (!list || typeof IntersectionObserver === "undefined") return;
+    list.dataset["deal"] = "stacked";
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        list.dataset["deal"] = "dealt";
+        observer.disconnect();
+      },
+      { threshold: 0.7 },
+    );
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
   const [subject, setSubject] = useState(0);
   const screen = COVER_SCREENS[subject] ?? COVER_SCREENS[0];
   const turn = (step: number) =>
@@ -361,7 +380,7 @@ function CoverPractice() {
         </div>
         {arrow(1, "Próxima matéria")}
       </div>
-      <ul>
+      <ul ref={row} onPointerDown={dragRow}>
         {COVER_PRACTICE.map(([icon, title, text]) => (
           <li key={icon}>
             <img src={`/navigation-icons/paper/${icon}.svg`} width={44} height={44} alt="" />
@@ -374,33 +393,102 @@ function CoverPractice() {
   );
 }
 
-/** Chamada do aplicativo. O Android segue em teste, então não há botão de loja. */
-function CoverAppCall() {
+/** O dedo já arrasta a fileira sozinho; o mouse precisa disto. */
+function dragRow(event: React.PointerEvent<HTMLUListElement>) {
+  if (event.pointerType !== "mouse" || event.button !== 0) return;
+  const row = event.currentTarget;
+  const from = event.clientX;
+  const start = row.scrollLeft;
+  const view = row.ownerDocument.defaultView;
+  if (!view) return;
+  event.preventDefault();
+  row.style.scrollSnapType = "none";
+  row.style.cursor = "grabbing";
+  const move = (next: PointerEvent) => {
+    row.scrollLeft = start - (next.clientX - from);
+  };
+  const stop = () => {
+    view.removeEventListener("pointermove", move);
+    view.removeEventListener("pointerup", stop);
+    view.removeEventListener("pointercancel", stop);
+    row.style.scrollSnapType = "";
+    row.style.cursor = "";
+  };
+  view.addEventListener("pointermove", move);
+  view.addEventListener("pointerup", stop);
+  view.addEventListener("pointercancel", stop);
+}
+
+const BETA_INVITE_URL = "https://discord.gg/9W7UdYY9Bv";
+
+/**
+ * Chamada do aplicativo. O Android segue em teste: o botão explica como pedir acesso. Cada
+ * toque em "Começar" com a web pausada traz a pessoa até aqui e faz o botão pular.
+ */
+function CoverAppCall({ calls }: { calls: number }) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const target = button.current;
+    if (!calls || !target) return;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView?.({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+    target.classList.remove("is-called");
+    void target.offsetWidth;
+    target.classList.add("is-called");
+  }, [calls]);
   return (
     <section className="olena-cover__app">
       <div className="olena-cover__app-art">
-        <img src="/helena-room-invite.webp" width={840} height={840} alt="" loading="lazy" />
         <img
-          className="olena-cover__app-qr"
-          src="/olenastudy-site-qr.svg"
-          width={290}
-          height={290}
-          alt={uiText("QR code para abrir olenastudy.com.br")}
+          className="olena-cover__app-sleep"
+          src="/olena-shelf-sleeping.webp"
+          width={480}
+          height={240}
+          alt=""
           loading="lazy"
         />
       </div>
       <div className="olena-cover__app-copy">
         <h2>{uiText("Leve o OlenaStudy no bolso")}</h2>
-        <p>{uiText("Aponte a câmera para o QR code e abra o site no celular.")}</p>
-        <p className="olena-cover__app-soon">
+        <p>
+          {uiText(
+            webPaused()
+              ? "A versão web está pausada. Agora o nosso foco é o OlenaStudy no Android."
+              : "O aplicativo para Android está em fase de testes.",
+          )}
+        </p>
+        <button
+          ref={button}
+          type="button"
+          className="olena-cover__app-soon"
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+        >
           <svg viewBox="0 0 40 40" width="28" height="28" aria-hidden="true">
             <path fill="#51A477" d="m8 4 28 16L8 36Z" />
             <path fill="#2F7A55" d="m8 20 28 0L8 36Z" />
             <path fill="#FFCC18" d="m22 12 14 8-14 8-6-8Z" />
           </svg>
           {uiText("Android em breve na Play Store")}
-        </p>
+        </button>
       </div>
+      {open && (
+        <LibraryDialog
+          title={uiText("Quer testar o app Android?")}
+          className="olena-cover__beta"
+          onClose={() => setOpen(false)}
+        >
+          <p>
+            {uiText(
+              "O app ainda não está aberto para todo mundo. Chame a gente no Discord e peça acesso ao teste beta.",
+            )}
+          </p>
+          <a href={BETA_INVITE_URL} target="_blank" rel="noreferrer">
+            {uiText("Pedir acesso no Discord")}
+          </a>
+        </LibraryDialog>
+      )}
     </section>
   );
 }
@@ -422,7 +510,11 @@ export default function OnboardingView({
   const [showCover] = useState(initialCover);
   const [coverLoginClosing, setCoverLoginClosing] = useState(false);
   const [coverDismissed, setCoverDismissed] = useState(false);
-  const cover = showCover && !coverDismissed && !authenticated && !hasPendingGoogleRedirect();
+  // Web pausada: a capa nunca sai, haja ou não sessão antiga neste navegador.
+  const paused = webPaused();
+  const cover =
+    paused || (showCover && !coverDismissed && !authenticated && !hasPendingGoogleRedirect());
+  const [appCalls, setAppCalls] = useState(0);
 
   const [answers, setAnswers] = useState<OnboardingAnswer[]>(() =>
     hasPendingGoogleRedirect() ? [...readPendingGoogleAnswers()] : [],
@@ -792,6 +884,10 @@ export default function OnboardingView({
     return <HelenaLoading label={uiText("Carregando sua conta…")} />;
 
   const start = () => {
+    if (paused) {
+      setAppCalls((value) => value + 1);
+      return;
+    }
     setRegisterFirst(true);
     setDirectLogin(false);
     setShowLogin(true);
@@ -808,6 +904,7 @@ export default function OnboardingView({
               <h1>
                 <PaperCardTitle value={uiText("Estude do seu jeito")} />
               </h1>
+              <p className="olena-cover__motto">{uiText("Um pouco por dia leva você longe.")}</p>
               <div className="onboarding__actions onboarding__actions--chat">
                 <button type="button" onClick={start}>
                   {uiText("Começar agora")} <PaperArrow />
@@ -825,7 +922,7 @@ export default function OnboardingView({
         </div>
         <CoverSubjects />
         <CoverPractice />
-        <CoverAppCall />
+        <CoverAppCall calls={appCalls} />
         <footer className="olena-cover__footer">
           <div className="olena-cover__footer-stage">
             <div className="olena-cover__footer-top">
@@ -891,27 +988,37 @@ export default function OnboardingView({
               </div>
               <div className="olena-cover__footer-columns">
                 <nav aria-label={uiText("Recursos")}>
-                  <h2>{uiText("Recursos")}</h2>
-                  <ul>
-                    {FOOTER_FEATURES.map((name) => (
-                      <li key={name}>
-                        <button type="button" onClick={start}>
-                          {uiText(name)}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+                  <details open>
+                    <summary>
+                      <h2>{uiText("Recursos")}</h2>
+                      <FocusPaperArrow />
+                    </summary>
+                    <ul>
+                      {FOOTER_FEATURES.map((name) => (
+                        <li key={name}>
+                          <button type="button" onClick={start}>
+                            {uiText(name)}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
                 </nav>
                 <nav aria-label={BRAND}>
-                  <h2>{BRAND}</h2>
-                  <ul>
-                    <li>
-                      <a href="/seguranca.html">{uiText("Segurança")}</a>
-                    </li>
-                    <li>
-                      <a href="/suporte.html">{uiText("Suporte")}</a>
-                    </li>
-                  </ul>
+                  <details open>
+                    <summary>
+                      <h2>{BRAND}</h2>
+                      <FocusPaperArrow />
+                    </summary>
+                    <ul>
+                      <li>
+                        <a href="/seguranca.html">{uiText("Segurança")}</a>
+                      </li>
+                      <li>
+                        <a href="/suporte.html">{uiText("Suporte")}</a>
+                      </li>
+                    </ul>
+                  </details>
                 </nav>
               </div>
             </div>

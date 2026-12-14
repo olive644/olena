@@ -37,7 +37,9 @@ class AccountServices(
     config: AccountConfig = AccountConfigProvider.fromBuildConfig(),
     transport: HttpTransport = UrlConnectionTransport(),
 ) {
-    val session = AccountSessionManager(config, FirebaseAuthApi(config, transport), DataStoreSessionVault(context.applicationContext))
+    private val auth = FirebaseAuthApi(config, transport)
+    val session = AccountSessionManager(config, auth, DataStoreSessionVault(context.applicationContext))
+    val access = AccountAccessApi(config, transport, session, auth, PreferencesDiscordAttempts(context))
     val social = ProfileSocialApi(config, transport, session)
     val support = SupportApi(config, transport, session)
     private val state = AccountStateApi(config, transport, session)
