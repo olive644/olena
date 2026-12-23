@@ -1,8 +1,8 @@
 ## Política de Privacidade: microfone, Ranking e xadrez, 23/12/2026
 
-A política dizia "Não pedimos localização nem acesso ao microfone", mas o app usa o microfone na prática de fala em inglês. Texto corrigido, com três linhas novas na tabela (Ranking, xadrez com amigos, prática de fala) e os prazos de cada uma. Versão da política: 2026-12-23. O app Android não guarda essa versão, então nada muda em quem já o tem instalado.
+A política dizia "Não pedimos localização nem acesso ao microfone", mas o app usa o microfone na prática de fala em inglês. Texto corrigido, com três linhas novas na tabela (Ranking, xadrez com amigos, prática de fala) e os prazos de cada uma. Versão da política: 2026-12-23.1. O app Android não guarda essa versão, então nada muda em quem já o tem instalado.
 
-Conferido no código: o áudio da fala fica só em memória e é reconhecido no aparelho; partida entre amigos vence 14 dias depois da última mudança e o registro sai do banco quando um dos dois abre a lista. Lacuna conhecida: excluir a conta não apaga na hora a partida já jogada, e a política diz isso. O teste da política falha se o manifesto pedir o microfone e o texto negar.
+Conferido no código: o áudio da fala fica só em memória e é reconhecido no aparelho; partida entre amigos vence 14 dias depois da última mudança e o registro sai do banco quando um dos dois abre a lista. Excluir a conta apaga as partidas para os dois lados (`chess.forget`). A política também cita a entrada com e-mail e senha e o e-mail de contato. O teste da política falha se o manifesto pedir o microfone e o texto negar.
 
 ## Simulado no fim do plano e bancos de todas as matérias, 20/12/2026
 
