@@ -1774,7 +1774,7 @@ ProfileDataExport exige ready da conta (ou convidado pronto). createStudyDataExp
 
 ## CI e minutos (2026-10-18)
 
-O e2e é a maior parte do custo do CI. `scripts/ci-scope.mjs` decide o escopo: pull request com código roda desktop e mobile, push na main roda só o desktop, pull request só de documentação não roda e2e, e há uma execução completa semanal. Os checks obrigatórios mantêm os nomes. Ao mexer no workflow, preserve a regra de que a decisão de escopo que falha nunca deixa um check passar. Teste com `node --test scripts/ci-scope.test.mjs`.
+O e2e é a maior parte do custo do CI. `scripts/ci-scope.mjs` decide o escopo. Desde 23/12/2026 o e2e automático roda só o celular, por decisão da proprietária (ver `docs/CI_MINUTOS.md`). Antes disso: pull request com código roda desktop e mobile, push na main roda só o desktop, pull request só de documentação não roda e2e, e há uma execução completa semanal. Os checks obrigatórios mantêm os nomes. Ao mexer no workflow, preserve a regra de que a decisão de escopo que falha nunca deixa um check passar. Teste com `node --test scripts/ci-scope.test.mjs`.
 
 # Configurações responsivas
 

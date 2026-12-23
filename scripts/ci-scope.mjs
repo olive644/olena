@@ -1,15 +1,12 @@
 // Decide quanto do e2e o CI precisa rodar e se os checks de resultado devem passar.
 //
-// O e2e Chromium, em desktop e mobile, responde por quase todos os minutos de cada execução.
-// Em repositório privado o plano gratuito do GitHub tem um teto mensal de minutos, então o CI
-// roda só o que cada tipo de mudança exige:
-//   full    pull request que mexe na interface ou em qualquer outra coisa, execução semanal e
-//           execução manual: desktop e mobile.
-//   desktop push na main: o mesmo código já passou completo na pull request.
+// Decisão da proprietária de 23/12/2026: o foco é o app Android e o site no computador está
+// fechado, então o e2e automático roda só no formato de celular.
+//   mobile  pull request que mexe em qualquer coisa fora da lista abaixo, push na main e execução
+//           semanal.
 //   none    pull request que só mexe em documentação ou na pasta android/: nenhum e2e.
-//   desktop também vale para pull request que só mexe em backend e documentação: o mobile
-//           só difere do desktop em layout e toque, e o backend roda igual nos dois.
-// Em caso de dúvida (erro ao listar os arquivos, evento desconhecido) o escopo é "full".
+//   full    só na execução manual (workflow_dispatch): desktop e mobile, para quando o site voltar.
+// Em caso de dúvida (erro ao listar os arquivos, evento desconhecido) o escopo é "mobile".
 // Medição que embasa isto (execução completa de 18/10/2026, ver docs/CI_MINUTOS.md): o e2e é
 // cerca de 68% dos minutos faturáveis e o mobile sozinho cerca de metade; instalar os
 // navegadores custa só 22 a 44 s por job, então cache de navegador não compensa.
@@ -63,41 +60,19 @@ const MATRIX = {
   },
 };
 
-// Somente o servidor, as regras do banco e os arquivos do bot do Discord. Nada aqui é carregado
-// pelo navegador. Padrão novo
-// entra por inclusão: o que não estiver nesta lista conta como interface e pede o mobile.
-const BACKEND_ONLY = [
-  /^api\//,
-  /^src\/backend\//,
-  /^firebase-room\.rules\.json$/,
-  /^src\/firebase-user-rules\.test\.ts$/,
-  // Comandos do bot do Discord: um JSON e um script Node rodado pela proprietária. O navegador
-  // não carrega nenhum dos dois. Caminhos exatos, para outros arquivos de scripts/ não entrarem.
-  /^scripts\/discord-commands\.json$/,
-  /^scripts\/register-discord-commands\.mjs$/,
-];
-
 export const isDocsFile = (file) => DOCS_ONLY.some((pattern) => pattern.test(file));
-export const isBackendFile = (file) => BACKEND_ONLY.some((pattern) => pattern.test(file));
 
 export function decideScope({ event, changedFiles }) {
-  if (event === "push") return "desktop";
-  if (event !== "pull_request") return "full";
-  if (!Array.isArray(changedFiles)) return "full";
+  if (event === "workflow_dispatch") return "full";
+  if (event !== "pull_request" || !Array.isArray(changedFiles)) return "mobile";
   const files = changedFiles.map((file) => file.trim()).filter(Boolean);
-  if (files.length === 0) return "full";
-  if (files.every(isDocsFile)) return "none";
-  if (files.every((file) => isDocsFile(file) || isBackendFile(file))) return "desktop";
-  return "full";
+  return files.length > 0 && files.every(isDocsFile) ? "none" : "mobile";
 }
 
 export function matrixFor(scope) {
-  // O desktop roda em duas partes, como o mobile: um job só passava de 20 minutos em runners
-  // lentos e estourava o limite. O total de minutos é quase o mesmo (uma instalação a mais).
-  const include =
-    scope === "full"
-      ? [MATRIX.desktop1, MATRIX.desktop2, MATRIX.mobile1, MATRIX.mobile2]
-      : [MATRIX.desktop1, MATRIX.desktop2];
+  // Cada formato roda em duas partes: um job só passava de 20 minutos em runners lentos.
+  const mobile = [MATRIX.mobile1, MATRIX.mobile2];
+  const include = scope === "full" ? [MATRIX.desktop1, MATRIX.desktop2, ...mobile] : mobile;
   return { include };
 }
 
@@ -114,14 +89,14 @@ export function evaluateGate({ job, scope, changesResult, e2eResult }) {
             "Só documentação, arquivos de verificação estáticos ou a pasta android/ mudaram: e2e dispensado.",
         }
       : { ok: false, message: `Escopo "none" com e2e em estado "${e2eResult}".` };
-  if (scope === "desktop")
+  if (scope === "mobile")
     return e2eResult === "success"
       ? {
           ok: true,
           message:
-            job === "mobile"
-              ? "Push na main: o mobile completo já passou na pull request e não roda de novo."
-              : "Desktop passou.",
+            job === "desktop"
+              ? "Desktop não rodou: a proprietária decidiu testar só o celular. O mobile passou."
+              : "Mobile passou.",
         }
       : { ok: false, message: `Resultado do e2e: ${e2eResult}.` };
   if (scope === "full")

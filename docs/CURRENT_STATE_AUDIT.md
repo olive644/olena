@@ -7375,3 +7375,8 @@ O site já lia só `stateV2/updatedAt` antes de baixar a conta. O app não: o es
 - **Piscada.** `AvatarBlink.kt` desce uma pálpebra feita do próprio papel do rosto, com o filtro do tom de pele, e fecha na linha dos cílios. Vale em todo `AvatarView` (perfil, partida com amigo, ranking, entrada). Intervalo sorteado de 2,2 a 5,6 s, às vezes duas seguidas. Parado com "reduzir movimento", nas miniaturas do editor e nos cards em PNG.
 - **Descartado.** Trocar para a arte pronta `olhos-2` (fechados): tem um risco solto e os olhos ficam fora do lugar dos abertos.
 - **Não verificado.** O movimento no celular: as provas são quadros parados em três tons de pele, claro e escuro.
+
+## CI: e2e só no celular e testes atualizados, 23/12/2026
+
+- **Escopo.** Por decisão da proprietária, o e2e automático roda só no formato de celular. Detalhes, risco e volta atrás em `docs/CI_MINUTOS.md`.
+- **Testes atualizados.** Sete arquivos de e2e esperavam a sequência por matéria, as redes sociais do perfil, o botão claro no tema escuro ou liam a fonte do caderno antes de a folha se ajustar à tela. Nenhum defeito de produto encontrado.

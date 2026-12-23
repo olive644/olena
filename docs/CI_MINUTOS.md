@@ -1,5 +1,13 @@
 # CI e minutos do GitHub Actions
 
+## Só o celular no e2e automático, decisão de 23/12/2026
+
+Por decisão da proprietária, o e2e automático roda somente no formato de celular (`mobile shard 1/2` e `2/2`). O site está fechado e o foco é o app Android. Vale para pull request com código (inclusive só de backend), push na `main` e execução semanal. Documentação e a pasta `android/` seguem sem e2e. A execução manual (`workflow_dispatch`) ainda roda desktop e mobile, para quando o site voltar.
+
+Os nomes dos checks não mudaram. O check `(desktop)` passa quando o mobile passa, e a mensagem dele diz que o desktop não rodou. Esta seção vale acima das regras de desktop descritas abaixo.
+
+Risco aceito: um defeito que só aparece na largura de computador não é mais pego pelo CI. O e2e testa o site em largura de celular, não o app Android, que tem a própria suíte em Gradle, fora do CI. Economia em minutos: não medida. Para voltar atrás, reverta `scripts/ci-scope.mjs` e o teste dele.
+
 ## Navegadores vigentes, decisão de 25/10/2026
 
 Por solicitação explícita do proprietário, Playwright usa somente Chromium nos projetos desktop e mobile, inclusive no preview isolado da Olena. Removida a seleção/instalação de WebKit da matriz. O mobile conserva as dimensões, escala, toque e emulação já existentes, mas não valida o motor Safari. Mantidos os dois shards móveis, workers, seleção de escopo, checks obrigatórios e seus nomes, gates e timeouts. Nenhum teste foi removido ou pulado para fazer a mudança passar.
