@@ -1,4 +1,4 @@
-/* node scripts/conquistas/gera.cjs saida [filtro]: desenha as artes de todas as conquistas do app a partir do catálogo. */
+/* node scripts/conquistas/gera.cjs saida [começo-do-id]: desenha as artes de todas as conquistas do app a partir do catálogo. */
 const fs = require("fs"),
   path = require("path"),
   sharp = require("sharp");
@@ -32,8 +32,8 @@ module.exports = { list, draw };
 if (require.main === module)
   (async () => {
     const out = process.argv[2],
-      filter = new RegExp(process.argv[3] || ".");
-    for (const e of list.filter((x) => filter.test(x.id)))
+      prefix = process.argv[3] || "";
+    for (const e of list.filter((x) => x.id.startsWith(prefix)))
       for (const [dir, px] of [
         ["ach-art", 512],
         ["ach-art-thumb", 256],

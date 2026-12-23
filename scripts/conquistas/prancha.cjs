@@ -1,12 +1,12 @@
-/* node prancha.cjs saida.png lado colunas todas|ultima filtro [fundo]: folha de conferência. */
+/* node prancha.cjs saida.png lado colunas todas|ultima começo-da-família [fundo]: folha de conferência. */
 const sharp = require("sharp"),
   { list, draw } = require("./gera.cjs");
 (async () => {
-  const [, , out, S, C, mode, re, bg] = process.argv,
+  const [, , out, S, C, mode, prefix, bg] = process.argv,
     s = +S,
     c = +C,
     comp = [];
-  let es = list.filter((e) => new RegExp(re || ".").test(e.family));
+  let es = list.filter((e) => e.family.startsWith(prefix || ""));
   if (mode === "ultima") es = es.filter((e, i) => es[i + 1]?.family !== e.family);
   for (const [i, e] of es.entries())
     try {
