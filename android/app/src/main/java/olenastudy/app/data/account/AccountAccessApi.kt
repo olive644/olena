@@ -35,18 +35,24 @@ interface DiscordAttempts {
 }
 
 /** Guardado em disco porque o Android pode encerrar o app enquanto o navegador está aberto. */
-class PreferencesDiscordAttempts(context: Context) : DiscordAttempts {
+class PreferencesDiscordAttempts(context: Context, private val clock: () -> Long = System::currentTimeMillis) : DiscordAttempts {
     private val prefs = context.applicationContext.getSharedPreferences("discord_attempt", Context.MODE_PRIVATE)
 
     override fun save(attempt: DiscordAttempt) {
-        prefs.edit().putString("secret", attempt.secret).putBoolean("link", attempt.link).putString("uid", attempt.expectedUid).apply()
+        prefs.edit().putString("secret", attempt.secret).putBoolean("link", attempt.link).putString("uid", attempt.expectedUid).putLong("at", clock()).apply()
     }
 
     override fun take(): DiscordAttempt? {
         val secret = prefs.getString("secret", null) ?: return null
         val attempt = DiscordAttempt(secret, prefs.getBoolean("link", false), prefs.getString("uid", null))
+        val age = clock() - prefs.getLong("at", 0)
         prefs.edit().clear().apply()
-        return attempt
+        return attempt.takeIf { isFresh(age) }
+    }
+
+    companion object {
+        /** O servidor guarda o pedido por 10 minutos. Depois disso o segredo não serve mais e não fica valendo aqui. */
+        fun isFresh(ageMs: Long): Boolean = ageMs in 0..15 * 60_000L
     }
 }
 
@@ -104,8 +110,9 @@ class AccountAccessApi(
 
     /** Volta do navegador. Devolve se o método foi associado (verdadeiro) ou se foi só um login. */
     suspend fun finishDiscord(code: String): AccountResult<Boolean> {
+        // Qualquer app ou página pode abrir este endereço: um código malformado não gasta o pedido em andamento.
+        if (!CodePattern.matches(code)) return AccountResult.Err(AccountFailure.InvalidResponse)
         val attempt = attempts.take() ?: return AccountResult.Err(AccountFailure.Forbidden)
-        if (code.length != 43) return AccountResult.Err(AccountFailure.InvalidResponse)
         val url = "$base/api/olena?action=account-auth&step=exchange&code=${URLEncoder.encode(code, "UTF-8")}"
         val extra = mapOf("x-olena-app-secret" to attempt.secret)
         val response =
@@ -182,6 +189,10 @@ class AccountAccessApi(
         } catch (_: IllegalArgumentException) {
             null
         }
+
+    private companion object {
+        val CodePattern = Regex("[A-Za-z0-9_-]{43}")
+    }
 
     private fun encode(bytes: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
 }

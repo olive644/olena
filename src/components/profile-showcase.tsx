@@ -7,7 +7,6 @@ import type { WorkspaceAction, WorkspaceState } from "../domain/workspace";
 import type { Dispatch } from "react";
 import { useAccessibility } from "../data/accessibility-preferences";
 import { ProfileEditor, ProfilePaperIcon } from "./profile-editor";
-import { ProfileNetworks } from "./profile-networks";
 import { PaperEditorIcon } from "./paper-editor-icon";
 import { ProfileAvatarDialog } from "./profile-avatar-dialog";
 import { OwnAvatar } from "./avatar-art";
@@ -202,11 +201,6 @@ export function ProfileShowcase({
       </button>
     </div>
   );
-  const networks = (
-    <nav className="profile-cover__networks" aria-label={uiText(913)}>
-      <ProfileNetworks links={profile.socialLinks ?? []} />
-    </nav>
-  );
   const practiceChip = (
     <button type="button" onClick={() => setPracticing(true)}>
       <PracticeChipContent entries={practices} />
@@ -267,9 +261,11 @@ export function ProfileShowcase({
                 {handle.username && <strong>@{handle.username}</strong>}
                 {editName}
               </div>
+              {profile.pronouns && (
+                <p className="profile-cover__pronouns">{profilePronounsLabel(profile.pronouns)}</p>
+              )}
               <div className="profile-cover__tags">
                 <ProfileLabels creks={handle.creks} username={handle.username} />
-                {profile.pronouns && <span>{profilePronounsLabel(profile.pronouns)}</span>}
               </div>
               <ProfileXpBar />
               {actions}
@@ -284,7 +280,6 @@ export function ProfileShowcase({
               <div className="profile-cover__streaks" aria-label={uiText(919)}>
                 {workspace && <ProfileStreaks workspace={workspace} />}
               </div>
-              {networks}
             </div>
           </section>
         )}

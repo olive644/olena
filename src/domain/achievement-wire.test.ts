@@ -51,7 +51,7 @@ it("rejects unknown tokens, duplicate IDs, unsafe dates, schema changes and over
     expect(decodeAchievements(value)).toBeUndefined();
 });
 
-it("uses v2 only when v1 exceeds the budget and keeps exact millisecond offsets", () => {
+it("uses v3 when even v2 exceeds the budget and keeps exact millisecond offsets", () => {
   const ids = ALL_ACHIEVEMENTS.map(({ id }) => id);
   const dates = Object.fromEntries(
     ids.slice(1).map((id, i) => [id, new Date(1793520000123 + i * 86400123).toISOString()]),
@@ -62,7 +62,7 @@ it("uses v2 only when v1 exceeds the budget and keeps exact millisecond offsets"
     achievements: ids,
     achievementDates: dates,
   });
-  expect("achievementWire" in compact && compact.achievementWire?.v).toBe(2);
+  expect("achievementWire" in compact && compact.achievementWire?.v).toBe(3);
   expect(
     decodeAchievements("achievementWire" in compact ? compact.achievementWire : undefined),
   ).toEqual({ ids, dates });
@@ -80,4 +80,16 @@ it("uses v2 only when v1 exceeds the budget and keeps exact millisecond offsets"
   ]) {
     expect(decodeAchievements({ v: 2, at: 0, items })).toBeUndefined();
   }
+});
+
+it("v3 aceita só itens bem formados numa string e rejeita o resto", () => {
+  const token = encodeAchievements(["english-correct-1"], {}).items[0]![0];
+  expect(decodeAchievements({ v: 3, at: 5, items: `${token}.1,` })).toBeUndefined();
+  expect(decodeAchievements({ v: 3, at: 5, items: `${token}.1` })).toEqual({
+    ids: ["english-correct-1"],
+    dates: { "english-correct-1": new Date(6).toISOString() },
+  });
+  expect(decodeAchievements({ v: 3, at: 5, items: [`${token}.1`] })).toBeUndefined();
+  expect(decodeAchievements({ v: 3, at: 5, items: "unknown.0" })).toBeUndefined();
+  expect(decodeAchievements({ v: 3, at: 5, items: `${token}.0,${token}.0` })).toBeUndefined();
 });

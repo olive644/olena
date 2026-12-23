@@ -23,8 +23,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // O versionCode precisa ser maior que o maior já enviado à Play Store (confira no Play Console).
-        versionCode = 10
-        versionName = "2.0.0-dev"
+        versionCode = 12
+        versionName = "2.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Projeto Firebase da conta (chaves públicas por definição, mas fora do repositório). Sem elas a conta
         // fica "não configurada" e o app não faz nenhuma requisição de login. Ver docs/ACCOUNT_SYNC_SETUP.md.
@@ -149,6 +149,9 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     // Mesma arte .riv da web, para reproduzir as mordidas sem redesenhar a animação.
     implementation("app.rive:rive-android:11.17.0")
+    // Leitura de material no aparelho: OCR de foto (ML Kit, modelo embutido) e texto de PDF (PdfBox, Apache 2.0).
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

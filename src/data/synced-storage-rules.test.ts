@@ -3,8 +3,8 @@ import { expect, it } from "vitest";
 import { SYNCED_STORAGE_KEYS } from "./synced-storage";
 
 const rules = readFileSync("firebase-room.rules.json", "utf8");
-// Chave que só o app Android sincroniza (revisão, histórico e contadores de Inglês): vale no v2 e fica de fora do site e do formato antigo.
-const APP_ONLY_KEYS = ["olena.english.device.v1"];
+// Chaves que só o app Android sincroniza (contadores de Inglês e progresso de Xadrez): valem no v2 e ficam de fora do site e do formato antigo.
+const APP_ONLY_KEYS = ["olena.english.device.v1", "olena.chess.device.v1"];
 const sorted = (values: readonly string[]) => [...values].sort();
 
 function patterns(): { legacy: string[]; encoded: string[] } {

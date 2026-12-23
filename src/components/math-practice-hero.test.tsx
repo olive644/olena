@@ -1,12 +1,16 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { createInitialWorkspace } from "../domain/workspace";
 import { MathPracticeHero } from "./math-practice-hero";
 
+const clock = vi.hoisted(() => ({ now: Date.parse("2026-11-07T12:00:00Z") }));
 vi.mock("./oliver-hero-art", () => ({ OliverHeroArt: () => <span data-testid="oliver" /> }));
 vi.mock("../hooks/use-wall-clock", () => ({
-  useWallClock: () => Date.parse("2026-11-07T12:00:00Z"),
+  useWallClock: () => clock.now,
 }));
+afterEach(() => {
+  clock.now = Date.parse("2026-11-07T12:00:00Z");
+});
 
 it("alterna por botão e teclado e abre a modalidade escolhida", () => {
   const math = vi.fn(),
@@ -54,7 +58,9 @@ it("aceita gesto horizontal e preserva a rolagem vertical", () => {
   expect(screen.getByRole("button", { name: "Explorar Matemática" })).toBeTruthy();
 });
 
-it("usa somente recibos ingleses aceitos para a ofensiva e o aviso de expiração", () => {
+it("abre no Inglês praticado por último e avisa quando a sequência única está acabando", () => {
+  // 23h30 em São Paulo, sem nenhuma atividade no dia.
+  clock.now = Date.parse("2026-11-08T02:30:00Z");
   const workspace = createInitialWorkspace();
   workspace.practiceActivities = [
     {
@@ -79,7 +85,7 @@ it("usa somente recibos ingleses aceitos para a ofensiva e o aviso de expiraçã
       islandName: "English",
       answers: 1,
       correct: 2,
-      completedAt: "2026-11-07T11:59:00Z",
+      completedAt: "2026-11-06T13:00:00Z",
     },
   ];
   const { container } = render(
@@ -91,7 +97,7 @@ it("usa somente recibos ingleses aceitos para a ofensiva e o aviso de expiraçã
   expect(screen.getByRole("heading", { name: "Seu inglês está ganhando ritmo!" })).toBeTruthy();
   expect(screen.getByRole("status").textContent).toContain("30");
   expect(container.querySelector(".math-hero-streak img")?.getAttribute("src")).toBe(
-    "/languages/english-streak-flame.svg",
+    "/math-islands/flame.svg",
   );
   expect(screen.getByRole("button", { name: "Continuar minha ofensiva" })).toBeTruthy();
 });

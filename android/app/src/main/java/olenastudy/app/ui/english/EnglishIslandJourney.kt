@@ -1,5 +1,16 @@
 package olenastudy.app.ui.english
 
+import olenastudy.app.ui.math.rememberCarouselMotion
+import kotlin.math.roundToInt
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.runtime.mutableFloatStateOf
+import olenastudy.app.ui.math.carouselAlpha
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.runtime.key
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
@@ -146,6 +157,7 @@ fun EnglishIslandJourney(rules: EnglishRules, store: MathLocalStore, avatarId: S
         }
     }
 
+    var drag by remember { mutableFloatStateOf(0f) }
     val statusIcons = LocalMathStatusIcons.current
     val lightPage = !colors.isDark
     androidx.compose.runtime.SideEffect { statusIcons(lightPage) }
@@ -179,55 +191,69 @@ fun EnglishIslandJourney(rules: EnglishRules, store: MathLocalStore, avatarId: S
                 var total = 0f
                 detectHorizontalDragGestures(
                     onDragStart = { total = 0f },
-                    onDragEnd = { if (abs(total) > 55.dp.toPx()) visit(index + if (total < 0) 1 else -1) },
-                    onHorizontalDrag = { _, amount -> total += amount },
+                    onDragEnd = {
+                        drag = 0f
+                        if (abs(total) > 48.dp.toPx()) visit(index + if (total < 0) 1 else -1)
+                    },
+                    onDragCancel = { drag = 0f },
+                    onHorizontalDrag = { _, amount ->
+                        total += amount
+                        if (phase == EnglishPhase.Map) drag = total.coerceIn(-140.dp.toPx(), 140.dp.toPx())
+                    },
                 )
             },
         ) {
+            // Uma posição só para o carrossel inteiro: toda ilha desliza junto, inclusive a que entra e a que sai.
+            val (scroll, shift) = rememberCarouselMotion(index, drag, reduce)
             order.forEachIndexed { position, id ->
-                if (abs(position - index) > 1) return@forEachIndexed
-                val offsetIndex = (position - index).toFloat()
-                val x by animateFloatAsState(offsetIndex, if (reduce) tween(0) else tween(700, easing = Travel), label = "part-x-$id")
+                if (abs(position - index) > 2) return@forEachIndexed
+                key(id) {
                 val current = position == index
-                val alpha by animateFloatAsState(if (current) 1f else 0.24f, if (reduce) tween(0) else tween(550), label = "part-a-$id")
-                val sc = 1f - 0.35f * minOf(1f, abs(x))
-                val yShift = -0.12f * minOf(1f, abs(x))
                 val locked = !progress.unlocked(id)
                 val enterScale = if (current) 1f + 2f * islandGrow else 1f
                 val enterY = if (current) 0.15f * islandGrow else 0f
-                val islandAlpha = (if (current && locked) 0.38f else alpha) * (if (current) 1f - islandFade else labelAlpha)
+                val outside = if (current) 1f - islandFade else labelAlpha
                 val item = info[id]
                 Image(
                     painterResource(EnglishPartArt.getValue(item.art)),
                     contentDescription = null,
                     modifier = Modifier
                         .size(sceneSize)
-                        .offset(
-                            x = vw / 2 - sceneSize / 2 + sceneSize * 0.85f * x,
-                            y = sceneY - sceneSize / 2 + sceneSize * (yShift + enterY),
-                        )
-                        .graphicsLayer { scaleX = sc * enterScale; scaleY = sc * enterScale; this.alpha = islandAlpha }
+                        .offset {
+                            val x = position - scroll.value
+                            val d = minOf(1f, abs(x))
+                            IntOffset(
+                                (vw / 2 - sceneSize / 2 + sceneSize * 0.85f * x).roundToPx() + shift.value.roundToInt(),
+                                (sceneY - sceneSize / 2 + sceneSize * (enterY - 0.12f * d)).roundToPx(),
+                            )
+                        }
+                        .graphicsLayer {
+                            val d = abs(position - scroll.value)
+                            val k = (1f - 0.35f * minOf(1f, d)) * enterScale
+                            scaleX = k; scaleY = k
+                            this.alpha = carouselAlpha(d, locked) * outside
+                        }
                         .then(if (current) Modifier.semantics { contentDescription = "Explorar " + item.title } else Modifier)
                         .then(if (current && !locked && phase == EnglishPhase.Map) Modifier.noRippleClick { phase = EnglishPhase.Enter } else Modifier),
                 )
+                }
             }
 
             val avatarSize = 56.dp
             val avatarTop = maxOf(204.dp, sceneY - sceneSize * 0.25f)
-            val motion = remember(travelKey) { Animatable(if (reduce || travelKey == 0) 1f else 0f) }
-            LaunchedEffect(travelKey) { if (motion.value < 1f) motion.animateTo(1f, tween(700, easing = LinearEasing)) }
-            val from = if (travelRight) 100f else -100f
+            val float = rememberInfiniteTransition(label = "portrait-float")
+            val lift by float.animateFloat(0f, -6f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "portrait-lift")
             Box(
                 Modifier
                     .offset(x = vw / 2 - avatarSize / 2, y = avatarTop - avatarSize / 2)
                     .graphicsLayer {
-                        val e = Travel.transform(motion.value)
-                        val base = avatarSize.toPx()
-                        translationX = from * (1 - e) * density.density
-                        translationY = -0.15f * base * (1 - e) + (vh * 0.55f - avatarTop).toPx() * enterProgress
-                        val k = (0.85f + 0.15f * e) * (1f + 2f * enterProgress)
+                        // Sem camada própria para a opacidade: ela recortava o anel e o selo, que passam do quadrado.
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                        translationX = shift.value
+                        translationY = (if (reduce) 0f else lift.dp.toPx()) + (vh * 0.55f - avatarTop).toPx() * enterProgress
+                        val k = 1f + 2f * enterProgress
                         scaleX = k; scaleY = k
-                        alpha = (0.4f + 0.6f * e) * (1f - enterProgress)
+                        alpha = 1f - enterProgress
                     },
             ) {
                 CompletionBadge(

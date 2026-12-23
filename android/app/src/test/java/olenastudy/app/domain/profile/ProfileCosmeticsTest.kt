@@ -10,7 +10,7 @@ class ProfileCosmeticsTest {
     @Test
     fun `listas na ordem e nos tamanhos do site`() {
         assertEquals(15, ProfileCosmetics.frames.size)
-        assertEquals(22, ProfileCosmetics.covers.size)
+        assertEquals(23, ProfileCosmetics.covers.size)
         assertEquals(listOf("paper"), ProfileCosmetics.backgrounds.map { it.id })
         assertEquals("none", ProfileCosmetics.frames.first().id)
         assertEquals("Noite da Olena", ProfileCosmetics.covers.first().name)

@@ -56,11 +56,19 @@ export function achievementTheme(item: Achievement): AchievementTheme {
     ? item.theme
     : item.category === "english"
       ? "english"
-      : "mathematics";
+      : item.category === "chess"
+        ? "routine"
+        : "mathematics";
 }
 export function achievementArtPath(item: Achievement, thumb = false) {
   const folder =
-    item.category === "general" ? "general" : item.category === "english" ? "english" : "math";
+    item.category === "general"
+      ? "general"
+      : item.category === "english"
+        ? "english"
+        : item.category === "chess"
+          ? "chess"
+          : "math";
   const path = `/achievement-badges/${folder}/${thumb ? "thumb/" : ""}${item.category === "english" ? (item.part !== undefined && item.metric === "parts" ? `part-${item.part}` : item.id) : item.id}.webp`;
   return item.category === "english" ? `${path}?v=20261107` : path;
 }
@@ -71,7 +79,7 @@ export function achievementNumberY(item: Achievement): number {
   return ENGLISH_ACHIEVEMENT_PLATES[key] ?? 115;
 }
 export function achievementFamily(item: Achievement) {
-  return item.category === "general" || item.category === "english"
+  return item.category === "general" || item.category === "english" || item.category === "chess"
     ? item.family
     : `${item.course ?? "mathematics"}-${item.metric}`;
 }

@@ -76,7 +76,6 @@ fun ProfileEditDialog(
         mutableStateOf(if (current.pronouns.isEmpty() || current.pronouns in ProfileRules.PRONOUN_PRESETS) current.pronouns else CUSTOM)
     }
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
-    var links by rememberSaveable { mutableStateOf(if (current.socialLinks.isEmpty()) listOf("") else current.socialLinks) }
     var error by rememberSaveable { mutableStateOf("") }
     val highlights = LocalHighlightSelections.current
     val close = { if (!saving) onDismiss() }
@@ -142,38 +141,6 @@ fun ProfileEditDialog(
                 }
             }
 
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 5.dp, topEnd = 22.dp, bottomEnd = 12.dp, bottomStart = 18.dp)).background(Dlg.section).padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(stringResource(R.string.profile_socials), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Ink)
-                links.forEachIndexed { index, link ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-                        Box(Modifier.weight(1f)) {
-                            Field(
-                                "${stringResource(R.string.profile_social)} ${index + 1}",
-                                link,
-                                { value -> links = links.mapIndexed { i, old -> if (i == index) value.take(500) else old } },
-                                placeholder = stringResource(R.string.profile_social_hint),
-                                keyboardType = KeyboardType.Uri,
-                            )
-                        }
-                        Box(
-                            Modifier.size(46.dp).paperPanel(Dlg.input, Dlg.line, Color.Transparent, Color.Transparent, Dlg.inputBorder, FieldShape, 13.dp, 0.dp, 3.dp)
-                                .clickable(role = Role.Button) { links = links.filterIndexed { i, _ -> i != index }.ifEmpty { listOf("") } }
-                                .semantics { contentDescription = "Remover rede social ${index + 1}" },
-                            contentAlignment = Alignment.Center,
-                        ) { Image(painterResource(R.drawable.art_icon_trash), null, Modifier.size(26.dp)) }
-                    }
-                }
-                PaperButton(
-                    stringResource(R.string.profile_add_social),
-                    { if (links.size < ProfileRules.LINKS_MAX) links = links + "" },
-                    Modifier.fillMaxWidth(),
-                    PaperButtonStyle.Quiet,
-                    enabled = links.size < ProfileRules.LINKS_MAX,
-                )
-            }
             if (!authenticated) Text(stringResource(R.string.profile_guest_hint), fontFamily = ManropeFamily, fontSize = 12.sp, color = Muted)
             if (error.isNotEmpty()) Text(error, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFFB3261E))
             saveError?.let { Text(it, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Ink) }
@@ -182,10 +149,11 @@ fun ProfileEditDialog(
                 PaperButton(
                     stringResource(if (saving) R.string.profile_saving else R.string.profile_save),
                     {
-                        val draft = ProfileInfo(name.trim(), username.trim(), bio.trim(), pronouns.trim(), links.filter { it.isNotBlank() }.map { it.trim() })
+                        val draft = ProfileInfo(name.trim(), username.trim(), bio.trim(), pronouns.trim())
                         val problem = ProfileRules.validate(draft)
                         error = problem.orEmpty()
-                        if (problem == null) onSave(draft.copy(socialLinks = draft.socialLinks.mapNotNull { ProfileRules.recognizeSocialLink(it)?.url }))
+                        // Redes sociais saíram do perfil; o que já estava salvo na conta não é apagado.
+                        if (problem == null) onSave(draft.copy(socialLinks = current.socialLinks))
                     },
                     Modifier.weight(1.4f),
                     enabled = !saving,

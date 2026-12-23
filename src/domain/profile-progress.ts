@@ -1,5 +1,6 @@
 import { mergeEnglishCheckpoints } from "./english-checkpoint.js";
 import { mergeXpLedgers } from "./xp-ledger";
+import { mergeDailyStreaks } from "./daily-streak.js";
 import { retainedAchievementHistory } from "./achievement-history.js";
 export const ACCOUNT_PROFILE_KEY = "helena.profile.v1";
 export function profileRecord(raw: string | null | undefined): Record<string, unknown> {
@@ -25,7 +26,8 @@ export function mergeProfileProgress(
         profile["xpLedger"] ||
         profile["studentResume"] ||
         profile["achievementHistory"] ||
-        profile["englishCheckpoints"],
+        profile["englishCheckpoints"] ||
+        profile["dailyStreak"],
     )
   )
     return selected;
@@ -43,6 +45,8 @@ export function mergeProfileProgress(
   if (Object.keys(history).length) result["achievementHistory"] = history;
   const xp = mergeXpLedgers(...profiles.map((profile) => JSON.stringify(profile["xpLedger"])));
   if (xp) result["xpLedger"] = JSON.parse(xp) as unknown;
+  if (profiles.some((profile) => profile["dailyStreak"]))
+    result["dailyStreak"] = mergeDailyStreaks(...profiles.map((profile) => profile["dailyStreak"]));
   const resume: Record<string, unknown> = {};
   for (const profile of profiles) {
     const value = profile["studentResume"];

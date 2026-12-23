@@ -8,6 +8,7 @@
     <string name="nav_today">Espaço</string>
     <string name="nav_planner">Agenda</string>
     <string name="nav_learn">Praticar</string>
+    <string name="nav_ranking">Ranking</string>
     <string name="nav_focus">Foco</string>
     <string name="nav_library">Biblioteca</string>
     <string name="nav_profile">Perfil</string>
@@ -184,15 +185,12 @@
     <string name="profile_pronouns_custom">Personalizado</string>
     <string name="profile_pronouns_custom_label">Pronomes personalizados</string>
     <string name="profile_pronouns_example">Ex.: ele/dela</string>
-    <string name="profile_socials">Redes sociais</string>
-    <string name="profile_social">Rede social</string>
-    <string name="profile_social_hint">Cole o link do seu perfil</string>
-    <string name="profile_add_social">Adicionar rede</string>
     <string name="profile_guest_hint">Sem conta, as alterações ficam neste aparelho.</string>
     <string name="profile_save">Salvar perfil</string>
     <string name="achievements_tab_math">Matemática</string>
     <string name="achievements_tab_english">Inglês</string>
     <string name="achievements_tab_general">Gerais</string>
+    <string name="achievements_tab_chess">Xadrez</string>
     <string name="profile_highlights">Destaques do perfil</string>
     <string name="arcana_help">Arraste as cartas para os destaques. No celular, arraste pela estrela e deslize sobre a carta para rolar.</string>
     <string name="arcana_favorite">Favorita</string>

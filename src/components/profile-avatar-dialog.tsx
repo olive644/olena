@@ -28,7 +28,7 @@ const TOPICS = ["Padrões", "Orgulho gay", "Matérias", "Natal 2026"] as const;
 
 function coverTopic(id: ProfileCover) {
   if (PRIDE_THEMES.some((theme) => theme.id === id)) return "Orgulho gay";
-  if (id === "mathematics" || id === "english") return "Matérias";
+  if (id === "mathematics" || id === "english" || id === "chess") return "Matérias";
   return id.startsWith("natal_") ? "Natal 2026" : "Padrões";
 }
 
@@ -168,7 +168,9 @@ export function ProfileAvatarDialog({
                         {uiText(
                           item.id === "english"
                             ? "Acerte 100 atividades de Inglês."
-                            : "Acerte 100 contas em Matemática.",
+                            : item.id === "chess"
+                              ? "Vença 10 partidas de xadrez contra a Olena."
+                              : "Acerte 100 contas em Matemática.",
                         )}
                       </small>
                     )}

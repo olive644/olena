@@ -28,9 +28,10 @@ object PracticeIslands {
         PracticeIsland(7, "spanish", "Espanhol", "Praça dos Ventos", "Em preparação", false, 0.5f, 0.4f),
         PracticeIsland(8, "japanese", "Japonês", "Jardim das Palavras", "Em preparação", false, 0.5f, 0.4f),
         PracticeIsland(9, "chinese", "Chinês", "Pátio dos Traços", "Em preparação", false, 0.5f, 0.4f),
+        PracticeIsland(10, "chess", "Xadrez", "Torre dos Lances", "Jogue com a Olena, aprenda mates no tabuleiro e desafie um amigo.", true, 0.5f, 0.4f),
     )
 
-    /** O app mostra só as ilhas já feitas (Inglês e Matemática); as outras entram conforme ficarem prontas. */
+    /** O app mostra só as ilhas já feitas (Inglês, Matemática e Xadrez); as outras entram conforme ficarem prontas. */
     val all: List<PracticeIsland> = catalog.filter { it.available }
 
     /** A ilha em que o carrossel abre, como no site: Matemática. */

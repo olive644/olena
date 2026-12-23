@@ -1,0 +1,34 @@
+Tecnologia da informação e sociedade ~ ~ Trabalho remoto se tornou viável por:|redes e computadores|máquinas a vapor|telégrafo apenas|Comunicação digital. ~ Lixo eletrônico deve ser:|descartado em pontos de coleta|jogado no rio|queimado em casa|Contém metais.
+Lógica e sequências ~ ~ Próximo de 100, 90, 81, 73:|66|65|64|Subtrai 10, 9, 8, depois 7. ~ Ana é mais alta que Bia e Bia que Caio. O menor é:|Caio|Ana|Bia|A ordem é Ana, Bia, Caio.
+Leitura de fluxogramas ~ ~ O símbolo oval indica:|início ou fim|decisão|cálculo|Delimita o fluxo. ~ O retângulo indica:|um processo ou ação|uma pergunta|o fim|Executa um passo.
+Internet e redes sociais ~ ~ A nuvem significa:|servidores acessados pela internet|dados no vapor|um cabo|Armazenamento remoto. ~ Um link suspeito deve ser:|conferido antes de clicar|clicado rápido|repassado|Pode ser golpe.
+Algoritmos no cotidiano ~ ~ Uma receita de bolo se parece com:|um algoritmo|um banco de dados|um sensor|Passos ordenados. ~ Entrada de um algoritmo de troco é:|o valor pago e o preço|a cor da nota|o nome da loja apenas|Dados necessários.
+Dados e privacidade ~ ~ Antes de instalar um app, vale ver:|as permissões pedidas|a cor do ícone|o horário|Evita coleta excessiva. ~ Consentimento na LGPD deve ser:|livre e informado|presumido sempre|escondido|Com finalidade clara.
+Inteligência artificial e trabalho ~ ~ Aprendizado de máquina usa:|exemplos para ajustar um modelo|só regras fixas digitadas|sorte|Aprende padrões. ~ Deepfake é:|mídia falsificada com IA|um antivírus|um tipo de teclado|Pede desconfiança.
+Automação ~ ~ Um robô aspirador usa sensores para:|perceber obstáculos|ouvir rádio|imprimir|Decide o caminho. ~ Um script agendado serve para:|executar tarefa em horário definido|desligar a internet do país|desenhar ícones|Sem ação manual.
+Inclusão digital ~ ~ Legendas em vídeos ajudam:|pessoas surdas e quem está sem som|a bateria|o processador|Acessibilidade. ~ Um site que só funciona com mouse:|exclui quem usa teclado|é mais acessível|é obrigatório|Falta acessibilidade.
+Lógica ~ ~ Se A é falso e B verdadeiro, "A OU B" é:|verdadeiro|falso|erro|Basta um. ~ "NÃO verdadeiro" é:|falso|verdadeiro|nulo|A negação inverte.
+Variáveis ~ ~ Um bom nome para a idade é:|idade|x1z|coisa|Diz o que guarda. ~ Uma constante é:|um valor que não muda|um laço|um erro|Evita alteração.
+Condicionais ~ ~ O bloco "else" executa quando:|a condição é falsa|a condição é verdadeira|sempre|É o caso contrário. ~ "idade >= 18 && temDocumento" é verdadeiro se:|as duas condições valem|uma delas vale|nenhuma vale|O E exige ambas.
+Laços ~ ~ "break" dentro de um laço:|encerra o laço|reinicia o programa|pula só uma conta|Sai na hora. ~ Quantas vezes roda "for i de 0 a 9"?|10|9|8|Inclui o zero.
+Funções ~ ~ O valor devolvido por uma função usa:|return|print apenas|input|Entrega o resultado. ~ Variável declarada dentro da função é, em geral:|local|global|eterna|Só existe ali.
+Vetores e matrizes ~ ~ Uma matriz 3 x 4 tem quantos elementos?|12|7|34|3 vezes 4. ~ Para percorrer uma lista usa-se:|um laço|um condicional só|um comentário|Visita cada item.
+Sistema binário ~ ~ O número 5 em binário é:|101|111|110|4 + 0 + 1. ~ Um número binário que termina em 0 é:|par|ímpar|negativo|A casa das unidades é zero.
+Recursão ~ ~ O caso base serve para:|parar as chamadas|repetir para sempre|declarar tipos|Condição de parada. ~ soma(n) = n + soma(n-1), soma(0) = 0. soma(3) é:|6|3|9|3 + 2 + 1.
+Ordenação e busca ~ ~ A busca linear olha os itens:|um a um|sempre pelo meio|ao acaso|Não exige ordem. ~ Ordenar [3, 1, 2] em ordem crescente dá:|[1, 2, 3]|[3, 2, 1]|[2, 1, 3]|Do menor ao maior.
+Complexidade ~ ~ Acessar um item de vetor pelo índice é:|O(1)|O(n)|O(n²)|Tempo constante. ~ Percorrer uma lista inteira é:|O(n)|O(1)|O(log n)|Cresce com o tamanho.
+Entrada e saída ~ ~ O teclado é um dispositivo de:|entrada|saída|armazenamento|Envia dados. ~ O monitor é um dispositivo de:|saída|entrada apenas|processamento|Mostra resultados.
+HTML e CSS ~ ~ O título principal da página usa:|h1|p|br|Maior nível. ~ Para mudar a cor do texto no CSS usa-se:|color|font-color|text-paint|Propriedade padrão.
+Objetos e classes ~ ~ Um método é:|uma função do objeto|uma variável global|um arquivo|Define comportamento. ~ O construtor serve para:|iniciar o objeto|apagar a classe|imprimir sempre|Define o estado inicial.
+Banco de dados ~ ~ Para inserir um registro usa-se:|INSERT|SELECT|WHERE|Adiciona linha. ~ Um cadastro repete o endereço da loja em cada venda. O melhor é:|guardar a loja numa tabela e referenciar|copiar em mais colunas|apagar as vendas|Uma tabela própria evita repetição e dados divergentes.
+JavaScript ~ ~ O método que adiciona ao fim de um array é:|push|pop|shift|pop remove do fim. ~ typeof "oi" resulta em:|"string"|"texto"|"char"|Nome do tipo.
+Python ~ ~ Para definir função usa-se:|def|function|func|Palavra da linguagem. ~ "a" + "b" em Python dá:|"ab"|erro|"a b"|Concatena.
+Hardware e software ~ ~ É hardware:|placa de vídeo|navegador|planilha|Parte física. ~ É software:|o sistema operacional|o teclado|a fonte de energia|São programas.
+Sistemas operacionais ~ ~ Permissões de arquivo servem para:|controlar quem acessa|comprimir sempre|formatar o disco|Segurança. ~ A memória virtual usa parte do:|armazenamento|monitor|teclado|Complementa a RAM.
+Redes ~ ~ Um IP identifica:|um dispositivo na rede|a marca do mouse|o idioma|Endereço. ~ O Wi-Fi é uma rede:|sem fio|só por cabo|sem protocolo|Usa rádio.
+Estruturas de dados ~ ~ Numa árvore, o nó do topo é a:|raiz|folha|pilha|Ponto de partida. ~ Um dicionário acha valores por:|chave|posição apenas|cor|Acesso rápido.
+Engenharia de software ~ ~ Refatorar é:|melhorar o código sem mudar o comportamento|apagar testes|criar erro|Cuida da manutenção. ~ Um protótipo serve para:|validar ideias cedo|substituir o produto final sempre|evitar o usuário|Aprende antes de construir.
+Segurança da informação ~ ~ O segundo fator de autenticação:|dificulta o acesso indevido|dispensa senha forte|expõe a senha|Camada extra. ~ Integridade significa:|o dado não foi alterado indevidamente|estar sempre disponível|ser secreto|É um dos três pilares.
+Git e testes ~ ~ Para juntar uma branch à outra usa-se:|merge|init|status|Une históricos. ~ Um teste que passa sempre, mesmo com erro:|não protege o código|é o ideal|acelera o app|Precisa falhar sem a correção.
+Arquitetura ~ ~ Uma API permite:|que sistemas conversem por um contrato|trocar o monitor|compilar imagens|Define pedidos e respostas. ~ Separar interface de regra de negócio:|facilita testar e mudar|dobra os erros|é impossível|Camadas claras.
+Governança de TI ~ ~ Gestão de risco consiste em:|identificar e tratar ameaças|ignorar falhas|comprar sem plano|Antecipa problemas. ~ Um SLA define:|o nível de serviço combinado|o salário|a linguagem usada|Acordo de qualidade.

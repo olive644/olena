@@ -7,7 +7,11 @@ import {
   type OlenaApiError,
   type OlenaErrorCode,
 } from "../domain/olena.js";
+import { clientAddress } from "./client-address.js";
 import { mathResponse } from "./math-handler.js";
+import { createMemoryRateLimit } from "./memory-rate-limit.js";
+
+const allowCompute = createMemoryRateLimit(120, 60_000);
 
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -30,6 +34,14 @@ function error(status: number, code: OlenaErrorCode, message: string): Response 
 /** Catálogo e desafios matemáticos calculados, sem provedor de IA ou escrita no servidor. */
 export async function handleOlena(request: Request): Promise<Response> {
   const url = new URL(request.url);
+  if (["english", "math", "onboarding"].includes(url.searchParams.get("action") ?? "")) {
+    const address = clientAddress(request);
+    if (address && !allowCompute(address)) {
+      const response = json(429, { error: "Muitos pedidos. Aguarde um minuto e tente novamente." });
+      response.headers.set("Retry-After", "60");
+      return response;
+    }
+  }
   if (url.searchParams.get("action") === "english") {
     if (
       [...url.searchParams.keys()].some((key) => key !== "action") ||

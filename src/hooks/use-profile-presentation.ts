@@ -6,7 +6,8 @@ import { profileAvatarSource } from "../domain/profile-avatars";
 import { profileCover } from "../domain/profile-covers";
 import { ACCOUNT_OWNER_KEY } from "../data/personal-data";
 import type { WorkspaceState } from "../domain/workspace";
-import { profileStreaks } from "../domain/profile-streaks";
+import { dailyStreakStatus, dayFormatter } from "../domain/daily-streak";
+import { currentDailyStreakRecord } from "../data/daily-streak";
 import { profileLevel } from "../domain/profile-study";
 import { readRoomXp } from "../data/room-xp";
 import { agendaTimeZone } from "../data/agenda-time-zone";
@@ -72,7 +73,16 @@ export function useProfilePresentation(
         level: profileLevel(readRoomXp()).level,
         ...(profile.frame ? { frame: profile.frame } : {}),
         ...(profile.background ? { background: profile.background } : {}),
-        streaks: profileStreaks(workspace, [], new Date(), agendaTimeZone()),
+        // Os campos antigos seguem zerados para versões instaladas que ainda os exigem.
+        streaks: {
+          pomodoro: 0,
+          timer: 0,
+          islands: 0,
+          daily: dailyStreakStatus(
+            currentDailyStreakRecord(workspace, new Date()),
+            dayFormatter(agendaTimeZone())(new Date().getTime()),
+          ).count,
+        },
         socialLinks: (profile.socialLinks ?? [])
           .filter((link) => recognizeSocialLink(link))
           .slice(0, 5),

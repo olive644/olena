@@ -103,6 +103,7 @@ private enum class AchievementTab(val key: String, val icon: Int, val label: Int
     Math("math", R.drawable.art_conq_tab_mathematics, R.string.achievements_tab_math),
     English("english", R.drawable.art_conq_tab_english, R.string.achievements_tab_english),
     General("general", R.drawable.art_conq_tab_general, R.string.achievements_tab_general),
+    Chess("chess", R.drawable.chess_n_gold, R.string.achievements_tab_chess),
 }
 
 /** Nome da conquista com o nível: material nas gerais ("· Bronze") e a meta nas demais, como `title()` do site. */

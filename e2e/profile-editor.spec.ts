@@ -1,9 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const theme of ["light", "dark"]) {
-  test(`edita ficha, reconhece redes e preserva dados ao cancelar: ${theme}`, async ({
-    page,
-  }, info) => {
+  test(`edita ficha sem redes e preserva dados ao cancelar: ${theme}`, async ({ page }, info) => {
     await page.addInitScript((appearance) => {
       localStorage.setItem("helena.onboarding.v1", JSON.stringify({ completed: true }));
       localStorage.setItem("helena.guest.v1", "1");
@@ -30,17 +28,7 @@ for (const theme of ["light", "dark"]) {
     await dialog.getByRole("button", { name: "Pronomes", exact: true }).click();
     await page.getByRole("option", { name: "Personalizado", exact: true }).click();
     await dialog.getByLabel("Pronomes personalizados").fill("ele/dela");
-    const networks = ["instagram", "facebook", "linkedin", "github", "tiktok"];
-    for (const [index, network] of networks.entries()) {
-      if (index) await dialog.getByRole("button", { name: "Adicionar rede" }).click();
-      await dialog
-        .getByLabel(`Rede social ${index + 1}`, { exact: true })
-        .fill(`${network}.com/oli`);
-      await expect(
-        dialog.locator(`img[src="/navigation-icons/paper/profile-${network}.svg"]`),
-      ).toHaveJSProperty("complete", true);
-    }
-    await expect(dialog.getByRole("button", { name: "Adicionar rede" })).toBeDisabled();
+    await expect(dialog.getByRole("button", { name: "Adicionar rede" })).toHaveCount(0);
     expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
       true,
     );
@@ -61,12 +49,9 @@ for (const theme of ["light", "dark"]) {
     await expect(edit).toBeFocused();
     await expect(page.getByText("@oli_estuda", { exact: true })).toHaveCount(0);
     await expect(
-      page.locator(".profile-cover__tags").getByText("ele/dela", { exact: true }),
+      page.locator(".profile-cover__pronouns").getByText("ele/dela", { exact: true }),
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: "GitHub", exact: true })).toHaveAttribute(
-      "href",
-      "https://github.com/oli",
-    );
+    await expect(page.getByRole("link", { name: "GitHub", exact: true })).toHaveCount(0);
     await page.screenshot({
       path: info.outputPath(`perfil-${theme}.png`),
       fullPage: true,
@@ -77,16 +62,13 @@ for (const theme of ["light", "dark"]) {
     await expect(page.locator(".profile-chrome")).toHaveAttribute("data-compact", "false");
     // O campo Bio saiu do editor: o texto salvo que sobrevive ao recarregar são os pronomes.
     await expect(
-      page.locator(".profile-cover__tags").getByText("ele/dela", { exact: true }),
+      page.locator(".profile-cover__pronouns").getByText("ele/dela", { exact: true }),
     ).toBeVisible();
     await edit.click();
     await dialog.getByLabel("Pronomes personalizados").fill("não salvar");
-    await dialog.getByLabel("Rede social 1", { exact: true }).fill("javascript:alert(1)");
-    await dialog.getByRole("button", { name: "Salvar perfil" }).click();
-    await expect(dialog.getByRole("alert")).toBeVisible();
     await dialog.getByRole("button", { name: "Cancelar", exact: true }).click();
     await expect(
-      page.locator(".profile-cover__tags").getByText("ele/dela", { exact: true }),
+      page.locator(".profile-cover__pronouns").getByText("ele/dela", { exact: true }),
     ).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(page.locator(".profile-chrome")).toHaveAttribute("data-compact", "false");

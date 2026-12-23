@@ -24,6 +24,7 @@ object AccountPracticeXp {
         islandId == null -> null
         mathIsland.containsMatchIn(islandId) -> PracticeSubject.Mathematics
         islandId in englishIslands -> PracticeSubject.English
+        islandId == "chess" -> PracticeSubject.Chess
         else -> null
     }
 

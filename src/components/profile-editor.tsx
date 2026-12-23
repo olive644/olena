@@ -1,22 +1,14 @@
-import { ShelfToolIcon } from "./shelf-tool-icon";
 import { uiText, useLanguage } from "../i18n/runtime";
 import { PROFILE_PRONOUN_PRESETS, profilePronounsLabel } from "../i18n/profile-pronouns";
 import { useEffect, useRef, useState } from "react";
 import { readStoredProfile, type StoredProfile } from "../hooks/use-stored-profile";
 import { writeSyncedStorage } from "../data/synced-storage";
-import {
-  recognizeSocialLink,
-  SOCIAL_LABELS,
-  validateProfileDraft,
-  type ProfileDraft,
-  type SocialNetwork,
-} from "../domain/profile-identity";
+import { validateProfileDraft, type ProfileDraft } from "../domain/profile-identity";
 import { PaperChoice } from "./agenda-paper-fields";
 import { PaperCloseIcon } from "./paper-close-icon";
-import { PaperEditorIcon } from "./paper-editor-icon";
 import { PROFILE_HANDLE_CHANGED, requestProfileHandle } from "../data/profile-handle";
 
-export function ProfilePaperIcon({ name }: { name: SocialNetwork | "followers" | "following" }) {
+export function ProfilePaperIcon({ name }: { name: "followers" | "following" }) {
   useLanguage();
 
   return (
@@ -50,7 +42,6 @@ export function ProfileEditor({
     username: guest ? "" : profile.username || "",
     bio: profile.bio || "",
     pronouns: profile.pronouns || "",
-    socialLinks: profile.socialLinks?.length ? [...profile.socialLinks] : [""],
   }));
   const [pronounChoice, setPronounChoice] = useState(
     PRONOUNS.includes(draft.pronouns) ? draft.pronouns : "custom",
@@ -107,9 +98,6 @@ export function ProfileEditor({
                 username: handle.username,
                 bio: draft.bio.trim(),
                 pronouns: draft.pronouns.trim(),
-                socialLinks: draft.socialLinks
-                  .filter((link) => link.trim())
-                  .map((link) => recognizeSocialLink(link)!.url),
               }),
             );
             window.dispatchEvent(new Event(PROFILE_HANDLE_CHANGED));
@@ -181,69 +169,6 @@ export function ProfileEditor({
             )}
           </div>
         </div>
-        <fieldset className="profile-editor__socials">
-          <legend>{uiText(847)}</legend>
-          {draft.socialLinks.map((link, index) => {
-            const detected = recognizeSocialLink(link);
-            return (
-              <div className="profile-editor__social-row" key={index}>
-                <label className="field">
-                  <span id={`profile-social-${index}-label`}>
-                    {uiText(848)} {index + 1}
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="url"
-                    aria-labelledby={`profile-social-${index}-label`}
-                    value={link}
-                    maxLength={500}
-                    placeholder={uiText(849)}
-                    onChange={(event) =>
-                      setDraft((current) => ({
-                        ...current,
-                        socialLinks: current.socialLinks.map((value, position) =>
-                          position === index ? event.target.value : value,
-                        ),
-                      }))
-                    }
-                    autoCapitalize="none"
-                    spellCheck={false}
-                  />
-                  {link && (
-                    <small className="profile-editor__detected">
-                      {detected && <ProfilePaperIcon name={detected.network} />}
-                      {detected ? SOCIAL_LABELS[detected.network] : uiText(850)}
-                    </small>
-                  )}
-                </label>
-                <button
-                  className="profile-editor__remove-social"
-                  type="button"
-                  aria-label={uiText(1892, [index + 1])}
-                  onClick={() =>
-                    setDraft((current) => ({
-                      ...current,
-                      socialLinks: current.socialLinks.filter((_, position) => position !== index),
-                    }))
-                  }
-                >
-                  <ShelfToolIcon name="trash" />
-                </button>
-              </div>
-            );
-          })}
-          <button
-            className="secondary-button"
-            type="button"
-            disabled={draft.socialLinks.length >= 5}
-            onClick={() =>
-              setDraft((current) => ({ ...current, socialLinks: [...current.socialLinks, ""] }))
-            }
-          >
-            <PaperEditorIcon name="add" />
-            {uiText(851)}
-          </button>
-        </fieldset>
         {guest && <p className="profile-editor__hint">{uiText(852)}</p>}
         {error && <p role="alert">{uiText(error)}</p>}
         <footer>

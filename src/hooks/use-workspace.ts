@@ -6,6 +6,7 @@ import {
   type WorkspaceKeyValueStore,
 } from "../data/indexed-workspace-store";
 import { workspaceReducer } from "../domain/workspace";
+import { markStudyDay } from "../data/daily-streak";
 import { mergeAccountWorkspace } from "../domain/workspace-sync-merge";
 import type { WorkspaceAction } from "../domain/workspace";
 import {
@@ -54,6 +55,9 @@ export function useWorkspace() {
   );
   const dispatch = useCallback((action: WorkspaceAction) => {
     revision.current += 1;
+    // Concluir tarefa, evento, meta, lição ou bingo não deixa data no espaço: marca o dia aqui.
+    if (action.type.endsWith("-toggled") || action.type.endsWith("/toggled"))
+      if (action.type !== "notebook/favorite-toggled") markStudyDay();
     reduce(action);
   }, []);
 

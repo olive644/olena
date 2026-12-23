@@ -139,7 +139,7 @@ it("mostra identidade real com capa compartilhada e uma só foto", () => {
   );
 });
 
-it("mantém dados opcionais, redes e os contadores sociais solicitados", () => {
+it("mantém dados opcionais, sem redes, e os contadores sociais solicitados", () => {
   localStorage.setItem(
     "helena.profile.v1",
     JSON.stringify({
@@ -156,12 +156,9 @@ it("mantém dados opcionais, redes e os contadores sociais solicitados", () => {
     </ProfileShowcase>,
   );
   expect(container.querySelector(".profile-cover__user")?.textContent).toBe("@oli");
-  expect(container.querySelector(".profile-cover__tags")?.textContent).toBe("Ele/dele");
+  expect(container.querySelector(".profile-cover__pronouns")?.textContent).toBe("Ele/dele");
   expect(container.querySelector(".profile-cover__bio")).toBeNull();
-  const link = screen.getByRole("link", { name: "GitHub" });
-  expect(link.textContent).toBe("");
-  expect(link.getAttribute("rel")).toBe("noopener noreferrer");
-  expect(screen.getAllByRole("link")).toHaveLength(1);
+  expect(screen.queryAllByRole("link")).toHaveLength(0);
   expect(screen.getByLabelText("Conexões do perfil").textContent).toContain(
     "Praticando0 Seguidores0 Seguindo",
   );

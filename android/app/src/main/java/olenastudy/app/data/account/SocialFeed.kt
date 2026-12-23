@@ -1,5 +1,9 @@
 package olenastudy.app.data.account
 
+import olenastudy.app.domain.notifications.SocialNotice
+import olenastudy.app.domain.notifications.SocialActivity
+import olenastudy.app.domain.notifications.FeedActivity
+import kotlinx.serialization.json.longOrNull
 import java.time.Instant
 import java.time.format.DateTimeParseException
 import kotlinx.serialization.SerializationException
@@ -47,12 +51,31 @@ data class SocialConnectionsPage(val kind: String, val owner: String, val people
 
 data class SocialSuggestion(val person: SocialProfileData, val mutualCount: Int)
 
+/** Sequência em dupla. [status] é "sent", "received" ou "active". */
+data class FriendStreakPair(
+    val person: SocialProfileData,
+    val status: String,
+    val count: Int,
+    val meToday: Boolean,
+    val friendToday: Boolean,
+    val nudgedMe: Boolean,
+    val nudged: Boolean,
+)
+
+data class FriendStreaks(val limit: Int, val pairs: List<FriendStreakPair>, val candidates: List<SocialProfileData>)
+
 data class SocialFeedData(
     val self: SocialProfileData,
     val results: List<SocialProfileData>? = null,
     val connections: SocialConnectionsPage? = null,
     val profile: SocialProfileData? = null,
     val suggestions: List<SocialSuggestion>? = null,
+    /** Nulo quando o servidor ainda não tem a sequência em dupla. */
+    val friendStreaks: FriendStreaks? = null,
+    val notifications: List<SocialNotice> = emptyList(),
+    val activities: List<FeedActivity> = emptyList(),
+    /** "Mostrar atividades para todo mundo", como a conta guarda. Nulo quando a resposta não informa. */
+    val activitySharing: Boolean? = null,
 )
 
 /**
@@ -88,10 +111,66 @@ object SocialFeedParser {
                     ?.takeIf { it >= 0 } ?: return@mapNotNull null
                 SocialSuggestion(person, mutual)
             }
-            if (self == null) null else SocialFeedData(self, results, connections, visited, suggestions)
+            val streaks = (root?.get("friendStreaks") as? JsonObject)?.let { friendStreaks(it) ?: return null }
+            // Um aviso que o app não entende é ignorado, sem derrubar o resto.
+            val notices = (root?.get("notifications") as? JsonArray)?.mapNotNull { notice(it) }.orEmpty()
+            val activities = (root?.get("activities") as? JsonArray)?.mapNotNull { feedActivity(it) }.orEmpty()
+            if (self == null) null else SocialFeedData(self, results, connections, visited, suggestions, streaks, notices, activities,
+                ((root?.get("self") as? JsonObject)?.get("activitySharing") as? JsonPrimitive)?.booleanOrNull)
         } catch (_: SerializationException) {
             null
         }
+
+    private fun activity(value: JsonObject): SocialActivity? {
+        fun text(name: String) = (value[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        return SocialActivity(
+            id = text("id") ?: return null,
+            kind = text("kind") ?: return null,
+            value = (value["value"] as? JsonPrimitive)?.intOrNull ?: 0,
+            at = (value["at"] as? JsonPrimitive)?.longOrNull ?: return null,
+            course = text("course"),
+            level = (value["level"] as? JsonPrimitive)?.intOrNull,
+            ref = text("ref"),
+        )
+    }
+
+    private fun notice(element: JsonElement): SocialNotice? {
+        val row = element as? JsonObject ?: return null
+        return SocialNotice(
+            person = row["person"]?.let { profile(it) } ?: return null,
+            at = (row["at"] as? JsonPrimitive)?.longOrNull ?: return null,
+            read = (row["read"] as? JsonPrimitive)?.booleanOrNull == true,
+            kind = (row["kind"] as? JsonPrimitive)?.takeIf { it.isString }?.content,
+            activity = (row["activity"] as? JsonObject)?.let { activity(it) },
+        )
+    }
+
+    private fun feedActivity(element: JsonElement): FeedActivity? {
+        val row = element as? JsonObject ?: return null
+        return FeedActivity(
+            activity = activity(row) ?: return null,
+            person = row["person"]?.let { profile(it) } ?: return null,
+            liked = (row["liked"] as? JsonPrimitive)?.booleanOrNull == true,
+            likes = (row["likes"] as? JsonArray)?.mapNotNull {
+                ((it as? JsonObject)?.get("name") as? JsonPrimitive)?.content
+            }.orEmpty(),
+        )
+    }
+
+    private fun friendStreaks(value: JsonObject): FriendStreaks? {
+        val limit = (value["limit"] as? JsonPrimitive)?.intOrNull ?: return null
+        val pairs = (value["pairs"] as? JsonArray ?: return null).mapNotNull { element ->
+            val row = element as? JsonObject ?: return@mapNotNull null
+            val person = row["person"]?.let { profile(it) } ?: return@mapNotNull null
+            val status = (row["status"] as? JsonPrimitive)?.content?.takeIf { it in listOf("sent", "received", "active") }
+                ?: return@mapNotNull null
+            fun flag(name: String) = (row[name] as? JsonPrimitive)?.booleanOrNull == true
+            val count = (row["count"] as? JsonPrimitive)?.intOrNull?.coerceAtLeast(0) ?: 0
+            FriendStreakPair(person, status, count, flag("meToday"), flag("friendToday"), flag("nudgedMe"), flag("nudged"))
+        }
+        val candidates = (value["candidates"] as? JsonArray)?.mapNotNull { profile(it) }.orEmpty()
+        return FriendStreaks(limit, pairs, candidates)
+    }
 
     private fun connections(value: JsonObject): SocialConnectionsPage? {
         val kind = (value["kind"] as? JsonPrimitive)?.takeIf { it.isString }?.content

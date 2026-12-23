@@ -1,0 +1,37 @@
+# Tópico ~ termo|definição ~ ... (quatro pares ou mais, definições diferentes)
+Operações e frações ~ Numerador|número de cima da fração ~ Denominador|número de baixo, em quantas partes o todo foi dividido ~ Fração própria|numerador menor que o denominador ~ Frações equivalentes|representam o mesmo valor ~ Inverso de 3/4|4/3
+Razão e proporção ~ Razão|comparação entre duas grandezas por divisão ~ Proporção|igualdade entre duas razões ~ Grandezas diretas|uma dobra quando a outra dobra ~ Escala 1:100|1 cm no desenho vale 100 cm na realidade
+Porcentagem ~ 50%|metade ~ 25%|um quarto ~ 10% de 80|8 ~ Aumento de 20%|multiplicar por 1,20 ~ Desconto de 20%|multiplicar por 0,80
+Regra de três ~ Grandezas diretas|quando uma aumenta a outra também aumenta ~ Grandezas inversas|quando uma aumenta a outra diminui ~ Mais operários, mesma obra|menos dias de trabalho ~ Mais litros, mesmo preço por litro|mais dinheiro gasto
+Unidades e escalas ~ 1 km|1000 m ~ 1 m|100 cm ~ 1 L|1000 mL ~ 1 kg|1000 g ~ 1 hora|60 minutos
+Estatística: média, moda e mediana ~ Média|soma dos valores dividida pela quantidade ~ Moda|valor que mais aparece ~ Mediana|valor central dos dados em ordem ~ Amplitude|maior valor menos menor valor
+Gráficos e tabelas ~ Eixo horizontal|costuma mostrar categorias ou tempo ~ Legenda|explica o que cada cor ou símbolo representa ~ Gráfico de setores|mostra partes de um todo ~ Gráfico de linhas|mostra variação ao longo do tempo
+Equações e sistemas ~ Incógnita|valor que se quer descobrir ~ Raiz da equação|valor que torna a igualdade verdadeira ~ Sistema|conjunto de equações resolvidas juntas ~ Substituição|isolar uma incógnita e trocar na outra equação
+Equações de 1º grau ~ Isolar x|deixar a incógnita sozinha de um lado ~ Passar somando|vira subtraindo do outro lado ~ Passar multiplicando|vira dividindo do outro lado ~ 2x + 3 = 9|x vale 3
+Equações de 2º grau ~ Fórmula de Bhaskara|resolve ax² + bx + c = 0 ~ Delta negativo|não há raízes reais ~ Delta igual a zero|uma raiz real dupla ~ Soma das raízes|menos b dividido por a
+Funções de 1º e 2º grau ~ Função afim|y = ax + b, gráfico em reta ~ Coeficiente a no 1º grau|inclinação da reta ~ Parábola|gráfico da função de 2º grau ~ Vértice|ponto mais alto ou mais baixo da parábola
+Áreas e volumes ~ Área do retângulo|base vezes altura ~ Área do triângulo|base vezes altura dividido por 2 ~ Volume do cubo|aresta ao cubo ~ Área do círculo|pi vezes raio ao quadrado
+Juros simples e compostos ~ Capital|valor inicial aplicado ~ Juros simples|crescem sempre sobre o capital inicial ~ Juros compostos|juros sobre juros ~ Montante|capital mais juros
+Probabilidade ~ Espaço amostral|todos os resultados possíveis ~ Evento|resultado que se quer observar ~ Probabilidade 0|evento impossível ~ Probabilidade 1|evento certo
+Princípios de contagem ~ Princípio multiplicativo|multiplicar as escolhas de cada etapa ~ Fatorial de 4|24 ~ Permutação|ordenar todos os elementos ~ Combinação|escolher sem importar a ordem
+Função exponencial e logarítmica ~ Crescimento exponencial|a variável está no expoente ~ Logaritmo de 100 na base 10|2 ~ Log de 1|0 ~ Meia-vida|tempo para cair à metade
+Trigonometria ~ Seno|cateto oposto sobre hipotenusa ~ Cosseno|cateto adjacente sobre hipotenusa ~ Tangente|cateto oposto sobre cateto adjacente ~ Seno de 30 graus|1/2
+Geometria analítica ~ Coeficiente angular|inclinação da reta ~ Distância entre dois pontos|raiz da soma dos quadrados das diferenças ~ Ponto médio|média das coordenadas dos extremos ~ Eixo y|reta vertical das ordenadas
+Conjuntos numéricos ~ Naturais|0, 1, 2, 3... ~ Inteiros|inclui os negativos ~ Racionais|podem virar fração de inteiros ~ Irracionais|decimais infinitos sem período, como pi
+Potenciação e radiciação ~ Potência de expoente zero|resulta em 1 ~ Raiz quadrada de 81|9 ~ Expoente negativo|inverte a base ~ Produto de mesma base|soma os expoentes
+Produtos notáveis e fatoração ~ Quadrado da soma|a² + 2ab + b² ~ Quadrado da diferença|a² - 2ab + b² ~ Produto da soma pela diferença|a² - b² ~ Fator comum|termo que se repete em todas as parcelas
+Geometria plana ~ Soma dos ângulos de um triângulo|180 graus ~ Ângulo reto|90 graus ~ Retas paralelas|nunca se encontram ~ Polígono regular|lados e ângulos iguais
+Geometria espacial ~ Prisma|duas bases iguais e faces laterais retangulares ~ Pirâmide|base e faces laterais triangulares ~ Cilindro|duas bases circulares ~ Esfera|todos os pontos a mesma distância do centro
+Progressões ~ Razão da PA|diferença entre termos consecutivos ~ Razão da PG|quociente entre termos consecutivos ~ PA 2, 5, 8, 11|razão 3 ~ PG 3, 6, 12, 24|razão 2
+Números complexos ~ Unidade imaginária|i, com i² igual a -1 ~ Parte real de 3 + 4i|3 ~ Conjugado de 3 + 4i|3 - 4i ~ Módulo de 3 + 4i|5
+Polinômios ~ Grau do polinômio|maior expoente da variável ~ Raiz|valor que anula o polinômio ~ Teorema do resto|resto da divisão por x - a é P(a) ~ Coeficientes|números que multiplicam as potências
+Matrizes e determinantes ~ Matriz identidade|diagonal principal com 1 e o resto 0 ~ Matriz transposta|linhas viram colunas ~ Determinante 2x2|ad menos bc ~ Matriz 2x3|duas linhas e três colunas
+Probabilidade condicional ~ P(A dado B)|chance de A sabendo que B ocorreu ~ Eventos independentes|um não muda a chance do outro ~ Eventos mutuamente exclusivos|não ocorrem juntos ~ Complemento|chance de o evento não ocorrer
+Números inteiros ~ Oposto de 5|-5 ~ Módulo de -7|7 ~ Menos com menos na multiplicação|resulta em mais ~ Sinais diferentes na soma|subtrai e fica o sinal do maior módulo
+Teorema de Pitágoras ~ Hipotenusa|lado oposto ao ângulo reto ~ Catetos|lados que formam o ângulo reto ~ Fórmula|a² = b² + c² ~ Triângulo 3, 4, 5|retângulo
+Conjuntos ~ União|elementos de um ou de outro ~ Interseção|elementos comuns aos dois ~ Conjunto vazio|não tem elementos ~ Pertence|relação entre elemento e conjunto
+Raciocínio lógico ~ Negação de todos|existe algum que não ~ Condicional falsa|antecedente verdadeiro e consequente falso ~ Contrapositiva|equivale à condicional original ~ Silogismo|conclusão tirada de duas premissas
+Funções de 1º grau ~ Coeficiente linear|ponto onde a reta corta o eixo y ~ Coeficiente angular|inclinação da reta ~ Função crescente|a maior que zero ~ Raiz da função|valor de x que zera a função
+Função quadrática ~ Concavidade para cima|a maior que zero ~ Concavidade para baixo|a menor que zero ~ Vértice|ponto de máximo ou de mínimo ~ Discriminante|delta, indica quantas raízes reais existem
+Juros simples ~ Fórmula dos juros|J = C · i · t ~ Taxa|percentual aplicado por período ~ Tempo|número de períodos da aplicação ~ Crescimento linear|o mesmo valor de juros a cada período
+Juros compostos ~ Fórmula do montante|M = C(1 + i)^t ~ Juros sobre juros|característica do regime composto ~ Crescimento exponencial|cresce cada vez mais rápido ~ Aplicação de 10% ao mês|multiplica por 1,10 a cada mês

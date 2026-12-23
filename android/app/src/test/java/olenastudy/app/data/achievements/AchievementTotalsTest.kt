@@ -13,9 +13,9 @@ class AchievementTotalsTest {
 
     @Test
     fun `o total e o ALL_ACHIEVEMENTS do site, nao as familias da galeria`() {
-        assertEquals(187, file.total)
-        assertEquals(187, file.achievements.size)
-        assertEquals(187, file.achievements.map { it.id }.toSet().size)
+        assertEquals(235, file.total)
+        assertEquals(235, file.achievements.size)
+        assertEquals(235, file.achievements.map { it.id }.toSet().size)
         assertEquals(59, tiles.size)
     }
 

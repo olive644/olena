@@ -146,11 +146,45 @@ class AccountRuntime(
     }
 
     /** Recarrega perfil, XP, cartas e conquistas publicadas. */
+    /** O ranking global de [board] (`practice` ou `chess`). */
+    suspend fun leaderboard(board: String): AccountResult<Leaderboard> = social.leaderboard(board)
+
+    /** A liga semanal desta conta. Antes de ler, informa o XP atual, que é o que coloca a conta na sala da semana. */
+    suspend fun league(): AccountResult<OlenaLeague?> {
+        currentUid()?.let { publishXp(it, gap = 10_000L) }
+        return social.league()
+    }
+
+    /** A semana do ranking em que o último XP foi enviado: semana nova pede um envio, mesmo com o XP igual. */
+    private var xpSentWeek = -1L
+
+    /** O último XP enviado e quando, com a conta de que ele é: trocar de conta não segura o envio da outra. */
+    private var xpSent: Triple<String, Long, Long>? = null
+    private var xpSentAt: Pair<String, Long>? = null
+
+    /** Depois de carregar a conta, informa o XP total e o de xadrez aos rankings (por conta, no máximo de dois em dois minutos e só quando mudou). */
+    private suspend fun publishXp(uid: String, gap: Long = 120_000L) {
+        val snap = (_snapshot.value as? Loadable.Ready)?.value?.takeIf { it.uid == uid } ?: return
+        val self = (snap.profile as? AccountResult.Ok)?.value ?: return
+        val entries = (snap.practiceXp as? AccountResult.Ok)?.value ?: return
+        val practice = entries.sumOf { it.xp }
+        val sent = Triple(uid, practice, entries.firstOrNull { it.subject == olenastudy.app.data.achievements.PracticeSubject.Chess }?.xp ?: 0L)
+        val now = System.currentTimeMillis()
+        val last = xpSentAt?.takeIf { it.first == uid }?.second
+        // Sem XP não há o que mostrar no ranking, então nada é enviado.
+        if (!self.shared || practice <= 0L || (sent == xpSent && leagueWeek(now) == xpSentWeek) || (last != null && now - last < gap)) return
+        xpSentAt = uid to now
+        if (social.publishXp(self, practice, sent.third) is AccountResult.Ok) { xpSent = sent; xpSentWeek = leagueWeek(now) }
+    }
+
     fun refresh() {
         val uid = currentUid() ?: return
         val revision = favoriteRevision
         val generation = favoriteGeneration
-        _snapshot.value = Loadable.Loading
+        // Recarregar o que já está na tela (depois de trocar avatar, capa ou nome) não volta ao loading:
+        // o perfil continua visível e os valores novos entram quando chegam.
+        val shown = (_snapshot.value as? Loadable.Ready)?.value?.takeIf { it.uid == uid && isComplete(it) }
+        if (shown == null) _snapshot.value = Loadable.Loading
         if (readFavoriteBaseline != null) _favoriteSource.value = Loadable.Loading
         launchKeyed("snapshot") {
             coroutineScope {
@@ -175,6 +209,10 @@ class AccountRuntime(
                             is AccountResult.Ok -> {
                                 // A GET started before a confirmed write must not restore the earlier favorites.
                                 var loaded = result.value
+                                // Enquanto o histórico relê, ficam as sequências que já estavam na tela.
+                                if (loaded.streaksPending && shown != null) {
+                                    loaded = loaded.copy(streaks = shown.streaks, practiceXp = shown.practiceXp, streaksPending = false)
+                                }
                                 baseline?.let {
                                     loaded = withFavorites(loaded, FavoriteField.Cards, it.cardFavorites)
                                     loaded = withFavorites(loaded, FavoriteField.Achievements, it.achievementFavorites)
@@ -191,9 +229,14 @@ class AccountRuntime(
                 // Perfil, XP e cartas aparecem assim que chegam; as sequências (histórico grande) completam depois.
                 val result = data.load(onCore = { core -> publish(AccountResult.Ok(core)) })
                 publish(result)
+                publishXp(uid)
             }
         }
     }
+
+    /** Só um perfil inteiro fica na tela durante a releitura: com alguma seção falha, o loading dá o retorno da nova tentativa. */
+    private fun isComplete(snapshot: AccountSnapshot) =
+        listOf(snapshot.profile, snapshot.xp, snapshot.cards, snapshot.identity, snapshot.streaks).all { it is AccountResult.Ok }
 
     private fun ownsFavoriteWork(uid: String, generation: Long = favoriteGeneration): Boolean =
         currentUid() == uid && activeUid == uid && generation == favoriteGeneration
@@ -383,6 +426,26 @@ class AccountRuntime(
     suspend fun readPublicProfile(username: String) = social.profile(username)
 
     suspend fun readPublicDirectory() = social.feed()
+
+    suspend fun publishActivities() = social.publishActivities()
+
+    suspend fun setActivitySharing(enabled: Boolean) = social.setActivitySharing(enabled)
+
+    suspend fun markNoticesRead() = social.markRead()
+
+    suspend fun likeActivity(username: String, activityId: String, liked: Boolean) = social.like(username, activityId, liked)
+
+    suspend fun followBack(username: String) = social.act(ConnectionActionName.Follow, username)
+
+    suspend fun systemUpdates() = social.systemUpdates()
+
+    suspend fun friendStreaks(today: java.time.LocalDate) = social.friendStreaks(today)
+
+    suspend fun syncStreak(record: olenastudy.app.domain.profile.DailyStreak, today: java.time.LocalDate) =
+        social.syncStreak(record, today)
+
+    suspend fun streakAct(action: String, username: String, today: java.time.LocalDate) =
+        social.streakAct(action, username, today)
 
     suspend fun readPublicConnections(kind: String, username: String, offset: Int = 0) =
         social.connections(kind, username, offset)

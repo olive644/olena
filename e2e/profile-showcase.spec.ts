@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { createInitialWorkspace } from "../src/domain/workspace";
 
-test("barra comporta cinco redes e dados longos sem cobrir a engrenagem", async ({ page }) => {
+test("dados longos cabem sem cobrir a engrenagem e redes antigas não aparecem", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
     localStorage.setItem("helena.onboarding.v1", JSON.stringify({ completed: true }));
@@ -30,46 +32,8 @@ test("barra comporta cinco redes e dados longos sem cobrir a engrenagem", async 
         return chrome.getAttribute("data-compact");
       })
       .toBe("true");
-    // A foto continua visível e as redes ficam abaixo ou ao lado dela, nunca por cima.
     await expect(page.getByRole("button", { name: "Abrir foto do perfil" })).toBeVisible();
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const photo = document
-            .querySelector(
-              'button[aria-label="Abrir foto do perfil"], [aria-label="Abrir foto do perfil"]',
-            )!
-            .getBoundingClientRect();
-          return Array.from(document.querySelectorAll(".profile-cover__networks a")).every(
-            (link) => {
-              const rect = link.getBoundingClientRect();
-              return rect.y >= photo.bottom || rect.x >= photo.right || rect.right <= photo.x;
-            },
-          );
-        }),
-      )
-      .toBe(true);
-    await expect
-      .poll(() =>
-        page.evaluate((viewportWidth) => {
-          const bounds = document.querySelector(".profile-chrome")!.getBoundingClientRect();
-          const settings = document
-            .querySelector(".profile-settings-toggle")!
-            .getBoundingClientRect();
-          return Array.from(document.querySelectorAll(".profile-cover__networks a")).every(
-            (link) => {
-              const rect = link.getBoundingClientRect();
-              return (
-                rect.x >= bounds.x &&
-                rect.right <= bounds.right &&
-                rect.bottom <= bounds.bottom &&
-                (viewportWidth <= 600 || rect.y >= settings.bottom || rect.right <= settings.x)
-              );
-            },
-          );
-        }, width),
-      )
-      .toBe(true);
+    await expect(page.getByRole("link", { name: "GitHub", exact: true })).toHaveCount(0);
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       .toBe(true);
@@ -146,7 +110,7 @@ for (const theme of ["light", "dark"]) {
     const activityItems = page.locator(".profile-activity li");
     await expect(activityItems).toHaveCount(0);
     await expect(page.getByText("Sua trajetória", { exact: true })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "GitHub", exact: true })).toHaveText("");
+    await expect(page.getByRole("link", { name: "GitHub", exact: true })).toHaveCount(0);
     await expect(page.getByRole("region", { name: "Conquistas", exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Meu progresso", exact: true })).toHaveCount(0);
     await page.screenshot({
@@ -198,10 +162,8 @@ for (const theme of ["light", "dark"]) {
     const tagsBox = await compactIdentity.locator("span").last().boundingBox();
     expect(tagsBox!.y).toBeGreaterThan(nameBox!.y);
     await expect(compactIdentity).toContainText("Ela/dela");
-    const socialBox = await page.getByRole("link", { name: "GitHub", exact: true }).boundingBox();
     const chromeBox = await chrome.boundingBox();
-    expect(socialBox!.y).toBeGreaterThanOrEqual(chromeBox!.y);
-    expect(socialBox!.y + socialBox!.height).toBeLessThanOrEqual(chromeBox!.y + chromeBox!.height);
+    expect(chromeBox).not.toBeNull();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

@@ -297,9 +297,12 @@ for (const theme of ["light", "dark"]) {
       .locator(".handwriting-sticky--text textarea")
       .first();
     await expect(restoredText).toHaveValue("Texto para conferir largura e tamanho da fonte.");
-    expect(
-      await restoredText.evaluate((element) => parseFloat(getComputedStyle(element).fontSize)),
-    ).toBeCloseTo(enlargedFont, 1);
+    // A folha abre com a largura inicial e logo se ajusta à tela: espera a fonte assentar.
+    await expect
+      .poll(() =>
+        restoredText.evaluate((element) => parseFloat(getComputedStyle(element).fontSize)),
+      )
+      .toBeCloseTo(enlargedFont, 1);
     await expect
       .poll(() =>
         page.evaluate(
@@ -338,9 +341,9 @@ for (const theme of ["light", "dark"]) {
       .locator(".handwriting-sticky--text textarea")
       .first();
     await expect(reloaded).toHaveValue("Texto para conferir largura e tamanho da fonte.");
-    expect(
-      await reloaded.evaluate((element) => parseFloat(getComputedStyle(element).fontSize)),
-    ).toBeCloseTo(enlargedFont, 1);
+    await expect
+      .poll(() => reloaded.evaluate((element) => parseFloat(getComputedStyle(element).fontSize)))
+      .toBeCloseTo(enlargedFont, 1);
     const activeEditor = page.getByRole("dialog", { name: "Escrever à mão", exact: true });
     await activeEditor.getByRole("button", { name: "Adicionar tabela", exact: true }).click();
     const table = activeEditor.locator(".handwriting-sticky--table").last();

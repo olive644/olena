@@ -197,8 +197,7 @@ private fun HeroSlide(priority: HeroPriority, english: Boolean, onAction: () -> 
                 )
             } else if (practice.minutesLeft <= 60) {
                 Text(
-                    if (english) "Sua ofensiva de Inglês termina em ${practice.minutesLeft} min. Vamos praticar?"
-                    else "Seu fogo azul apaga em ${practice.minutesLeft} min. Vamos praticar?",
+                    "Sua sequência termina em ${practice.minutesLeft} min. Vamos praticar?",
                     style = MaterialTheme.typography.bodyMedium,
                     fontSize = 13.sp,
                     lineHeight = 18.sp,
@@ -212,7 +211,7 @@ private fun HeroSlide(priority: HeroPriority, english: Boolean, onAction: () -> 
             }
             if (practice.streak > 0) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Image(painterResource(if (english) R.drawable.art_flame_english else R.drawable.art_flame_math), null, Modifier.size(width = 25.dp, height = 28.dp))
+                    Image(painterResource(R.drawable.ic_streak_flame), null, Modifier.size(width = 25.dp, height = 28.dp))
                     PaperDigits(practice.streak.toString(), digitHeight = 24.dp)
                     Text(if (practice.streak == 1) "dia de ofensiva" else "dias de ofensiva", fontSize = 12.sp, color = colors.text)
                 }

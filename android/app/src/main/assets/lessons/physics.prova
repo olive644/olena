@@ -1,0 +1,53 @@
+E|Unidades e notação científica|Um vírus mede 0,0000001 m. Em notação científica, isso é:|1 x 10^-7 m|1 x 10^7 m|1 x 10^-6 m|1 x 10^-8 m|10 x 10^-7 m|A vírgula anda 7 casas para chegar a 1.
+E|Velocidade e aceleração|Um ônibus percorre 36 km em 30 minutos. Sua velocidade média é:|72 km/h|36 km/h|18 km/h|12 km/h|1,2 km/h|Em meia hora fez 36 km; em uma hora faria 72.
+E|Leis de Newton|O cinto de segurança é necessário numa freada porque o corpo:|tende a manter o movimento|é puxado para trás|perde massa|para antes do carro|deixa de ter peso|É a inércia, a primeira lei.
+E|Calor e temperatura|No inverno, o piso de cerâmica parece mais frio que o tapete à mesma temperatura porque:|conduz o calor do pé mais depressa|está a temperatura menor|produz frio|tem mais calor acumulado|reflete o calor do pé|A sensação depende da rapidez com que perdemos calor.
+E|Trabalho, energia e potência|Numa usina hidrelétrica, a energia se transforma na ordem:|potencial, cinética, elétrica|elétrica, potencial, térmica|térmica, nuclear, elétrica|química, sonora, elétrica|cinética, química, potencial|A água alta ganha velocidade e move a turbina.
+E|Circuitos elétricos|Numa casa, apagar uma lâmpada não desliga a geladeira porque os aparelhos estão:|em paralelo|em série|sem tensão|ligados ao mesmo interruptor|em curto|Cada ramo tem seu próprio caminho.
+E|Consumo de energia|Um chuveiro de 5.500 W usado 20 minutos por dia, em 30 dias, consome:|55 kWh|165 kWh|5,5 kWh|110 kWh|3.300 kWh|São 10 horas no mês: 5,5 kW x 10 h.
+E|Ondas|Uma rádio transmite em 100 MHz, com ondas a 3 x 10^8 m/s. O comprimento de onda é:|3 m|30 m|0,3 m|300 m|1 m|λ = v/f = 3 x 10^8 / 10^8.
+E|Hidrostática|Uma barragem é mais grossa na base porque ali:|a pressão da água é maior|a água é mais fria|o concreto é mais leve|a gravidade some|há mais evaporação|A pressão cresce com a profundidade.
+E|Máquinas térmicas|Um motor a combustão nunca aproveita todo o calor porque:|parte sempre vai para um ambiente mais frio|o combustível não tem energia|o calor vira massa|o atrito produz energia extra|a segunda lei permite 100%|É um limite da segunda lei da termodinâmica.
+E|Magnetismo|Cartões magnéticos perdem dados perto de ímãs fortes porque o campo:|reorienta os pequenos ímãs da tarja|derrete o plástico|gera radiação ionizante|retira elétrons do cartão para o ar|aumenta a massa|A informação está na orientação magnética.
+E|Óptica geométrica|Quem tem miopia forma a imagem antes da retina e corrige com lente:|divergente|convergente|plana|espelhada|cilíndrica convergente apenas|A lente divergente adia o encontro dos raios.
+E|Gravitação|Astronautas na estação espacial flutuam porque:|estão em queda livre junto com a nave|não há gravidade no espaço|perderam a massa|o ar os empurra|a Terra deixou de atraí-los|A gravidade ainda é grande; nave e pessoas caem juntas em órbita.
+E|Fenômenos ondulatórios|O radar de trânsito mede a velocidade usando:|o efeito Doppler|a refração da luz no asfalto|a difração no capô|a polarização do som|a ressonância do motor|A frequência refletida muda conforme a velocidade do carro.
+V|Cinemática|Um móvel parte do repouso com 4 m/s². Após 5 s, percorreu:|50 m|20 m|100 m|40 m|s = a t²/2 = 4 x 25 / 2.
+V|Vetores|Duas forças de 6 N e 8 N perpendiculares têm resultante de:|10 N|14 N|2 N|48 N|Pitágoras: raiz de 36 + 64.
+V|Dinâmica|Um bloco de 5 kg sofre força de 30 N e atrito de 10 N. A aceleração é:|4 m/s²|6 m/s²|2 m/s²|8 m/s²|Resultante 20 N dividida por 5 kg.
+V|Termometria|A temperatura de 27 °C em kelvin é:|300 K|246 K|327 K|81 K|K = C + 273.
+V|Trabalho e energia|Uma bola cai de 5 m, sem atrito, com g = 10 m/s². Chega ao chão a:|10 m/s|5 m/s|50 m/s|100 m/s|v² = 2gh = 100.
+V|Impulso e quantidade de movimento|Uma força de 200 N age por 0,1 s numa bola de 0,4 kg parada. A velocidade final é:|50 m/s|20 m/s|80 m/s|8 m/s|Impulso 20 N.s = m v, então v = 50.
+V|Calorimetria|Para aquecer 500 g de água de 20 °C a 30 °C (c = 1 cal/g°C), são precisas:|5.000 cal|500 cal|15.000 cal|50 cal|Q = 500 x 1 x 10.
+V|Óptica|Um objeto a 30 cm de um espelho plano tem imagem a uma distância do objeto de:|60 cm|30 cm|15 cm|90 cm|A imagem fica 30 cm atrás do espelho.
+V|Eletrostática|Dobrando a distância entre duas cargas, a força:|cai a um quarto|cai à metade|dobra|não muda|A lei de Coulomb varia com o inverso do quadrado.
+V|Estática de corpos rígidos|Numa gangorra, uma criança de 30 kg a 2 m do apoio equilibra outra de 40 kg a:|1,5 m|2 m|2,7 m|1 m|30 x 2 = 40 x d.
+V|Termodinâmica|Um gás recebe 500 J de calor e realiza 200 J de trabalho. A energia interna:|aumenta 300 J|aumenta 700 J|diminui 300 J|não muda|ΔU = Q - W.
+V|Eletromagnetismo|Uma carga parada num campo magnético uniforme sofre força:|nula|máxima|na direção do campo|para o norte|A força magnética depende da velocidade.
+V|Indução|Um transformador com 100 espiras no primário e 500 no secundário, ligado em 24 V alternados, fornece:|120 V|4,8 V|24 V|600 V|A tensão segue a razão das espiras: 5 vezes.
+V|Física moderna|No efeito fotoelétrico, aumentar a frequência da luz aumenta:|a energia máxima dos elétrons emitidos|a massa dos elétrons|a velocidade da luz|a carga do metal sem limite|Cada fóton carrega energia h f.
+S|Movimento uniforme|Uma pessoa anda a 2 m/s por 30 s. A distância é:|60 m|15 m|32 m|d = v t.
+S|Movimento variado|Uma bicicleta vai de 2 m/s a 8 m/s em 3 s. A aceleração é:|2 m/s²|6 m/s²|3 m/s²|A velocidade subiu 6 m/s em 3 s.
+S|Forças|Ao empurrar a parede, você sente a parede empurrar de volta. Isso é:|ação e reação|inércia|atrito do ar|É a terceira lei de Newton.
+S|Medidas|Para medir o comprimento de um lápis, a unidade mais prática é:|centímetro|quilômetro|litro|A unidade deve combinar com o tamanho.
+S|Leis de Newton|Um carrinho vazio e um cheio recebem o mesmo empurrão. Acelera mais:|o vazio|o cheio|os dois igual|Menos massa, mais aceleração.
+S|Energia|Uma pilha num brinquedo transforma energia química em:|elétrica|nuclear|gravitacional|Depois o motor a transforma em movimento.
+S|Hidrostática|Um navio de aço flutua porque:|desloca muita água|o aço é mais leve que a água|não tem peso|O empuxo iguala o peso.
+S|Calor|O cabo de madeira da panela evita queimaduras porque a madeira:|conduz mal o calor|cria frio|reflete o fogo|É um isolante térmico.
+S|Espelhos e lentes|O espelho do banheiro forma uma imagem:|do mesmo tamanho|menor|de cabeça para baixo|É um espelho plano.
+S|Ondulatória|O som não se propaga:|no vácuo|na água|no ferro|Ele precisa de um meio material.
+S|Eletricidade|Numa lâmpada ligada a 12 V com resistência de 6 ohms, a corrente é:|2 A|72 A|0,5 A|i = U/R.
+S|Magnetismo|A agulha da bússola aponta para o norte porque:|a Terra age como um grande ímã|o Sol a atrai|o ar a empurra|É o campo magnético terrestre.
+S|Termodinâmica|Ao encher o pneu, a bomba esquenta porque:|o ar é comprimido|a bomba cria combustível|o ar esfria o metal|O trabalho de compressão aumenta a energia do gás.
+S|Gravitação|Na Lua, o seu peso é menor porque:|a gravidade lá é mais fraca|sua massa diminui|não há chão|A massa continua a mesma.
+C|Grandezas e unidades|A unidade de potência no Sistema Internacional é:|watt|joule|newton|pascal|1 W = 1 J por segundo.
+C|Cinemática|Um veículo a 90 km/h tem, em m/s:|25 m/s|90 m/s|324 m/s|15 m/s|Divida por 3,6.
+C|Leis de Newton|Um corpo em movimento retilíneo uniforme tem força resultante:|nula|constante não nula|crescente|igual ao peso|Sem aceleração, a soma das forças é zero.
+C|Trabalho e energia|Levantar 20 kg a 1,5 m, com g = 10 m/s², exige trabalho de:|300 J|30 J|200 J|450 J|m g h = 20 x 10 x 1,5.
+C|Hidrostática|Um mergulhador a 20 m em água, com g = 10 m/s² e densidade 1.000 kg/m³, sofre pressão da água de:|200.000 Pa|20.000 Pa|2.000 Pa|1.020 Pa|d g h = 1.000 x 10 x 20.
+C|Calor|A transmissão de calor por correntes em líquidos e gases é:|convecção|condução|irradiação|sublimação|A matéria aquecida se desloca.
+C|Circuitos elétricos|Dois resistores de 10 ohms em paralelo equivalem a:|5 ohms|20 ohms|10 ohms|100 ohms|Iguais em paralelo: divide por 2.
+C|Eletromagnetismo|Um eletroímã fica mais forte quando:|há mais espiras ou mais corrente|se tira o núcleo de ferro|se abre o circuito|o fio é de plástico|O campo cresce com corrente e número de voltas.
+C|Termodinâmica|A temperatura mínima teórica, o zero absoluto, é cerca de:|-273 °C|-100 °C|0 °C|-459 °C|Corresponde a 0 K.
+C|Ondas|Ultrassom é um som com frequência:|acima de 20.000 Hz|abaixo de 20 Hz|entre 20 e 2.000 Hz|sem vibração|Fica acima do que o ouvido humano capta.
+C|Instalações e segurança|O dispositivo que desliga o circuito ao detectar fuga de corrente, protegendo pessoas, é o:|DR|interruptor comum|transformador|capacitor|O diferencial residual percebe a corrente que escapa.

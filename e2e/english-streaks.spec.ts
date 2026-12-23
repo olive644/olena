@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 import { createInitialWorkspace } from "../src/domain/workspace";
 
 for (const theme of ["light", "dark"]) {
-  test(`ofensiva inglesa no perfil e no sino: ${theme}`, async ({ page }, info) => {
+  test(`prática de Inglês conta na sequência única do perfil e do sino: ${theme}`, async ({
+    page,
+  }, info) => {
     if (info.project.name === "mobile") await page.setViewportSize({ width: 320, height: 568 });
     const workspace = createInitialWorkspace();
     workspace.practiceActivities = [0, 1].map((index) => ({
@@ -33,18 +35,13 @@ for (const theme of ["light", "dark"]) {
     );
     for (const path of ["/perfil", "/notificacoes"]) {
       await page.goto(path);
-      const streak = page.getByRole("button", { name: "Inglês: 2 dias seguidos", exact: true });
+      const streak = page.getByRole("button", { name: /^Sequência de dias: 2 / });
       await expect(streak).toBeVisible();
-      await expect(streak.locator("img")).toHaveAttribute(
-        "src",
-        "/languages/english-streak-flame.svg",
-      );
+      await expect(streak.locator("img")).toHaveAttribute("src", "/math-islands/flame.svg");
       await streak.focus();
       await page.keyboard.press("Enter");
-      await expect(streak).toHaveAttribute("aria-expanded", "true");
-      await expect(
-        page.getByRole("status").filter({ hasText: "Inglês: 2 dias seguidos" }),
-      ).toBeVisible();
+      const dialog = page.getByRole("dialog", { name: "Sequência de dias" });
+      await expect(dialog.locator(".daily-streak-count")).toHaveText("2");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
@@ -53,6 +50,8 @@ for (const theme of ["light", "dark"]) {
         fullPage: true,
         animations: "disabled",
       });
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
       await page.reload();
       await expect(streak).toBeVisible();
     }

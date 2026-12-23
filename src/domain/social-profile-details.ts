@@ -11,7 +11,7 @@ export type SocialProfileDetails = {
   level: number;
   frame?: ProfileFrame;
   background?: ProfileBackground;
-  streaks: { pomodoro: number; timer: number; islands: number; english?: number };
+  streaks: { pomodoro: number; timer: number; islands: number; english?: number; daily?: number };
   socialLinks: string[];
   updatedAt?: number;
 };
@@ -31,6 +31,10 @@ export function validSocialProfileDetails(value: unknown): value is SocialProfil
       const count = item.streaks![key as keyof SocialProfileDetails["streaks"]];
       return Number.isSafeInteger(count) && Number(count) >= 0 && Number(count) <= 100_000;
     }) &&
+    (item.streaks.daily === undefined ||
+      (Number.isSafeInteger(item.streaks.daily) &&
+        Number(item.streaks.daily) >= 0 &&
+        Number(item.streaks.daily) <= 100_000)) &&
     (item.streaks.english === undefined ||
       (Number.isSafeInteger(item.streaks.english) &&
         Number(item.streaks.english) >= 0 &&

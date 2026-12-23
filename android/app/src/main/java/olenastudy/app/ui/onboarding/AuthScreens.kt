@@ -111,21 +111,31 @@ private val AuthPurple = Color(0xFF7433E0)
 
 /** Barras do sistema legíveis sobre o fundo da tela, sem a faixa cinza de contraste. */
 @Composable
-internal fun PaperSystemBars(dark: Boolean) {
+@Suppress("DEPRECATION")
+internal fun PaperSystemBars(dark: Boolean, navigationDark: Boolean = dark) {
     val activity = LocalActivity.current
     val view = LocalView.current
-    DisposableEffect(activity, dark) {
+    DisposableEffect(activity, dark, navigationDark) {
         val window = activity?.window
         val bars = window?.let { WindowCompat.getInsetsController(it, view) }
         val status = bars?.isAppearanceLightStatusBars
         val navigation = bars?.isAppearanceLightNavigationBars
+        val statusColor = window?.statusBarColor
+        val navigationColor = window?.navigationBarColor
+        val statusContrast = if (Build.VERSION.SDK_INT >= 29) window?.isStatusBarContrastEnforced else null
         val contrast = if (Build.VERSION.SDK_INT >= 29) window?.isNavigationBarContrastEnforced else null
         bars?.isAppearanceLightStatusBars = !dark
-        bars?.isAppearanceLightNavigationBars = !dark
+        bars?.isAppearanceLightNavigationBars = !navigationDark
+        window?.statusBarColor = android.graphics.Color.TRANSPARENT
+        window?.navigationBarColor = android.graphics.Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= 29) window?.isStatusBarContrastEnforced = false
         if (Build.VERSION.SDK_INT >= 29) window?.isNavigationBarContrastEnforced = false
         onDispose {
             if (status != null) bars.isAppearanceLightStatusBars = status
             if (navigation != null) bars.isAppearanceLightNavigationBars = navigation
+            if (statusColor != null) window.statusBarColor = statusColor
+            if (navigationColor != null) window.navigationBarColor = navigationColor
+            if (Build.VERSION.SDK_INT >= 29 && statusContrast != null) window?.isStatusBarContrastEnforced = statusContrast
             if (Build.VERSION.SDK_INT >= 29 && contrast != null) window?.isNavigationBarContrastEnforced = contrast
         }
     }

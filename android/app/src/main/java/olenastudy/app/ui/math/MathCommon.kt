@@ -1,5 +1,10 @@
 package olenastudy.app.ui.math
 
+import androidx.compose.runtime.State
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -59,6 +64,24 @@ internal fun placeArt(course: String): Int = when (course) {
  * PracticeUserPortrait com a moldura do jogo: borda creme de 4, sombra sólida 5 abaixo e o anel
  * amarelo de 3 por fora (`.math-user-avatar` e `.math-journey-avatar`).
  */
+/** Curva e tempo da troca de ilhas da tela Praticar, usados também dentro das ilhas. */
+internal val CarouselEasing = CubicBezierEasing(0.22f, 0.75f, 0.25f, 1f)
+internal const val CAROUSEL_MS = 550
+
+/** Posição do carrossel (em ilhas) e deslocamento do dedo (px): acompanha o arrasto e volta deslizando ao soltar. */
+@Composable
+internal fun rememberCarouselMotion(index: Int, drag: Float, reduce: Boolean): Pair<State<Float>, State<Float>> {
+    val scroll = animateFloatAsState(index.toFloat(), tween(if (reduce) 0 else CAROUSEL_MS, easing = CarouselEasing), label = "carousel")
+    val shift = animateFloatAsState(drag, if (reduce || drag != 0f) snap() else tween(CAROUSEL_MS, easing = CarouselEasing), label = "carousel-drag")
+    return scroll to shift
+}
+
+/** Opacidade de uma ilha do carrossel pela distância ao centro, contínua enquanto desliza. */
+internal fun carouselAlpha(distance: Float, locked: Boolean): Float {
+    val alpha = if (distance <= 1f) 1f - 0.76f * distance else (0.24f * (2f - distance)).coerceAtLeast(0f)
+    return if (locked) minOf(alpha, 0.38f) else alpha
+}
+
 @Composable
 internal fun MathPortrait(avatarId: String, size: Dp, modifier: Modifier = Modifier, border: Color = Color(0xFFFFF4CC), shadow: Color = Color(0xFFAD853F)) {
     Box(modifier.size(size)) {

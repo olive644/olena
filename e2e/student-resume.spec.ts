@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 import { createInitialWorkspace } from "../src/domain/workspace";
 test("painel usa último foco, ilha e foco lado a lado e Oliver compacto", async ({ page }) => {
   const workspace = createInitialWorkspace();
-  const now = new Date();
+  // 23h30 em São Paulo, com a última atividade na noite anterior.
+  const now = new Date("2026-10-07T02:30:00Z");
+  await page.clock.setFixedTime(now);
   const date = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",
     year: "numeric",
@@ -43,7 +45,7 @@ test("painel usa último foco, ilha e foco lado a lado e Oliver compacto", async
     id,
     title: `Folha ${id}`,
     subjectId: "subject-english",
-    updatedAt: now.toISOString(),
+    updatedAt: new Date(now.getTime() - 25 * 3600000).toISOString(),
     assets: [],
     content: "Minhas ideias",
   }));
@@ -54,7 +56,7 @@ test("painel usa último foco, ilha e foco lado a lado e Oliver compacto", async
       correct: 1,
       islandId: "mathematics:foundations",
       islandName: "Matemática",
-      completedAt: new Date(now.getTime() - 23.5 * 3600000).toISOString(),
+      completedAt: new Date(now.getTime() - 25 * 3600000).toISOString(),
     },
   ];
   await page.addInitScript((state) => {
@@ -73,7 +75,7 @@ test("painel usa último foco, ilha e foco lado a lado e Oliver compacto", async
     );
   }, workspace);
   await page.goto("/");
-  await expect(page.getByText("Seu fogo azul apaga em", { exact: false })).toBeVisible();
+  await expect(page.getByText("Sua sequência termina em 30 min", { exact: false })).toBeVisible();
   await expect(page.getByText("Uma aventura com Oliver", { exact: true })).toHaveCount(0);
   // A Agenda do dia saiu do Espaço do aluno.
   await expect(page.locator('[aria-labelledby="agenda-today-title"]')).toHaveCount(0);

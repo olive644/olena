@@ -1,5 +1,6 @@
 import { mergeXpLedgers, XP_LEDGER_KEY } from "../domain/xp-ledger";
 import { ACCOUNT_PROFILE_KEY, profileRecord } from "../domain/profile-progress";
+import { DAILY_STREAK_KEY, mergeDailyStreaks, parseDailyStreak } from "../domain/daily-streak";
 export const SYNCED_STORAGE_KEYS = [
   "helenastudy.workspace.v1",
   "helenastudy.theme",
@@ -48,7 +49,24 @@ export function readSyncedStorage(): Record<string, string> {
       ...profile,
       xpLedger: JSON.parse(xp) as unknown,
     });
+  // A sequência viaja dentro do perfil, que já é uma chave permitida pelas regras da conta.
+  const stored = window.localStorage.getItem(DAILY_STREAK_KEY);
+  if (stored !== null) {
+    const account = profileRecord(items[ACCOUNT_PROFILE_KEY]);
+    items[ACCOUNT_PROFILE_KEY] = JSON.stringify({
+      ...account,
+      dailyStreak: mergeDailyStreaks(account["dailyStreak"], safeJson(stored)),
+    });
+  }
   return items;
+}
+
+function safeJson(raw: string): unknown {
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return undefined;
+  }
 }
 
 export function applySyncedStorage(items: Record<string, string>) {
@@ -60,5 +78,9 @@ export function applySyncedStorage(items: Record<string, string>) {
   const xp = profileRecord(items[ACCOUNT_PROFILE_KEY])["xpLedger"];
   if (xp) window.localStorage.setItem(XP_LEDGER_KEY, JSON.stringify(xp));
   else window.localStorage.removeItem(XP_LEDGER_KEY);
+  const streak = profileRecord(items[ACCOUNT_PROFILE_KEY])["dailyStreak"];
+  if (streak)
+    window.localStorage.setItem(DAILY_STREAK_KEY, JSON.stringify(parseDailyStreak(streak)));
+  else window.localStorage.removeItem(DAILY_STREAK_KEY);
   window.dispatchEvent(new Event(SYNCED_STORAGE_APPLIED_EVENT));
 }

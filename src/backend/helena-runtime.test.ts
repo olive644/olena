@@ -335,3 +335,18 @@ it("GET ?usage=1 mostra o orçamento da pessoa e exige conta", async () => {
   );
   expect(response.status).toBe(401);
 });
+
+it("creating questions is allowed once a day per account, and other requests are not affected", async () => {
+  const used = new Map<string, number>();
+  mocks.quota.mockImplementation(async (_store, name: string, who: string, limit: number) => {
+    const key = `${name}:${who}`;
+    used.set(key, (used.get(key) ?? 0) + 1);
+    return (used.get(key) ?? 0) <= limit;
+  });
+  mocks.teacher.mockResolvedValue({ answer: quizJson, suggestions: [] });
+  mocks.text.mockResolvedValue({ text: quizJson });
+  await send("count=10", undefined, "quiz");
+  expect(used.get("helena-study-day:account")).toBe(1);
+  expect((await send("count=10;x=2", undefined, "quiz")).status).toBe(429);
+  expect((await send("Explique a mitose")).status).toBe(200);
+});

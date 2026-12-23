@@ -1,3 +1,9 @@
+## Simulado no fim do plano e bancos de todas as matérias, 20/12/2026
+
+Android. As estradas do meio têm 4 círculos; só a última ganha o quinto, o Simulado, que junta o plano inteiro (até 15 questões, o que foi errado tem preferência). Fases: montagem, capa, questões com tempo, exclusão de questão, entrega, nota e revisão. Compartilhar envia só perguntas e alternativas. Visual em papel recortado, com ícones próprios, conferido por Paparazzi nos modos claro e escuro.
+
+As 12 matérias têm banco de perguntas e 4 explicações por tópico. Testes: nenhuma linha se perde, pelo menos 4 perguntas por círculo sem repetir. O conteúdo foi escrito à mão nesta sessão e não passou por revisão de professor. Não verificado no aparelho.
+
 ## Android: prova de sair e voltar na prática de Inglês, 06/12/2026
 
 Teste novo `EnglishResumeDeviceTest` (SM-G780G, Android 13, 5 de 5): tirar a partida da tela e abri-la de novo com o mesmo armazenamento retoma (1) a mesma questão se nada foi respondido, (2) a mesma questão para tentar de novo se saiu logo após errar e (3) a questão seguinte se saiu depois de a próxima aparecer. A comparação usa o ponto de retomada e as alternativas mostradas. Também provado: uma questão de ordenar palavras retoma igual, montar a frase certa grava a seguinte e sair depois de ela aparecer volta nela; e a confirmação de cinco questões, depois de uma resposta certa, volta na segunda questão, com as mesmas cinco, a mesma posição e os mesmos acertos. Limites: o teste da confirmação sai depois da primeira resposta (não percorre as cinco nem o fim da rodada), e a retomada depois de um acerto, antes de a próxima questão aparecer, não é verificada (o ponto fica vazio e a escolha sai do algoritmo local). A retomada é só do aparelho.
@@ -6934,3 +6940,443 @@ A capa deixou de mostrar QR code, em todas as larguras: o aplicativo ainda não 
 ## Endereços do site não abrem mais o app, 13/12/2026
 
 O app Android nativo deixa de declarar olenastudy.com.br como link verificado: o site abre no navegador. O assetlinks.json continua publicado, porque a versão TWA depende dele. Vale a partir da próxima instalação do app. O JSON-LD da página inicial passa a informar os nomes alternativos Olena Study e Olena. Não verificado: efeito na busca do Google e em aparelho real.
+
+## Perfil do Android não volta ao carregamento ao salvar, 13/12/2026
+
+Recarregar a conta depois de salvar avatar, capa ou nome mantém o Perfil na tela. Na primeira leitura, o carregamento sai assim que perfil, XP e cartas chegam, sem esperar o histórico das sequências. Testes unitários do Android: ok. Não verificado em aparelho.
+
+## Perfil vazio no app da Play Store, 13/12/2026
+
+Na versão otimizada, nome, @, seguidores e conquistas não apareciam: a resposta do servidor era lida corretamente e se perdia antes da tela. Reproduzido em aparelho (Galaxy S20 FE) com um app de teste otimizado, e corrigido com -dontoptimize no R8. Encolhimento e ofuscação continuam ligados. A causa exata dentro do otimizador não foi isolada. Entram junto as regras que evitam o fechamento ao abrir (Room e Credential Manager). Versão 2.0.1 (12). Não verificado: o pacote assinado pela Play.
+
+## Redes sociais retiradas do perfil, 13/12/2026
+
+Decisão do produto. A edição e a exibição de redes sociais saíram do site e do app. O servidor deixa de publicar os links (responde com lista vazia, formato que versões antigas esperam). Os links já salvos não são apagados.
+
+## Pronomes abaixo do @, 13/12/2026
+
+No cabeçalho do perfil os pronomes passaram para logo abaixo do @, em tamanho menor, no site e no app. Site conferido no navegador em celular e computador, claro e escuro. Não verificado: a tela no aparelho.
+
+## Botões do Perfil no grafite, 14/12/2026
+
+Configurações, voltar e idioma ficam escuros no modo grafite, no site e no app. O creme vale somente no claro. O app ganhou uma engrenagem clara para o fundo escuro. Site conferido nos dois temas. Não verificado: a tela no aparelho.
+
+## Animações do app, 14/12/2026
+
+No carrossel das ilhas de Matemática e Inglês uma única posição move todas as ilhas, com chave por ilha. O anel e o selo do personagem deixaram de ser recortados durante a viagem (opacidade sem camada própria). Testes de unidade aprovados. Não verificado: a fluidez no aparelho.
+
+Revisão do mesmo dia: toda troca de aba mostra o carregamento universal por cima enquanto a aba nova monta, com os quadros já na memória. Dentro das ilhas a troca usa a mesma curva, tempo e arrasto da tela Praticar, e o retrato fica firme.
+
+## Ícones do Perfil, 14/12/2026
+
+Adicionar amigo, seguidores, seguindo e XP ganharam desenhos de papel próprios, cada um com uma cor (verde, rosa, azul e laranja), com os mesmos caminhos no site e no app. Testes de unidade dos dois aprovados. Não verificado: a tela no aparelho.
+
+Conferido no aparelho em versão compactada, por gravação de tela: a barra do cabeçalho aparecia antes do carregamento e empurrava a aba anterior. O carregamento agora cobre cabeçalho e conteúdo no toque, e a aba nova só monta depois de coberta. Verificado nas trocas entre Perfil e Espaço. Não verificado: Praticar, Foco, Biblioteca e o carrossel das ilhas em gravação.
+
+## Sequência única no app, 14/12/2026
+
+Os selos separados de Pomodoro, Cronômetro, Ilhas e Inglês viraram uma sequência só. Cada dia do calendário da pessoa conta uma vez: prática, foco, caderno, biblioteca, quiz, cartões e criar ou concluir itens da Agenda. A regra segue o Duolingo: um dia perdido gasta um congelamento sozinho, o dia congelado segura a sequência sem somar, e sem gelo para todos os dias perdidos nenhum é gasto. Saldo inicial de 2, sem reposição até existir a loja de moedas (decisão da dona do projeto). Ao voltar, aparece o cubo de gelo para tocar.
+
+O estado fica em `dailyStreak` dentro de `helena.profile.v1`, que as regras da conta já permitem, mesclado por união. O histórico antigo alimenta o número inicial, então ninguém começa do zero.
+
+Pendências: o app não publica a sequência para amigos (só o site publicava, e ele está fechado); o cálculo por modalidade segue no código sem tela; textos novos do app só em português, como os vizinhos. O site recebeu mudanças equivalentes não publicadas, com 4 testes quebrados, à espera de decidir se ficam ou saem. Testes de unidade do app: 1203 aprovados. Não verificado no aparelho.
+
+A tela do gelo foi refeita no padrão de papel recortado a pedido da dona do projeto: cubo facetado que flutua, treme e quebra em cacos no toque, chama vermelho coral própria da sequência, dígitos de papel que sobem até o total e semana que entra dia a dia, tudo desligado por movimento reduzido. Conferido em prévia renderizada, escuro e claro, sem movimento. Animações não verificadas no aparelho.
+
+Descongelar em quatro tempos (pedido da dona do projeto): chama apagada cinza com fumaça dentro do gelo; três estalos com rachaduras e tremor; quebra com clarão, cacos girando e poeira de gelo; a chama pega exagerada com anéis de calor e brasas e assenta com mola. Sons próprios em sound/StreakSounds.kt (estalo de vidro, cacos em escala pentatônica, sopro grave que sobe, acorde em quinta), tocados só com Efeitos sonoros ligado. Ao lado do sino: moeda Poeira estelar (ganha na Poeira cósmica), planeta azul-noite com anel fúcsia, estrelinha em órbita e estrelas piscando (saldo 0 até existir a loja), cada um num botão de papel do tamanho do sino tingido na sua cor e a chama da sequência, acesa se o dia já conta e apagada com fumaça se não. Quadros-chave conferidos em prévia renderizada; movimento e som não verificados no aparelho.
+
+Poeira estelar: cada Poeira cósmica aberta (Matemática e Inglês) rende de 2 a 6, sorteados uma vez e gravados no próprio registro da Poeira (campo stardust), que já sincroniza com a conta. O saldo é a soma desses registros, então não há pagamento em dobro ao reabrir nem ao mesclar aparelhos. Poeiras abertas antes não pagam. O valor é calculado no aparelho: antes de a loja cobrar qualquer coisa com valor, o saldo precisa de validação no servidor.
+
+Tela da Sequência no app (pedido da dona do projeto, referência de um app de idiomas, desenho próprio em papel): abre pelo fogo ao lado do sino e pelo selo do Perfil. Aba Pessoal com número, congelamentos e calendário mensal; aba Amigos com convite para adicionar (sequência em dupla não existe, precisa de servidor); compartilhar gera o cartão no aparelho e usa o mesmo seletor de apps do restante do app. Poeira cósmica agora rende uma coisa só: carta em 30% das vezes (a arcana sempre é carta) ou 2 a 6 de Poeira estelar no resto. O combo de acertos trocou o fogo por um cometa, para não parecer a sequência, que conta um dia do calendário no máximo uma vez. Conferido em prévias nos modos escuro e claro; animações, compartilhar e salvar não verificados no aparelho.
+
+Sequência em dupla (pedido da dona do projeto, regras públicas do blog de um app de idiomas de referência): em /api/profile-social, até 5 duplas, só entre quem se segue, com convite, aceite, cutucada e encerramento; deixar de seguir, bloquear ou excluir a conta encerra. A contagem é calculada a cada leitura: soma o dia em que os dois estudaram, um congelamento mantém sem somar (escolha nossa, a fonte não descreve) e uma falta recomeça. O app envia os dias (datas locais) e o servidor só os guarda para quem tem dupla ou convite; são informados pelo próprio aparelho, sem prova. Só a resposta com streaks=1 traz as duplas, para não afetar versões antigas. Não há notificação no celular: o toque aparece na aba Amigos. Depende de publicar o servidor. No mesmo pedido: ícone de compartilhar universal na tela da Sequência e cartão com ícone do app, marca, frase e data em letras de papel (dígitos e barra entraram no alfabeto).
+
+App, pedidos da dona do projeto: sino desenhado em papel verde-limão com balanço; no Perfil próprio a sequência virou um balão de fala ao lado da cabeça do personagem (o perfil de outra pessoa continua com o selo); o app guarda no aparelho a última sequência que a conta confirmou, para não abrir zerado, e sem essa cópia mostra reticências até carregar. Conferido em prévias nos modos escuro e claro.
+
+App: o sino abre a tela de Notificações portada da web (abas Atividades e Novidades, seguidores com Seguir de volta, curtidas, marcar como lidas, contador no sino). Ao abrir, o app publica o resumo de estudo da conta (ação publish-activities, mesma cota da web). Novidades vêm de /system-updates.json e a leitura delas fica só no aparelho. O aviso flutuante de novo seguidor da web não foi portado. Conferido em prévias nos modos escuro e claro; fluxos com conta real não verificados.
+
+App, sino ampliado: marcos da própria conta (sequência e recorde, nível, partidas, poeira estelar, cartas, conquistas, duplas), seguidores e curtidas em balão único, coração com resposta imediata, faixa de aviso com o app aberto (consulta a cada 90 s) e notificação do celular com o app fechado por JobScheduler (mínimo de 15 min, o Android pode atrasar; não é push). As chaves de notificação e o compartilhamento de atividades das configurações valem para o sino e para a conta (ação activity-privacy). Permissões novas e sem pedido ao usuário: ACCESS_NETWORK_STATE e RECEIVE_BOOT_COMPLETED. Sem dependência nova. Os marcos não são publicados para amigos. Conferido em prévias nos modos escuro e claro; notificações e curtidas com contas reais não verificadas.
+
+App, sino: marcos em lista vertical compacta. As listas de cartas e conquistas recentes saíram; cada ganho aparece no histórico junto com os dos amigos. O app publica o resumo ao entrar e após cada recompensa (espera de 20 s, respeita o compartilhamento de atividades).
+
+App, sino: os marcos viraram um botão próprio (montanha com bandeira, índigo) que abre a tela Seus marcos, com um cartão compartilhável como o da sequência. Sem os números da conta o compartilhamento não sai.
+
+App: toda imagem salva na galeria mostra o aviso obrigatório Foto salva (só fecha no OK), disparado por saveCard. Datas do sino e do cartão de marcos usam o lettering de papel.
+
+## Continuidade do Espaço e do sino no Android, 14/12/2026
+
+- Trabalho continuado no checkout `helenastudy-support`, branch `fix/perfil-app-dados`, preservando as alterações locais anteriores do Claude. Sem commit, push ou alteração do APK de produção.
+- Notificações: título imediatamente à direita da seta amarela. O atalho dos marcos saiu de Atividades e fica abaixo da saudação do Espaço do aluno.
+- Espaço do aluno: sem os widgets anteriores; saudação conforme a hora local e primeiro nome em lettering de papel. A hora é atualizada ao retomar o app e a cada minuto enquanto a tela está ativa.
+- O relato sobre curtidas foi esclarecido pelo proprietário: era a própria atividade, que já não aceita autocurtida. O cartão agora explica que os amigos podem curtir, e a semântica do coração informa que ele está desabilitado. Curtir atividades de outras contas mantém o contrato existente.
+- Avisos do celular: `NoticeNotifier` considera a permissão do Android 13+, o bloqueio global do aplicativo e o bloqueio do canal. O sino atualiza essa leitura ao retomar; permite pedir a permissão ou abrir as configurações corretas do sistema/canal. Após recusa, oferece abrir as configurações, sem um botão que apenas repete uma solicitação bloqueada.
+- A entrega periódica com o aplicativo fechado continua em `NoticeJobService`: intervalo mínimo de 15 minutos, sujeito ao agendamento do Android. Não é push em tempo real. Seguidores, curtidas e atividades usam `NoticeDelivery`; os marcos mantêm o watcher já criado.
+
+Validação:
+
+- `:app:testDebugUnitTest --tests olenastudy.app.domain.notifications.NotificationRulesTest --tests olenastudy.app.data.account.ProfileSocialApiTest`: passou. Inclui limites de horário da saudação.
+- `:app:recordPaparazziDebug --tests olenastudy.app.ui.screens.NotificationsLayoutTest --tests olenastudy.app.ui.screens.HomeProfileScreenshotTest.espaco*`: 8 capturas, sem falhas. Inspeção visual em claro e escuro, sino em 360/411/840 dp e Espaço na configuração móvel existente. A largura de 840 dp é uma prévia Android ampla, não validação do site no navegador.
+- Capturas sintéticas em `android/app/src/test/snapshots/images/`, classes `NotificationsLayoutTest` e `HomeProfileScreenshotTest`. Nenhuma captura de dados pessoais foi versionada.
+- `:app:assembleDebug` e `:app:assembleDebugAndroidTest`: passaram. A chamada antiga de `CosmicDustOpeningDeviceTest` foi adaptada com `stardust = 0` para manter o cenário de cartas e permitir compilar a suíte de aparelho.
+- APK de teste `olenastudy.app.debug` atualizado no celular conectado após aviso ao proprietário. `NoticeDeliveryDeviceTest` executado pelo AndroidJUnitRunner: 1 teste passou, confirmando os avisos nativos de seguidor, curtida e atividade, o canal, privacidade e presença da ação de abertura. Fixtures locais, sem curtir/publicar em outra conta; avisos de teste removidos ao final.
+- No aparelho, a hierarquia confirmou a saudação noturna, o nome da conta e Seus marcos abaixo dela, sem os widgets antigos. A interação foi encerrada ao constatar uso manual do celular. Não foi efetuada curtida real em outra conta; o teste nativo de entrega não valida o recebimento completo de um evento do servidor.
+- Recusa da permissão e bloqueio manual do canal foram revisados no código, mas não simulados no aparelho, que manteve suas permissões existentes.
+
+## Saudação do Espaço à esquerda, 14/12/2026
+
+Pedido do proprietário: saudação com vírgula em uma linha e nome maior na linha seguinte, ambos alinhados à esquerda. `HomeScreen` usa 28 dp para Bom dia/Boa tarde/Boa noite e 52 dp para o primeiro nome. O lettering recebeu o glifo de vírgula, pois caracteres não implementados antes ficavam invisíveis. `PaperLine` aceita alinhamento opcional; os outros usos mantêm a centralização anterior.
+
+Aproximação posterior pedida pelo proprietário: saudação e nome agrupados numa coluna sem espaçamento adicional entre as linhas. O intervalo até o botão dos marcos permanece separado desse grupo.
+
+Validação: `:app:recordPaparazziDebug --tests olenastudy.app.ui.screens.HomeProfileScreenshotTest.espaco* --tests olenastudy.app.ui.components.PaperGlyphsTest` passou. Capturas clara e escura inspecionadas: alinhamento, diferença de tamanhos, vírgula e marcos abaixo preservados. APK de teste desta revisão compilado e instalado no aparelho conectado após aviso, sem publicar nem fazer commit.
+
+## Convite para praticar abaixo dos marcos, 14/12/2026
+
+Pedido do proprietário: composição da referência com uma trilha, personagem, chamada e botão, usando os materiais do OlenaStudy. `HomePracticeInvitation.kt` desenha a trilha e quatro discos com facetas roxas/amarelas, reaproveita `art_onb_steps`, `art_onb_book`, `art_onb_practice`, `art_onb_exam` e a Olena original `art_onb_olena`. O bloco fica imediatamente depois de `MilestonesButton`. Texto: Pequenos passos. Novas descobertas. O botão Vamos praticar! chama a navegação existente para `AppDestination.Learn`; não cria um planejador nem uma nova modalidade.
+
+Validação: `:app:recordPaparazziDebug --tests '*HomePracticeInvitationTest*' --tests '*HomeProfileScreenshotTest.espaco*'`. Seis capturas do bloco (360, 411 e 840 dp em claro/escuro) e duas da página completa. Primeira execução passou; inspeção identificou a trilha chegando perto demais dos marcos, corrigida deslocando o início do traçado para dentro da ilustração. Rodada final registrada nas mesmas capturas. Layout estático, sem animação nova ou carregamento externo. Alvo do CTA vem de PaperButton, com foco e efeitos respeitando as configurações globais. Navegação foi conferida no código, ainda sem teste por toque no aparelho.
+
+Não foi montado nem instalado APK desta alteração. O proprietário pediu aviso antes de incluir mudanças em APK para coordenar com o Claude. Alterações anteriores e simultâneas do checkout foram preservadas. Nenhum commit, push ou publicação nesta etapa.
+
+Rodada final do convite: BUILD SUCCESSFUL, 8 capturas regeneradas e inspecionadas. A trilha permanece abaixo dos marcos; ícones, personagem, texto e CTA não se cortam nas três larguras e nos dois temas. Capturas completas do Espaço conferidas em claro e escuro. A execução não produziu nem instalou APK.
+
+## Descobertas do Espaço, revisão de 15/12/2026
+
+O proprietário esclareceu que o bloco não abre Praticar: será uma experiência futura. `HomeDiscoveryInvitation` recebe callback opcional; `HomeScreen` não fornece destino por padrão e `AppShell` deixou de vincular esse CTA a Learn. Vamos lá! fica desabilitado enquanto não houver experiência para conectar, com a semântica e apresentação compartilhadas de PaperButton.
+
+NOVAS DESCOBERTAS usa amarelo e profundidade âmbar, e o texto é Siga sua curiosidade. Tem um mundo para descobrir. A nova pose original da Olena está em art_olena_discoveries.png, com especificação e prompt em OLENA_DISCOVERIES_ART.md. Demais ícones e trilha conservam os recortes existentes. Não foi gerado nem instalado APK desta revisão.
+
+Validação final de 15/12: BUILD SUCCESSFUL. Seis capturas do convite (360/411/840 dp, claro e escuro) e duas completas do Espaço passaram e foram inspecionadas. Nova pose permanece dentro da ilustração e pisa no disco amarelo; cabeça, estrela e cauda sem corte. Lettering amarelo com profundidade âmbar legível nos dois temas. CTA apresenta o estado desabilitado compartilhado e não navega para Praticar. Não foi instalado no aparelho.
+
+Revisão visual de 15/12/2026: pose substituída por art_olena_meditating.png, Olena sentada de pernas cruzadas, olhos fechados e patinhas nos joelhos. Primeira geração com livro descartada; arte final sem objeto. NOVAS DESCOBERTAS voltou ao roxo original do tema. Texto menor e CTA pendente permanecem conforme decisão anterior. Arte e geração em OLENA_DISCOVERIES_ART.md. Não gerar ou instalar APK sem aviso ao proprietário.
+
+Validação da pose meditando: BUILD SUCCESSFUL. Oito capturas Paparazzi regeneradas e inspecionadas, bloco em 360/411/840 dp e página completa, claro e escuro. Sem corte de orelhas, cauda ou pernas; lettering roxo restaurado. APK não gerado nem instalado nesta revisão.
+
+## Convite do Espaço com a base dos widgets, 15/12/2026
+
+Após rejeitar as proporções das tentativas de meditação, o proprietário autorizou escolher outra pose olhando a coleção dos widgets. `HomeDiscoveryInvitation` agora usa art_olena_widget_welcome.png: edição direta de 02-orgulhosa, mantendo estrela abraçada e acrescentando apenas um pequeno aceno. Tamanho de 125 unidades na ilustração, em lugar de 145, sem deformação por escala nos eixos. Composição permanece abaixo dos marcos, NOVAS DESCOBERTAS roxo e CTA Vamos lá! sem destino/desabilitado. Referência e direção da edição em OLENA_DISCOVERIES_ART.md. Não foi compilado APK nem feita instalação.
+
+Validação da pose baseada no widget: BUILD SUCCESSFUL, 8 capturas inspecionadas em 360/411/840 dp claro/escuro e página completa. Corpo e cabeça mantêm a proporção da edição sem transformação não uniforme. Pés ficam sobre o último disco, sem corte da estrela ou cauda. Nenhum APK gerado ou instalado nesta etapa.
+
+Nova direção do proprietário em 15/12/2026: construir uma Olena nova usando os widgets como referência visual, em vez de editar uma pose existente. A composição ativa usa art_olena_discovery_peeking.png, Olena espiando com as duas patinhas apoiadas, gerada para este convite. Tamanho 118 unidades, posição 152/135 no quadro da trilha. Substitui a pose da estrela e aceno, mantendo título roxo, texto e CTA sem destino. Arte e direção em OLENA_DISCOVERIES_ART.md. Não foi gerado nem instalado APK.
+
+## Olena deitada sobre Vamos lá!, 15/12/2026
+
+O proprietário pediu a Olena deitada em cima do botão, substituindo as propostas anteriores. Arte ativa art_olena_button_rest.png, composição horizontal nova com referência visual nos widgets. Removida a personagem de dentro de PracticePaperTrail. O CTA e a arte agora dividem um Box de 144 dp: botão alinhado embaixo e personagem de 220 por 105 dp acima. A imagem preserva a proporção via Fit e não recebe alpha de desabilitado do botão. Vamos lá! continua sem destino enquanto a experiência não for criada. Título roxo e texto de curiosidade preservados. Sem geração ou instalação de APK nesta etapa.
+
+Validação da pose sobre o botão: BUILD SUCCESSFUL, oito capturas regeneradas e inspecionadas, 360/411/840 dp nos dois temas e página completa. Patinhas e base da arte apoiam na borda superior do CTA, sem cobrir Vamos lá!. Estrela, orelhas e cauda sem corte. Arte não recebe deformação nos eixos. Sem geração ou instalação de APK.
+
+Instalação autorizada pelo proprietário em 15/12/2026: :app:assembleDebug passou e adb install -r retornou Success no Samsung SM-G780G conectado por Wi-Fi. Pacote olenastudy.app.debug atualizado sem desinstalação nem limpeza de dados; MainActivity aberta. Inclui a pose deitada sobre o botão. Estado completo deste checkout em fix/perfil-app-dados, incluindo alterações locais anteriores, conforme aviso antes da compilação. Sem publicação ou commit.
+
+## Espaço inteiro na tela, sem rolagem, 15/12/2026
+
+Pedido do proprietário após conferir no aparelho: remover o texto pequeno e a Olena do CTA e fazer tudo caber sem scroll. `HomeScreen` passou a ocupar a altura disponível entre o header e a navegação, sem verticalScroll. `HomeDiscoveryInvitation` recebe o espaço restante por weight: a área da trilha usa apenas a altura livre, preservando sua proporção, enquanto lettering e botão mantêm tamanho próprio. Foram removidos a legenda de curiosidade, a imagem art_olena_button_rest do layout e o Box alto da personagem. O título segue roxo e o CTA segue desabilitado enquanto a experiência não existir.
+
+O Samsung conectado informa 1080x2400 px, densidade 480 (360x800 dp físicos). Novas capturas espaco_sem_rolagem incluem header, saudação, marcos, convite e navegação em 360/411/840 dp de largura e 750 dp de altura, claro e escuro. A composição não usa recorte ou ocultação de overflow para simular encaixe.
+
+Validação do encaixe: :app:recordPaparazziDebug passou com 14 casos. Capturas completas em 360/411/840 dp e 750 dp de altura, claro e escuro, inspecionadas. A primeira versão ainda media o desenho pela largura e invadia o título; corrigido com artWidth = min(340 dp, largura livre, altura livre * 310/290), aplicado às duas dimensões. Nenhuma sobreposição entre marcos, trilha, títulos, CTA e navegação na rodada final. :app:assembleDebug passou após aviso ao proprietário; atualização por adb install -r em andamento.
+
+Instalação desta correção: adb install -r retornou Success no Samsung conectado e lastUpdateTime confirmou a atualização. MainActivity iniciada. Não capturada tela real porque o painel de notificações estava em primeiro plano; nenhuma interação para fechá-lo foi feita. Encaixe visual validado nas capturas completas com altura de 750 dp. Dados do app preservados, sem desinstalação nem limpeza.
+
+## Personagem nova no círculo amarelo, 15/12/2026
+
+O proprietário aprovou o Espaço sem rolagem e pediu uma nova Olena no último círculo. `PracticePaperTrail` agora inclui art_olena_discovery_balance.png, pose nova de equilíbrio em uma patinha. Arte de 105 unidades no mesmo quadro proporcional, sem alterar medidas do layout aprovado, títulos, CTA ou navegação. Não há personagem sobre o botão e não há texto pequeno. A escala segue a mesma unidade do Canvas e dos ícones, mantendo encaixe quando a altura disponível diminui. Direção da arte em OLENA_DISCOVERIES_ART.md.
+
+Validação do círculo amarelo: :app:recordPaparazziDebug passou (14 casos). Capturas completas de 360/411/840 dp e 750 dp de altura inspecionadas em claro/escuro: personagem pequena, patinha sobre o círculo, sem corte e sem tocar títulos, CTA ou marcos. O layout continua sem scroll. :app:assembleDebug passou após aviso de atualização do aparelho.
+
+Atualização do aparelho concluída: adb install -r retornou Success no Samsung conectado por Wi-Fi; pacote olenastudy.app.debug e MainActivity iniciados. Instalação sem limpeza de dados. Inclui a Olena nova sobre o círculo amarelo e conserva o layout aprovado sem rolagem. Sem commit ou publicação.
+
+Seleção final do proprietário em 15/12/2026: usar exatamente a Olena implorando dos widgets. art_olena_widget_pleading.png é cópia idêntica por SHA-256 de 04-implorando.png. Substituiu a pose de equilíbrio na mesma posição e tamanho sobre o círculo amarelo; permanece o layout aprovado sem rolagem. O proprietário autorizou expressamente reaproveitar esta arte. Aviso de compilação/atualização enviado antes do APK.
+
+Validação e instalação da pose escolhida: seis capturas completas em 360/411/840 dp de largura, altura 750 dp, claro/escuro, passaram e foram inspecionadas. Imagem original dos widgets sem alteração, encaixada no círculo, sem voltar a rolagem ou alterar CTA/títulos. :app:assembleDebug passou. adb install -r retornou Success no Samsung conectado, pacote olenastudy.app.debug atualizado e MainActivity iniciada, sem limpar dados.
+
+## Espaço do aluno e capa do perfil (Android), 15/12/2026
+
+- Continuação do trabalho iniciado com o Codex: saudação, marcos, trilha animada, capa sob a barra do Android, sino, fogo e poeira só no Espaço.
+- Nome longo na capa ficava sob o botão de configurações: margem lateral passou de 56 dp para 84 dp. Conferido em prévia Paparazzi clara.
+- Pendente: rodar HomeChromeDeviceTest com o celular livre (ícones da barra do Android sobre capas claras e após rolagem).
+- Trilha do Espaço do aluno sem o título: 7 círculos violeta com o último amarelo, em curva irregular como a original, com ícones novos de papel recortado desenhados em código (HomeDiscoveryGlyphs.kt). Conferida em prévias clara e escura.
+- Ajuste da dona do projeto: os 7 discos ficaram todos violeta, com ícones facetados em tons de roxo, Olena maior e os marcos de volta ao sino (aba Atividades). Isto substitui o último disco amarelo e os marcos no Espaço descritos acima.
+- A trilha nasce no alto à direita, ao lado da saudação, e some no topo com um degradê de transparência. Cada ícone tem cor própria (ouro, verde-limão, ciano, laranja, rosa, vermelho, azul) sobre os discos violeta.
+- Ajuste seguinte: saudação menor (20 dp) e ícones de volta aos tons de roxo (substitui as cores próprias).
+
+## Plano de estudos no Android, 15/12/2026
+
+O botão "Vamos lá!" do Espaço do aluno faz a Olena saltar e abre o plano de estudos: matéria, prova, data, apresentação, tópicos e material, sessões, montagem e trilha da sessão, com menu de criar, editar, adicionar material, compartilhar, dar feedback e excluir.
+
+- As sessões entram na Agenda da conta como estudos reservados (sincronizam como o resto da Agenda). Criar um plano conta para a sequência do dia, pela mesma regra da Agenda.
+- Etapas concluídas e atalhos de arquivos ficam só neste aparelho, separados por conta. O app não lê o conteúdo dos arquivos.
+- Não há IA: os tópicos são sugestões fixas ou escritos pela pessoa, e as etapas são marcadas por ela. "Praticar" abre a ilha de Matemática ou de Inglês quando a matéria tem uma.
+- "Dar feedback" abre o compartilhamento do sistema, porque o projeto não tem um canal de suporte publicado.
+- Sons sintetizados em `sound/PlanSounds.kt`, respeitando "Efeitos sonoros". Animações respeitam "Reduzir movimento".
+- Provas: testes em `domain/plan/StudyPlanTest.kt` e prévias em `ui/plan/PlanScreenshotTest.kt` (360 e 411 dp, claro e escuro). Limite: as prévias são quadros parados, sem provar a fluidez no aparelho.
+- Ajustes de 15/12: matérias só com o ícone; ícones próprios por prova (`ui/plan/PlanIcons.kt`); na apresentação as folhas sobem de dentro do botão e a Olena espia pelas duas bordas; "Adicionar o seu" abre um modal com mais tópicos da matéria e busca sem acento, no lugar do campo de escrever.
+- 16/12: o plano tem no máximo cinco sessões e nunca mais que uma por dia até a prova. Na apresentação os quatro tópicos ficam juntos e o título vem logo acima das folhas.
+- 16/12: na apresentação a Olena aparece atrás das folhas; os quadrados com "+" abrem "Adicionar material" (Galeria pelo seletor de fotos do sistema, ou Arquivos); a esfera da montagem foi trocada por `ui/plan/PlanBuilding.kt`: as respostas voam para uma pasta com a Olena nos cantos e depois o caminho desce formando os níveis.
+- 16/12: os tópicos da apresentação ficam espalhados sobre a Olena e as folhas. Cada tópico tem uma cor (roxo, amarelo, rosa, azul e seguintes) e a sessão usa a cor do tópico que estuda, na lista, na montagem e na trilha.
+- 16/12: a montagem perdeu a Olena dos cantos. Cada resposta vira facetas de uma estrela de papel, que carrega, dispara e desenha o caminho, com um som por etapa. Menos e mais das sessões são recortes próprios (`PaperStepper`). Prova do movimento: vídeo gerado quadro a quadro com Paparazzi; a fluidez no aparelho não foi medida.
+- 17/12: matérias com ícones de papel recortado e cor própria; o modal de material perdeu o aviso e a barrinha virou alça arrastável (soltar longe fecha). As sessões são "estradas": cada uma na cor do seu tópico, com o tópico no lugar de hoje/amanhã. A montagem desenha a trilha real da primeira sessão (mesma geometria da tela do plano, `trailRoad`) e as outras estradas entram embaixo. O fliperama saiu da trilha.
+- 19/12: o plano é uma estrada contínua (`ui/plan/PlanRoads.kt`), um trecho de cor própria por sessão, desenhada pela estrela uma única vez na própria tela. Sessões: sugestão cresce com o prazo (30 dias sugerem 6) e com os tópicos; o máximo vai de 3 (prova amanhã) a 12. Etapas com recortes coloridos novos, menores que o disco.
+- 19/12: cada estrada passou a ter 5 etapas (entrou "Explicar"). Com plano criado, a trilha mora no Espaço do aluno, abaixo da saudação, no lugar do convite; o X deu lugar ao menu de 3 linhas, que lista os planos (até 10 por conta, neste aparelho) e cria outro. O plano único salvo antes vira o primeiro da lista.
+- 19/12: os tópicos do plano passaram a depender da matéria e da prova, em Iniciante, Intermediário e Avançado (domain/plan/PlanTopics.kt, fixo no app, sem rede e sem modelo). ENEM segue a matriz de referência do INEP; vestibular, escola e concurso foram montados à mão. As sessões saem na ordem dos níveis. Não usados por ora: API de questões do enem.dev (licença dos dados a conferir), dados da BNCC (bncc.dev) e modelo no aparelho (LiteRT-LM).
+- 19/12: a etapa Revisar virou o começo do Praticar (conceito, exemplo, "Explicar de novo" e perguntas com dica) e entrou a etapa Desafio, sem conceito e sem dica; continuam 5 etapas. Aulas escritas à mão para todos os tópicos das 4 provas, em assets/lessons, offline e sem modelo. O conteúdo não passou por revisão de professor.
+- 19/12: tela de prática redesenhada (letterings, fundos facetados, barra amarela). Alternativa única corrige no toque; "Verificar" só na frase para completar, montada a partir do conceito. Combo, painel de acerto ou erro com sons próprios, oferta de refazer os erros e resultado com combo, acertos e tempo. O plano guarda os erros (misses) e o Desafio começa por eles. Sem XP: a prática do plano não soma na conta.
+- 19/12: trilha com três práticas (Praticar, Fixar, Dominar), Escrever e Prova. Perguntas derivadas do texto das aulas em todas as matérias; Matemática com cinco perguntas justificadas por tópico. A prova não explica e traz os erros da matéria. Escrever aceita texto (nota por palavras principais) ou foto (a pessoa confere pelo gabarito, a foto não sai do aparelho). Nota abaixo de 70 oferece refazer ou pular. Resultado compartilhável. XP proporcional aos acertos, uma vez por etapa, com recibo no livro de XP da conta e notificação.
+- 19/12, material e correção no plano de estudos (Android). Leitura no aparelho de PDF (texto pelo PdfBox-Android, escaneado por OCR), .docx, texto e foto (ML Kit, modelo embutido, versão 16.0.1). Word .doc antigo não é lido. Leitura fraca gera aviso. Perguntas do material usam a capacidade quiz que já existe na /api/helena. Correção de resposta escrita usa a capacidade nova grade (src/backend/helena-grade.ts), que só funciona depois de publicada; antes disso o app avisa e confere por palavras principais.
+- Ameaças consideradas para grade e material: instruções escondidas na resposta ou no arquivo (o texto vai como dado e a saída é validada no servidor e no app), gasto (mesma autenticação, origem, cota por pessoa e teto global da Olena), privacidade (só texto sai do aparelho, depois do aviso, sem retenção declarada), arquivo malicioso ou enorme (tetos de páginas e de bytes, falha vira aviso). Não verificado no aparelho: OCR, PDF escaneado, câmera e chamada real à Olena.
+- 19/12, plano de estudos (Android): com anexo, o assistente lê o arquivo e cria as perguntas antes da animação de montagem, com prazo (90 s na leitura, 75 s na Olena), contador e saída sem material. Cada assunto ganhou explicação extra e duas perguntas mais difíceis (arquivos .deep), e pergunta já acertada não volta enquanto houver nova. Excluir o plano passa por um buraco negro. Causa do carregamento sem fim relatado no PDF: não confirmada; o app agora registra só resultado e tempo do pedido, sem corpo nem endereço.
+
+## Android: prática de volta, mais questões e buraco negro, 19/12/2026
+
+Causa do defeito "não dá para praticar": a tela pedia o arquivo de reforço como `.deep.txt`, que não existe, e perdia todas as aulas. O carregamento agora é `Lessons.load`, testado com os arquivos reais. Estrada sem tópico conhecido usa aulas da matéria em rodízio, e perguntas do material também liberam a prática.
+
+Mais questões: `assets/lessons/<matéria>.more` acrescenta duas por assunto em dez matérias, e `domain/plan/Generated.kt` cria contas novas nos tópicos de cálculo. São textos escritos para o app, sem revisão de professor. Nenhum banco externo foi baixado.
+
+Exclusão do plano: `BlackHoleHost` envolve o app, fotografa a tela e a engole numa malha distorcida, de borda a borda, com tremor e som. Com movimento reduzido, apaga direto.
+
+Limites: a prévia usa uma imagem de teste. A captura real e a fluidez no aparelho não foram medidas, porque excluir um plano da conta real não é um teste permitido.
+
+## Android: estradas sem repetição e material só do aluno, 19/12/2026
+
+- Continuações de assunto em `assets/lessons/<matéria>.parts` (inglês, matemática e português, 26 ao todo). Os demais tópicos repetidos viram revisão por outro ângulo, sem conteúdo novo.
+- Plano sem tópico recebe os assuntos da matéria. Planos antigos com "Sessão de estudo N" são renomeados ao carregar.
+- Com material anexado, práticas e prova usam só as perguntas dele. Adição e subtração são geradas no aparelho. As perguntas da IA (Llama 3.1 8B no servidor) passam por um filtro de assunto e de conta.
+- Não testado: o caminho com a IA de produção e o fluxo no aparelho.
+
+## IA na nuvem uma vez por dia, 20/12/2026
+
+- Criar perguntas e corrigir resposta somam uma vez por conta a cada 24 horas. O app guarda o horário no aparelho e o servidor limita por dia UTC (`helena-study-day`).
+- Usada a vez, o app esconde a criação de perguntas, sugere os assuntos prontos e troca a escrita (círculo e parte da prova) por verdadeiro ou falso.
+- O limite do servidor só vale depois de publicado.
+
+## Android: plano por níveis e destaque que pula, 20/12/2026
+
+- Adição e subtração tem cinco níveis (`Stages`), com explicação e contas próprias por estrada. Outros materiais de texto dão um trecho por estrada (`Sections`), com o texto guardado só no aparelho.
+- Os círculos de uma estrada não repetem perguntas quando há conteúdo suficiente. "Explicar de novo" não fica mais vazio.
+- O destaque do plano pula de círculo em círculo ao avançar, vibrando se a opção Vibrações estiver ligada.
+- Continuações novas em biologia, história, geografia e química.
+- Limites: a animação não foi vista no aparelho. Tópicos sem continuação escrita ainda viram revisão quando se repetem.
+
+## Android: pergunta única por círculo e banco maior, 20/12/2026
+
+- Cada pergunta aparece em um só círculo da estrada, em ordem de dificuldade. Versões quase iguais contam como uma, e o verdadeiro ou falso que reescrevia a mesma pergunta saiu dos círculos.
+- Banco extra (`.bank`) com 10 perguntas por tópico em programação e inglês, e explicações (`.cards`) em inglês, português, matemática e programação.
+- A justificativa de erro não cola mais o conceito e o exemplo gerais do tópico.
+- Não dá para pular estrada, e o destaque acompanha a rolagem.
+- Limite: nas outras matérias há poucas perguntas por tópico (física tem 4), então os círculos ficam curtos até o banco delas ser escrito. Telas novas não vistas no aparelho.
+
+## Questões por prova e limpeza de repetidas (Android), 20/12/2026
+
+- Cada matéria tem um arquivo `.prova` com uma questão aplicada por tópico de cada prova: ENEM com 5 alternativas, vestibular e concurso com 4, escola com 3. Elas entram no terceiro círculo e primeiro no simulado.
+- Foram removidas perguntas copiadas ou com o mesmo sentido; os tópicos que ficaram curtos foram completados. Testes cobrem questão aplicada em todos os tópicos e enunciado sem repetição por matéria.
+- Design do simulado: ícones na cor do bloco, sem placas claras, alternativas em papel colorido com letras recortadas.
+- Limites: o conteúdo foi escrito por IA, sem revisão de professor, e não reproduz questões oficiais. As perguntas antigas não foram todas reescritas.
+
+## Nível, teste rápido, passo a passo e reportar questão (Android), 20/12/2026
+
+- Depois dos tópicos, a pessoa marca Conheço pouco, Conheço ou Domino em cada um, com teste opcional de até 8 perguntas que ajusta os níveis. Pouco ganha uma explicação simples no primeiro círculo; Domino vê menos explicação e a questão no formato da prova já no começo.
+- No erro, a explicação abre em passos e há "Tentar um parecido", que não muda a nota.
+- "Reportar questão" tira a pergunta do plano e oferece enviar o relato pelo compartilhamento do aparelho. Nada é enviado sozinho.
+- Revisão automática das 5.223 questões: sem conta errada encontrada nas verificadas por código; 245 em que a certa era muito mais longa ganharam alternativas erradas novas. Não houve leitura integral nem revisão de professor.
+- Correção após simular planos inteiros: o nível agora muda as perguntas (Conheço pouco não recebe o terço mais difícil, Domino pula o mais fácil). Estradas além do conteúdo novo do tópico se chamam "Revisão", são curtas e priorizam os erros. A sugestão de estradas é o conteúdo novo mais duas. Com poucos tópicos e muitas estradas ainda há repetição, por falta de perguntas escritas.
+- Novos formatos nos círculos: completar frases (círculo 1), ligar termos e definições (círculo 2) e ordenar passos (círculo 3, quando o tópico tem atividade de ordem). Dados em `.pairs` (todos os tópicos das 12 matérias, 4 a 5 pares), `.order` (cerca de 60 atividades) e `.extra` (mais cerca de 2 perguntas por tópico, descartando as que repetem as existentes). Escritos por IA, sem revisão de professor.
+- Dois assuntos novos sem prova: CNH e Xadrez (`PlanSubject.exam = false`). Escolher o assunto pula a etapa de prova, as estradas têm 4 círculos e não há simulado. Conteúdo em `cnh.*` e `chess.*` (aula, cartas, banco, extras, ligar, ordenar, continuação, reforço). Escrito por IA, sem revisão de instrutor: os fatos da CNH precisam ser conferidos com o CTB e as resoluções do Contran em vigor.
+- CNH: placas e marcas do chão desenhadas em papel recortado (`ui/plan/Signs.kt`, 26 sinais). O conteúdo cita a placa com `{placa:id}` no começo da pergunta ou do termo de ligar; um teste confere que todo id citado existe.
+- Xadrez: o quarto círculo vira "Partida" contra a Poliana (`ui/plan/ChessScreen.kt`). Motor próprio em `domain/chess` (lances legais, roque, en passant, promoção, mate, afogamento, repetição tripla, cinquenta lances, material insuficiente), conferido por contagens de lances (perft) conhecidas. A Poliana é busca alfa-beta no aparelho, em três níveis; não é IA nem usa a internet. Bibliotecas de xadrez avaliadas e não adotadas: o motor próprio passou nos testes oficiais e evita dependência nova. O Stockfish é GPL-3, o que obrigaria a abrir o código do app.
+- Continuações (`.parts`) escritas para Redação, Física, Programação, Saúde e Direito (um bloco por tópico, 6 perguntas cada). Não houve revisão por professor.
+- Xadrez, tema galáxia: o tabuleiro agora é um céu desenhado (degradê, nebulosas, estrelas que piscam, faíscas de quatro pontas; sem animação quando a preferência de reduzir movimento está ligada). As peças brancas são da Lua (prata azulada, crateras, foice de lua) e as pretas do eclipse solar (corpo escuro com coroa dourada). Ícones novos em papel recortado e com cor própria em `ChessIcons.kt` (lua, planeta, sol, cometa, voltar, bandeira), usados nos níveis da Poliana e nos botões Dica, Desfazer e Desistir. Faixas dos jogadores mostram peças capturadas, vantagem de material e quem joga (sublinhado dourado, não só cor). Letreiros de papel pelo `Lettering`, com texto comum quando há sinal que o alfabeto recortado não tem.
+- Xadrez, segunda rodada de design: só o tabuleiro e a bandeja de capturas ficam com o céu de galáxia; o resto da tela segue o papel do app (claro e escuro). Sem título no topo. Peças refeitas em facetas, num 3D achatado: brancas como eclipse lunar (creme com o lado da sombra em cobre e uma lua de cobre no peito), pretas como eclipse solar (corpo escuro com coroa dourada e anel de diamante no peito). A Poliana agora é a estrela de óculos desenhada pela dona do projeto, montada em camadas (`res/drawable-nodpi/poliana_*.png`) e animada como esqueleto 2D em Compose (respira, pisca, balança o rabisco do cabelo e o lenço; calma segura o cavalo, pensando põe a mão no queixo, feliz acena e pula, triste baixa a cabeça; parada com "reduzir movimento"). Não é um arquivo Rive: o `.riv` só se cria no editor do Rive e a biblioteca seria dependência nova (AGENTS.md exige justificativa). As partes e o esqueleto estão prontos para virar `.riv` se a dona do projeto quiser. Na pose de aceno foram usadas as camadas, sem os três riscos de brilho que só existem na imagem achatada.
+- Poliana do xadrez, versão final desta rodada: voltou a usar os desenhos INTEIROS da estrela (`poliana_pose_cavalo`, `poliana_pose_queixo`, `poliana_pose_aceno`), e não mais peças montadas. A pose do aceno foi limpa (os três riscos de brilho no canto foram apagados por análise de componentes do canal alfa). A animação é deformação de malha em Compose (`PolianaRig.kt`): células de 9 px movidas por ossos (cabeça em torno do pescoço, braço em torno do ombro, tronco em torno dos pés), respiração com esticar e achatar, pulinho com agachar e amortecer, aceno de cabeça com antecipação, "ah!" de quem pensa, oferecer o cavalo, e molas na cabeça, no corpo e no braço para o movimento acompanhar com atraso e recuo. Reações: calma (cavalo), pensando (queixo), feliz (aceno) e triste (cavalo curvado e com cores mais apagadas). Com "reduzir movimento", fica parada na pose. Não é arquivo Rive: o `.riv` só se cria no editor do Rive e o tempo de execução seria dependência nova (AGENTS.md exige justificativa). Os arquivos `poliana_*` das partes soltas continuam em `res/drawable-nodpi` para um futuro `.riv`; as que não são usadas hoje podem ser removidas se isso não vier.
+
+### 2026-12-21: xadrez com o tabuleiro, as peças e o painel de lances da prévia aprovada
+
+- **Escopo:** só apresentação e movimento. O motor (`domain/chess`, perft verificado) e as regras não mudaram. A Olena (`OlenaRig.kt`) substituiu a antiga Poliana; o nome interno `Poliana` segue só na classe da IA local do motor (jogo local no aparelho, sem internet e sem IA remota). Sem a pata da Olena, sem cabeçalho de placar, sem avatares nem textos da demonstração.
+- **Fonte:** pacote `xadrez-design-olena` (PARA-O-CLAUDE.md, `ui.js`, `style.css`, `assets/tarot`, `assets/lettering.json`), tratado como dado. As 12 peças de tarot (amarela e roxa) estão em `res/drawable-nodpi/chess_*`.
+- **Tabuleiro (`ChessBoard.kt`):** um único Canvas quadrado, de ponta a ponta, com a moldura facetada do cartão (dobra, faceta direita, base de 5 dp), casas creme e roxas com as duas facetas, coordenadas em letras de papel (`drawPaperCoordinate`) e uma camada de 64 caixas semânticas para leitor de tela. Seleção com quatro cantos brancos e pulso curto (sem pintar a casa); destinos com aro amarelo facetado de centro vazado; última jogada em roxo translúcido; xeque em vermelho suave; dica em rosa.
+- **Movimento:** o atacante desliza (440 ms, 480 com captura) sem pulo; a peça capturada se parte em 24 fragmentos triangulares da própria arte, com fissura, rotação, queda, ressalto e desaparecimento aos 760 ms; roque desliza também a torre e en passant quebra o peão certo (`planMove`, testado em `ChessMotionTest`). Arraste com toque mantém o ponto de contato; soltura inválida volta à origem em 180 ms. Com "reduzir movimento", só uma troca de 80 ms, sem fragmentos. A tela anima antes de aplicar o lance no motor, e ignora toques enquanto anima.
+- **Painel de lances (`ChessHistory.kt`):** fundo escuro, borda roxa, título e contagem em letras de papel, faixas amarelas (você) e roxas (Olena) com número, peça, notação e nome do lado, setas de rolagem e entrada do lance novo com subida de 7 dp.
+- **Não é arquivo Rive:** as animações são Compose puro. Rive exigiria dependência nova e um `.riv` feito no editor (AGENTS.md pede justificativa).
+- **Limites:** as imagens do Paparazzi são quadros estáticos (com movimento reduzido ligado por padrão); o movimento real foi pensado como função do tempo e conferido nos quadros montados à mão, não gravado em vídeo.
+- **Crash corrigido antes:** expressão regular de `Signs.kt` com `}` sem escape quebrava no ICU do Android; coberto por `RegexAndroidTest`.
+
+### 2026-12-21 (2): xadrez com relógio, avisos, notas de lance e dica com seta
+
+- **Tela:** saíram os cartões de jogador e a escolha de nível. A dificuldade sobe sozinha com as vitórias do aluno no aparelho (`ChessProgress`: fácil até 2, normal até 5, depois difícil). Os lances ficam numa faixa no pé da tela (`MoveStrip`).
+- **Relógio:** 10 minutos para cada lado, descontando só de quem está na vez; tempo esgotado encerra a partida (vitória por tempo vale a nota cheia, derrota por tempo vale a de desistência).
+- **Avisos de vez:** "sua vez", "vez da olena" e "xeque" surgem em amarelo no meio do tabuleiro e somem; os de fim de partida ficam.
+- **Destinos:** só pontas amarelas facetadas nos cantos, sem nada no meio. **Xeque:** casa de papel vermelho facetado, peça tremendo e selo "!" que salta sobre ela. **Coordenadas** maiores (16 dp).
+- **Captura:** 60 fragmentos mais rápidos e dispersos, centelhas nas cores da peça e anel de impacto, desenhados por cima do atacante.
+- **Botões:** dica, desfazer e desistir são desenhos de papel recortado, sem texto. Dica vale uma vez por partida e mostra seta amarela e casas destacadas.
+- **Notas dos lances:** cada lance recebe confere (bom) ou X (ruim) pela mesma conta de material e posição da adversária, com 2 lances de busca (`reviewMove`). É um guia, não um mestre. No fim, mostra até 3 lances seus que custaram mais, com o melhor que a conta achou. Rodam no aparelho, sem rede e sem IA.
+- **Limite:** a dica usa a busca mais forte da adversária e as notas, a de 2 lances, então podem discordar.
+
+### 2026-12-21 (3): xadrez com ícones no corte original, Olena atrás do tabuleiro e sons próprios
+
+- **Ícones:** dica (lâmpada amarela com base roxa), desfazer (seta turquesa), desistir (bandeira coral) e os dois cronômetros (amarelo, seu; roxo, da Olena) seguem o corte dos ícones originais do app (lâmpada, reiniciar, cronômetro de seis lados): forma grossa de pontas retas, cor lisa, reflexo na quina e espessura de papel em cópia escura deslocada (`chunky` em `ChessActionIcons.kt`). Sem placa, sem texto. O "!" do xeque usa o mesmo corte, sem círculo.
+- **Olena:** a arte aprovada (`olena_board_peek.webp`) sai de trás do tabuleiro: sobe ao entrar, respira, abaixa quando pensa ou cochila, pula quando se alegra ou se irrita. O balão de fala fica ao lado.
+- **Capturadas:** cada lado mostra as peças que tirou do outro, empilhadas, com a vantagem de material.
+- **Movimento:** a peça sobe um pouco no caminho (mais quando vai esmagar), a sombra fica no chão e ela amassa ao pousar. A peça de baixo só se parte quando a de cima chega e os fragmentos continuam depois da jogada aplicada. Com "reduzir movimento", nada disso.
+- **Sons** (sintetizados em `PlanSounds`, sem arquivos): deslize de papel e batida de madeira no lance; na captura, pouso pesado, estalo de esmagar e cacos que quicam; xeque com duas notas curtas. Selecionar peça agora é silencioso.
+- **Limite:** os sons e o movimento foram escritos e medidos por tempo, mas só ouvidos e vistos de verdade no aparelho.
+
+### 2026-12-21 (4): xadrez com 4 exercícios por assunto, sons e animações por peça
+
+- **Banco:** cada um dos 14 assuntos tem 4 exercícios no tabuleiro (54 no total, com demonstração em vários), todos conferidos pelo motor em `DrillsTest` (posição válida, lance legal, mates de verdade). "Xeque e xeque-mate" ganhou mais duas continuações, então tem 4 estradas novas.
+- **Sons:** cada tipo de peça tem o seu som de lance (peão, cavalo, bispo, torre, dama e rei), e a peça que não pode se mexer tem duas batidas surdas. Sons sintetizados em `PlanSounds`, sem arquivos.
+- **Animação das peças:** a escolhida se levanta, cresce e balança; a segurada cresce, se inclina para o lado do dedo e projeta sombra maior; no lance, o cavalo salta em arco, o bispo se inclina, a dama deixa rastro, a torre arrasta, o peão dá um pulinho e o rei é cauteloso. Captura: a peça de cima sobe alto e esmaga a de baixo, que é prensada, vira carimbo de tinta com rachaduras e se parte em fragmentos; o tabuleiro treme.
+- **Tela:** balão de fala com rabinho para a Olena, números e letras dentro das casas (como nos tabuleiros digitais) além das margens, e a faixa de lances sem fundo escuro e sem barra roxa.
+- **Limite:** sons e movimentos só foram verificados em quadros estáticos e por testes, não ouvidos nem vistos no aparelho.
+
+### 2026-12-21 (5): xadrez igualado e tabuleiro sem moldura
+
+- **Conteúdo igualado:** todos os 14 assuntos têm agora 4 estradas novas (a aula e 3 continuações de 12 perguntas) e 4 exercícios no tabuleiro. Foram escritas mais 26 continuações (312 perguntas) para os 13 assuntos que tinham só 2 estradas. `ChessRoadsTest` confere estradas de 1 a 12 com 1 a 5 assuntos.
+- **Tabuleiro:** sem moldura e sem números e letras nas margens; as 64 casas ocupam a largura inteira, de ponta a ponta, e as coordenadas ficam pequenas dentro das casas (número no canto da coluna a, letra no canto da fileira 1).
+
+### 2026-12-21 (6): ilha de xadrez na aba Praticar
+
+- **Divisão:** as estradas do plano ensinam (aulas, perguntas e a partida); a ilha treina. Os exercícios no tabuleiro saíram das estradas e passaram para a ilha.
+- **Ilha "Torre dos Lances"** no carrossel, depois de Inglês e Matemática, com arte própria desenhada em Compose (ilha flutuante de pedra roxa facetada, tabuleiro em perspectiva e peças de tarot). Abre em tela cheia com três partes:
+  - **Jogar com a Olena:** a pessoa escolhe o nível (calma, normal ou esperta) e joga com relógio de 10 minutos.
+  - **Aprender mates:** fila de exercícios de mate com demonstração, segunda chance ao errar e progresso guardado só no aparelho.
+  - **Jogar com um amigo:** dois jogadores no mesmo celular, passando o aparelho a cada lance, cada um com 10 minutos; sem Olena jogando e sem dica. Não é partida pela internet: isso exigiria servidor e conta e não foi feito.
+- **Limite:** nada disso envia XP nem aparece em conquistas ainda.
+
+### 2026-12-21 (7): tela de partidas da ilha de xadrez, mates guiados e card de partida
+
+- **Tela "Partidas":** título, Elo, vitórias e XP no alto; três cartões (Olena, com a arte da Olena de touca; Amigos, com selo "novo"; Mates); o botão grande muda com a escolha (jogar com a Olena, convidar um amigo, aprender mates) e embaixo ficam as partidas anteriores com o botão Revisar, que reabre a partida e anda lance a lance. O "jogar com aleatórios" não foi feito.
+- **Elo e XP locais** (`ChessElo`, `ChessIslandStore`): Elo começa em 200, sobe e desce a cada partida contra a Olena (cada nível tem uma força de referência) e as últimas 20 partidas ficam guardadas no aparelho. XP: 30 por vitória, 15 por empate e 8 por derrota; 10 por mate aprendido (3 ao repetir). É contagem do aparelho, não do servidor, e não vai para conquistas nem para o XP da conta.
+- **Aprender mates:** a Olena sai de trás do tabuleiro com um balão de fala, a seta mostra onde a peça deve ir já na primeira tentativa de cada mate, e o XP ganho sobe do tabuleiro.
+- **Card de fim de partida:** no fim de partida com a Olena ou entre amigos, o modal ganha "Compartilhar a partida", que abre a mesma folha de compartilhar dos outros cartões (prévia do PNG, redes e salvar) com um card no desenho dos cartões do app: faixa roxa com a Olena, resultado, tabuleiro final, Elo, nível, lances e a marca.
+- **Amigos online:** ainda não existe. A partida entre amigos segue só no mesmo celular. O online precisa de servidor (API, regras do Firebase publicadas pela dona, limites por conta e global) e fica para uma mudança própria, com modelo de ameaça e testes.
+
+### 2026-12-21 (8): ajustes da tela de partidas, revisão comentada, mais mates e sons de fim de partida
+
+- **Tela de partidas:** o título "Partidas" ficou à direita do X; cartões coloridos (Olena lilás, Amigos coral com o avatar do usuário, Mates turquesa), sem a barra amarela no chão, com a arte na borda de baixo e o nome em amarelo por cima; os níveis (calma, normal, esperta) têm ícone próprio no corte dos ícones originais e fundo creme; o ícone de XP (a estrela de pontos do app) aparece onde havia "xp". Widgets e botões usam o formato original (`faceted`).
+- **Partidas anteriores:** sem o fundo roxo atrás da Olena e com o nome em letras de papel.
+- **Revisar com a Olena:** a revisão analisa os lances do usuário em segundo plano e a Olena comenta cada um em balão: elogia os bons e, nos que podiam ser melhores, diz o lance melhor e mostra a seta ("Ver o melhor").
+- **Mais mates:** 15 padrões novos (dama e rei, rei e torre, duas torres, mate árabe, das ombreiras, sufocado, de Anastácia, corredor com torre, dama e coluna e, promoção com mate) e as versões espelhadas deles, num total de 61 exercícios de mate, todos conferidos pelo motor.
+- **Fim de partida:** vitória, derrota e empate têm cada um o seu som sintetizado (galope de madeira e arpejo de lâminas; batidas graves e escadinha descendo; duas lâminas que se respondem). O modal oferece compartilhar o card "com a Olena" (ou "com meu amigo") e "só eu": o card mostra o avatar do usuário, a Olena (ou o rei roxo do amigo) com VS, o tabuleiro final e os números da partida.
+- **Limite:** sons e o card gerado só foram conferidos por testes e quadros, não no aparelho.
+
+### 2026-12-21 (9): Olena adaptativa, desistir com confirmação e tela de partidas no design original
+
+- **Adaptação:** os níveis (calma, normal, esperta) saíram. A Olena joga com uma força que depende do Elo de quem enfrenta (`Poliana.chooseForElo`): bem fraca no começo (busca de 1 lance e 35% de chance de escolher um lance ruim de propósito, até deixar escapar um mate) e cada vez mais firme conforme o Elo sobe, até busca de 4 lances com limite de tempo. O Elo muda a cada partida; ela joga com 40 pontos a mais que o do aluno.
+- **Motor:** melhorado com tabelas de casas de domínio público, busca iterativa com limite de tempo e busca de capturas. **IA treinada:** avaliado e não usado. Stockfish é GPL v3 e as redes Maia (por exemplo o app Mobile Maia) estão sob AGPL v3; a licença do repositório é proprietária, então usar qualquer um deles obrigaria a abrir o código do app. Isso é decisão da dona do projeto; sem ela, o motor próprio fica.
+- **Partida:** sem dica e sem desfazer; o ícone de desistir fica no canto superior direito, ao lado do X, e tanto ele quanto o X (e o botão voltar) pedem confirmação no meio da partida: "TEM CERTEZA QUE QUER DESISTIR DA PARTIDA E DAR A VITÓRIA PARA OLENA?". Confirmar vale derrota. A Olena não desce mais para dentro do tabuleiro.
+- **Design original:** os widgets (cartões, linhas do histórico, relógios, avisos) usam o mesmo corte do botão de papel original (cantos pouco arredondados, dobra clara e base de 4 dp); os três cartões são creme do app (o escolhido, lavanda), com o nome em cima; o ícone de XP é a estrela de XP do perfil; o usuário aparece de corpo, com roupa.
+
+### 2026-12-21 (10): ranks de Elo, ícones animados de XP e vitórias, conquistas, capa e prática de xadrez
+
+- **Ranks:** sete ranks por Elo (Peão 0, Cavalo 300, Bispo 500, Torre 700, Dama 950, Rei 1200, Grande mestre 1500), cada um com um escudo desenhado em papel (`ChessRewards.kt`). Tocar no Elo abre a tela de rankings com o rank atual, o que falta para o próximo, todos os escudos (os não alcançados ficam apagados) e o botão de compartilhar, que gera o card pelo mesmo `CardShareDialog` dos outros cards. A Olena joga como uma partida ranqueada: o Elo dela é o do aluno mais 40.
+- **Animações:** a estrela de XP respira parada e estoura com faíscas quando o XP cresce; a taça de vitórias tem 13 etapas (1, 3, 6, 10, 25, 50, 100, 200, 500, 1000, 2000, 5000, 10000) que mudam de forma e cor, com brilho parado e uma animação ao subir de etapa. Ao fim da partida, o Elo conta até o valor novo com seta para cima ou para baixo e o XP conta somando. Com "Reduzir movimento" tudo fica parado.
+- **Contadores de verdade:** o histórico guarda só as 20 últimas partidas, então vitórias, partidas e o maior Elo passaram a ter contadores próprios (quem já jogava parte do histórico). Esses números alimentam a taça e as conquistas.
+- **Conquistas de xadrez:** aba Xadrez na galeria, com 4 famílias de 4 etapas vindas do pacote de artes do ChatGPT: Salto da vitória (cavalo: 1, 5, 10, 25 vitórias), Coroa do tabuleiro (coroa: 300, 700, 1200, 1500 de Elo, o maior já alcançado), Tempo de tabuleiro (ampulheta: 5, 15, 30, 60 partidas terminadas) e Livro de mates (livro: 5, 15, 30, 60 mates aprendidos nos treinos). Raridades: comum, comum, incomum, rara. O número da meta é desenhado com a tipografia de papel na placa vazia (altura de 9,5 em 160, centrada na placa medida na arte). O brilho dourado cresce a cada etapa, só existe na conquista obtida (bloqueada não brilha), respeita "Reduzir movimento" e é recortado pelo alfa da arte. As artes não foram alteradas.
+- **Servidor e conta:** `src/domain/chess-achievement-catalog.ts` entra no fim de `ALL_ACHIEVEMENTS` (203 ids; os tokens do formato compacto continuam únicos e os antigos não mudam). O app publica as conquistas pelo mesmo caminho das de Inglês: só acrescenta, a data é a de quando foi obtida e fica gravada para sempre, e os contadores pertencem à primeira conta que entrou (outra conta nunca recebe conquistas deles). Não há mudança em `firebase-room.rules.json`: o workspace e o livro de XP já sincronizam.
+- **Prática e fogo:** cada partida e cada mate acertado viram um registro de prática (`islandId: "chess"`, ilha "Torre dos Lances") e um recibo de XP com o mesmo id. A sequência diária (fogo) já conta qualquer registro de prática, então xadrez passa a acender o fogo; o "Praticando" do perfil ganhou a matéria Xadrez (XP e rodadas), no app e em `practice-xp.ts`. A sequência por matéria publicada para amigos continua só de matemática e inglês.
+- **Capa:** "Horizonte do tabuleiro" (cavalo, peão e torre em papel recortado sobre piso de xadrez), no tópico Matérias, aberta ao vencer 10 partidas (`chess-wins-10`). O app não tem mais fundos de perfil (05/12/2026), então o "fundo" pedido é a capa. A web ganhou o mesmo SVG e a dica de bloqueio só para a lista não quebrar.
+- **Pendente de conferir no aparelho:** tudo desta entrada foi escrito e testado por testes de unidade e do servidor, mas não foi visto no celular. Limite conhecido: dois envios de conquistas ao mesmo tempo (Inglês e xadrez) podem se sobrepor; o seguinte repõe o que faltar, porque cada um sempre envia a lista publicada mais as novas.
+
+### 2026-12-21 (11): estante de rankings, 28 Olenas e apresentação de troféu novo
+
+- **Rankings:** duas abas (Xadrez por Elo, Olenas pelo XP de todas as práticas) em forma de estante, com o troféu do meio em destaque. São 28 Olenas, de 100 a 10 milhões de XP. O top 10 global vem de `?leaderboard=chess|practice` na rota de perfil social: só contas com perfil público, sem quem bloqueou ou foi bloqueado. O XP é informado pelo app da própria conta, com teto de salto por envio, e o servidor não o verifica.
+- **Troféu novo:** `ChessTrophyShow.kt` desenha a cena inteira a partir de um relógio em segundos. Cada peça de rank chega com o movimento dela no xadrez e acende as casas que ataca. Cada Olena nasce conforme o material: metal é forjado, gema racha a pedra, flor desabrocha, noite vira constelação e o sol nasce. Continuar guarda o troféu numa prateleira.
+- **Som:** `TrophySounds` modela objetos que ressoam (madeira, pedra, sino, bigorna, vidro, corda) numa sala só, no lugar do ruído filtrado que soava genérico. O que desliza é uma sequência de encaixes. Os ranks dividem um tema: cada um toca uma nota a mais e só o Grande mestre resolve. Os tempos são os mesmos do desenho (`TrophyShow`). O áudio é preparado fora da tela principal antes de a cena começar e respeita "Efeitos sonoros".
+- **Acesso:** tocar na tela pula a chegada. Com "Reduzir movimento" aparece direto o quadro final, com um acorde curto.
+- **Provas:** `TrophyShowTest` desenha os 35 troféus do começo ao fim e confere que cada um tem som próprio. Com a variável `TROPHY_FRAMES` ele grava quadros e áudio para montar vídeo. Não verificado: fluidez e volume no aparelho.
+
+### 2026-12-21 (12): som e movimento das peças no tabuleiro do xadrez
+
+- **Um relógio só.** `ChessTempo` diz quando a peça encosta, quanto tempo esmaga e quando a vítima estoura. Desenho (`ChessBoardScene.kt`, `ChessMotion.kt`) e som (`ChessSounds.kt`) leem os mesmos tempos. Antes, uma captura solta pelo dedo batia em 150 ms e o som só em 468 ms.
+- **Som.** O motor de ressonância dos troféus virou `Resonance.kt` e serve também ao tabuleiro. Cada peça é um material: madeira, cascos, bronze, pedra, cristal e madeira maciça com sino. Andar e arrastar são encaixes por casa, sem ruído filtrado. São 36 capturas (quem esmaga e quem quebra). Vitória, derrota, empate, xeque e peça presa foram refeitos. Selecionar continua sem som, como já tinha sido pedido.
+- **Movimento.** Cada peça se apresenta de um jeito ao ser escolhida, pende do dedo ao ser arrastada e volta como elástico se for solta fora. Na captura a vítima se encolhe, é prensada e quebra em 16 cacos da própria arte, que quicam no tabuleiro e param. As vizinhas pulam com a onda da batida.
+- **Reduzir movimento.** Continua sendo uma troca de 80 ms, sem salto nem cacos, e o som é só o do pouso ou o da captura curta.
+- **Correção junto.** O arraste lia o tabuleiro da primeira composição; agora lê sempre o atual. A revisão de partidas passou a ter som.
+- **Provas.** `BoardShowTest` e `ChessMotionTest`. Com `BOARD_FRAMES` apontando uma pasta, o primeiro grava os quadros e o áudio de cada cena. Não verificado: fluidez, volume e atraso do som no aparelho.
+
+### 2026-12-21 (13): cards de troféu, Olenas polidas e topo da ilha de xadrez
+
+- **Cards de compartilhar.** O fundo roxo saiu. O do rank mostra a peça em pé num tabuleiro, com as outras peças ao fundo. O da Olena mostra o busto na prateleira, com raios na cor do material (`olenaGlow`). Nome, Elo e XP usam as letras de papel e a barra é a `paperBar` das estradas.
+- **Olenas polidas.** Bronze, prata e ouro polidos ganharam cores próprias, reflexo com linha do horizonte, faixas de luz, colar do mesmo metal e um brilho fixo. A apresentação de troféu novo usa o mesmo desenho.
+- **Correção no topo da ilha.** A Olena usava a etapa das vitórias no xadrez, por isso aparecia cinza e com zero. Agora usa o XP de todas as práticas, igual aos rankings. Enquanto o XP não carrega, ela fica transparente e sem número. As vitórias foram para a linha de Partidas anteriores.
+- **Toque e movimento.** A peça do rank e a Olena são animadas e abrem os rankings, cada uma na sua aba. Com "Reduzir movimento" ficam paradas.
+- **Provas.** `CnhChessScreenshotTest` (`cartaoDoRank`, `olenasPolidas`, `ilhaInicio`, `xpCurto`), claro e escuro. Não verificado: a animação no aparelho.
+
+### 2026-12-21 (14): aba Ranking, com uma liga semanal por Olena
+
+- **Aba.** Ranking entrou na barra do app entre Praticar e Foco (`LeagueScreen.kt`), com ícone próprio de pódio.
+- **Regras** (`src/domain/olena-league.ts`). Cada uma das 28 Olenas é uma liga. A pessoa entra na liga da Olena que já tem e disputa pelo XP ganho na semana em qualquer prática. As salas têm até 10 pessoas. Os 3 primeiros sobem, se tiverem XP, e os lugares 8, 9 e 10 descem. A primeira liga não rebaixa e a última não promove. Troféu ganho nunca se perde, então a liga pode ficar diferente do troféu.
+- **Virada.** Segunda-feira à meia-noite de Brasília, sem tarefa agendada: a semana vencida é fechada na primeira leitura ou gravação seguinte, com o mesmo resultado. XP que chega ao servidor depois da virada conta na semana nova.
+- **Privacidade.** `GET /api/profile-social?league=1` devolve só a sala de quem pergunta. Entram contas de perfil público, e bloqueios escondem a pessoa sem mudar os lugares. A estante deixou de mostrar o top 10 de todas as Olenas.
+- **Limite conhecido.** O XP é informado pelo app da própria conta, com o mesmo teto de salto por envio do ranking anterior. O servidor não o verifica.
+- **Pendente.** Só funciona depois que a dona publicar o servidor. Até lá a aba mostra "Não deu para abrir o ranking agora". Não verificado: conta real e animações no aparelho.
+- **Provas.** `olena-league.test.ts`, `profile-social-handler.test.ts`, `OlenaLeagueTest` e `LeagueScreenshotTest` (claro e escuro).
+
+### 2026-12-22 (15): estradas da CNH no tamanho das de xadrez e corrigidas
+
+- **Conteúdo.** Cada um dos 14 tópicos passou de uma para três continuações de 12 perguntas, como no xadrez: 420 perguntas novas, 28 explicações longas, mais pares de ligar (8 por tópico) e atividades de ordenar em todos os tópicos.
+- **Erros corrigidos** (36 trechos). Entre eles: limite de pontos (40 sem gravíssima, 30 com uma, 20 com duas), apito longo (diminuir a marcha), extintor facultativo em carro de passeio, distância da calçada (50 centímetros), limites de rodovia (110 na pista dupla, 100 na simples), apreensão, que não é mais penalidade, e etapas da primeira CNH.
+- **Placas** (`Signs.kt`). Seis desenhos seguiam errado ou fora do padrão brasileiro e foram refeitos: sentido proibido, proibido estacionar, proibido parar e estacionar, siga em frente, proibido ultrapassar e obras. Entraram 15 sinais novos, num total de 41.
+- **Fontes lidas.** CTB compilado (Planalto), Resolução Contran 1.020/2025, Resolução Contran 919/2022 e Manual Brasileiro de Sinalização, volume I (formas e cores).
+- **Limite.** Texto escrito por IA, sem revisão de instrutor. Primeiros socorros, mecânica e gestos do agente não foram conferidos em texto oficial. Valores de multa e regras da CNH podem mudar.
+- **Provas.** `NewSubjectsTest` (quantidade, repetição e regras conferidas), `NoRepeatTest` e `CnhChessScreenshotTest`.
+
+### 2026-12-22 (16): todas as conquistas refeitas em papel plano no app
+
+- As 235 artes (71 famílias) de Matemática, Inglês, Xadrez e Gerais viraram um objeto por família sobre a própria ilha, geradas por `scripts/conquistas`. Uma primeira versão em 3D foi descartada pela responsável: o padrão é o recorte plano dos troféus. Regras em `docs/ACHIEVEMENT_DESIGN.md`.
+- O número da placa tem o mesmo tamanho nas quatro abas. Nomes, metas, identificadores e contagem não mudaram.
+- Falta ver o brilho em movimento no aparelho.
+
+### 2026-12-22 (17): teste de invasão no código e reforço de limites
+
+Leitura do código do app, das rotas que ele usa e das regras do Firebase, com ataques reproduzidos só em testes locais. Nada foi disparado contra a produção.
+
+- **XP do ranking.** O teto era por envio (20 mil) e o servidor aceita 30 envios por minuto: uma conta chegava ao topo em minutos. Agora há um crédito de 8 mil que enche 300 por hora (`xp-allowance.ts`). A primeira publicação também é limitada: 8 mil para conta nova, mais 300 por hora de idade da conta no Firebase, até 100 mil. O XP publicado não diminui, para um celular novo não derrubar o ranking. Limite que fica: o XP ainda é informado pelo app, então uma conta antiga pode publicar até 100 mil na primeira vez e quem falsificar pode ganhar no ritmo máximo. Para provar cada ponto, o servidor teria de corrigir as respostas. Os números são estimativa pelo XP de cada atividade, não medição de uso real.
+- **Login pelo Discord.** Pedidos inválidos, sem conta, gastavam o teto do dia (2.000) e bloqueavam o login de todos. O teto só conta inícios validados, e retorno e troca têm limite por endereço. Muitos endereços juntos ainda podem gastar os 2.000.
+- **Tetos globais gastos sem login.** O mesmo problema existia na presença online e no registro de contas. Agora o teto global vem depois da identificação.
+- **Amigos e ranking.** Cada consulta baixa o registro social inteiro. Entraram tetos por dia: 3.000 por conta (o app aberto faz até 960) e 200 mil no total. Os números são escolha de proteção, não medidos com uso real.
+- **Matemática, Inglês e onboarding sem login.** Freio de 120 por minuto por endereço, em memória e por instância da função.
+- **App.** Só HTTPS e só autoridades do sistema (`network_security.xml`). Nada vai para a nuvem nem para outro aparelho (`data_extraction.xml`, porque `allowBackup` não cobre a transferência no Android 12). Word com conteúdo expandido demais e arquivo acima de 60 MB são recusados. O pedido de login do Discord vence em 15 minutos e um código malformado não o gasta. Imagens de compartilhar saem do cache depois de um dia.
+- **Xadrez por conta.** Elo, partidas e XP da ilha eram os mesmos para qualquer conta do aparelho. A primeira conta fica com o que já existia e cada outra tem o seu (`ChessAccount.kt`).
+- **Conferido sem achado.** Dono dos dados nas regras do Firebase, bloqueios, atendimento, assinatura do Discord, sessão cifrada no Keystore, links externos, telas exportadas e segredos no repositório (busca por padrões).
+- **Em aberto.** Conta com e-mail não confirmado pode usar a Olena, então várias contas podem gastar a cota do dia. Exigir a confirmação muda quem consegue usar e depende da dona. `npm audit` aponta `semver` (moderado), que entra por ferramentas e não pelo app: fica para uma atualização separada.
+- **Pendente.** As mudanças de servidor só valem depois que a dona publicar. As regras do Firebase não mudaram.
+- **Provas.** `xp-allowance.test.ts`, `memory-rate-limit.test.ts`, `discord-auth-handler.test.ts`, `online-presence-runtime.test.ts`, `profile-social-handler.test.ts`, `SecurityHardeningTest` e `AccountAccessTest`.
+
+### 2026-12-22 (18): download do banco no app Android e no registro de amigos
+
+O site já lia só `stateV2/updatedAt` antes de baixar a conta. O app não: o espaço de estudos (o maior registro) era baixado ao abrir, pela Agenda, a cada envio de prática e a cada releitura do perfil.
+
+- **Cópia no aparelho** (`AccountStateCache.kt`). Uma cópia dos registros da conta, conferida pelo `updatedAt` antes de cada uso. Sem mudança, nada é baixado. A gravação continua condicional pela ETag, e uma recusa descarta a cópia. Some ao sair da conta. Conferência completa uma vez por dia.
+- **Práticas juntas.** Numa sessão seguida, o envio é a cada cinco minutos e ao sair do app. Enquanto esperam, ficam na fila do aparelho e contam nas telas. Outro aparelho pode ver a prática até cinco minutos depois.
+- **Atividades para os amigos.** Cada publicação faz o servidor reler o histórico. Agora é no máximo uma a cada dez minutos por sessão.
+- **Registro de amigos e de nomes de usuário** (`revision-cache.ts`). Cada consulta baixava os dois inteiros, e o app aberto consulta a cada 90 segundos. Agora cada instância guarda a cópia e lê só a revisão (`privateProfileSocialRevision` e `privateProfileHandlesRevision`, só do servidor, sem mudar as regras). Gravação sem mudança não é enviada. Atraso máximo de um minuto se a revisão falhar.
+- **Limites.** O Firebase não documenta leitura condicional nem ETag na resposta de um PUT condicional. Por isso, depois de uma gravação do próprio app, a gravação seguinte do mesmo registro ainda baixa ele uma vez. Editar nome, foto ou favoritos ainda lê o estado inteiro.
+- **Provas.** `AccountStateCacheTest` (mede uma sessão num banco falso), `PracticeUploadTest` e `revision-cache.test.ts`. Não verificado: o consumo real no console do Firebase.
+- **Pendente.** A parte do servidor só vale depois que a dona publicar.
+
+## 2026-12-22 (19): xadrez na conta, partidas com amigos, treinos e Olena mais forte (só Android)
+
+- **Na conta:** Elo, XP, partidas, vitórias, mates aprendidos, erros e desafios vão para `olena.chess.device.v1` (`ChessRecord`, `ChessAccountSync`). Cada aparelho tem a própria parcela e o total é a soma, por isso juntar cópias não perde nem conta em dobro. Gravação condicional, no máximo uma por minuto, e ao sair do app.
+- **Exige publicar `firebase-room.rules.json`:** a lista de registros aceitos é fixa. Sem isso a gravação é recusada e o xadrez continua só no aparelho, sem perda.
+- **Partidas com amigos:** `/api/profile-social?chess=...`, sem função nova na Vercel. O servidor guarda os lances em `privateChess/matches`, confere cada um (`src/domain/chess-rules.ts`, testado com contagens clássicas de posições) e mantém uma lista por pessoa em `privateChess/players`. Só entre quem se segue dos dois lados e sem bloqueio. Dez minutos para cada um (ver abaixo), 8 partidas abertas por pessoa, uma por dupla. Terminadas somem 14 dias depois, quando alguém abre a lista. Excluir a conta apaga as partidas dela.
+- **Aviso da vez:** a consulta roda a cada 3 minutos com o app aberto e pelo serviço de avisos com ele fechado. Não é instantâneo.
+- **XP:** partida com amigo dá XP uma vez, só com 20 lances ou mais somando os dois lados, e não mexe no Elo.
+- **Treinos:** "Seus erros" usa lances que custaram mais de um peão e meio, conferidos um lance mais fundo. "Desafio do dia" tem 613 posições geradas e conferidas pelo motor do app (`DailyPuzzleFactory`, só roda com `CHESS_PUZZLES`).
+- **Olena:** a partir do Elo 1500 usa a busca `OlenaMaster`. Do Elo 700 em diante segue 28 linhas de abertura e diz o nome. Quatro estilos desempatam entre lances parecidos. A pessoa não escolhe: o estilo segue o rank dela no começo da partida (Peão: defende; Cavalo e Bispo: troca; Torre e Dama: ataca; Rei e Grande mestre: equilibrada).
+- **Limites da prova:** a força foi comparada com a busca antiga em só 4 partidas curtas, sem medir Elo. As partidas com amigos foram testadas com armazenamento simulado, não entre dois celulares nem com o Firebase real.
+- **Tela da partida com amigo:** o amigo sai de trás do tabuleiro e a pessoa sai do limite de baixo do celular. As capturas ficam à direita e, a partir de cinco, viram bolhas por tipo com a quantidade. A vez e os erros aparecem no meio do tabuleiro e somem. Desistir é a bandeira no alto, como na partida com a Olena.
+- **Partida com amigo ao vivo:** 10 minutos para cada lado, como na partida com a Olena. O relógio que vale é o do servidor, com 2 segundos de folga por lance para o tempo de viagem. Só começa quando os dois deram sinal na sala nos últimos 25 segundos; quem falta recebe um aviso. Fechar o app não para o relógio. O convite, ou a sala em que os dois não se encontram, vale 1 dia. O aviso não é push: chega em até 90 segundos com o app aberto e em 15 minutos ou mais com ele fechado.
+
+## Falas da Olena no xadrez e piscada do avatar (Android), 23/12/2026
+
+- **Falas.** `ChessTalk.kt` foi reescrito em três tons: brincalhona quando ganha peça ou dá xeque, brava quando perde, irônica no resto. Cada fala sai do que aconteceu no tabuleiro: peça capturada, dama perdida, recaptura na mesma casa, xeque, roque, promoção, lance ruim da pessoa (perda de 250 centésimos de peão ou mais), lance ruim dela, relógio, vantagem e a peça que andou num lance tranquilo.
+- **Lance da pessoa.** Antes ela só dizia que estava pensando depois do lance da pessoa. Agora comenta esse lance enquanto pensa. Sem a nota do lance pronta, só murmura.
+- **Repetição.** A mesma lista não repete a fala em dois lances seguidos dela ou da pessoa.
+- **Piscada.** `AvatarBlink.kt` desce uma pálpebra feita do próprio papel do rosto, com o filtro do tom de pele, e fecha na linha dos cílios. Vale em todo `AvatarView` (perfil, partida com amigo, ranking, entrada). Intervalo sorteado de 2,2 a 5,6 s, às vezes duas seguidas. Parado com "reduzir movimento", nas miniaturas do editor e nos cards em PNG.
+- **Descartado.** Trocar para a arte pronta `olhos-2` (fechados): tem um risco solto e os olhos ficam fora do lugar dos abertos.
+- **Não verificado.** O movimento no celular: as provas são quadros parados em três tons de pele, claro e escuro.
+
+## CI: e2e só no celular e testes atualizados, 23/12/2026
+
+- **Escopo.** Por decisão da proprietária, o e2e automático roda só no formato de celular. Detalhes, risco e volta atrás em `docs/CI_MINUTOS.md`.
+- **Testes atualizados.** Sete arquivos de e2e esperavam a sequência por matéria, as redes sociais do perfil, o botão claro no tema escuro ou liam a fonte do caderno antes de a folha se ajustar à tela. Nenhum defeito de produto encontrado.

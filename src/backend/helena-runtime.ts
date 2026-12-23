@@ -4,6 +4,7 @@ import { createFirebaseRealtimeStore } from "./firebase-realtime-store.js";
 import { createHelenaHandler, type SpendOutcome } from "./helena-handler.js";
 import { createCloudflareTeacher } from "./helena-teacher.js";
 import { createEssayProvider } from "./helena-essay.js";
+import { createGradeProvider } from "./helena-grade.js";
 import { createStudyProvider } from "./helena-study.js";
 import { checkRateLimit, refundRateLimit } from "./rate-limit.js";
 import { adjustBudget, readBudgetUsed, reserveBudget } from "./neuron-budget.js";
@@ -20,6 +21,7 @@ import {
 import {
   ADDRESS_DAILY_LIMIT,
   DAY_SECONDS,
+  AI_STUDY_DAILY_LIMIT,
   USER_DAILY_REQUEST_LIMIT,
   USER_MINUTE_LIMIT,
   secondsUntilReset,
@@ -88,7 +90,7 @@ const handler = createHelenaHandler({
   },
   claimRequest: (uid, key) => claimRequest(store, uid, key),
   rateLimiter: {
-    async consume(uid, request, _capability, estimate: RequestEstimate) {
+    async consume(uid, request, capability, estimate: RequestEstimate) {
       const address = clientAddress(request);
       const check = (name: string, who: string, limit: number, window: number) =>
         checkRateLimit(store, name, who, limit, window);
@@ -102,8 +104,16 @@ const handler = createHelenaHandler({
         !(await check("helena-address-day", address, ADDRESS_DAILY_LIMIT, DAY_SECONDS))
       )
         return deny("address-day", DAY_SECONDS);
+      const study = capability === "quiz" || capability === "grade";
+      if (study && !(await check("helena-study-day", uid, AI_STUDY_DAILY_LIMIT, DAY_SECONDS)))
+        return deny("user-day", DAY_SECONDS);
+      const giveStudy = () =>
+        study
+          ? refundRateLimit(store, "helena-study-day", uid, DAY_SECONDS).catch(() => {})
+          : undefined;
       const giveCounters = () =>
         Promise.all([
+          giveStudy(),
           refundRateLimit(store, "helena-user-minute", uid, 60).catch(() => {}),
           refundRateLimit(store, "helena-user-day", uid, DAY_SECONDS).catch(() => {}),
           address
@@ -177,7 +187,7 @@ const handler = createHelenaHandler({
       releases.set(request, release);
       return true;
     },
-    async settle(uid, request, _capability, outcome: SpendOutcome) {
+    async settle(uid, request, capability, outcome: SpendOutcome) {
       const address = clientAddress(request);
       // Acerta a reserva com o gasto de verdade. Falha nossa não é cobrada da pessoa nem da rede,
       // mas a entrada que o provedor já leu continua contando na conta toda.
@@ -196,6 +206,9 @@ const handler = createHelenaHandler({
               address
                 ? refundRateLimit(store, "helena-address-day", address, DAY_SECONDS).catch(() => {})
                 : undefined,
+              capability === "quiz" || capability === "grade"
+                ? refundRateLimit(store, "helena-study-day", uid, DAY_SECONDS).catch(() => {})
+                : undefined,
             ])
           : undefined,
       ]);
@@ -205,14 +218,17 @@ const handler = createHelenaHandler({
     },
     usage: (uid) => snapshot(uid),
   },
-  provider: createEssayProvider(
-    createStudyProvider(
-      createMathGroundedProvider(createCloudflareTeacher(teacherConfig)),
+  provider: createGradeProvider(
+    createEssayProvider(
+      createStudyProvider(
+        createMathGroundedProvider(createCloudflareTeacher(teacherConfig)),
+        teacherConfig,
+      ),
       teacherConfig,
+      // A nota numérica fica desligada até a medição contra corretores humanos (docs/ESSAY_REVIEW.md).
+      { allowScore: process.env["OLENA_ESSAY_SCORE"] === "on" },
     ),
     teacherConfig,
-    // A nota numérica fica desligada até a medição contra corretores humanos (docs/ESSAY_REVIEW.md).
-    { allowScore: process.env["OLENA_ESSAY_SCORE"] === "on" },
   ),
 });
 

@@ -48,3 +48,12 @@ b5c0e4da53861b71e3640ca53b64adf4c67a7161:firebase-room.rules.json:generic-api-ke
 # Nome público da fila local de práticas no app Android, olena.practice.pending.v1, não credencial.
 # Somente a ocorrência histórica introduzida na PR 725.
 34ce84c966bbd89d848197d6ab0e85f30b991a5a:android/app/src/main/java/olenastudy/app/data/practice/PracticeQueue.kt:generic-api-key:67
+
+# firebase-room.rules.json: mesma ocorrência já explicada acima (nomes de chave em base64 na allowlist das regras). A linha 44
+# mudou na PR 736 com a chave olena.chess.device.v1.
+9ff268c3036c4f3a8d4a0245b10e8e66a1c7230d:firebase-room.rules.json:generic-api-key:44
+
+# Nomes públicos de itens do navegador (helena.daily-streak.seen.v1 e helena.daily-streak.v1), não credenciais.
+# Somente as ocorrências introduzidas na PR 736.
+9ff268c3036c4f3a8d4a0245b10e8e66a1c7230d:src/components/profile-streaks.tsx:generic-api-key:12
+9ff268c3036c4f3a8d4a0245b10e8e66a1c7230d:src/domain/daily-streak.ts:generic-api-key:13

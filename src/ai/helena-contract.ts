@@ -9,8 +9,20 @@ export const HELENA_ESSAY_MAX_LENGTH = 6_000;
 export const HELENA_ESSAY_MAX_SOURCES = 2;
 
 export type HelenaCapability =
-  "tutor" | "explain" | "summarize" | "study-plan" | "flashcards" | "quiz" | "exam" | "essay";
+  | "tutor"
+  | "explain"
+  | "summarize"
+  | "study-plan"
+  | "flashcards"
+  | "quiz"
+  | "exam"
+  | "essay"
+  | "grade";
 
+/** Correção de resposta escrita do plano de estudos: atendida com a conversa desligada, na mesma cota. */
+export const isGradeCapability = (value: string): value is "grade" => value === "grade";
+/** Resposta do aluno e conteúdo esperado, cada um com este teto. */
+export const HELENA_GRADE_MAX_LENGTH = 4_000;
 /** Os quatro pedidos da Biblioteca. São os únicos que a Olena atende e os que têm limite diário. */
 export const STUDY_CAPABILITIES = ["summarize", "flashcards", "quiz", "exam"] as const;
 export type StudyCapability = (typeof STUDY_CAPABILITIES)[number];
@@ -61,6 +73,7 @@ const capabilities: readonly HelenaCapability[] = [
   "quiz",
   "exam",
   "essay",
+  "grade",
 ];
 const sourceKinds: readonly HelenaSourceKind[] = ["note", "material", "flashcard", "task", "goal"];
 
@@ -145,6 +158,14 @@ export function parseHelenaRequest(value: unknown): ParseResult<HelenaRequest> {
       sources[0]!.content.length > HELENA_ESSAY_MAX_LENGTH)
   ) {
     return { ok: false, message: "Redação inválida ou muito longa." };
+  }
+
+  if (
+    value["capability"] === "grade" &&
+    (sources.length !== 2 ||
+      sources.some((source) => source.content.length > HELENA_GRADE_MAX_LENGTH))
+  ) {
+    return { ok: false, message: "Resposta inválida ou muito longa." };
   }
 
   if (

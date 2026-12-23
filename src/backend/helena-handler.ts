@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import {
   HELENA_API_VERSION,
   isEssayCapability,
+  isGradeCapability,
   isStudyCapability,
   parseHelenaRequest,
   parseHelenaResponse,
@@ -233,7 +234,8 @@ export function createHelenaHandler(dependencies: HelenaHandlerDependencies) {
     if (
       dependencies.chatEnabled === false &&
       !isStudyCapability(parsed.value.capability) &&
-      !isEssayCapability(parsed.value.capability)
+      !isEssayCapability(parsed.value.capability) &&
+      !isGradeCapability(parsed.value.capability)
     )
       return errorResponse(410, "provider_unavailable", ASSISTANT_OFF_MESSAGE[language]);
 

@@ -1,108 +1,195 @@
-import { uiText, useLanguage } from "../i18n/runtime";
-import { profileStreaks } from "../domain/profile-streaks";
+import { useEffect, useRef, useState } from "react";
+import { uiText, uiWeekdays, useLanguage } from "../i18n/runtime";
+import { dailyStreakStatus, dayFormatter, type DailyStreak } from "../domain/daily-streak";
+import { shiftDate } from "../domain/agenda";
 import { agendaTimeZone } from "../data/agenda-time-zone";
+import { currentDailyStreakRecord, saveDailyStreak } from "../data/daily-streak";
 import type { WorkspaceState } from "../domain/workspace";
-import { PaperFlower } from "./agenda-focus-week";
 import { useWallClock } from "../hooks/use-wall-clock";
-import { useState } from "react";
-import { PaperArrow } from "./paper-arrow";
-import "./profile-streak-inspection.css";
-export function ProfileStreaks({ workspace }: { workspace: WorkspaceState }) {
-  const clockNow = useWallClock();
-  let days: unknown;
-  try {
-    days = JSON.parse(localStorage.getItem("noteoli.pomodoro-streak.v1") ?? "[]");
-  } catch {
-    days = [];
-  }
-  const streaks = profileStreaks(workspace, days, new Date(clockNow), agendaTimeZone());
-  return <ProfileStreakValues streaks={streaks} />;
+import { PaperCloseIcon } from "./paper-close-icon";
+import "./daily-streak.css";
+
+const SEEN_KEY = "helena.daily-streak.seen.v1";
+
+function useDailyStreak(workspace: WorkspaceState) {
+  const now = useWallClock();
+  const record = currentDailyStreakRecord(workspace, new Date(now));
+  const serialized = JSON.stringify(record);
+  useEffect(() => {
+    saveDailyStreak(JSON.parse(serialized) as DailyStreak);
+  }, [serialized]);
+  const today = dayFormatter(agendaTimeZone())(now);
+  return { record, today, ...dailyStreakStatus(record, today) };
 }
 
-export function ProfileStreakValues({
-  streaks,
+function daysLabel(count: number) {
+  return `${count} ${count === 1 ? uiText(1922) : uiText(1923)}`;
+}
+
+function freezesLabel(freezes: number) {
+  return freezes === 1
+    ? uiText("1 congelamento guardado")
+    : uiText("{0} congelamentos guardados", [freezes]);
+}
+
+function StreakWeek({ record, today }: { record: DailyStreak; today: string }) {
+  const weekday = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7;
+  const names = uiWeekdays(true);
+  return (
+    <ol className="daily-streak-week">
+      {names.map((name, index) => {
+        const day = shiftDate(today, index - weekday);
+        const state = record.days.includes(day)
+          ? "done"
+          : record.frozen.includes(day)
+            ? "frozen"
+            : day === today
+              ? "today"
+              : "empty";
+        const label = {
+          done: uiText("Dia cumprido"),
+          frozen: uiText("Dia congelado"),
+          today: uiText("Hoje, ainda sem atividade"),
+          empty: uiText("Sem atividade"),
+        }[state];
+        return (
+          <li key={day} data-state={state} aria-label={`${day}: ${label}`}>
+            <span aria-hidden="true">{name}</span>
+            <i aria-hidden="true">{state === "done" || state === "frozen" ? "✓" : ""}</i>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function StreakDialog({
+  title,
+  className,
+  onClose,
+  children,
 }: {
-  streaks: Omit<ReturnType<typeof profileStreaks>, "english"> & { english?: number };
+  title: string;
+  className?: string;
+  onClose(): void;
+  children: React.ReactNode;
 }) {
-  useLanguage();
-  const [inspecting, setInspecting] = useState("");
-  const active = (
-    [
-      ["pomodoro", uiText(1606)],
-      ["timer", uiText(103)],
-      ["islands", uiText(1921)],
-      ["english", uiText("Inglês")],
-    ] as const
-  ).filter(([key]) => (streaks[key] ?? 0) > 0);
-  if (active.length > 1)
-    return (
-      <details
-        className="profile-streak-group"
-        key={active.map(([key]) => key).join(":")}
-        onKeyDown={(event) => {
-          if (event.key !== "Escape" || !event.currentTarget.open) return;
-          event.preventDefault();
-          event.currentTarget.open = false;
-          event.currentTarget.querySelector("summary")?.focus();
-        }}
-      >
-        <summary aria-label={`${uiText(2741)}: ${active.length}`}>
-          <span className="profile-streak-stack" aria-hidden="true">
-            {active.map(([key]) => (
-              <span key={key}>
-                <StreakIcon kind={key} />
-              </span>
-            ))}
-          </span>
-          <strong>{active.length}</strong>
-          <PaperArrow />
-        </summary>
-        <span className="profile-streak-group-list">
-          {active.map(([key, label]) => (
-            <span className="profile-streak-group-row" key={key}>
-              <StreakIcon kind={key} />
-              <span>{label}</span>
-              <strong>
-                {streaks[key]} {streaks[key] === 1 ? uiText(1922) : uiText(1923)}
-              </strong>
-            </span>
-          ))}
-        </span>
-      </details>
-    );
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    dialog.current?.showModal?.();
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      className={`daily-streak-dialog${className ? ` ${className}` : ""}`}
+      aria-label={title}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+    >
+      <button type="button" className="icon-button" aria-label={uiText(930)} onClick={onClose}>
+        <PaperCloseIcon />
+      </button>
+      {children}
+    </dialog>
+  );
+}
+
+function StreakSummary({
+  record,
+  today,
+  count,
+  activeToday,
+  freezes,
+}: ReturnType<typeof useDailyStreak>) {
   return (
     <>
-      {active.map(
-        ([key, label]) =>
-          (streaks[key] ?? 0) > 0 && (
-            <span className="profile-streak-inspection" key={key}>
-              <button
-                type="button"
-                className="profile-streak"
-                aria-expanded={inspecting === key}
-                onClick={() => setInspecting(inspecting === key ? "" : key)}
-                aria-label={`${label}: ${streaks[key]} ${streaks[key] === 1 ? uiText(1922) : uiText(1923)}`}
-              >
-                <StreakIcon kind={key} />
-                <strong>{streaks[key]}</strong>
-              </button>
-              {inspecting === key && (
-                <span className="profile-streak-detail" role="status">
-                  {label}: {streaks[key]} {streaks[key] === 1 ? uiText(1922) : uiText(1923)}
-                </span>
-              )}
-            </span>
-          ),
+      <img src="/math-islands/flame.svg" alt="" width="72" height="90" />
+      <strong className="daily-streak-count">{count}</strong>
+      <h2>{uiText("Sequência de dias")}</h2>
+      <StreakWeek record={record} today={today} />
+      <p>
+        {activeToday
+          ? uiText("Dia garantido. O próximo conta amanhã.")
+          : uiText("Faça uma atividade hoje para aumentar a sua sequência.")}
+      </p>
+      <p>{freezesLabel(freezes)}</p>
+    </>
+  );
+}
+
+/** Aparece uma vez depois que o gelo salvou a sequência: toca no cubo e vê o resultado. */
+export function DailyStreakThaw({ workspace }: { workspace: WorkspaceState }) {
+  useLanguage();
+  const streak = useDailyStreak(workspace);
+  const spent = streak.record.frozen.at(-1) ?? "";
+  const [seen, setSeen] = useState(() => localStorage.getItem(SEEN_KEY) ?? "");
+  const [thawed, setThawed] = useState(false);
+  if (!streak.count || spent <= seen || spent < shiftDate(streak.today, -3)) return null;
+  const close = () => {
+    try {
+      localStorage.setItem(SEEN_KEY, spent);
+    } catch {
+      /* Sem espaço, o aviso só volta a aparecer. */
+    }
+    setSeen(spent);
+  };
+  return (
+    <StreakDialog
+      title={uiText("Sequência salva pelo gelo")}
+      className={thawed ? "" : "is-frozen"}
+      onClose={close}
+    >
+      {thawed ? (
+        <>
+          <StreakSummary {...streak} />
+          <button type="button" className="primary-button" onClick={close}>
+            {uiText("Vamos lá")}
+          </button>
+        </>
+      ) : (
+        <button type="button" className="daily-streak-ice" onClick={() => setThawed(true)}>
+          <img src="/navigation-icons/paper/streak-ice.svg" alt="" width="160" height="160" />
+          <span>{uiText("Toque para descongelar")}</span>
+        </button>
+      )}
+    </StreakDialog>
+  );
+}
+
+function StreakBadge({ count, onClick }: { count: number; onClick?(): void }) {
+  return (
+    <button
+      type="button"
+      className="profile-streak"
+      onClick={onClick}
+      aria-label={`${uiText("Sequência de dias")}: ${daysLabel(count)}`}
+    >
+      <img src="/math-islands/flame.svg" alt="" width="28" height="28" />
+      <strong>{count}</strong>
+    </button>
+  );
+}
+
+export function ProfileStreaks({ workspace }: { workspace: WorkspaceState }) {
+  useLanguage();
+  const streak = useDailyStreak(workspace);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <StreakBadge count={streak.count} onClick={() => setOpen(true)} />
+      {open && (
+        <StreakDialog title={uiText("Sequência de dias")} onClose={() => setOpen(false)}>
+          <StreakSummary {...streak} />
+        </StreakDialog>
       )}
     </>
   );
 }
 
-function StreakIcon({ kind }: { kind: "pomodoro" | "timer" | "islands" | "english" }) {
-  if (kind === "english")
-    return <img src="/languages/english-streak-flame.svg" alt="" width="28" height="28" />;
-  if (kind === "islands")
-    return <img src="/math-islands/flame.svg" alt="" width="28" height="28" />;
-  if (kind === "pomodoro") return <i className="streak-tomato is-active" aria-hidden="true" />;
-  return <PaperFlower active />;
+/** Sequência publicada de outra pessoa: só o número. */
+export function ProfileStreakValues({ streaks }: { streaks: { daily?: number } }) {
+  useLanguage();
+  return streaks.daily ? <StreakBadge count={streaks.daily} /> : null;
 }

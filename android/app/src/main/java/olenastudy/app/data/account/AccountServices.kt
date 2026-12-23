@@ -1,5 +1,7 @@
 package olenastudy.app.data.account
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import olenastudy.app.data.math.MathLocalStore
 import olenastudy.app.data.practice.PracticeQueue
 import olenastudy.app.data.practice.practiceStorage
@@ -42,18 +44,53 @@ class AccountServices(
     val access = AccountAccessApi(config, transport, session, auth, PreferencesDiscordAttempts(context))
     val social = ProfileSocialApi(config, transport, session)
     val support = SupportApi(config, transport, session)
-    private val state = AccountStateApi(config, transport, session)
+    val study = OlenaStudyApi(config, transport, session, context.applicationContext.getSharedPreferences("olena-ia", Context.MODE_PRIVATE))
+    /** O que já foi baixado da conta: uma cópia só para todas as leituras e sincronizações. */
+    val stateCache = AccountStateCache(java.io.File(context.applicationContext.filesDir, "account-state"))
+    private val state = AccountStateApi(config, transport, session, stateCache)
     private val workspaceStreaks = AccountWorkspaceStreakApi(config, session)
     private val practiceQueue = PracticeQueue(MathLocalStore(context.applicationContext).practiceStorage())
-    val data = AccountDataRepository(session, social, state, workspaceStreaks::read, practiceQueue::pending)
+    val data = AccountDataRepository(session, social, state, ::readStudyHistory, practiceQueue::pending) { uid, record -> keepStreak(uid, record) }
     val favoriteEdits = AccountProfileEdits.create(context.applicationContext, config, transport, session)
-    val mathRewards: MathRewardsRemote = FirebaseMathRewardsRemote(config, transport, session)
+    val mathRewards: MathRewardsRemote = FirebaseMathRewardsRemote(config, transport, session, cache = stateCache)
+    val dailyStreak by lazy { DailyStreakAccount(mathRewards) }
+
+    /** Grava a sequência na conta e avisa a sequência em dupla. */
+    suspend fun keepStreak(uid: String, record: olenastudy.app.domain.profile.DailyStreak) {
+        dailyStreak.save(uid, record)
+        social.syncStreak(record, java.time.LocalDate.now())
+    }
     /** O espaço de estudos, só para acrescentar práticas: é o único item com teto de 20 milhões de caracteres. */
     val workspace: MathRewardsRemote = FirebaseMathRewardsRemote(
         config, UrlConnectionTransport(maxResponseBytes = 24_000_000, maxErrorResponseBytes = UrlConnectionTransport.MAX_RESPONSE_BYTES), session,
-        allowedKeys = setOf(AccountProfileStreaks.WORKSPACE_KEY, AccountProfileStreaks.AGENDA_ZONE_KEY), maxItemChars = 20_000_000,
+        allowedKeys = setOf(AccountProfileStreaks.WORKSPACE_KEY, AccountProfileStreaks.AGENDA_ZONE_KEY), maxItemChars = 20_000_000, cache = stateCache,
     )
+
+    /** O progresso de xadrez da conta, num registro só dele. */
+    val chessProgress: MathRewardsRemote = FirebaseMathRewardsRemote(
+        config, transport, session, allowedKeys = setOf(olenastudy.app.domain.chess.ChessRecord.KEY), cache = stateCache,
+    )
+    val chessMatches = ChessMatchApi(config, transport, session)
+
+    /** O histórico para as sequências, da mesma cópia que a Agenda usa. Grande demais para ela: a leitura própria, sem guardar. */
+    private suspend fun readStudyHistory(): AccountResult<String?> {
+        val uid = (session.state.value as? AccountState.SignedIn)?.uid ?: return AccountResult.Err(AccountFailure.NotSignedIn)
+        return when (val read = workspace.read(uid, AccountProfileStreaks.WORKSPACE_KEY)) {
+            is AccountResult.Ok -> projectStudyHistory(read.value.text)
+            is AccountResult.Err -> if (read.failure == AccountFailure.InvalidResponse) workspaceStreaks.read() else read
+        }
+    }
     suspend fun readFavoriteBaseline(uid: String) = readAccountFavoriteBaseline(uid, session, state)
+}
+
+/** Só os registros de sequência do espaço de estudos, como a leitura direta do banco entrega. */
+internal suspend fun projectStudyHistory(text: String?): AccountResult<String?> = withContext(Dispatchers.Default) {
+    if (text == null) return@withContext AccountResult.Ok(null)
+    try {
+        AccountResult.Ok(WorkspaceStreakProjection.readRest(JsonPrimitive(text).toString().byteInputStream()))
+    } catch (_: java.io.IOException) {
+        AccountResult.Err(AccountFailure.InvalidResponse)
+    }
 }
 
 /** Private stored fields, not effective/suggested favorites or the public social projection. */

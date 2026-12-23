@@ -77,15 +77,19 @@ export function createDiscordAuthHandler(deps: Dependencies) {
         .find((part) => part.startsWith(`${COOKIE}=`))
         ?.slice(COOKIE.length + 1) ?? "";
     try {
-      // O limite por endereço conta só o início de cada login: o retorno e a troca dependem de um
-      // estado aleatório de uso único criado ali. Contar os três passos fazia uma turma inteira
-      // atrás do mesmo IP esgotar o limite depois de poucos logins. O teto global vale para todos.
+      // O início de cada login tem limite próprio por endereço. O retorno e a troca têm outro, bem mais
+      // folgado, para uma turma atrás do mesmo IP conseguir entrar. O teto global do dia só é gasto por
+      // um início já validado (abaixo): antes, qualquer pedido inválido contava, e 2.000 deles, sem
+      // conta e de um IP só, derrubavam o login pelo Discord de todo mundo até o dia seguinte.
       const address = clientAddress(request);
+      const within = (name: string, limit: number, seconds: number) =>
+        checkRateLimit(deps.store, "room-limits", `${name}:${address}`, limit, seconds);
       if (
-        (step === "start" &&
-          address !== undefined &&
-          !(await checkRateLimit(deps.store, "room-limits", `account-auth:${address}`, 60, 600))) ||
-        !(await checkRateLimit(deps.store, "room-limits", "account-auth:global", 2000, 86400))
+        address !== undefined &&
+        !(step === "start"
+          ? (await within("account-auth", 60, 600)) &&
+            (await within("account-auth-day", 300, 86400))
+          : await within("account-auth-return", 600, 600))
       )
         return json(429, { error: "rate-limit" });
       if (step === "start") {
@@ -106,6 +110,8 @@ export function createDiscordAuthHandler(deps: Dependencies) {
           return json(401, { error: "recent-login" });
         const app = url.searchParams.get("app");
         if (app !== null && !isNonce(app)) return json(400, { error: "app" });
+        if (!(await checkRateLimit(deps.store, "room-limits", "account-auth:global", 2000, 86400)))
+          return json(429, { error: "rate-limit" });
         const state = nonce();
         const secret = nonce();
         const verifier = nonce();

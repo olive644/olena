@@ -3,6 +3,8 @@ package olenastudy.app.ui.math
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -50,6 +52,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -69,6 +72,7 @@ import kotlinx.coroutines.withContext
 import olenastudy.app.R
 import olenastudy.app.data.arcana.ArcanaCard
 import olenastudy.app.sound.Cue
+import olenastudy.app.sound.StreakSounds
 import olenastudy.app.sound.rememberCuePlayer
 import olenastudy.app.ui.LocalReduceMotion
 import olenastudy.app.ui.ManropeFamily
@@ -76,8 +80,11 @@ import olenastudy.app.ui.components.GlyphColors
 import olenastudy.app.ui.components.PaperButton
 import olenastudy.app.ui.components.PaperButtonStyle
 import olenastudy.app.ui.screens.ArcanaCardView
+import olenastudy.app.ui.screens.PaperCoin
 import olenastudy.app.ui.screens.loadArcanaArt
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.math.max
 import kotlin.math.min
 
@@ -126,6 +133,7 @@ internal fun CosmicDustOpening(
     cards: List<ArcanaCard>,
     startIndex: Int,
     arcane: Boolean,
+    stardust: Int?,
     onReveal: () -> Boolean,
     onClose: () -> Unit,
 ) {
@@ -144,7 +152,9 @@ internal fun CosmicDustOpening(
     val unfold = remember { Animatable(1f) }
     val fold = remember { Animatable(0f) }
     val card = cards.getOrNull(index)
-    val tone = CosmicOpening.tones[CosmicOpening.shown(rank, taps, dustDone, if (flipped && card != null) CosmicOpening.rarityOf(card.id) else null)]
+    val onlyDust = cards.isEmpty()
+    val tone = if (onlyDust && (dustDone || taps >= CosmicOpening.TAPS)) CosmicTone("Poeira estelar", Color(0xFFE879F9), Color(0xFF3B0764), Color(0xFFF5D0FE))
+    else CosmicOpening.tones[CosmicOpening.shown(rank, taps, dustDone, if (flipped && card != null) CosmicOpening.rarityOf(card.id) else null)]
     val revealSound = if (arcane) Cue.TarotReveal else Cue.CardReveal
 
     fun close() {
@@ -174,6 +184,11 @@ internal fun CosmicDustOpening(
                 dustDone = true
             }
         }
+    }
+
+    // Só soa na abertura de verdade, não ao voltar para uma Poeira já revelada.
+    LaunchedEffect(dustDone) {
+        if (dustDone && startIndex == 0 && stardust != null) cue.play("stardust-$stardust") { StreakSounds.stardust(stardust) }
     }
 
     fun flip() {
@@ -207,7 +222,8 @@ internal fun CosmicDustOpening(
             ) {
                 Spacer(Modifier.height(64.dp))
                 val label = when {
-                    !dustDone && taps < CosmicOpening.TAPS -> "Toque para revelar a raridade"
+                    !dustDone && taps < CosmicOpening.TAPS -> "Toque para revelar o que veio"
+                    onlyDust -> "Poeira estelar"
                     !dustDone -> tone.name
                     flipped -> "${tone.name} · Lembrança descoberta"
                     else -> "Toque ou arraste para revelar"
@@ -243,6 +259,8 @@ internal fun CosmicDustOpening(
                                 repeat(CosmicOpening.TAPS) { i -> DustPiece(lit = i < taps, tone = tone) }
                             }
                         }
+                    } else if (onlyDust && stardust != null) {
+                        StardustGain(stardust, animate = startIndex == 0)
                     } else if (card != null) {
                         CardStage(card, flipped, unfold.value, fold.value, onFlip = ::flip)
                     }
@@ -250,7 +268,10 @@ internal fun CosmicDustOpening(
                 if (error.isNotEmpty()) {
                     Text(error, Modifier.padding(bottom = 8.dp), color = Color(0xFFFFD7D2), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, textAlign = TextAlign.Center)
                 }
-                if (dustDone && flipped) {
+                if (dustDone && onlyDust) {
+                    PaperButton("Guardar", onClick = { close() }, modifier = Modifier.fillMaxWidth().testTag("cosmic-next"), style = PaperButtonStyle.Accent)
+                    Spacer(Modifier.height(16.dp))
+                } else if (dustDone && flipped) {
                     val left = cards.size - index - 1
                     Row(Modifier.padding(bottom = 12.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PaperDigitRun(left.toString(), 22.dp, GlyphColors(Color(0xFFFFF5D9), tone.shade, Color.White, tone.light))
@@ -285,6 +306,51 @@ internal fun CosmicDustOpening(
                     .noRippleClick { close() },
                 contentAlignment = Alignment.Center,
             ) { Image(painterResource(R.drawable.art_close), null, Modifier.size(30.dp)) }
+        }
+    }
+}
+
+/** O que a Poeira rendeu: o planeta salta, o número sobe um a um e faíscas saem em volta. */
+@Composable
+internal fun StardustGain(amount: Int, animate: Boolean) {
+    val reduce = LocalReduceMotion.current
+    val moving = animate && !reduce
+    var shown by remember { mutableIntStateOf(if (moving) 0 else amount) }
+    val pop = remember { Animatable(if (moving) 0f else 1f) }
+    val burst = remember { Animatable(1f) }
+    LaunchedEffect(Unit) {
+        if (!moving) return@LaunchedEffect
+        launch { pop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) }
+        launch {
+            burst.snapTo(0f)
+            burst.animateTo(1f, tween(900))
+        }
+        while (shown < amount) {
+            delay(90)
+            shown++
+        }
+    }
+    Box(contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(200.dp, 64.dp)) {
+            val t = burst.value
+            if (t < 1f) repeat(14) { i ->
+                val angle = i * 6.2832f / 14
+                val at = Offset(size.width / 2 + cos(angle) * size.width * .5f * t, size.height / 2 + sin(angle) * size.height * .55f * t)
+                drawCircle(if (i % 2 == 0) Color(0xFFE879F9) else Color.White, (1f - t) * 3.5.dp.toPx(), at, alpha = 1f - t)
+            }
+        }
+        Row(
+            Modifier
+                .graphicsLayer { scaleX = pop.value; scaleY = pop.value }
+                .clearAndSetSemantics {
+                    contentDescription = "Você ganhou $amount de Poeira estelar"
+                    liveRegion = LiveRegionMode.Polite
+                },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PaperCoin(Modifier.size(44.dp))
+            Text("+$shown Poeira estelar", color = Color.White, fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 18.sp)
         }
     }
 }

@@ -43,7 +43,10 @@ for (const theme of ["light", "dark"]) {
     }
     const toggle = page.getByRole("button", { name: "Configurações", exact: true });
     await expect(toggle).toHaveText("");
-    await expect(toggle).toHaveCSS("background-color", "rgb(255, 249, 239)");
+    await expect(toggle).toHaveCSS(
+      "background-color",
+      theme === "dark" ? "rgb(41, 36, 50)" : "rgb(255, 249, 239)",
+    );
     const settingsBox = (await toggle.boundingBox())!;
     expect(settingsBox.x + settingsBox.width).toBeLessThanOrEqual(page.viewportSize()!.width);
     await expect(page.getByRole("navigation", { name: "Seções do Perfil" })).toHaveCount(0);

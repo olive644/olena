@@ -33,13 +33,13 @@ class CosmicDustOpeningTest {
             chests = listOf(MathChest("a", unlockAt = 100, opened = false), MathChest("b", unlockAt = 900, opened = false)),
             rounds = mapOf("a" to 200),
         )
-        val opened = rewards.withOpenedChest("a", now = 500, random = { 0.3 })
+        val opened = rewards.withOpenedChest("a", now = 500, random = { 0.1 })
         val a = opened.chests[0]
         assertTrue(a.opened)
         assertEquals(0, a.revealed)
         assertTrue(a.cardIds().isNotEmpty())
-        assertFalse(rewards.withOpenedChest("b", now = 500, random = { 0.3 }).chests[1].opened)
-        // Abrir de novo não sorteia outras cartas.
+        assertFalse(rewards.withOpenedChest("b", now = 500, random = { 0.1 }).chests[1].opened)
+        // 0.1 cai na chance de carta. Abrir de novo não sorteia outras cartas.
         assertEquals(a.cards, opened.withOpenedChest("a", 600) { 0.9 }.chests[0].cards)
     }
 

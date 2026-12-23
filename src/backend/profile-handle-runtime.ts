@@ -6,6 +6,7 @@ import {
 } from "./firebase-realtime-store.js";
 import { createProfileHandleHandler, type HandleRegistry } from "./profile-handle-handler.js";
 import { checkRateLimit } from "./rate-limit.js";
+import { createRevisionCache } from "./revision-cache.js";
 
 const config = {
   databaseUrl: process.env["FIREBASE_DATABASE_URL"] ?? "",
@@ -17,7 +18,6 @@ const config = {
 const token = createFirebaseAccessTokenProvider(config);
 const rateStore = createFirebaseRealtimeStore(config);
 const identity = createFirebaseAccountIdentity(process.env["VITE_FIREBASE_PROJECT_ID"] ?? "");
-const url = `${config.databaseUrl}/privateProfileHandles.json`;
 export const profileAllowedOrigins = [
   ...parseAllowedOrigins(process.env["HELENA_ALLOWED_ORIGINS"]),
   ...[process.env["VERCEL_URL"], process.env["VERCEL_BRANCH_URL"]]
@@ -40,7 +40,13 @@ export async function identifyProfileAccount(request: Request) {
   );
   if (!response.ok) return undefined;
   const payload = (await response.json()) as {
-    users?: { localId?: string; disabled?: boolean; email?: string; emailVerified?: boolean }[];
+    users?: {
+      localId?: string;
+      disabled?: boolean;
+      email?: string;
+      emailVerified?: boolean;
+      createdAt?: string;
+    }[];
   };
   const user = payload.users?.[0];
   if (!user || user.localId !== verified.uid || user.disabled) return undefined;
@@ -50,8 +56,16 @@ export async function identifyProfileAccount(request: Request) {
     anonymous: false,
     emailVerified: user.emailVerified === true,
     ...(user.email ? { email: user.email } : {}),
+    ...(user.createdAt ? { createdAt: Number(user.createdAt) } : {}),
   };
 }
+/** Nomes de usuário de todas as contas, com a cópia compartilhada pelas rotas de perfil e de amigos. */
+export const handleRegistry = createRevisionCache<HandleRegistry>({
+  url: `${config.databaseUrl}/privateProfileHandles.json`,
+  revisionUrl: `${config.databaseUrl}/privateProfileHandlesRevision.json`,
+  token,
+  empty: () => ({}),
+});
 export const handleProfileHandle = createProfileHandleHandler({
   ownerEmail: process.env["CREKS_OWNER_EMAIL"] ?? "",
   allowedOrigins: profileAllowedOrigins,
@@ -87,29 +101,7 @@ export const handleProfileHandle = createProfileHandleHandler({
       const value = (await response.json()) as { username?: unknown } | null;
       return typeof value?.username === "string" ? { username: value.username } : undefined;
     },
-    async read() {
-      const response = await fetch(url, {
-        headers: { Authorization: `Bearer ${await token()}`, "X-Firebase-ETag": "true" },
-      });
-      if (!response.ok) throw new Error("read");
-      const version = response.headers.get("etag");
-      if (!version) throw new Error("version");
-      const value = (await response.json()) as HandleRegistry | null;
-      return { value: value ?? {}, version };
-    },
-    async write(value, version) {
-      const response = await fetch(url, {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${await token()}`,
-          "Content-Type": "application/json",
-          "if-match": version,
-        },
-        body: JSON.stringify(value),
-      });
-      if (response.status === 412) return false;
-      if (!response.ok) throw new Error("write");
-      return true;
-    },
+    read: handleRegistry.read,
+    write: handleRegistry.write,
   },
 });

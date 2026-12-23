@@ -767,13 +767,12 @@ internal fun CardShareDialog(
         }
     }
     val closeLabel = stringResource(R.string.social_close)
-    val savedText = stringResource(R.string.share_saved)
     val saveFailedText = stringResource(R.string.share_save_failed)
-    // Salvar avisa na folha e num aviso rápido do sistema, porque o arquivo vai para a galeria sem abrir nada.
     fun save() = withCard(R.string.share_save_failed) { bitmap ->
         val saved = saveCard(context, bitmap, fileName)
-        status = if (saved) R.string.share_saved else R.string.share_save_failed
-        android.widget.Toast.makeText(context, if (saved) savedText else saveFailedText, android.widget.Toast.LENGTH_SHORT).show()
+        // O sucesso tem o aviso global; aqui só a falha precisa aparecer.
+        status = if (saved) null else R.string.share_save_failed
+        if (!saved) android.widget.Toast.makeText(context, saveFailedText, android.widget.Toast.LENGTH_SHORT).show()
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val p = palette()
@@ -815,7 +814,7 @@ internal fun CardShareDialog(
 }
 
 /** Salva o cartão como PNG em Imagens/OlenaStudy (Android 10 ou mais novo, sem pedir permissão). */
-private suspend fun saveCard(context: Context, bitmap: android.graphics.Bitmap, fileName: String): Boolean =
+internal suspend fun saveCard(context: Context, bitmap: android.graphics.Bitmap, fileName: String): Boolean =
     withContext(Dispatchers.IO) {
         try {
             if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) return@withContext false
@@ -827,6 +826,7 @@ private suspend fun saveCard(context: Context, bitmap: android.graphics.Bitmap, 
                 }
             val uri = context.contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return@withContext false
             context.contentResolver.openOutputStream(uri)?.use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } ?: return@withContext false
+            SavedNotice.visible = true
             true
         } catch (_: Exception) {
             false

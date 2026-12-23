@@ -5,6 +5,8 @@ export type HandleIdentity = {
   email?: string;
   emailVerified: boolean;
   anonymous: boolean;
+  /** Quando a conta foi criada, informado pelo Firebase. */
+  createdAt?: number;
 };
 export type HandleRegistry = Record<string, { username: string }>;
 type HandleSnapshot = { value: HandleRegistry; version: string };

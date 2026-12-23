@@ -56,7 +56,12 @@ export function mergeSyncedItems(
       key === ACCOUNT_PROFILE_KEY &&
       [baseValue, localValue, remoteValue].some((raw) => {
         const profile = profileRecord(raw);
-        return profile["xpLedger"] || profile["studentResume"] || profile["englishCheckpoints"];
+        return (
+          profile["xpLedger"] ||
+          profile["studentResume"] ||
+          profile["englishCheckpoints"] ||
+          profile["dailyStreak"]
+        );
       })
     ) {
       const identity = (raw: string | undefined) => {
@@ -64,6 +69,7 @@ export function mergeSyncedItems(
         delete value["xpLedger"];
         delete value["studentResume"];
         delete value["englishCheckpoints"];
+        delete value["dailyStreak"];
         return JSON.stringify(value);
       };
       const localChanged = identity(localValue) !== identity(baseValue);

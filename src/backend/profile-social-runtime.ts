@@ -2,10 +2,15 @@ import {
   createFirebaseAccessTokenProvider,
   createFirebaseRealtimeStore,
 } from "./firebase-realtime-store.js";
-import { identifyProfileAccount, profileAllowedOrigins } from "./profile-handle-runtime.js";
+import {
+  handleRegistry,
+  identifyProfileAccount,
+  profileAllowedOrigins,
+} from "./profile-handle-runtime.js";
 import { createProfileSocialHandler, type SocialState } from "./profile-social-handler.js";
-import type { HandleRegistry } from "./profile-handle-handler.js";
 import { checkRateLimit } from "./rate-limit.js";
+import { createRevisionCache } from "./revision-cache.js";
+import { createChessMatchRuntime } from "./chess-match-runtime.js";
 import { createFirebaseSocialWatcher } from "./firebase-social-events.js";
 import { createProfileSocialEvents } from "./profile-social-events.js";
 import { studyActivitySummary } from "./study-activity-summary.js";
@@ -20,13 +25,29 @@ const config = {
 };
 const token = createFirebaseAccessTokenProvider(config);
 const rateStore = createFirebaseRealtimeStore(config);
-const url = `${config.databaseUrl}/privateProfileSocial.json`;
+const SOCIAL_USER_DAY = 3_000;
+const SOCIAL_GLOBAL_DAY = 200_000;
+const socialRegistry = createRevisionCache<SocialState>({
+  url: `${config.databaseUrl}/privateProfileSocial.json`,
+  revisionUrl: `${config.databaseUrl}/privateProfileSocialRevision.json`,
+  token,
+  empty: () => ({ accounts: {} }),
+});
+const chess = createChessMatchRuntime({
+  databaseUrl: config.databaseUrl,
+  token,
+  rateStore,
+  social: async () => (await socialRegistry.read()).value,
+});
 const handleFeed = createProfileSocialHandler({
   allowedOrigins: profileAllowedOrigins,
   identify: identifyProfileAccount,
   consume: async (uid) =>
     (await checkRateLimit(rateStore, "profile-social-minute", uid, 30, 60)) &&
-    (await checkRateLimit(rateStore, "profile-social-global-minute", "all", 3000, 60)),
+    // Depois de cada mudança, o registro social inteiro é baixado de novo. O app aberto consulta a cada 90 s (até 960 por dia).
+    (await checkRateLimit(rateStore, "profile-social-day", uid, SOCIAL_USER_DAY, 86400)) &&
+    (await checkRateLimit(rateStore, "profile-social-global-minute", "all", 3000, 60)) &&
+    (await checkRateLimit(rateStore, "profile-social-global-day", "all", SOCIAL_GLOBAL_DAY, 86400)),
   async completedActivities(uid) {
     if (
       !(await checkRateLimit(rateStore, "profile-activities-minute", uid, 2, 60)) ||
@@ -87,38 +108,8 @@ const handleFeed = createProfileSocialHandler({
       ...cards,
     ];
   },
-  async handles() {
-    const response = await fetch(`${config.databaseUrl}/privateProfileHandles.json`, {
-      headers: { Authorization: `Bearer ${await token()}` },
-    });
-    if (!response.ok) throw new Error("handles");
-    return ((await response.json()) as HandleRegistry) ?? {};
-  },
-  store: {
-    async read() {
-      const response = await fetch(url, {
-        headers: { Authorization: `Bearer ${await token()}`, "X-Firebase-ETag": "true" },
-      });
-      if (!response.ok) throw new Error("read-social");
-      const version = response.headers.get("etag");
-      if (!version) throw new Error("version");
-      return { value: ((await response.json()) as SocialState) ?? { accounts: {} }, version };
-    },
-    async write(value, version) {
-      const response = await fetch(url, {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${await token()}`,
-          "Content-Type": "application/json",
-          "if-match": version,
-        },
-        body: JSON.stringify(value),
-      });
-      if (response.status === 412) return false;
-      if (!response.ok) throw new Error("write-social");
-      return true;
-    },
-  },
+  handles: async () => (await handleRegistry.read()).value,
+  store: socialRegistry,
 });
 
 const handleEvents = createProfileSocialEvents({
@@ -126,12 +117,18 @@ const handleEvents = createProfileSocialEvents({
   identify: identifyProfileAccount,
   consume: async (uid) =>
     (await checkRateLimit(rateStore, "profile-social-stream-minute", uid, 6, 60)) &&
+    (await checkRateLimit(rateStore, "profile-social-stream-day", uid, SOCIAL_USER_DAY, 86400)) &&
     (await checkRateLimit(rateStore, "profile-social-stream-global", "all", 300, 60)),
   watch: createFirebaseSocialWatcher({ databaseUrl: config.databaseUrl, token }),
 });
 
-export function handleProfileSocial(request: Request) {
-  return new URL(request.url).searchParams.has("stream")
-    ? handleEvents(request)
-    : handleFeed(request);
+export async function handleProfileSocial(request: Request) {
+  const params = new URL(request.url).searchParams;
+  // Mesma função da Vercel para as partidas de xadrez: o plano tem limite de funções.
+  if (params.has("chess")) return chess.handle(request);
+  if (params.has("stream")) return handleEvents(request);
+  const identity = request.method === "DELETE" ? await identifyProfileAccount(request) : undefined;
+  const response = await handleFeed(request);
+  if (identity && response.ok) await chess.forget(identity.uid).catch(() => undefined);
+  return response;
 }

@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- Conta: login com e-mail e senha, amigos e dados do perfil (data/account). Só HTTPS; nada é enviado sem a pessoa entrar. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Consulta periódica do sino com o app fechado, que volta depois de reiniciar o aparelho. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Só a prática de fala de Inglês, pedida ao tocar no microfone. O áudio fica em memória e nunca sai do aparelho. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -30,6 +34,10 @@
     <application
         android:name=".OlenaApplication"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction"
+        android:networkSecurityConfig="@xml/network_security"
+        android:usesCleartextTraffic="false"
+        tools:targetApi="s"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
@@ -58,6 +66,10 @@
             android:name=".focus.BalloonActionReceiver"
             android:exported="false" />
         <receiver android:name=".focus.TimerActionReceiver" android:exported="false" />
+        <service
+            android:name=".data.notifications.NoticeJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <service
             android:name=".focus.TimerNotificationService"
             android:exported="false"

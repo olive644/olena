@@ -26,7 +26,6 @@ import { ProfileLabels } from "./profile-labels";
 import { PaperArrow } from "./paper-arrow";
 import { profileCover } from "../domain/profile-covers";
 import { ProfileCoverArt } from "./profile-cover-art";
-import { ProfileNetworks } from "./profile-networks";
 import { ProfileStreakValues } from "./profile-streaks";
 import { ProfileSafety } from "./profile-safety";
 import { AchievementCollection } from "./math-achievements";
@@ -392,9 +391,6 @@ export function SocialDirectory({
             <div className="social-profile-streaks" aria-label={uiText(919)}>
               {recentStreaks && <ProfileStreakValues streaks={recentStreaks} />}
             </div>
-            <nav className="social-profile-networks" aria-label={uiText(913)}>
-              <ProfileNetworks links={person.details?.socialLinks ?? []} />
-            </nav>
           </div>
           <ProfileLabels username={person.username} creks={person.username === "oliver644"} />
           <p>

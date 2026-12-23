@@ -7,9 +7,9 @@ import org.junit.Test
 
 class AppDestinationTest {
     @Test
-    fun `a ordem segue a barra móvel do site`() {
+    fun `a ordem segue a barra móvel do site, com o Ranking do app no meio`() {
         assertEquals(
-            listOf("today", "planner", "learn", "focus", "library", "profile"),
+            listOf("today", "planner", "learn", "ranking", "focus", "library", "profile"),
             AppDestination.entries.map { it.route },
         )
     }

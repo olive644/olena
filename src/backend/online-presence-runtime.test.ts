@@ -23,7 +23,13 @@ vi.mock("./firebase-realtime-store.js", () => ({
     },
   }),
 }));
-vi.mock("./rate-limit.js", () => ({ checkRateLimit: async () => true }));
+const spent = vi.hoisted(() => [] as string[]);
+vi.mock("./rate-limit.js", () => ({
+  checkRateLimit: async (_store: unknown, name: string) => {
+    spent.push(name);
+    return true;
+  },
+}));
 import { handleOnlinePresence } from "./online-presence-runtime";
 import { PRIVACY_POLICY_VERSION } from "../domain/privacy-policy";
 beforeEach(() => {
@@ -48,6 +54,11 @@ it("rejeita origem, falta de sessão, anônimo e ausência de aceite vigente sem
   expect((await handleOnlinePresence(request("old"))).status).toBe(400);
   expect((await handleOnlinePresence(request("x".repeat(65)))).status).toBe(413);
   expect(state.fetcher).not.toHaveBeenCalled();
+});
+it("pedido sem login não gasta o teto do dia", async () => {
+  spent.length = 0;
+  expect((await handleOnlinePresence(request())).status).toBe(401);
+  expect(spent).not.toContain("online-count-global");
 });
 it("cron exige segredo e flag desativada não faz I/O", async () => {
   expect(

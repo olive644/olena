@@ -12,7 +12,7 @@ vi.mock("../data/profile-handle", () => ({
   })),
 }));
 
-it("salva campos juntos, normaliza nome e rede, preserva foto e dados existentes", async () => {
+it("salva campos juntos, normaliza o @, preserva foto e dados existentes", async () => {
   localStorage.setItem(
     "helena.profile.v1",
     JSON.stringify({ name: "Oli", photoUrl: "/original.webp" }),
@@ -23,8 +23,7 @@ it("salva campos juntos, normaliza nome e rede, preserva foto e dados existentes
   fireEvent.change(screen.getByLabelText("Nome de usuário"), { target: { value: "OLI_ESTUDA" } });
   expect((screen.getByLabelText("Nome de usuário") as HTMLInputElement).value).toBe("oli_estuda");
   expect(screen.queryByLabelText("Bio")).toBeNull();
-  fireEvent.change(screen.getByLabelText("Rede social 1"), { target: { value: "github.com/oli" } });
-  expect(screen.getByText("GitHub")).toBeTruthy();
+  expect(screen.queryByLabelText(/Rede social/)).toBeNull();
   localStorage.setItem("helena.profile.v1", JSON.stringify({ name: "Oli", photoUrl: "/new.webp" }));
   fireEvent.click(screen.getByRole("button", { name: "Salvar perfil" }));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
@@ -33,7 +32,6 @@ it("salva campos juntos, normaliza nome e rede, preserva foto e dados existentes
     username: "oli_estuda",
     bio: "",
     photoUrl: "/new.webp",
-    socialLinks: ["https://github.com/oli"],
   });
   expect(close).toHaveBeenCalledOnce();
 });
@@ -54,15 +52,16 @@ it("cancelar não altera o perfil e erro de armazenamento mantém o rascunho", a
   expect(close).toHaveBeenCalledOnce();
   vi.restoreAllMocks();
 });
-it("não grava link inválido nem descarta o rascunho", () => {
-  localStorage.setItem("helena.profile.v1", JSON.stringify({ name: "Oli" }));
-  render(<ProfileEditor profile={readStoredProfile()} guest={false} onClose={vi.fn()} />);
-  fireEvent.change(screen.getByLabelText("Rede social 1"), {
-    target: { value: "javascript:alert(1)" },
-  });
+it("salvar o perfil não apaga redes que já estavam gravadas", async () => {
+  localStorage.setItem(
+    "helena.profile.v1",
+    JSON.stringify({ name: "Oli", socialLinks: ["https://github.com/oli"] }),
+  );
+  const close = vi.fn();
+  render(<ProfileEditor profile={readStoredProfile()} guest={false} onClose={close} />);
   fireEvent.click(screen.getByRole("button", { name: "Salvar perfil" }));
-  expect(screen.getByRole("alert")).toBeTruthy();
-  expect(readStoredProfile()).toEqual({ name: "Oli" });
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  expect(readStoredProfile().socialLinks).toEqual(["https://github.com/oli"]);
 });
 it("conflito no servidor preserva o perfil e deixa o rascunho disponível", async () => {
   localStorage.setItem("helena.profile.v1", JSON.stringify({ name: "Oli", username: "antigo" }));

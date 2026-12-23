@@ -8,6 +8,8 @@ export const USER_MINUTE_LIMIT = 5;
 export const USER_DAILY_REQUEST_LIMIT = 60;
 export const ADDRESS_DAILY_LIMIT = 400;
 export const DAY_SECONDS = 86_400;
+/** Criar perguntas e corrigir resposta: uma vez por dia, somando as duas. */
+export const AI_STUDY_DAILY_LIMIT = 1;
 
 export type RateLimitName =
   | "user-minute"

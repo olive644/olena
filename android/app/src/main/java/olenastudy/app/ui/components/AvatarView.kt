@@ -30,6 +30,7 @@ import olenastudy.app.domain.profile.AvatarLayers
 import olenastudy.app.domain.profile.LayerFrame
 import olenastudy.app.domain.profile.AvatarCatalog
 import olenastudy.app.domain.profile.SkinFilter
+import kotlin.math.roundToInt
 
 /**
  * Avatar montado por peças, desenhado em camadas como na prévia aprovada (`previews/avatar-editor`).
@@ -44,12 +45,15 @@ fun AvatarView(
     modifier: Modifier = Modifier,
     framing: AvatarFraming = AvatarFraming.Bust,
     contentDescription: String? = null,
+    /** Pisca de vez em quando. As miniaturas do editor ficam paradas, para a grade não virar um pisca-pisca. */
+    blinks: Boolean = true,
 ) {
     val context = LocalContext.current
     val plan = remember(composition, framing) { AvatarDrawPlan.load(context, composition, framing) }
+    val lid = rememberBlink(blinks)
     val ratio = if (framing == AvatarFraming.Bust) AvatarLayers.BUST_WIDTH / AvatarLayers.BUST_HEIGHT else 1f
     val semanticsModifier = if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier
-    Canvas(modifier.aspectRatio(ratio).then(semanticsModifier)) { drawAvatar(plan) }
+    Canvas(modifier.aspectRatio(ratio).then(semanticsModifier)) { drawAvatar(plan, if (blinks) lid.value else 0f) }
 }
 
 /** Camadas, imagens e filtro de pele de um avatar, prontos para desenhar na tela ou num PNG. */
@@ -71,8 +75,8 @@ class AvatarDrawPlan private constructor(
     }
 }
 
-/** O desenho cabe inteiro e centralizado na área, sem distorcer, mesmo se ela não for da proporção certa. */
-fun DrawScope.drawAvatar(plan: AvatarDrawPlan) {
+/** O desenho cabe inteiro e centralizado na área, sem distorcer. [lid] vai de 0 (olhos abertos) a 1 (fechados). */
+fun DrawScope.drawAvatar(plan: AvatarDrawPlan, lid: Float = 0f) {
     val designWidth = AvatarLayers.BUST_WIDTH
     val designHeight = if (plan.framing == AvatarFraming.Bust) AvatarLayers.BUST_HEIGHT else AvatarLayers.HEAD_SIZE
     val scale = minOf(size.width / designWidth, size.height / designHeight)
@@ -85,9 +89,9 @@ fun DrawScope.drawAvatar(plan: AvatarDrawPlan) {
         if (plan.framing == AvatarFraming.Bust) {
             drawLayers(plan.base, plan.images, plan.skinMatrix, left, top, width, height)
             val headSize = height * AvatarLayers.BUST_HEAD_FRACTION
-            drawLayers(plan.head, plan.images, plan.skinMatrix, left + (width - headSize) / 2f, top, headSize, headSize)
+            drawLayers(plan.head, plan.images, plan.skinMatrix, left + (width - headSize) / 2f, top, headSize, headSize, lid)
         } else {
-            drawLayers(plan.head, plan.images, plan.skinMatrix, left, top, width, height)
+            drawLayers(plan.head, plan.images, plan.skinMatrix, left, top, width, height, lid)
         }
     }
 }
@@ -101,6 +105,7 @@ private fun DrawScope.drawLayers(
     top: Float,
     boxWidth: Float,
     boxHeight: Float,
+    lid: Float = 0f,
 ) {
     val dstOffset = IntOffset(left.toInt(), top.toInt())
     val dstSize = IntSize(boxWidth.toInt().coerceAtLeast(1), boxHeight.toInt().coerceAtLeast(1))
@@ -117,7 +122,10 @@ private fun DrawScope.drawLayers(
             val layer = layers[index]
             if (!layer.skinTinted) {
                 val (offset, size) = place(layer.frame)
-                images[layer.path]?.let { drawAvatarImage(it, offset, size) }
+                // A sobrancelha desce um pouquinho junto com a pálpebra.
+                val dip = if (lid > 0f && layer.asset.startsWith("sobrancelhas-")) (AvatarLid.BROW_DIP * lid * boxHeight / AvatarLayers.HEAD_SIZE).roundToInt() else 0
+                images[layer.path]?.let { drawAvatarImage(it, offset + IntOffset(0, dip), size) }
+                if (lid > 0f && layer.asset.startsWith("olhos-")) images["avatar/rosto-0.webp"]?.let { face -> drawLids(face, skinMatrix, lid, dstOffset, dstSize) }
                 index += 1
                 continue
             }

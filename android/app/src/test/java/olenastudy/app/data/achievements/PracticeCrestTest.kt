@@ -46,6 +46,6 @@ class PracticeCrestTest {
 
     @Test
     fun `catalogo sem as familias de rodadas nao inventa brasao`() {
-        assertNull(PracticeCrests.pick(catalog.filter { !it.family.endsWith("-rounds") }, AchievementCollection.Empty))
+        assertNull(PracticeCrests.pick(catalog.filter { !it.family.endsWith("-rounds") && it.family != "chess-games" }, AchievementCollection.Empty))
     }
 }

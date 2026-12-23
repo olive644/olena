@@ -5,7 +5,6 @@ const draft: ProfileDraft = {
   username: "oli",
   bio: "",
   pronouns: "",
-  socialLinks: [],
 };
 
 it.each(["instagram", "facebook", "linkedin", "github", "tiktok"])(
@@ -38,10 +37,4 @@ it("valida limites, minúsculas e duplicação antes de gravar qualquer campo", 
   expect(validateProfileDraft(draft)).toBeNull();
   expect(validateProfileDraft({ ...draft, username: "Oli" })).toMatch(/minúsculas/);
   expect(validateProfileDraft({ ...draft, bio: "a".repeat(241) })).toMatch(/bio/);
-  expect(validateProfileDraft({ ...draft, socialLinks: ["github.com/a", "github.com/b"] })).toMatch(
-    /um link/,
-  );
-  expect(validateProfileDraft({ ...draft, socialLinks: ["javascript:alert(1)"] })).toMatch(
-    /Use links/,
-  );
 });

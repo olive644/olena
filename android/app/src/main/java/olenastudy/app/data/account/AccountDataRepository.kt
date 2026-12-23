@@ -28,24 +28,39 @@ class AccountStateApi(
     private val config: AccountConfig,
     private val transport: HttpTransport,
     private val session: AccountSessionManager,
+    private val cache: AccountStateCache? = null,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
     /** Valor de um item (texto JSON, como a web grava) ou nulo se a conta não tem esse item. */
     suspend fun readItem(localKey: String): AccountResult<String?> =
+        if (cache == null) download(localKey) else cache.single(localKey) { download(localKey) }
+
+    private suspend fun download(localKey: String): AccountResult<String?> =
         session.withToken { token ->
             if (!config.isComplete) return@withToken AccountResult.Err(AccountFailure.NotConfigured)
             // O uid vai no caminho: só o formato do Firebase passa, para nunca montar outro caminho.
             if (!UID.matches(token.uid)) return@withToken AccountResult.Err(AccountFailure.InvalidResponse)
-            val url = "${config.databaseUrl.trimEnd('/')}/users/${token.uid}/stateV2/items/${AccountStateKeys.wire(localKey)}.json?auth=${URLEncoder.encode(token.idToken, "UTF-8")}"
+            val base = "${config.databaseUrl.trimEnd('/')}/users/${token.uid}/stateV2"
+            val auth = "auth=${URLEncoder.encode(token.idToken, "UTF-8")}"
+            val url = "$base/items/${AccountStateKeys.wire(localKey)}.json?$auth"
+            val stamp = try {
+                cache?.stamp(token.uid) { AccountStateCache.fetchStamp(transport, base, auth) }
+            } catch (failure: NetworkException) {
+                return@withToken AccountResult.Err(failure.toAccountFailure())
+            }
+            if (stamp != null) cache?.get(token.uid, localKey, stamp)?.let { return@withToken AccountResult.Ok(it.text) }
+            val headers = mapOf("Accept" to "application/json") + if (cache != null) mapOf("X-Firebase-ETag" to "true") else emptyMap()
             val response: HttpResponse =
                 try {
-                    transport.execute(HttpRequest("GET", url, mapOf("Accept" to "application/json")))
+                    transport.execute(HttpRequest("GET", url, headers))
                 } catch (failure: NetworkException) {
                     return@withToken AccountResult.Err(failure.toAccountFailure())
                 }
             when {
-                response.status in 200..299 -> parseItem(response.body)
+                response.status in 200..299 -> parseItem(response.body).also { result ->
+                    if (stamp != null && result is AccountResult.Ok) cache?.put(token.uid, localKey, stamp, result.value, FirebaseMathRewardsRemote.etagOf(response))
+                }
                 // 401 do banco serve para token vencido e para regra que nega. Só o primeiro justifica renovar o login.
                 response.status == 401 -> AccountResult.Err(if (response.body.contains("Permission denied", ignoreCase = true)) AccountFailure.Forbidden else AccountFailure.SessionExpired)
                 response.status == 403 -> AccountResult.Err(AccountFailure.Forbidden)
@@ -102,6 +117,7 @@ class AccountDataRepository(
     private val readWorkspace: (suspend () -> AccountResult<String?>)? = null,
     /** Práticas jogadas neste aparelho que a conta ainda não recebeu: contam na tela desde já. */
     private val pendingPractice: (uid: String) -> List<kotlinx.serialization.json.JsonObject> = { emptyList() },
+    private val saveStreak: suspend (uid: String, record: olenastudy.app.domain.profile.DailyStreak) -> Unit = { _, _ -> },
 ) {
     /**
      * [onCore] recebe perfil, XP, cartas e conquistas assim que chegam (com `streaksPending`), sem esperar o histórico
@@ -154,15 +170,19 @@ class AccountDataRepository(
                 is AccountResult.Err -> computed
                 is AccountResult.Ok -> computed.value?.let { AccountResult.Ok(it) } ?: AccountResult.Err(AccountFailure.InvalidResponse)
             }
-            AccountResult.Ok(core.copy(streaks = parseStreaks(uid, workspaceResult, days.await(), zone.await()), streaksPending = false,
+            val streaks = parseStreaks(uid, workspaceResult, days.await(), zone.await(), (profileResult as? AccountResult.Ok)?.value)
+            (streaks as? AccountResult.Ok)?.value?.let { data ->
+                data.dailyFor(uid, System.currentTimeMillis())?.takeIf { it.days.isNotEmpty() }?.let { saveStreak(uid, it) }
+            }
+            AccountResult.Ok(core.copy(streaks = streaks, streaksPending = false,
                 practiceXp = practiceXp))
         }
     }
 
-    internal fun parseStreaks(uid: String, workspace: AccountResult<String?>, days: AccountResult<String?>, zone: AccountResult<String?>): AccountResult<AccountStreakData> {
+    internal fun parseStreaks(uid: String, workspace: AccountResult<String?>, days: AccountResult<String?>, zone: AccountResult<String?>, profile: String? = null): AccountResult<AccountStreakData> {
         listOf(workspace, days, zone).filterIsInstance<AccountResult.Err>().firstOrNull()?.let { return it }
         val parsed = AccountProfileStreaks.parse(
-            AccountStreakItems(uid, (workspace as AccountResult.Ok).value, (days as AccountResult.Ok).value, (zone as AccountResult.Ok).value),
+            AccountStreakItems(uid, (workspace as AccountResult.Ok).value, (days as AccountResult.Ok).value, (zone as AccountResult.Ok).value, profile),
             java.time.ZoneId.systemDefault().id,
             EnglishStreakAcceptance::accepted,
         )

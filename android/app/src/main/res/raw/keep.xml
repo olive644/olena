@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Imagens buscadas pelo nome em tempo de execução (avatar, capas, fundos de compartilhar). -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/art_*" />
