@@ -1,41 +1,42 @@
-import { englishProgress } from "./language-progress";
-import { practiceStreak } from "./profile-streaks";
-import type { PracticeActivity, WorkspaceState } from "./workspace";
+import { englishProgress } from "./language-progress.js";
+import { dailyStreakStatus, dayFormatter, type DailyStreak } from "./daily-streak.js";
+import type { PracticeActivity, WorkspaceState } from "./workspace.js";
 
-type HeroPractice = { streak: number; minutesLeft: number; expiresAt: number };
-export function practiceHeroPriority(workspace: WorkspaceState, now: Date, timeZone: string) {
-  const summarize = (records: PracticeActivity[]): HeroPractice => {
-    const latest = Math.max(
+/** A sequência é uma só. Matemática e Inglês só disputam qual destaque abre primeiro. */
+export function practiceHeroPriority(
+  workspace: WorkspaceState,
+  record: DailyStreak,
+  now: Date,
+  timeZone: string,
+) {
+  const day = dayFormatter(timeZone);
+  const today = day(now.getTime());
+  const status = dailyStreakStatus(record, today);
+  // Primeiro minuto do dia seguinte no fuso da pessoa, procurado dentro das próximas 24 horas.
+  let low = 0,
+    high = 1500;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (day(now.getTime() + middle * 60000) === today) low = middle + 1;
+    else high = middle;
+  }
+  const latest = (records: PracticeActivity[]) =>
+    Math.max(
       0,
       ...records
-        .filter(
-          (record) =>
-            record.answers > 0 &&
-            Number.isFinite(Date.parse(record.completedAt)) &&
-            Date.parse(record.completedAt) <= now.getTime(),
-        )
-        .map((record) => Date.parse(record.completedAt)),
+        .map((item) => (item.answers > 0 ? Date.parse(item.completedAt) : NaN))
+        .filter((at) => Number.isFinite(at) && at <= now.getTime()),
     );
-    return {
-      streak: practiceStreak(records, now, timeZone),
-      expiresAt: latest + 86400000,
-      minutesLeft: Math.max(0, Math.ceil((latest + 86400000 - now.getTime()) / 60000)),
-    };
-  };
-  const math = summarize(
-    (workspace.practiceActivities ?? []).filter((record) =>
-      /^(math|mathematics)(:|$)/.test(record.islandId),
+  const math = latest(
+    (workspace.practiceActivities ?? []).filter((item) =>
+      /^(math|mathematics)(:|$)/.test(item.islandId),
     ),
   );
-  const english = summarize(englishProgress(workspace.practiceActivities).accepted);
-  const urgent = (
-    [
-      { subject: "math", ...math },
-      { subject: "english", ...english },
-    ] as const
-  )
-    .filter((record) => record.streak > 0 && record.minutesLeft <= 60)
-    .sort((a, b) => a.expiresAt - b.expiresAt || b.streak - a.streak);
-  const preferred = urgent[0]?.subject ?? (english.streak > math.streak ? "english" : "math");
-  return { math, english, preferred };
+  const english = latest(englishProgress(workspace.practiceActivities).accepted);
+  return {
+    streak: status.count,
+    minutesLeft: low,
+    expiring: status.count > 0 && !status.activeToday && low <= 60,
+    preferred: english > math ? ("english" as const) : ("math" as const),
+  };
 }

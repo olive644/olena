@@ -89,3 +89,13 @@ Olena aparece somente no nível máximo de cada parte, com oito ações e silhue
 A posição vertical de PaperDigits é calibrada pela placa de cada imagem no arquivo gerado english-achievement-plates.ts, mantendo tamanho e renderização compartilhados com Matemática. URLs inglesas usam revisão v=20261107 para invalidar o cache anterior de sete dias.
 
 Direção visual confirmada pela responsável em 06/11/2026 (Recife): não usar grupos de três raios amarelos, marcas de atenção ou traços de som nas conquistas inglesas, inclusive junto dos balões e da Olena. Molduras inglesas permanecem turquesa; tentativas descartadas com azul não integram o manifesto publicado.
+
+## Android: artes de 22/12/2026 (vale no lugar das regras de arte acima)
+
+No app Android, as 235 artes de Matemática (57), Inglês (74), Xadrez (48) e Gerais (56) foram refeitas a pedido da responsável, em papel recortado plano. Nada de 3D: tudo é visto de frente, como os troféus e os ícones das abas. Cada peça tem cor chapada, metade esquerda clara, metade direita escura e a espessura aparecendo embaixo, sem perspectiva, sombra projetada, degradê ou IA de imagem.
+
+Cada família é um objeto grande sobre um pedaço da própria ilha: pedra cobalto e piso creme em Matemática, pedra turquesa e água em Inglês, pedra roxa e tabuleiro em Xadrez, jardim verde com canteiro nas Gerais. O objeto evolui nos materiais dos troféus, e a ilha ganha árvore, enfeite do tema, filete dourado e losangos.
+
+As artes são geradas por `node scripts/conquistas/gera.cjs android/app/src/main/assets`. `papel.cjs` tem a peça de papel, `base.cjs` as ilhas, `motivos.cjs` um objeto por família e `prancha.cjs` a folha de conferência. A placa é a mesma nas quatro abas, com `numberY` 112,1 no catálogo e dígitos de papel de 14 por 21.
+
+A Olena aparece na última etapa de cada parte do inglês, com a silhueta aprovada dos troféus, sem olhos. O Oliver não aparece mais nas artes de Matemática do Android.

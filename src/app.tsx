@@ -44,6 +44,9 @@ const PrivacyNotice = lazy(() =>
 const AgendaReminders = lazy(() =>
   import("./components/agenda-reminders").then((module) => ({ default: module.AgendaReminders })),
 );
+const DailyStreakThaw = lazy(() =>
+  import("./components/profile-streaks").then((module) => ({ default: module.DailyStreakThaw })),
+);
 const OnboardingView = lazy(() => import("./views/onboarding-view"));
 const AccountLoadFailed = lazy(() =>
   import("./components/account-load-failed").then((module) => ({
@@ -273,6 +276,11 @@ function AppContent({ cloud, signedOut = false }: { cloud: CloudSyncState; signe
           <p className="storage-full-banner" role="status">
             {uiText(3713)}
           </p>
+        )}
+        {cloud.ready && (
+          <Suspense fallback={null}>
+            <DailyStreakThaw workspace={workspace} />
+          </Suspense>
         )}
         <Sidebar view={view === "notes" ? "library" : view} onNavigate={setView} />
         {workspace.events.some((event) => event.reminders?.length) && (

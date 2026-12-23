@@ -38,6 +38,23 @@ import olenastudy.app.ui.OlenaTheme
 
 private const val FRAMES = 90
 
+/** Quadros já decodificados por tema, para o lápis aparecer no primeiro quadro de cada uso. */
+private val frameCache = java.util.concurrent.ConcurrentHashMap<Boolean, List<ImageBitmap>>()
+
+/** Carrega os quadros do lápis. Chamar cedo deixa o loading pronto antes da primeira troca de tela. */
+@Composable
+fun rememberLoadingFrames(): List<ImageBitmap> {
+    val dark = OlenaTheme.colors.isDark
+    val context = LocalContext.current.applicationContext
+    val frames by produceState(frameCache[dark].orEmpty(), dark) {
+        value = frameCache[dark] ?: withContext(Dispatchers.IO) {
+            val suffix = if (dark) "_dark" else ""
+            List(FRAMES) { i -> context.assets.open("loading/pencil${suffix}_${i.toString().padStart(2, '0')}.png").use { BitmapFactory.decodeStream(it) }.asImageBitmap() }
+        }.also { frameCache[dark] = it }
+    }
+    return frames
+}
+
 /**
  * Loading original do site (`HelenaLoading`): o lápis animado de 3 s, 152 de largura, e o texto "Preparando seu espaço…"
  * em Manrope 14,4 bold na cor secundária, centralizados. Os 30 quadros foram exportados do próprio SVG do site.
@@ -47,13 +64,8 @@ private const val FRAMES = 90
 @Composable
 fun HelenaLoading(label: String = "Preparando seu espaço…", modifier: Modifier = Modifier) {
     val colors = OlenaTheme.colors
-    val context = LocalContext.current
     val reduced = LocalReduceMotion.current
-    // Decodifica os quadros fora da thread principal para a animação abrir sem engasgar.
-    val frames by produceState<List<ImageBitmap>>(emptyList(), colors.isDark) {
-        val suffix = if (colors.isDark) "_dark" else ""
-        value = withContext(Dispatchers.IO) { List(FRAMES) { i -> context.assets.open("loading/pencil${suffix}_${i.toString().padStart(2, '0')}.png").use { BitmapFactory.decodeStream(it) }.asImageBitmap() } }
-    }
+    val frames = rememberLoadingFrames()
     val progress = if (reduced) 0f else {
         val value by rememberInfiniteTransition(label = "helena-loading").animateFloat(
             initialValue = 0f,

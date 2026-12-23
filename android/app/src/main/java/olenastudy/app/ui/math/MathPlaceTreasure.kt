@@ -205,12 +205,13 @@ internal fun MathPlaceTreasure(
         val open = booster?.let { id -> value.chests.firstOrNull { it.id == id } }
         if (open != null) {
             val cards = open.cardIds().mapNotNull { catalog[it] }
-            if (cards.isEmpty()) LaunchedEffect(open.id) { booster = null }
+            if (cards.isEmpty() && open.stardust == null) LaunchedEffect(open.id) { booster = null }
             else androidx.compose.runtime.key(open.id) {
                 CosmicDustOpening(
                     cards = cards,
                     startIndex = open.revealed ?: 0,
                     arcane = open.arcana != null,
+                    stardust = open.stardust,
                     onReveal = { runCatching { value = store.revealCard(course, open.id, key = rewardsKey) }.isSuccess },
                     onClose = { booster = null },
                 )

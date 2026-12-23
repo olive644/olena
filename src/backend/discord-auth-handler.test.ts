@@ -167,6 +167,22 @@ describe("Discord OAuth", () => {
       expect(response.status).not.toBe(429);
     }
   });
+  it("keeps the daily login budget for real starts: junk requests cannot lock everyone out", async () => {
+    const s = setup();
+    for (let index = 0; index < 2100; index++) {
+      const junk = { "x-vercel-forwarded-for": `198.51.${index % 200}.${index % 250}` };
+      await s.request(index % 2 ? "exchange" : "start&app=invalid", junk);
+    }
+    const victim = { "x-vercel-forwarded-for": "203.0.113.9" };
+    expect((await s.request("start", victim)).status).toBe(200);
+  });
+  it("limits returns and exchanges from one address", async () => {
+    const s = setup();
+    const caller = { "x-vercel-forwarded-for": "203.0.113.7" };
+    let last = 0;
+    for (let index = 0; index < 601; index++) last = (await s.request("exchange", caller)).status;
+    expect(last).toBe(429);
+  });
   it("refuses to link a method with a stale login and stores no state", async () => {
     const s = setup();
     s.identify.mockResolvedValueOnce({

@@ -4,6 +4,7 @@ package olenastudy.app.data.achievements
 enum class PracticeSubject(val family: String, val label: String) {
     Mathematics("mathematics-rounds", "Matemática"),
     English("english-rounds", "Inglês"),
+    Chess("chess-games", "Xadrez"),
 }
 
 /**

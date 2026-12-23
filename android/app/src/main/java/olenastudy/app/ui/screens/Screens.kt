@@ -99,6 +99,7 @@ fun AppDestination.titleRes(): Int =
         AppDestination.Today -> R.string.screen_today_title
         AppDestination.Planner -> R.string.screen_planner_title
         AppDestination.Learn -> R.string.screen_learn_title
+        AppDestination.Ranking -> R.string.nav_ranking
         AppDestination.Focus -> R.string.screen_focus_title
         AppDestination.Library -> R.string.screen_library_title
         AppDestination.Profile -> R.string.screen_profile_title

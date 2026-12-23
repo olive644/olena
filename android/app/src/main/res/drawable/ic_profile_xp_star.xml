@@ -1,8 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mesmos caminhos de public/navigation-icons/paper/profile-xp.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="18dp" android:height="18dp"
-    android:viewportWidth="48" android:viewportHeight="48">
-    <!-- Original RoomPointsIcon paths; profile-study-widgets.css XP colors. -->
-    <path android:fillColor="#51259b" android:pathData="m24,4 l7,13 l14,3 l-10,11 l1,15 l-12,-7 l-14,7 l3,-15 L3,20 l15,-3 Z" />
-    <path android:fillColor="#a779ef" android:pathData="m24,1 l7,13 l14,3 l-10,11 l1,15 l-12,-7 l-14,7 l3,-15 L3,17 l15,-3 Z" />
-    <path android:fillColor="#e3d9ea" android:pathData="m24,1 l0,24 l-21,-8 l15,-3 Z m0,24 l12,18 l-1,-15 l10,-11 Z" />
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:fillColor="#a85405" android:pathData="M28 5 8 30h12l-4 17 25-28H28l7-14Z" />
+    <path android:fillColor="#ff8a1f" android:pathData="M27 1 7 26h13l-4 17 25-28H27l7-14Z" />
+    <path android:fillColor="#ffc278" android:pathData="m27 1-7 19 0 6H7Z" />
+    <path android:fillColor="#ffc278" android:pathData="m20 26-4 17 11-17Z" />
 </vector>

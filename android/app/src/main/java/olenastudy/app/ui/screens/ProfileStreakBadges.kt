@@ -73,6 +73,7 @@ internal fun StreakKind.label(): String = when (this) {
     StreakKind.Timer -> "Cronômetro"
     StreakKind.Mathematics -> "Ilhas de prática"
     StreakKind.English -> "Inglês"
+    StreakKind.Daily -> "Sequência de dias"
 }
 
 /** Só sequências reais e positivas, agrupadas quando há mais de uma, como no site. */
@@ -84,6 +85,8 @@ internal fun ProfileStreakBadges(streaks: List<ProfileStreak>) {
     var inspecting by rememberSaveable(key) { mutableStateOf(false) }
     val colors = OlenaTheme.colors
     val single = active.singleOrNull()
+    // A sequência do próprio aluno abre a tela inteira; o resto continua no detalhe flutuante.
+    val openScreen = LocalOpenStreak.current.takeIf { single?.record != null }
     val description = single?.let { "${it.kind.label()}: ${it.days} ${if (it.days == 1) "dia" else "dias"}" }
         ?: "Sequências ativas: ${active.size}"
     Box {
@@ -92,7 +95,7 @@ internal fun ProfileStreakBadges(streaks: List<ProfileStreak>) {
                 .testTag("profile-streak-trigger")
                 .streakPaperShadow(colors.line, 0.dp, 3.dp, RoundedCornerShape(6.dp, 14.dp))
                 .background(colors.soft, RoundedCornerShape(6.dp, 14.dp, 6.dp, 14.dp))
-                .profileAction(role = Role.Button, onClick = { inspecting = !inspecting })
+                .profileAction(role = Role.Button, onClick = { if (openScreen != null) openScreen() else inspecting = !inspecting })
                 .semantics { contentDescription = description; stateDescription = if (inspecting) "Expandido" else "Recolhido" }
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -121,7 +124,7 @@ internal fun ProfileStreakBadges(streaks: List<ProfileStreak>) {
                 properties = PopupProperties(focusable = true),
             ) {
                 ProfileStreakDetail(active, Modifier
-                    .width(minOf(if (single == null) 280.dp else 240.dp,
+                    .width(minOf(if (single == null) 280.dp else if (single.record != null) 320.dp else 240.dp,
                         (configuration.screenWidthDp - 64).coerceAtLeast(1).dp))
                     .heightIn(max = (configuration.screenHeightDp - 32).coerceAtLeast(1).dp))
             }
@@ -172,7 +175,17 @@ internal fun ProfileStreakDetail(active: List<ProfileStreak>, modifier: Modifier
         active.forEach { item ->
             val days = "${item.days} ${if (item.days == 1) "dia" else "dias"}"
             if (active.size == 1) {
-                Text("${item.kind.label()}: $days", fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.text)
+                val record = item.record
+                val today = item.today
+                if (record != null && today != null) {
+                    Column(Modifier.fillMaxWidth().semantics { contentDescription = "${item.kind.label()}: $days" },
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PaperFlame(Modifier.size(56.dp, 66.dp))
+                        StreakNumber(item.days, height = 48.dp)
+                        Text(item.kind.label(), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = colors.text)
+                        DailyStreakWeek(record, today)
+                    }
+                } else Text("${item.kind.label()}: $days", fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.text)
             } else {
                 Row(Modifier.fillMaxWidth().clearAndSetSemantics {
                     text = AnnotatedString("${item.kind.label()}: $days")
@@ -196,6 +209,7 @@ private fun StreakIcon(kind: StreakKind) {
         StreakKind.Timer -> R.drawable.art_profile_streak_timer
         StreakKind.Mathematics -> R.drawable.art_profile_streak_math
         StreakKind.English -> R.drawable.art_profile_streak_english
+        StreakKind.Daily -> R.drawable.ic_streak_flame
     }
     Image(painterResource(art), null, Modifier.size(if (kind == StreakKind.Pomodoro) 24.dp else 28.dp))
 }

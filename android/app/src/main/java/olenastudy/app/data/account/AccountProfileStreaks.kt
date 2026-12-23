@@ -10,6 +10,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
+import olenastudy.app.domain.profile.DailyStreak
 import olenastudy.app.domain.profile.ProfileStreak
 import olenastudy.app.domain.profile.ProfileStreaks
 import olenastudy.app.domain.profile.StreakKind
@@ -21,6 +22,8 @@ data class AccountStreakItems(
     val pomodoroDays: String?,
     /** Valor bruto de localStorage, sem aspas JSON adicionais. */
     val agendaZone: String?,
+    /** Registro do perfil, onde a sequência única fica guardada. */
+    val profile: String? = null,
 )
 
 /** Sem validador curricular, Inglês fica pendente em vez de inventar uma sequência ou um zero. */
@@ -36,7 +39,17 @@ class AccountStreakData internal constructor(
     private val pending: Set<StreakKind>,
     /** Práticas da conta resumidas para o Espaço do aluno. */
     val practiceSummary: olenastudy.app.domain.home.PracticeSummary = olenastudy.app.domain.home.PracticeSummary(),
+    /** Todos os dias com avanço, do histórico e do que já estava guardado. */
+    private val history: DailyStreak = DailyStreak(),
 ) {
+    /** Sequência única com o gelo de hoje já gasto. Nula quando a resposta é de outra conta. */
+    fun dailyFor(currentUid: String?, nowMs: Long): DailyStreak? {
+        if (currentUid != uid) return null
+        return history.settle(today(nowMs))
+    }
+
+    fun today(nowMs: Long): LocalDate = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
+
     /** Recalcular no relógio da tela; resposta atrasada de outra conta nunca pode aparecer. */
     fun valuesFor(currentUid: String?, nowMs: Long): AccountStreakValues? {
         if (currentUid != uid) return null
@@ -121,12 +134,21 @@ object AccountProfileStreaks {
             try { LocalDate.parse(text).takeIf { it.toString() == text } } catch (_: DateTimeException) { null }
         }.toSet()
         val zone = ZoneId.of(items.agendaZone?.takeIf { it in brazilianZones } ?: deviceZone.takeIf { it in brazilianZones } ?: "America/Sao_Paulo")
+        fun day(ms: Long) = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+        fun rows(key: String) = (workspace?.get(key) as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
+        val notes = rows("notes").filter { !it.string("content").isNullOrBlank() || (it["assets"] as? JsonArray).orEmpty().isNotEmpty() }
+        val instants = practiceTimes(raw) + focusTimes.values.flatten() +
+            notes.mapNotNull { timestamp(it.string("updatedAt")) } +
+            rows("materials").mapNotNull { timestamp(it.string("createdAt")) } +
+            rows("quizAttempts").mapNotNull { timestamp(it.string("completedAt")) }
+        val reviewed = rows("flashcards").mapNotNull { row -> row.string("lastReviewedOn")?.let { runCatching { LocalDate.parse(it) }.getOrNull() } }
+        val history = DailyStreakJson.profile(items.profile) + DailyStreak(instants.map(::day).toSet() + reviewed + dates)
         return AccountStreakData(items.uid, zone, focusTimes, dates, mapOf(
             StreakKind.Mathematics to practiceTimes(raw.filter { mathIsland.containsMatchIn(it.string("islandId").orEmpty()) }),
             StreakKind.English to practiceTimes(english.orEmpty().filter { it.string("islandId") in setOf("english", "languages") }),
         ), pending, olenastudy.app.domain.home.PracticeSummary.of(
             raw.filter { mathIsland.containsMatchIn(it.string("islandId").orEmpty()) } + english.orEmpty(),
-        ))
+        ), history)
     }
 
     private fun JsonObject.string(key: String) = (get(key) as? JsonPrimitive)?.takeIf { it.isString }?.content

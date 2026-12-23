@@ -10,7 +10,10 @@ import android.provider.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import olenastudy.app.data.ReadState
 import olenastudy.app.data.settings.AppPreferences
 import olenastudy.app.focus.BalloonCoordinator
@@ -40,7 +43,7 @@ class OlenaApplication : Application() {
     val focusController: FocusController by lazy { FocusController(this, appScope) }
 
     /** Conta (login, amigos, XP, cartas): uma só por processo, para o isolamento por uid valer em todas as telas. */
-    private val accountServices by lazy { olenastudy.app.data.account.AccountServices(this) }
+    internal val accountServices by lazy { olenastudy.app.data.account.AccountServices(this) }
 
     val account: olenastudy.app.data.account.AccountRuntime by lazy {
         olenastudy.app.data.account.AccountRuntime(accountServices, appScope)
@@ -62,8 +65,8 @@ class OlenaApplication : Application() {
         val storage = store.practiceStorage()
         olenastudy.app.data.practice.PracticeUploader(
             olenastudy.app.data.practice.PracticeQueue(storage), storage, accountServices.workspace, accountServices.session.state,
-            onSent = { account.refresh() },
-        ).also { it.start(appScope, olenastudy.app.data.math.MathLocalStore.rewardsRevision) }
+            onSent = { account.refresh() }, onWaiting = { account.refresh() },
+        ).also { it.start(appScope, olenastudy.app.data.math.MathLocalStore.rewardsRevision, foregroundTracker.resumed.drop(1).filter { on -> !on }.map { }) }
     }
 
     /** A Agenda da conta: o mesmo registro do site, com cache e fila neste aparelho. */
@@ -81,6 +84,9 @@ class OlenaApplication : Application() {
             olenastudy.app.data.math.MathLocalStore(this).practiceStorage(),
             accountServices.workspace,
             accountServices.session.state,
+            onProgress = { uid ->
+                accountServices.keepStreak(uid, olenastudy.app.domain.profile.DailyStreak(setOf(java.time.LocalDate.now())))
+            },
         ).also { it.start(appScope) }
     }
 
@@ -97,6 +103,29 @@ class OlenaApplication : Application() {
         olenastudy.app.data.english.EnglishAchievementPublisher(
             olenastudy.app.data.english.EnglishAchievementDevice(olenastudy.app.data.english.EnglishLocalStore(store, rules)),
             remote, accountServices.session.state,
+        ).also { it.start(appScope, olenastudy.app.data.math.MathLocalStore.rewardsRevision) }
+    }
+    /** Elo, partidas, conquistas e treinos de xadrez na conta: valem em qualquer aparelho. */
+    val chessSync: olenastudy.app.data.account.ChessAccountSync by lazy {
+        olenastudy.app.data.account.ChessAccountSync(
+            accountServices.chessProgress, accountServices.session.state,
+            local = {
+                (accountServices.session.state.value as? olenastudy.app.data.auth.AccountState.SignedIn)?.let { olenastudy.app.ui.plan.ChessAccount.activate(this, it.uid) }
+                olenastudy.app.ui.plan.ChessIslandStore(this)
+            },
+        ).also { it.start(appScope, olenastudy.app.ui.plan.ChessIslandStore.revision, foregroundTracker.resumed.drop(1).filter { on -> !on }.map { }) }
+    }
+
+    /** Conquistas de xadrez: mesmo caminho das de Inglês (só acrescenta, uma conta por vez, datas de quando foram obtidas). */
+    val chessAchievements: olenastudy.app.data.english.EnglishAchievementPublisher by lazy {
+        val social = accountServices.social
+        val remote = object : olenastudy.app.data.english.EnglishAchievementRemote {
+            override suspend fun feed() = social.feed()
+            override suspend fun publish(self: olenastudy.app.data.account.SocialProfileData, ids: Set<String>, dates: Map<String, Long>) =
+                social.publishAchievements(self, ids, dates)
+        }
+        olenastudy.app.data.english.EnglishAchievementPublisher(
+            olenastudy.app.ui.plan.ChessAchievementDevice(this), remote, accountServices.session.state,
         ).also { it.start(appScope, olenastudy.app.data.math.MathLocalStore.rewardsRevision) }
     }
     val identityActions by lazy { olenastudy.app.data.account.AccountIdentityActions(this, account, appScope) }
@@ -133,6 +162,15 @@ class OlenaApplication : Application() {
         mathSync
         practice
         agenda
+        chessSync
+        // Cada conta com o seu progresso de xadrez, antes de qualquer tela abrir a ilha.
+        appScope.launch {
+            accountServices.session.state.collect {
+                if (it is olenastudy.app.data.auth.AccountState.SignedIn) olenastudy.app.ui.plan.ChessAccount.activate(this@OlenaApplication, it.uid)
+                if (it is olenastudy.app.data.auth.AccountState.SignedOut) kotlinx.coroutines.withContext(Dispatchers.IO) { accountServices.stateCache.clear() }
+            }
+        }
+        appScope.launch(Dispatchers.IO) { olenastudy.app.ui.screens.ShareFiles.folder(this@OlenaApplication) }
         registerActivityLifecycleCallbacks(
             object : ActivityLifecycleCallbacks {
                 override fun onActivityStarted(activity: Activity) = foregroundTracker.onActivityStarted()

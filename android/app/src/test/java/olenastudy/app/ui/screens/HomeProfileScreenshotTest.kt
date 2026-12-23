@@ -37,26 +37,9 @@ class HomeProfileScreenshotTest {
         }
     }
 
-    private fun home(tasks: List<StudyTask> = emptyList(), events: List<StudyEvent> = emptyList(), minutes: Int = 0) = HomeData(
-        todayEvents = events,
-        focusMinutesToday = minutes,
-        flower = FlowerState(minutes, minutes > 0, minutes == 0, minutes / 60.0),
-        tomatoStage = null,
-        today = "2026-12-10",
-    )
+    @Test fun espaco_claro() = frame(false, AppDestination.Today) { HomeScreen("Olena", 9) }
+    @Test fun espaco_escuro() = frame(true, AppDestination.Today) { HomeScreen("Olena", 21) }
 
-    private val actions = HomeActions({}, {})
-
-    @Test fun espaco_claro() = frame(false, AppDestination.Today) { HomeScreen(home(), actions) }
-    @Test fun espaco_escuro() = frame(true, AppDestination.Today) { HomeScreen(home(), actions) }
-    @Test fun espaco_com_listas_claro() = frame(false, AppDestination.Today) { HomeScreen(listas(), actions) }
-    @Test fun espaco_com_listas_escuro() = frame(true, AppDestination.Today) { HomeScreen(listas(), actions) }
-
-    private fun listas() = home(
-        tasks = listOf(StudyTask("1", "Revisar frações", "2026-12-10"), StudyTask("2", "Ler o capítulo 3", "2026-12-20")),
-        events = listOf(StudyEvent("e", "Aula de inglês", "subject-english", "2026-12-10", "15:30", kind = "study")),
-        minutes = 45,
-    )
     @Test fun perfil_claro() = frame(false, AppDestination.Profile, header = false) { ProfileScreen(ThemeMode.System) {} }
     @Test fun perfil_escuro() = frame(true, AppDestination.Profile, header = false) { ProfileScreen(ThemeMode.Dark) {} }
 }

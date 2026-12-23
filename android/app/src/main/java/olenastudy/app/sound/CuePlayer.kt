@@ -42,7 +42,21 @@ class CuePlayer(private val enabled: () -> Boolean) {
 
     fun play(cue: Cue) {
         if (!enabled()) return
-        val samples = rendered.getOrPut(cue) { CueSynth.render(cue) }
+        playSamples(rendered.getOrPut(cue) { CueSynth.render(cue) })
+    }
+
+    private val pcm = ConcurrentHashMap<String, ShortArray>()
+
+    /** Efeito sintetizado fora de [Cue], guardado por [key] depois da primeira vez. */
+    fun play(key: String, render: () -> ShortArray) {
+        if (!enabled()) return
+        playSamples(pcm.getOrPut(key, render))
+    }
+
+    /** Sintetiza [key] antes da hora (fora da tela principal), para o som sair no quadro certo de uma animação. */
+    fun prepare(key: String, render: () -> ShortArray) { if (enabled()) pcm.getOrPut(key, render) }
+
+    private fun playSamples(samples: ShortArray) {
         try {
             val track = AudioTrack.Builder()
                 .setAudioAttributes(collectionAudioAttributes())
@@ -62,7 +76,7 @@ class CuePlayer(private val enabled: () -> Boolean) {
             }
             live += track
             track.play()
-            handler.postDelayed({ release(track) }, (CueSynth.durationSeconds(cue) * 1000).toLong() + 150)
+            handler.postDelayed({ release(track) }, samples.size * 1000L / CueSynth.SAMPLE_RATE + 150)
         } catch (_: Exception) {
             // Sem saída de áudio o app continua funcionando, como o site sem AudioContext.
         }

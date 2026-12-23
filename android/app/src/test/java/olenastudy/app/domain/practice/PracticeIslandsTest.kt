@@ -7,13 +7,13 @@ import org.junit.Test
 class PracticeIslandsTest {
     @Test
     fun `o catalogo tem as nove ilhas do site, numeradas e com ids unicos`() {
-        assertEquals((1..9).toList(), PracticeIslands.catalog.map { it.number })
-        assertEquals(9, PracticeIslands.catalog.map { it.id }.toSet().size)
+        assertEquals((1..10).toList(), PracticeIslands.catalog.map { it.number })
+        assertEquals(10, PracticeIslands.catalog.map { it.id }.toSet().size)
     }
 
     @Test
     fun `o carrossel mostra so Ingles e Matematica, nessa ordem`() {
-        assertEquals(listOf("english", "mathematics"), PracticeIslands.all.map { it.id })
+        assertEquals(listOf("english", "mathematics", "chess"), PracticeIslands.all.map { it.id })
     }
 
     @Test

@@ -3,6 +3,7 @@ package olenastudy.app.data.account
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import olenastudy.app.data.auth.AccountConfig
@@ -96,6 +97,18 @@ class AccountRuntimeTest {
         until { s.runtime.snapshot.value is Loadable.Ready }
         assertEquals("eu", readyProfile(s.runtime)!!.username)
         assertEquals(2, readyProfile(s.runtime)!!.followers)
+    }
+
+    @Test fun `recarregar um perfil ja na tela nao volta ao loading`() = runBlocking {
+        val s = setup(answer = ::defaultAnswer)
+        s.runtime.start()
+        until { (s.runtime.snapshot.value as? Loadable.Ready)?.value?.streaksPending == false }
+        val seen = mutableListOf<Loadable<AccountSnapshot>>()
+        val collector = CoroutineScope(Dispatchers.Unconfined).launch { s.runtime.snapshot.collect { seen.add(it) } }
+        s.runtime.refresh()
+        until { (s.runtime.snapshot.value as? Loadable.Ready)?.value?.streaksPending == false }
+        collector.cancel()
+        assertTrue(seen.all { it is Loadable.Ready && !it.value.streaksPending })
     }
 
     @Test fun `visita publica nao substitui dono nem escreve dados da conta`() = runBlocking {

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { allowXp, type PublishedXp } from "../domain/xp-allowance.js";
 import { decodeAchievements } from "../domain/achievement-wire.js";
 import { PROFILE_AVATARS, profileAvatarSource } from "../domain/profile-avatars.js";
 import { PROFILE_COVERS, profileCover } from "../domain/profile-covers.js";
@@ -10,6 +11,16 @@ import {
   publicProfileDetails,
   type SocialProfileDetails,
 } from "../domain/social-profile-details.js";
+import {
+  LEAGUE_DEMOTE_FROM,
+  LEAGUE_PROMOTE,
+  leagueEnd,
+  leagueRoom,
+  OLENA_TIERS,
+  recordLeagueXp,
+  settleLeagues,
+  type League,
+} from "../domain/olena-league.js";
 import { recognizeSocialLink } from "../domain/profile-identity.js";
 import {
   isAchievementId,
@@ -19,8 +30,20 @@ import {
 } from "../domain/math-achievements.js";
 import { isPublicCardId, validCardDates, validCardFavorites } from "../domain/arcana-profile.js";
 import { achievementActivities } from "./reward-activity-summary.js";
+import {
+  actStreak,
+  endStreak,
+  FRIEND_STREAK_LIMIT,
+  sharedCount,
+  streakDate,
+  syncDays,
+  validDateList,
+  type StreakOwner,
+} from "./friend-streak.js";
 
-type Account = {
+const STREAK_ACTIONS = ["streak-invite", "streak-accept", "streak-end", "streak-nudge"];
+
+type Account = StreakOwner & {
   cards?: Record<string, true>;
   cardDates?: Record<string, string>;
   cardFavorites?: Record<string, number>;
@@ -34,6 +57,10 @@ type Account = {
   achievementsUpdatedAt?: number;
   display?: { name: string; photoUrl: string; cover?: string };
   details?: SocialProfileDetails;
+  /** XP publicado pela própria conta (todas as práticas e só xadrez), usado nos rankings globais. */
+  xp?: PublishedXp;
+  /** A liga semanal da Olena desta conta (ver olena-league.ts). */
+  league?: League;
   following: Record<string, number>;
   notices: Record<
     string,
@@ -55,6 +82,25 @@ export type SocialStore = {
   read(): Promise<{ value: SocialState; version: string }>;
   write(value: SocialState, version: string): Promise<boolean>;
 };
+const MAX_XP = 10_000_000;
+export const LEADERBOARD_SIZE = 10;
+function validXp(value: unknown): value is { practice: number; chess: number } {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const item = value as Record<string, unknown>;
+  const practice = item["practice"];
+  const chess = item["chess"];
+  return (
+    Object.keys(item).length === 2 &&
+    typeof practice === "number" &&
+    typeof chess === "number" &&
+    Number.isSafeInteger(practice) &&
+    Number.isSafeInteger(chess) &&
+    practice >= 0 &&
+    chess >= 0 &&
+    practice <= MAX_XP &&
+    chess <= practice
+  );
+}
 const keyFor = (uid: string) => createHash("sha256").update(uid).digest("hex");
 const empty = (): Account => ({ following: {}, notices: {} });
 const RETENTION = 48 * 60 * 60 * 1000;
@@ -133,10 +179,15 @@ export function createProfileSocialHandler(options: {
                       "cards",
                       "cardDates",
                       "cardFavorites",
+                      "xp",
                     ]
                   : body["action"] === "read"
                     ? ["action"]
-                    : ["action", "username"];
+                    : body["action"] === "streak-sync"
+                      ? ["action", "days", "frozen", "today"]
+                      : STREAK_ACTIONS.includes(String(body["action"]))
+                        ? ["action", "username", "today"]
+                        : ["action", "username"];
         if (Object.keys(body).some((field) => !fields.includes(field)))
           return reply(400, { error: "Campos não permitidos." });
         if (body["achievementWire"] !== undefined) {
@@ -162,9 +213,18 @@ export function createProfileSocialHandler(options: {
             "activity-privacy",
             "publish-activities",
             "like-activity",
+            "streak-sync",
+            ...STREAK_ACTIONS,
           ].includes(String(body["action"]))
         )
           return reply(400, { error: "Ação inválida." });
+        if (
+          String(body["action"]).startsWith("streak-") &&
+          (!streakDate(body["today"], now) ||
+            (body["action"] === "streak-sync" &&
+              (!validDateList(body["days"]) || !validDateList(body["frozen"]))))
+        )
+          return reply(400, { error: "Sequência inválida." });
         if (body["action"] === "activity-privacy" && typeof body["enabled"] !== "boolean")
           return reply(400, { error: "Preferência inválida." });
         if (
@@ -193,6 +253,8 @@ export function createProfileSocialHandler(options: {
           return reply(409, { error: "A conta mudou. Abra seu perfil novamente." });
         if (body["details"] !== undefined && !validSocialProfileDetails(body["details"]))
           return reply(400, { error: "Dados públicos do perfil inválidos." });
+        if (body["xp"] !== undefined && !validXp(body["xp"]))
+          return reply(400, { error: "XP inválido." });
         if (body["achievements"] !== undefined && !validAchievementIds(body["achievements"]))
           return reply(400, { error: "Conquistas inválidas." });
         if (
@@ -214,10 +276,93 @@ export function createProfileSocialHandler(options: {
           return reply(400, { error: "Cartas inválidas." });
       }
       const params = new URL(request.url).searchParams;
+      const board = params.get("leaderboard");
+      if (request.method === "GET" && board !== null) {
+        if (board !== "practice" && board !== "chess")
+          return reply(400, { error: "Ranking inválido." });
+        const accounts = (await options.store.read()).value.accounts ?? {};
+        const mine = accounts[key];
+        // Só entram contas que escolheram aparecer (perfil público) e têm nome de usuário; bloqueios nos dois sentidos escondem a pessoa.
+        const ranked = Object.entries(accounts)
+          .filter(
+            ([id, account]) =>
+              account.display &&
+              account.xp &&
+              account.xp[board] > 0 &&
+              live(id) &&
+              !account.blocked?.[key] &&
+              !mine?.blocked?.[id],
+          )
+          .map(([id, account]) => ({
+            id,
+            username: handles[id]!.username,
+            name: account.display!.name,
+            photoUrl: account.display!.photoUrl,
+            ...(account.display!.cover ? { cover: account.display!.cover } : {}),
+            xp: account.xp![board],
+          }))
+          .sort((a, b) => b.xp - a.xp || a.username.localeCompare(b.username));
+        const position = ranked.findIndex((item) => item.id === key);
+        return reply(200, {
+          leaderboard: {
+            board,
+            entries: ranked.slice(0, LEADERBOARD_SIZE).map((item, index) => ({
+              rank: index + 1,
+              username: item.username,
+              name: item.name,
+              photoUrl: item.photoUrl,
+              ...(item.cover ? { cover: item.cover } : {}),
+              xp: item.xp,
+            })),
+            mine: position >= 0 ? { rank: position + 1, xp: ranked[position]!.xp } : null,
+          },
+        });
+      }
+      if (request.method === "GET" && params.get("league") === "1") {
+        const accounts = (await options.store.read()).value.accounts ?? {};
+        const visible = (id: string) => !!accounts[id]?.display && live(id);
+        // Fecha a semana só nesta cópia; a próxima gravação de XP guarda o mesmo resultado.
+        settleLeagues(accounts, now, visible);
+        const self = accounts[key];
+        const league = self?.league;
+        // Cada pessoa só recebe a própria sala: não há parâmetro para pedir outra Olena.
+        if (!league || !visible(key)) return reply(200, { league: null });
+        const members = league.open ? leagueRoom(accounts, league, visible) : [];
+        const position = members.findIndex(({ id }) => id === key);
+        return reply(200, {
+          league: {
+            tier: league.tier,
+            endsAt: leagueEnd(league.week),
+            promoteTo: league.tier < OLENA_TIERS.length ? LEAGUE_PROMOTE : 0,
+            demoteFrom: league.tier > 1 ? LEAGUE_DEMOTE_FROM : 0,
+            // Bloqueios nos dois sentidos escondem a pessoa, sem mudar o lugar de ninguém.
+            entries: members.flatMap(({ id, league: theirs }, index) =>
+              accounts[id]!.blocked?.[key] || self.blocked?.[id]
+                ? []
+                : [
+                    {
+                      rank: index + 1,
+                      username: handles[id]!.username,
+                      name: accounts[id]!.display!.name,
+                      photoUrl: accounts[id]!.display!.photoUrl,
+                      xp: theirs.xp,
+                    },
+                  ],
+            ),
+            mine: position >= 0 ? { rank: position + 1, xp: league.xp } : null,
+            last: league.last ?? null,
+          },
+        });
+      }
       // Cliente novo avisa que entende os eventos card/achievement; os antigos nunca os recebem.
       const rewards = params.get("rewards") === "1";
       const visible = (activity?: { kind: string }) =>
         !activity || rewards || (activity.kind !== "card" && activity.kind !== "achievement");
+      // A sequência em dupla só vai para o cliente que a pede, com a data local dele.
+      const streakToday =
+        params.get("streaks") === "1"
+          ? streakDate(body["today"] ?? params.get("today"), now)
+          : undefined;
       const query = params.get("search");
       const list = params.get("list");
       const offset = Number(params.get("offset") ?? 0);
@@ -239,7 +384,7 @@ export function createProfileSocialHandler(options: {
         if (!target) return reply(404, { error: "Perfil não encontrado." });
       }
       if (
-        ["follow", "unfollow", "remove-follower", "block", "unblock"].includes(
+        ["follow", "unfollow", "remove-follower", "block", "unblock", ...STREAK_ACTIONS].includes(
           String(body["action"]),
         ) &&
         (!target || target === key)
@@ -256,6 +401,7 @@ export function createProfileSocialHandler(options: {
                 ...account,
                 blocked: { ...account.blocked },
                 following: { ...account.following },
+                ...(account.friendStreaks ? { friendStreaks: { ...account.friendStreaks } } : {}),
                 notices: { ...account.notices },
                 activities: Object.fromEntries(
                   Object.entries(account.activities ?? {}).map(([id, activity]) => [
@@ -290,6 +436,8 @@ export function createProfileSocialHandler(options: {
           const account = state.accounts[id] ?? empty();
           const details =
             !blocked(id) && account.display ? publicProfileDetails(account.details) : undefined;
+          // Redes sociais saíram do perfil: o que já está salvo não é apagado, só deixa de ser publicado.
+          // A lista vazia mantém o formato que versões anteriores do app e do site esperam.
           return {
             username: handles[id]?.username ?? "",
             name: (account.display?.name ?? handles[id]?.username ?? "").slice(0, 80),
@@ -366,7 +514,39 @@ export function createProfileSocialHandler(options: {
                   };
                 })()
               : {}),
-            ...(details ? { details } : {}),
+            ...(details ? { details: { ...details, socialLinks: [] } } : {}),
+          };
+        };
+        const friendStreaks = (today: string) => {
+          const pairs = Object.entries(self.friendStreaks ?? {}).filter(
+            ([id]) => live(id) && !blocked(id),
+          );
+          return {
+            limit: FRIEND_STREAK_LIMIT,
+            pairs: pairs.map(([id, pair]) => {
+              const other = state.accounts[id] ?? empty();
+              const active = pair.state === "active";
+              return {
+                person: profile(id),
+                status: pair.state,
+                count: active ? sharedCount(self, other, pair.since ?? today, today) : 0,
+                meToday: active && self.streakDays?.[today] === 1,
+                friendToday: active && other.streakDays?.[today] === 1,
+                nudgedMe: active && pair.nudgedOn === today,
+                nudged: active && other.friendStreaks?.[key]?.nudgedOn === today,
+              };
+            }),
+            // Quem pode ser convidado: segue e é seguido, ainda sem dupla nem convite.
+            candidates: Object.keys(self.following)
+              .filter(
+                (id) =>
+                  live(id) &&
+                  !blocked(id) &&
+                  !self.friendStreaks?.[id] &&
+                  state.accounts[id]?.following[key] !== undefined,
+              )
+              .slice(0, 20)
+              .map(profile),
           };
         };
         const feed = (): SocialFeed => ({
@@ -455,6 +635,7 @@ export function createProfileSocialHandler(options: {
             .sort((a, b) => b.mutualCount - a.mutualCount)
             .slice(0, 10),
           ...(target ? { profile: profile(target) } : {}),
+          ...(streakToday ? { friendStreaks: friendStreaks(streakToday) } : {}),
           ...(list === "followers" || list === "following"
             ? (() => {
                 const owner = target ?? key;
@@ -485,6 +666,7 @@ export function createProfileSocialHandler(options: {
           for (const account of Object.values(state.accounts)) {
             delete account.following[key];
             if (account.blocked) delete account.blocked[key];
+            if (account.friendStreaks?.[key]) endStreak(account, undefined, "", key);
             delete account.notices[key];
             for (const [id, notice] of Object.entries(account.notices))
               if (notice.actor === key || notice.owner === key) delete account.notices[id];
@@ -642,6 +824,10 @@ export function createProfileSocialHandler(options: {
                 updatedAt: now,
               };
             }
+            if (validXp(body["xp"])) {
+              // O XP é informado pelo app da própria conta: o ritmo é limitado no servidor (ver xp-allowance.ts).
+              self.xp = allowXp(self.xp, body["xp"], now, identity.createdAt);
+            }
             if (body["enabled"])
               self.display = {
                 name: String(body["name"]).trim(),
@@ -649,6 +835,39 @@ export function createProfileSocialHandler(options: {
                 ...(body["cover"] !== undefined ? { cover: String(body["cover"]) } : {}),
               };
             else delete self.display;
+            if (self.xp && self.display && body["xp"] !== undefined) {
+              state.accounts[key] = self;
+              settleLeagues(state.accounts, now, (id) => !!state.accounts[id]?.display && live(id));
+              recordLeagueXp(state.accounts, key, self.xp.practice, now);
+            }
+          } else if (body["action"] === "streak-sync") {
+            syncDays(
+              self,
+              body["days"] as string[],
+              body["frozen"] as string[],
+              String(body["today"]),
+            );
+          } else if (target && STREAK_ACTIONS.includes(String(body["action"]))) {
+            const other = state.accounts[target] ?? empty();
+            if (body["action"] === "streak-end") endStreak(self, other, key, target);
+            else {
+              if (
+                body["action"] !== "streak-nudge" &&
+                (self.following[target] === undefined || other.following[key] === undefined)
+              )
+                return reply(403, { error: "A sequência em dupla é só entre quem se segue." });
+              const problem = actStreak(
+                body["action"] as "streak-invite" | "streak-accept" | "streak-nudge",
+                self,
+                other,
+                key,
+                target,
+                String(body["today"]),
+                now,
+              );
+              if (problem) return reply(409, { error: problem });
+              state.accounts[target] = other;
+            }
           } else if (body["action"] === "read") {
             for (const notice of Object.values(self.notices)) notice.read = true;
           } else if (target) {
@@ -660,6 +879,7 @@ export function createProfileSocialHandler(options: {
               delete self.following[target];
               const other = state.accounts[target];
               if (other) delete other.following[key];
+              endStreak(self, other, key, target);
               for (const [owner, account] of [
                 [key, self],
                 [target, other],
@@ -677,9 +897,12 @@ export function createProfileSocialHandler(options: {
             } else if (body["action"] === "remove-follower") {
               const other = state.accounts[target];
               if (other) delete other.following[key];
+              endStreak(self, other, key, target);
               delete self.notices[target];
-            } else if (body["action"] === "unfollow") delete self.following[target];
-            else if (self.following[target] === undefined) {
+            } else if (body["action"] === "unfollow") {
+              endStreak(self, state.accounts[target], key, target);
+              delete self.following[target];
+            } else if (self.following[target] === undefined) {
               if (Object.keys(self.following).length >= 200)
                 return reply(409, { error: "Você pode seguir até 200 pessoas nesta versão." });
               if (!state.accounts[target] && Object.keys(state.accounts).length >= 1000)

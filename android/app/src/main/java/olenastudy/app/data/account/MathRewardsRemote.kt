@@ -44,6 +44,7 @@ class FirebaseMathRewardsRemote(
     private val clock: () -> Long = System::currentTimeMillis,
     private val allowedKeys: Set<String> = ALLOWED_KEYS,
     private val maxItemChars: Int = MAX_ITEM_CHARS,
+    private val cache: AccountStateCache? = null,
 ) : MathRewardsRemote {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -65,12 +66,16 @@ class FirebaseMathRewardsRemote(
 
     private fun itemUrl(base: String, auth: String, localKey: String) = "$base/items/${AccountStateKeys.wire(localKey)}.json?$auth"
 
-    override suspend fun read(uid: String, localKey: String): AccountResult<RemoteRewards> = owned(uid) { base, auth ->
+    override suspend fun read(uid: String, localKey: String): AccountResult<RemoteRewards> =
+        if (cache == null) download(uid, localKey) else cache.single(localKey) { download(uid, localKey) }
+
+    private suspend fun download(uid: String, localKey: String): AccountResult<RemoteRewards> = owned(uid) { base, auth ->
         if (localKey !in allowedKeys) return@owned AccountResult.Err(AccountFailure.InvalidResponse)
+        val stamp = cache?.stamp(uid) { AccountStateCache.fetchStamp(transport, base, auth) }
+        if (stamp != null) cache?.get(uid, localKey, stamp)?.let { return@owned AccountResult.Ok(RemoteRewards(it.text, it.etag ?: AccountStateCache.NO_ETAG)) }
         val response = transport.execute(HttpRequest("GET", itemUrl(base, auth, localKey), mapOf("X-Firebase-ETag" to "true", "Accept" to "application/json")))
         if (response.status != 200) return@owned failure(response)
-        val etag = response.headers.entries.firstOrNull { it.key.equals("ETag", true) }?.value?.takeIf(::validEtag)
-            ?: return@owned AccountResult.Err(AccountFailure.InvalidResponse)
+        val etag = etagOf(response) ?: return@owned AccountResult.Err(AccountFailure.InvalidResponse)
         val text = try {
             when (val value = json.parseToJsonElement(response.body)) {
                 is JsonNull -> null
@@ -80,11 +85,17 @@ class FirebaseMathRewardsRemote(
         } catch (_: SerializationException) {
             return@owned AccountResult.Err(AccountFailure.InvalidResponse)
         }
+        if (stamp != null) cache?.put(uid, localKey, stamp, text, etag)
         AccountResult.Ok(RemoteRewards(text, etag))
     }
 
     override suspend fun write(uid: String, localKey: String, text: String, etag: String): AccountResult<RemoteWrite> = owned(uid) { base, auth ->
         if (localKey !in allowedKeys) return@owned AccountResult.Err(AccountFailure.InvalidResponse)
+        if (etag == AccountStateCache.NO_ETAG) {
+            // A cópia serve para mostrar, não para gravar: quem chamou lê de novo, agora do banco e com a etiqueta.
+            cache?.forget(uid, localKey)
+            return@owned AccountResult.Ok(RemoteWrite.Changed)
+        }
         if (text.length > maxItemChars || !validEtag(etag)) return@owned AccountResult.Err(AccountFailure.InvalidResponse)
         // updatedAt atual: a gravação nova precisa ficar depois dele para a web perceber a mudança.
         val stamp = transport.execute(HttpRequest("GET", "$base/updatedAt.json?$auth", mapOf("Accept" to "application/json")))
@@ -103,6 +114,8 @@ class FirebaseMathRewardsRemote(
             val created = transport.execute(HttpRequest("PATCH", "$base.json?$auth&print=silent", mapOf("Content-Type" to "application/json"), patch.toString(), discardSuccessfulBody = true))
             return@owned if (created.status in 200..299) AccountResult.Ok(RemoteWrite.Sent) else failure(created)
         }
+        // Esquecida antes de enviar: se a resposta se perder, a próxima leitura confere no banco o que ficou gravado.
+        cache?.forget(uid, localKey)
         // Firebase recusa print=silent com If-Match: confirma pelo status e descarta o eco.
         val write = transport.execute(HttpRequest("PUT", itemUrl(base, auth, localKey), mapOf("Content-Type" to "application/json", "If-Match" to etag), body, discardSuccessfulBody = true))
         when {
@@ -112,7 +125,9 @@ class FirebaseMathRewardsRemote(
         if (!isOwner(uid)) return@owned AccountResult.Err(AccountFailure.AccountChanged)
         val bump = transport.execute(HttpRequest("PATCH", "$base.json?$auth&print=silent", mapOf("Content-Type" to "application/json"),
             JsonObject(mapOf("updatedAt" to JsonPrimitive(updatedAt))).toString(), discardSuccessfulBody = true))
-        if (bump.status in 200..299) AccountResult.Ok(RemoteWrite.Sent) else failure(bump)
+        if (bump.status !in 200..299) return@owned failure(bump)
+        cache?.wrote(uid, localKey, text, current, updatedAt)
+        AccountResult.Ok(RemoteWrite.Sent)
     }
 
     private fun failure(response: HttpResponse): AccountResult<Nothing> = AccountResult.Err(when {
@@ -135,6 +150,9 @@ class FirebaseMathRewardsRemote(
 
         /** Teto das regras do banco para um item comum (5 000 000 caracteres). */
         const val MAX_ITEM_CHARS = 5_000_000
+
+        fun etagOf(response: HttpResponse): String? =
+            response.headers.entries.firstOrNull { it.key.equals("ETag", true) }?.value?.takeIf(::validEtag)
 
         /** Repete a ETag do servidor como veio; sem curingas, listas ou caracteres de controle. Aceita a de item vazio. */
         fun validEtag(value: String): Boolean {

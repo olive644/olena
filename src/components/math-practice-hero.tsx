@@ -3,6 +3,7 @@ import { uiText, useLanguage } from "../i18n/runtime";
 import type { WorkspaceState } from "../domain/workspace";
 import { practiceHeroPriority } from "../domain/practice-hero-priority";
 import { agendaTimeZone } from "../data/agenda-time-zone";
+import { currentDailyStreakRecord } from "../data/daily-streak";
 import { useWallClock } from "../hooks/use-wall-clock";
 import { OliverHeroArt } from "./oliver-hero-art";
 import { PaperArrow } from "./paper-arrow";
@@ -18,7 +19,12 @@ export function MathPracticeHero({
 }) {
   useLanguage();
   const now = useWallClock();
-  const priority = practiceHeroPriority(workspace, new Date(now), agendaTimeZone());
+  const priority = practiceHeroPriority(
+    workspace,
+    currentDailyStreakRecord(workspace, new Date(now)),
+    new Date(now),
+    agendaTimeZone(),
+  );
   const [selection, setSelection] = useState<boolean | null>(null);
   const english = selection ?? priority.preferred === "english";
   const touchStart = useRef<{ x: number; y: number } | null>(null);
@@ -45,7 +51,7 @@ export function MathPracticeHero({
     const timer = window.setTimeout(prepareEnglishArt, 1000);
     return () => window.clearTimeout(timer);
   }, [prepareEnglishArt]);
-  const { streak, minutesLeft } = english ? priority.english : priority.math;
+  const { streak, minutesLeft, expiring } = priority;
   return (
     <section
       className="math-hero-carousel"
@@ -144,23 +150,15 @@ export function MathPracticeHero({
               )}
             </p>
           ) : (
-            minutesLeft <= 60 && (
+            expiring && (
               <p className="math-hero-warning" role="status">
-                {uiText(
-                  english ? "Sua ofensiva de Inglês termina em {0} min. Vamos praticar?" : 2732,
-                  [minutesLeft],
-                )}
+                {uiText("Sua sequência termina em {0} min. Vamos praticar?", [minutesLeft])}
               </p>
             )
           )}
           {streak > 0 && (
             <div className="math-hero-streak">
-              <img
-                src={english ? "/languages/english-streak-flame.svg" : "/math-islands/flame.svg"}
-                width="32"
-                height="40"
-                alt=""
-              />
+              <img src="/math-islands/flame.svg" width="32" height="40" alt="" />
               <PaperDigits value={String(streak)} />
               <span>{uiText(streak === 1 ? "dia de ofensiva" : "dias de ofensiva")}</span>
             </div>

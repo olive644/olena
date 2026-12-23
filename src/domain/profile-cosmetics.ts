@@ -41,5 +41,6 @@ export function cosmeticUnlocked(
 ) {
   if (id === "english")
     return earned.has(kind === "frame" ? "english-parts-8" : "english-correct-100");
+  if (id === "chess") return earned.has("chess-wins-10");
   return id !== "mathematics" || earned.has(kind === "frame" ? "islands-1" : "correct-100");
 }

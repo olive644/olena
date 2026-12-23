@@ -143,13 +143,8 @@ export const handleAccountLog = createAccountLogHandler({
     uid
       ? (await checkRateLimit(store, "account-log-user", uid, 30, 86400)) &&
         (await checkRateLimit(store, "account-log-global", "all", 2000, 86400))
-      : (await checkRateLimit(
-          store,
-          "account-log-origin",
-          clientAddress(request) ?? "unknown",
-          30,
-          60,
-        )) && (await checkRateLimit(store, "account-log-requests", "all", 10000, 86400)),
+      : // Sem login só o endereço é limitado. Um teto global aqui poderia ser esgotado por qualquer um.
+        checkRateLimit(store, "account-log-origin", clientAddress(request) ?? "unknown", 30, 60),
   observe: inactivity.observe,
   async identify(request, deleted) {
     const identity = await verify(request);

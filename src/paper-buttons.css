@@ -643,6 +643,24 @@
   box-shadow: 0 3px 0 #17151c;
 }
 
+/* Configurações, voltar e idioma no Perfil: creme somente no modo claro. */
+:root[data-theme="dark"] .profile-view .page-header .appearance-picker__trigger {
+  --editor-icon-cutout: #292432;
+  border-color: #51465d;
+  color: #fff9ef;
+  background-color: #292432;
+  background-image:
+    linear-gradient(135deg, #342c42 0 12%, transparent 12%),
+    linear-gradient(315deg, #201b29 0 14%, transparent 14%);
+  box-shadow: 0 3px 0 #17151c;
+}
+
+:root[data-theme="dark"] .profile-view .page-header .profile-settings-toggle .paper-editor-icon {
+  --editor-icon-facet: #c8baa4;
+  --editor-icon-cutout: #292432;
+  color: #fff9ef;
+}
+
 /* Campos escuros deixam de usar blocos brancos saturados. */
 :root[data-theme="dark"]
   .app-shell

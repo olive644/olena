@@ -5,6 +5,7 @@ import java.time.ZoneId
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
+import olenastudy.app.domain.profile.DailyStreak
 import olenastudy.app.domain.profile.ProfileStreaks
 
 private const val DAY_MS = 86_400_000L
@@ -56,6 +57,18 @@ data class HeroPriority(val math: HeroPractice, val english: HeroPractice, val p
 
 /** `practiceHeroPriority` do site. */
 object PracticeHero {
+    /**
+     * A sequência é uma só: os dois destaques mostram o mesmo número, o aviso vem na última hora do dia sem
+     * atividade e abre a matéria praticada por último.
+     */
+    fun unified(summary: PracticeSummary, streak: DailyStreak.Status, nowMs: Long, zone: ZoneId): HeroPriority {
+        val midnight = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val left = if (streak.activeToday) Int.MAX_VALUE else Math.floorDiv(midnight - nowMs + 59_999L, 60_000L).toInt()
+        val practice = HeroPractice(streak.count, left, midnight)
+        fun latest(times: List<Long>) = times.filter { it <= nowMs }.maxOrNull() ?: 0L
+        return HeroPriority(practice, practice, latest(summary.englishTimes) > latest(summary.mathTimes))
+    }
+
     fun priority(summary: PracticeSummary, nowMs: Long, zone: ZoneId): HeroPriority {
         fun summarize(times: List<Long>): HeroPractice {
             val valid = times.filter { it <= nowMs }

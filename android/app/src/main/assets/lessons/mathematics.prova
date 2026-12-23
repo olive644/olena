@@ -1,0 +1,62 @@
+E|Operações e frações|Numa escola, 2/5 dos alunos vão de ônibus e 1/4 vão a pé. Os demais vão de carro. Que fração vai de carro?|7/20|13/20|3/9|1/2|2/9|2/5 + 1/4 = 8/20 + 5/20 = 13/20. O restante é 7/20.
+E|Razão e proporção|Uma receita para 6 pessoas leva 450 g de arroz. Para um almoço comunitário de 80 pessoas, serão necessários:|6 kg|4,5 kg|3,6 kg|8 kg|12 kg|São 75 g por pessoa. 75 x 80 = 6.000 g, ou 6 kg.
+E|Porcentagem|Um produto de R$ 200 subiu 10% em março e depois teve 10% de desconto em abril. O preço final é:|R$ 198|R$ 200|R$ 202|R$ 180|R$ 220|10% de 200 leva a 220. O desconto de 10% incide sobre 220 e tira 22: fica 198.
+E|Regra de três|Quatro máquinas iguais produzem uma encomenda em 9 horas. Com 6 máquinas no mesmo ritmo, o tempo será de:|6 horas|13,5 horas|7 horas|4 horas|12 horas|Mais máquinas, menos tempo: grandezas inversas. 4 x 9 = 36, e 36/6 = 6.
+E|Unidades e escalas|Na planta de uma casa em escala 1:50, uma parede mede 8 cm. O comprimento real é:|4 m|40 m|0,4 m|16 m|6,25 m|Cada centímetro vale 50 cm. 8 x 50 = 400 cm, ou 4 m.
+E|Estatística: média, moda e mediana|Os salários de uma equipe, em mil reais, são 2, 2, 3, 3 e 20. Para descrever o salário típico, o mais adequado é:|a mediana, 3|a média, 6|o maior valor, 20|a soma, 30|a amplitude, 18|A média é puxada pelo valor 20. A mediana resiste a valores extremos.
+E|Gráficos e tabelas|Um gráfico mostra o consumo de água de uma casa caindo de 20 m³ para 15 m³. A redução percentual foi de:|25%|5%|33%|75%|20%|A queda é de 5 sobre o valor inicial 20: 5/20 = 25%.
+E|Equações e sistemas|Um cinema cobra R$ 20 a inteira e R$ 10 a meia. Numa sessão, 100 ingressos renderam R$ 1.600. Quantas inteiras foram vendidas?|60|40|80|50|70|Com x inteiras: 20x + 10(100 - x) = 1.600, então 10x = 600.
+E|Funções de 1º e 2º grau|Um motorista de aplicativo cobra R$ 6 fixos mais R$ 2,50 por km. Uma corrida de R$ 31 teve:|10 km|12,4 km|15 km|8 km|14,8 km|31 = 6 + 2,5x. Logo 2,5x = 25 e x = 10.
+E|Áreas e volumes|Uma caixa d'água em forma de bloco mede 2 m x 1,5 m x 1 m. Sabendo que 1 m³ são 1.000 L, ela comporta:|3.000 L|4.500 L|300 L|30.000 L|1.500 L|Volume = 2 x 1,5 x 1 = 3 m³, ou 3.000 litros.
+E|Juros simples e compostos|Uma dívida de R$ 1.000 cresce 10% ao mês em juros compostos. Após 2 meses, sem pagamentos, ela será de:|R$ 1.210|R$ 1.200|R$ 1.100|R$ 1.020|R$ 1.331|O segundo mês cobra 10% sobre 1.100, somando 110.
+E|Probabilidade|Numa turma de 40 alunos, 18 praticam esporte. Sorteado um aluno, a chance de ele NÃO praticar é:|55%|45%|22%|18%|60%|Não praticam 22 de 40, que é 0,55.
+E|Princípios de contagem|Uma senha tem 2 letras, escolhidas entre A, B e C, seguidas de 2 algarismos de 0 a 9, podendo repetir. O total de senhas é:|900|60|300|90|600|3 x 3 x 10 x 10 = 900.
+E|Função exponencial e logarítmica|Uma colônia de bactérias dobra a cada hora e começa com 500. Depois de 4 horas haverá:|8.000|2.000|4.000|16.000|2.500|500 x 2⁴ = 500 x 16 = 8.000.
+E|Trigonometria|Uma escada rolante sobe 5 m de altura formando 30° com o piso. Seu comprimento é de:|10 m|5 m|8,7 m|2,5 m|15 m|sen 30° = 0,5 = 5/comprimento, logo o comprimento é 10 m.
+E|Geometria analítica|Num mapa em coordenadas (em km), a escola está em (1, 2) e o posto em (7, 10). A distância em linha reta é:|10 km|14 km|8 km|6 km|12 km|Diferenças 6 e 8: a raiz de 36 + 64 é 10.
+V|Conjuntos numéricos|O número 0,252525... pode ser escrito como fração. Assim, ele é:|racional, igual a 25/99|irracional|inteiro|racional, igual a 1/4|Toda dízima periódica é racional. O período 25 vira 25/99.
+V|Potenciação e radiciação|A expressão (2³ x 2⁵) / 2⁴ é igual a:|16|64|8|32|Somam-se e subtraem-se os expoentes: 3 + 5 - 4 = 4, e 2⁴ = 16.
+V|Produtos notáveis e fatoração|Simplificando (x² - 9)/(x - 3), com x diferente de 3, obtém-se:|x + 3|x - 3|x² - 3|3x|x² - 9 = (x - 3)(x + 3), e o fator x - 3 cancela.
+V|Funções de 1º grau|Uma reta passa por (0, 4) e (2, 0). Sua lei é:|y = -2x + 4|y = 2x + 4|y = -4x + 2|y = x + 4|Corta o eixo y em 4 e a taxa é (0 - 4)/(2 - 0) = -2.
+V|Geometria plana|Um triângulo tem lados 9, 12 e 15. Sua área é:|54|90|67,5|108|É retângulo, pois 81 + 144 = 225. A área é 9 x 12 / 2.
+V|Função quadrática|A altura de uma bola é h(t) = -5t² + 20t. A altura máxima, em metros, é:|20|40|15|80|O vértice está em t = 2: h(2) = -20 + 40 = 20.
+V|Logaritmos|Sabendo que log 2 = 0,30, o valor de log 8 é:|0,90|2,40|0,60|0,027|log 8 = log 2³ = 3 x 0,30.
+V|Progressões|Numa PA, o primeiro termo é 5 e a razão é 3. A soma dos 10 primeiros é:|185|160|320|35|O décimo é 32. A soma é (5 + 32) x 10 / 2 = 185.
+V|Trigonometria|Se sen x = 3/5 e x está no segundo quadrante, cos x vale:|-4/5|4/5|-3/5|2/5|cos² x = 1 - 9/25 = 16/25, e no segundo quadrante o cosseno é negativo.
+V|Geometria espacial|Um cilindro tem raio 2 e altura 5. Seu volume é:|20π|10π|40π|50π|V = π r² h = π x 4 x 5.
+V|Análise combinatória|De um grupo de 6 pessoas, quantas comissões de 3 podem ser formadas?|20|120|18|216|A ordem não importa: C(6,3) = 20.
+V|Números complexos|O produto (2 + i)(2 - i) é igual a:|5|3|4 - i|4 + i|São conjugados: 4 - i² = 4 + 1.
+V|Polinômios|O resto da divisão de x³ - 2x + 1 por x - 2 é:|5|0|9|-3|Pelo teorema do resto, P(2) = 8 - 4 + 1 = 5.
+V|Matrizes e determinantes|Para que o determinante de [x 2; 3 6] seja zero, x deve ser:|1|4|6|0|6x - 6 = 0, então x = 1.
+V|Geometria analítica|O centro e o raio de (x - 3)² + (y + 1)² = 16 são:|(3, -1) e 4|(-3, 1) e 4|(3, -1) e 16|(3, 1) e 8|A forma é (x - a)² + (y - b)² = r².
+V|Probabilidade condicional|Numa turma, 60% são mulheres e 30% do total são mulheres que usam óculos. Sorteada uma mulher, a chance de usar óculos é:|50%|30%|18%|90%|Divide-se 30% por 60%: metade das mulheres.
+S|Números inteiros|A temperatura era -4 °C e subiu 9 graus. Agora ela é de:|5 °C|-13 °C|13 °C|-4 + 9 = 5.
+S|Frações e decimais|Pedro tem R$ 40 e gasta 3/8 desse valor. Ele gasta:|R$ 15|R$ 25|R$ 12|40 dividido por 8 é 5, e 3 partes são 15.
+S|Potenciação|Uma folha é dobrada ao meio 4 vezes. O número de camadas fica:|16|8|4|Cada dobra multiplica por 2: 2⁴ = 16.
+S|Porcentagem|Uma mochila de R$ 80 está com 25% de desconto. O preço fica:|R$ 60|R$ 55|R$ 20|25% de 80 são 20, e 80 - 20 = 60.
+S|Perímetro e área|Um quintal retangular de 8 m por 5 m será cercado. A cerca precisa ter:|26 m|40 m|13 m|Perímetro é a soma dos lados: 8 + 5 + 8 + 5.
+S|Equações de 1º grau|Três cadernos iguais e uma caneta de R$ 4 custam R$ 34. Cada caderno custa:|R$ 10|R$ 12|R$ 9|3x + 4 = 34, então 3x = 30.
+S|Equações de 2º grau|A área de um quadrado é 49 m². O lado mede:|7 m|24,5 m|12,25 m|x² = 49 e o lado é positivo: 7.
+S|Sistemas lineares|Numa fazenda há galinhas e coelhos: 10 cabeças e 28 pés. Quantos coelhos?|4|6|7|g + c = 10 e 2g + 4c = 28, então c = 4.
+S|Teorema de Pitágoras|Uma escada de 5 m é apoiada na parede com o pé a 3 m dela. Ela alcança:|4 m|2 m|8 m|5² - 3² = 16, e a raiz é 4.
+S|Funções|Um táxi cobra P = 5 + 3d, com d em km. Por 7 km, paga-se:|R$ 26|R$ 56|R$ 21|5 + 3 x 7 = 26.
+S|Logaritmos|log na base 3 de 81 é:|4|27|3|3 elevado a 4 é 81.
+S|Progressões|Uma pessoa guarda R$ 10 na 1ª semana e R$ 5 a mais a cada semana. Na 6ª semana guarda:|R$ 35|R$ 40|R$ 30|10 + 5 x 5 = 35.
+S|Trigonometria no ciclo|O seno de 150° é igual a:|1/2|-1/2|raiz de 3 sobre 2|150° é o suplemento de 30°, com o mesmo seno.
+S|Matrizes|A soma de [1 2; 3 4] com [4 3; 2 1] resulta em:|[5 5; 5 5]|[4 6; 6 4]|[5 6; 7 8]|Somam-se os elementos da mesma posição.
+S|Geometria espacial|Um dado cúbico tem aresta de 2 cm. Seu volume é:|8 cm³|6 cm³|4 cm³|2 x 2 x 2 = 8.
+C|Operações e frações|Um servidor analisa 3/4 de 120 processos pela manhã. Restam para a tarde:|30|90|40|60|3/4 de 120 são 90, e sobram 30.
+C|Razão e proporção|Numa repartição há 3 técnicos para cada 2 analistas. Com 45 servidores nesses cargos, os técnicos são:|27|18|30|15|O total tem 5 partes de 9. Técnicos: 3 x 9.
+C|Regra de três|Cinco digitadores fazem um serviço em 8 dias. Para fazer em 4 dias, são necessários:|10 digitadores|3 digitadores|7 digitadores|20 digitadores|Metade do tempo exige o dobro de pessoas.
+C|Porcentagem|Um salário de R$ 3.000 recebe reajuste de 8%. O novo valor é:|R$ 3.240|R$ 3.008|R$ 3.800|R$ 3.200|8% de 3.000 são 240.
+C|Sistema métrico|Um arquivo ocupa 2,5 m de prateleira. Cada caixa tem 10 cm. Cabem:|25 caixas|250 caixas|4 caixas|20 caixas|2,5 m são 250 cm, divididos por 10.
+C|Juros simples|R$ 5.000 aplicados a 2% ao mês em juros simples rendem, em 6 meses:|R$ 600|R$ 100|R$ 631|R$ 6.000|J = 5.000 x 0,02 x 6.
+C|Juros compostos|R$ 2.000 a 5% ao mês, em juros compostos, por 2 meses, formam o montante de:|R$ 2.205|R$ 2.200|R$ 2.100|R$ 2.250|2.000 x 1,05 x 1,05 = 2.205.
+C|Equações e problemas|O dobro da idade de Ana mais 7 é 51. A idade de Ana é:|22 anos|29 anos|44 anos|18 anos|2x = 44, então x = 22.
+C|Conjuntos|De 50 candidatos, 30 falam inglês, 20 espanhol e 8 os dois. Quantos não falam nenhum?|8|0|12|2|30 + 20 - 8 = 42 falam algum, e sobram 8.
+C|Análise de gráficos|As vendas foram 40, 50 e 45 em três meses. A média mensal é:|45|50|135|40|A soma 135 dividida por 3.
+C|Raciocínio lógico|Todo auditor é servidor. Caio não é servidor. Logo:|Caio não é auditor|Caio é auditor|todo servidor é auditor|nada se conclui sobre Caio|Se fosse auditor, seria servidor. Como não é, não é auditor.
+C|Análise combinatória|De quantas formas 4 pastas diferentes podem ser enfileiradas?|24|16|4|12|4! = 4 x 3 x 2 x 1.
+C|Probabilidade|Numa caixa há 3 fichas vermelhas e 7 azuis. A chance de tirar vermelha é:|3/10|3/7|7/10|1/3|São 3 casos favoráveis em 10.
+C|Estatística|Os tempos de atendimento foram 4, 6, 6, 7 e 12 minutos. A moda e a mediana são:|6 e 6|6 e 7|12 e 6|7 e 6|O valor mais frequente é 6 e o do meio também.
+C|Matemática financeira|Um boleto de R$ 800 tem multa de 2% por atraso. Pago atrasado, sem juros, custa:|R$ 816|R$ 802|R$ 960|R$ 784|2% de 800 são 16.

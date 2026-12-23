@@ -29,6 +29,19 @@ object PracticeActivities {
             if (completedModule != null) put("moduleLevel", JsonPrimitive(completedModule))
         })
 
+    /** Uma partida ou um mate de xadrez contra a Olena, um registro só (a ilha "chess", como o site agrupa as matérias). */
+    fun chess(id: String, correct: Boolean, at: Long): JsonObject =
+        JsonObject(
+            mapOf(
+                "id" to JsonPrimitive(id),
+                "islandId" to JsonPrimitive("chess"),
+                "islandName" to JsonPrimitive("Torre dos Lances · Xadrez"),
+                "completedAt" to JsonPrimitive(Instant.ofEpochMilli(at).toString()),
+                "answers" to JsonPrimitive(1),
+                "correct" to JsonPrimitive(if (correct) 1 else 0),
+            ),
+        )
+
     /** Uma resposta da prática de Inglês. O id é o mesmo do recibo de XP, para o XP contar na matéria. */
     fun englishPractice(id: String, part: Int, question: Int, correct: Boolean, at: Long): JsonObject =
         english(id, part, "practice", listOf(question), if (correct) listOf(question) else emptyList(), at, emptyMap())

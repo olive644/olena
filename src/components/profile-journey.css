@@ -106,9 +106,6 @@
   left: 38%;
   top: calc(278px - 260px * var(--profile-collapse));
 }
-.profile-chrome:has(.profile-journey-slot--side) .profile-cover__networks {
-  top: calc(278px - 260px * var(--profile-collapse));
-}
 @keyframes profile-journey-in {
   from {
     opacity: 0;
@@ -131,9 +128,6 @@
     top: calc(328px - 310px * var(--profile-collapse));
     left: 42%;
     width: calc(52% - 24% * var(--profile-collapse));
-  }
-  .profile-chrome:has(.profile-journey-slot--side) .profile-cover__networks {
-    top: calc(420px - 402px * var(--profile-collapse));
   }
 }
 .profile-chrome:has(.profile-journey-slot--side) .profile-cover__bio {

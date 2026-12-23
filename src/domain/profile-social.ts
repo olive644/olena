@@ -42,6 +42,19 @@ export type SocialNotice = {
   activity?: SocialActivitySummary;
 };
 export type SocialFeed = {
+  friendStreaks?: {
+    limit: number;
+    pairs: {
+      person: SocialProfile;
+      status: "sent" | "received" | "active";
+      count: number;
+      meToday: boolean;
+      friendToday: boolean;
+      nudgedMe: boolean;
+      nudged: boolean;
+    }[];
+    candidates: SocialProfile[];
+  };
   self: SocialProfile;
   notifications: SocialNotice[];
   activities?: SocialActivity[];

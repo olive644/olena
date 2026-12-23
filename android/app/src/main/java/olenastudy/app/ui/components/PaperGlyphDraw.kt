@@ -27,10 +27,45 @@ private val digits: Map<Char, ParsedGlyph> by lazy {
 private val letters: Map<Char, ParsedGlyph> by lazy {
     PaperGlyphs.letters.mapValues { (_, g) -> ParsedGlyph(path(g.outline, true), null, null) }
 }
+// Barra das datas: só do app, por isso fora do mapa que espelha os dígitos do site.
+private val slash by lazy { ParsedGlyph(path("M40 5H58L26 89H8Z"), null, null) }
+private val colon by lazy { ParsedGlyph(path("M25 27H43L40 45H22ZM22 62H40L37 80H19Z"), null, null) }
+private val comma by lazy { ParsedGlyph(path("M25 65H43V80L30 96H20L28 80H25Z"), null, null) }
+
+// Sinais da notação do xadrez (+, -, = e #): só o xadrez os usa, então ficam fora do mapa que espelha os dígitos do site.
+private val symbols: Map<Char, ParsedGlyph> by lazy {
+    mapOf(
+        '+' to ParsedGlyph(path("M26 16H40V42H64V56H40V82H26V56H2V42H26Z"), null, null),
+        '-' to ParsedGlyph(path("M10 41H56V55H10Z"), null, null),
+        '=' to ParsedGlyph(path("M9 30H57V43H9ZM9 56H57V69H9Z", true), null, null),
+        '#' to ParsedGlyph(path("M18 8H29L25 31H43L47 8H58L54 31H64V42H52L49 59H61V70H47L43 92H32L36 70H18L14 92H3L7 70H0V59H9L12 42H2V31H14ZM23 42L20 59H38L41 42Z", true), null, null),
+    )
+}
+
 private val acute by lazy { path("M27 -2 38 -17H53L38 -2Z") }
 private val circumflex by lazy { path("M12 -2 25 -16H40L53 -2H38L32 -8 26 -2Z") }
 private val tilde by lazy { path("M14 -5Q24 -17 33 -8T51 -11") }
 private val cedilla by lazy { path("M29 90H38L34 95H41L37 103H22L25 97H31Z") }
+
+private val coordinateLight by lazy { path("M0 0H66L0 38Z") }
+private val coordinateShade by lazy { path("M66 65V98H0Z") }
+
+/**
+ * Letra ou número de coordenada do tabuleiro (a a h, 1 a 8): a face na cor [face], a sombra deslocada 2 x 4 e as duas facetas do
+ * papel (clara no canto superior esquerdo, escura no inferior direito). Cabe num quadro de 66 x 98 com o canto em ([x], [y]).
+ */
+internal fun DrawScope.drawPaperCoordinate(ch: Char, x: Float, y: Float, heightPx: Float, face: Color) {
+    val glyph = letters[ch.uppercaseChar()] ?: digits[ch] ?: return
+    val scale = heightPx / 98f
+    withTransform({ translate(x, y); scale(scale, scale, Offset.Zero) }) {
+        withTransform({ translate(2f, 4f) }) { drawPath(glyph.outline, Color(0xFF39205B), alpha = .55f) }
+        drawPath(glyph.outline, face)
+        clipPath(glyph.outline) {
+            drawPath(coordinateLight, Color(0xFFFFF1A0), alpha = .45f)
+            drawPath(coordinateShade, Color(0xFFB28A14), alpha = .4f)
+        }
+    }
+}
 
 /** Largura de um dígito de papel de altura [heightPx] (proporção 66 x 98 do site). */
 internal fun paperDigitWidth(heightPx: Float): Float = heightPx * 66f / 98f
@@ -90,7 +125,7 @@ internal fun DrawScope.drawPaperText(text: String, centerX: Float, topY: Float, 
             val decomposed = Normalizer.normalize(character.toString(), Normalizer.Form.NFD)
             val base = decomposed.firstOrNull()
             val accent = decomposed.getOrNull(1)
-            val glyph = base?.let { letters[it] }
+            val glyph = base?.let { letters[it] ?: digits[it] ?: symbols[it] ?: slash.takeIf { base == '/' } ?: colon.takeIf { base == ':' } ?: comma.takeIf { base == ',' } }
             withTransform({ translate(x, topY); scale(scale, scale, Offset.Zero); translate(0f, 18f) }) {
                 glyph?.let { drawLayers(it, colors) }
                 when (accent) {

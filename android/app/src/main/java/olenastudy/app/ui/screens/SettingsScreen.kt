@@ -139,6 +139,9 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
     val store = remember { AppPreferences(context.applicationContext) }
     val prefs by store.snapshot.collectAsState(initial = null)
     val scope = rememberCoroutineScope()
+    val runtime = LocalAccountRuntime.current
+    val signedIn = runtime?.session?.state?.collectAsState()?.value is olenastudy.app.data.auth.AccountState.SignedIn
+    val account = runtime.takeIf { signedIn }
     var sectionName by rememberSaveable { mutableStateOf<String?>(null) }
     var note by rememberSaveable { mutableStateOf<String?>(null) }
     val section = Section.entries.firstOrNull { it.name == sectionName }
@@ -278,8 +281,17 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
                             "Compartilhe novas conquistas de prática, foco e sequências. Conteúdo dos seus estudos nunca é publicado. Ao desativar, as atividades e curtidas são removidas.",
                             flag(SettingFlags.ShareActivity),
                             stacked = true,
-                        ) { onFlag(SettingFlags.ShareActivity, it) }
-                        Body("Entre na conta para gerenciar atividades compartilhadas.")
+                        ) { share ->
+                            onFlag(SettingFlags.ShareActivity, share)
+                            // A conta é quem remove o que já foi publicado; sem resposta, o aviso diz a verdade.
+                            account?.let { runtime ->
+                                scope.launch {
+                                    if (runtime.setActivitySharing(share) is olenastudy.app.data.auth.AccountResult.Err)
+                                        note = "Não foi possível mudar na conta agora. Tente de novo quando estiver online."
+                                }
+                            }
+                        }
+                        if (account == null) Body("Entre na conta para gerenciar atividades compartilhadas.")
                     }
                     Card("DOCUMENTOS", "Termos de uso") { StLinkButton("Termos de uso", Modifier.fillMaxWidth()) { openUrl(context, TERMS_URL) } }
                 }
@@ -294,21 +306,21 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
             onClick = ::goBack,
             description = stringResource(if (section == null) R.string.settings_back else R.string.settings_back_to_list),
             modifier = Modifier.size(width = 58.dp, height = 44.dp),
-            cream = true,
+            cream = !OlenaTheme.colors.isDark,
         ) { Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.size(28.dp).scale(scaleX = -1f, scaleY = 1f)) }
         Box(Modifier.weight(1f))
         SettingsTile(
             onClick = { note = "O inglês chega ao app junto com a tradução completa das telas." },
             description = "Mudar idioma para inglês",
             modifier = Modifier.size(width = 58.dp, height = 44.dp),
-            cream = true,
+            cream = !OlenaTheme.colors.isDark,
         ) { Image(painterResource(R.drawable.art_flag_br), null, Modifier.size(32.dp)) }
     }
     }
     note?.let {
         AlertDialog(
             onDismissRequest = { note = null },
-            title = { Text("Em breve no app") },
+            title = { Text("Aviso") },
             text = { Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.muted) },
             confirmButton = { PaperButton("Entendi", { note = null }, style = PaperButtonStyle.Quiet) },
         )

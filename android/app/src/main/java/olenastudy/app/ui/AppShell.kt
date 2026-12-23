@@ -1,5 +1,7 @@
 package olenastudy.app.ui
 
+import olenastudy.app.ui.screens.profileAction
+import androidx.compose.animation.EnterTransition
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -12,7 +14,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
@@ -66,7 +67,6 @@ import olenastudy.app.domain.profile.ProfileInfo
 import olenastudy.app.domain.profile.ProfileLook
 import olenastudy.app.data.agenda.AgendaRepository
 import olenastudy.app.data.agenda.TaskRepository
-import olenastudy.app.data.agenda.agendaData
 import olenastudy.app.ui.components.ReadStateContent
 import olenastudy.app.ui.components.rememberReadState
 import olenastudy.app.domain.agenda.Tasks
@@ -79,10 +79,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import java.time.ZoneId
 import olenastudy.app.domain.agenda.Agenda
-import olenastudy.app.domain.focus.FocusFlower
 import olenastudy.app.ui.screens.FocusScreen
-import olenastudy.app.ui.screens.HomeActions
-import olenastudy.app.ui.screens.HomeData
 import kotlinx.coroutines.launch
 import olenastudy.app.ui.components.PaperDecoration
 import olenastudy.app.ui.components.paperPanel
@@ -110,6 +107,7 @@ fun AppShell(
     onAppLinkHandled: (Long) -> Unit = {},
 ) {
     val colors = OlenaTheme.colors
+    olenastudy.app.ui.onboarding.PaperSystemBars(dark = colors.isDark)
     val context = LocalContext.current
     val agendaAccount = remember(context) { context.olenaApp.agenda }
     val tabs = remember(context) { NavigationTabs(context) }
@@ -124,17 +122,33 @@ fun AppShell(
         AppDestination.entries.firstOrNull { route == it.route || route?.startsWith("${it.route}/") == true }?.let(tabs::save)
     }
     val focusState by focusController.state.collectAsStateWithLifecycle()
+    // Troca de aba: o loading universal cobre cabeçalho e conteúdo enquanto a aba nova monta.
+    olenastudy.app.ui.components.rememberLoadingFrames()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var switching by remember { mutableStateOf(false) }
+    var homeReplay by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    var covering by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     fun onNavigate(destination: AppDestination) {
+        if (destination == AppDestination.Today) homeReplay++
         if (destination == current) {
             if (entry?.destination?.route != destination.route) {
                 navController.popBackStack(destination.route, inclusive = false)
             }
             return
         }
-        navController.navigate(destination.route) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
+        // O loading aparece primeiro; a aba nova só começa a montar dois quadros depois, já coberta.
+        covering?.cancel()
+        covering = scope.launch {
+            switching = true
+            androidx.compose.runtime.withFrameNanos {}
+            androidx.compose.runtime.withFrameNanos {}
+            navController.navigate(destination.route) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+            kotlinx.coroutines.delay(400)
+            switching = false
         }
     }
 
@@ -149,25 +163,45 @@ fun AppShell(
         onAppLinkHandled(request.id)
     }
 
+    olenastudy.app.ui.screens.DailyStreakThaw(olenastudy.app.ui.screens.rememberProfileStreaks(emptyList()))
+    var streakOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    if (streakOpen) olenastudy.app.ui.screens.StreakScreen { streakOpen = false }
+    androidx.compose.runtime.CompositionLocalProvider(olenastudy.app.ui.screens.LocalOpenStreak provides { streakOpen = true }) {
+    olenastudy.app.ui.screens.SavedNoticeHost()
+    olenastudy.app.ui.screens.MilestoneWatcher()
+    val bell = olenastudy.app.ui.screens.rememberBell()
+    val requested = olenastudy.app.ui.screens.NoticeRequests
+    if (requested.open) olenastudy.app.ui.screens.NotificationsScreen(bell) { requested.open = false }
+    var planOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    var planEditing by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    // Um plano recém-montado nasce no Espaço do aluno: a estrela desenha a estrada uma única vez.
+    var planBorn by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val planPlayer = olenastudy.app.sound.rememberCuePlayer()
+    val planOwner = olenastudy.app.ui.screens.rememberPlanOwner()
+    val planContext = androidx.compose.ui.platform.LocalContext.current
+    val planStore = androidx.compose.runtime.remember(planOwner) { olenastudy.app.data.plan.PlanStore(planContext, planOwner) }
+    olenastudy.app.ui.plan.StudyPlanHost(
+        planStore, open = planOpen, editing = planEditing,
+        onClose = { planOpen = false },
+        onBuilt = { planOpen = false; planBorn = true; onNavigate(AppDestination.Today) },
+    )
     Box(Modifier.fillMaxSize().background(colors.page)) {
     PaperDecoration()
     Column(
         modifier = Modifier.fillMaxSize(),
     ) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
         Column(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .statusBarsPadding(),
+                .fillMaxSize()
+                .then(if ((entry?.destination?.route ?: initialTab.route) == AppDestination.Profile.route) Modifier else Modifier.statusBarsPadding()),
         ) {
-            if (current != AppDestination.Profile) PageHeader(Modifier.padding(start = 14.4.dp, end = 14.4.dp, bottom = 16.dp))
+            if ((entry?.destination?.route ?: initialTab.route) == AppDestination.Today.route)
+                PageHeader(Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
             Box(Modifier.weight(1f).fillMaxWidth()) {
             // Mesma chegada de tela do site no celular: surge em 280 ms subindo 8 px, e a tela anterior some sem saída.
             // Configurações entram deslizando da direita e saem para a direita, com a aba de baixo esmaecendo e voltando.
             val reduceMotion = LocalReduceMotion.current
-            val arrive = tween<Float>(if (reduceMotion) 0 else 280, easing = CubicBezierEasing(0.2f, 0.75f, 0.25f, 1f))
-            val rise = tween<IntOffset>(if (reduceMotion) 0 else 280, easing = CubicBezierEasing(0.2f, 0.75f, 0.25f, 1f))
-            val riseDistance = with(LocalDensity.current) { 8.dp.roundToPx() }
             val sheetIn = tween<IntOffset>(if (reduceMotion) 0 else 320, easing = CubicBezierEasing(0.2f, 0.75f, 0.25f, 1f))
             val sheetOut = tween<IntOffset>(if (reduceMotion) 0 else 260, easing = CubicBezierEasing(0.4f, 0f, 0.8f, 0.6f))
             val sheetFade = tween<Float>(if (reduceMotion) 0 else 260)
@@ -180,11 +214,11 @@ fun AppShell(
                 startDestination = initialTab.route,
                 enterTransition = {
                     if (toSettings()) slideInHorizontally(sheetIn) { it } + fadeIn(sheetFade)
-                    else fadeIn(arrive) + slideInVertically(rise) { riseDistance }
+                    else EnterTransition.None
                 },
                 exitTransition = { if (toSettings()) fadeOut(sheetFade) else ExitTransition.None },
                 popEnterTransition = {
-                    if (fromSettings()) fadeIn(sheetFade) else fadeIn(arrive) + slideInVertically(rise) { riseDistance }
+                    if (fromSettings()) fadeIn(sheetFade) else EnterTransition.None
                 },
                 popExitTransition = {
                     if (fromSettings()) slideOutHorizontally(sheetOut) { it } + fadeOut(sheetFade) else ExitTransition.None
@@ -198,38 +232,28 @@ fun AppShell(
                                     ProfileScreen(themeMode = themeMode, onThemeModeChange = onThemeModeChange, look = look, onLookChange = onLookChange, info = info, onInfoChange = onInfoChange, streaks = olenastudy.app.ui.screens.rememberProfileStreaks(snapshot.records), onOpenSettings = { navController.navigate(AppDestination.SETTINGS_ROUTE) { launchSingleTop = true } })
                                 }
                             AppDestination.Today -> {
-                                val read = rememberReadState(remember(agendaRepository, taskRepository) { agendaData(agendaRepository, taskRepository) })
-                                ReadStateContent(focusState, focusController::retryRead, stringResource(R.string.loading_space)) { focusSnapshot ->
-                                    ReadStateContent(read.state, read.retry, stringResource(R.string.loading_space)) { data ->
-                                        val zone = ZoneId.systemDefault()
-                                        val now = System.currentTimeMillis()
-                                        val today = LocalDate.now(zone).toString()
-                                        val flower = FocusFlower.state(focusSnapshot.records, now, zone)
-                                        val scope = androidx.compose.runtime.rememberCoroutineScope()
-                                        val home = HomeData(
-                                            todayEvents = Agenda.eventsOn(data.events, today),
-                                            // Como no site: todos os minutos de foco de hoje, de cronômetro e de Pomodoro.
-                                            focusMinutesToday = focusSnapshot.records
-                                                .filter { java.time.Instant.ofEpochMilli(it.completedAtMs).atZone(zone).toLocalDate().toString() == today }
-                                                .sumOf { it.durationMinutes },
-                                            flower = flower,
-                                            tomatoStage = if (focusSnapshot.mode == olenastudy.app.data.focus.FocusMode.Pomodoro) olenastudy.app.focus.BalloonPolicy.tomatoStage(focusSnapshot, now) else null,
-                                            today = today,
-                                        )
-                                        HomeScreen(
-                                            home,
-                                            HomeActions(
-                                                onEnterIsland = { choice ->
-                                                    olenastudy.app.ui.home.PracticeEntry.request = choice
-                                                    onNavigate(AppDestination.Learn)
-                                                },
-                                                onFocus = { onNavigate(AppDestination.Focus) },
-                                            ),
-                                        )
-                                    }
+                                val name = olenastudy.app.ui.screens.rememberAccountIdentity(info, look).info.name
+                                val trail: @androidx.compose.runtime.Composable (Modifier) -> Unit = { modifier ->
+                                    olenastudy.app.ui.plan.PlanHome(
+                                        planStore, name, planPlayer, birth = planBorn, onBorn = { planBorn = false },
+                                        onNew = { planEditing = false; planOpen = true },
+                                        onEdit = { planEditing = true; planOpen = true },
+                                        onPractice = { choice -> olenastudy.app.ui.home.PracticeEntry.request = choice; onNavigate(AppDestination.Learn) },
+                                        onFocus = { onNavigate(AppDestination.Focus) },
+                                        modifier = modifier,
+                                    )
                                 }
+                                HomeScreen(
+                                    name,
+                                    entranceVisible = !switching && !OpeningState.covering,
+                                    entranceKey = homeReplay,
+                                    onDiscover = { planEditing = false; planOpen = true },
+                                    onLeap = { planPlayer.play("plan-leap", olenastudy.app.sound.PlanSounds::leap) },
+                                    plan = if (planStore.plan == null) null else trail,
+                                )
                             }
                             AppDestination.Learn -> PracticeScreen(look.avatarId)
+                            AppDestination.Ranking -> olenastudy.app.ui.plan.LeagueScreen(planPlayer)
                             AppDestination.Focus -> FocusScreen(focusController)
                             AppDestination.Planner -> AgendaScreen(agendaRepository, taskRepository, focusController) { onNavigate(AppDestination.Focus) }
                             else -> InProgressScreen(destination.titleRes())
@@ -242,21 +266,14 @@ fun AppShell(
                     }
                 }
             }
-            // Loading original do site na troca de abas: o lápis animado por um instante, como o fallback das rotas.
-            var tabLoading by remember { mutableStateOf(false) }
-            var firstTab by remember { mutableStateOf(true) }
-            androidx.compose.runtime.LaunchedEffect(current) {
-                if (firstTab) {
-                    firstTab = false
-                } else {
-                    tabLoading = true
-                    kotlinx.coroutines.delay(450)
-                    tabLoading = false
-                }
-            }
-            androidx.compose.animation.AnimatedVisibility(visible = tabLoading, enter = fadeIn(tween(120)), exit = androidx.compose.animation.fadeOut(tween(200))) {
-                Box(Modifier.fillMaxSize().background(colors.page)) { olenastudy.app.ui.components.HelenaLoading(stringResource(R.string.loading_app), Modifier.fillMaxSize()) }
-            }
+        }
+        }
+        androidx.compose.animation.AnimatedVisibility(
+            visible = switching,
+            enter = EnterTransition.None,
+            exit = androidx.compose.animation.fadeOut(tween(220)),
+        ) {
+            Box(Modifier.fillMaxSize().background(colors.page)) { olenastudy.app.ui.components.HelenaLoading(stringResource(R.string.loading_app), Modifier.fillMaxSize()) }
         }
         }
         PaperNavigationBar(
@@ -265,11 +282,13 @@ fun AppShell(
             onSelect = ::onNavigate,
         )
     }
+    olenastudy.app.ui.screens.NoticeBanner(bell, { requested.open = true }, Modifier.align(Alignment.TopCenter))
     }
     // Depois do NavHost para ter prioridade sobre o retorno entre abas, somente na raiz.
     BackHandler(enabled = AppDestination.entries.any { it.route == entry?.destination?.route }) {
         tabs.save(current)
         activity?.moveTaskToBack(true)
+    }
     }
 }
 
@@ -370,42 +389,32 @@ private fun Modifier.paperTile(): Modifier =
         shift = 4.dp,
     )
 
-/**
- * Cabeçalho de papel de todas as telas, colado no topo: cantos de baixo 18 e 12, borda de 1 e base de 4.
- * O sino de atualizações é um botão de papel de 58 x 44 com o ícone de 25 x 24.
- */
+/** Indicadores exclusivos do Espaço, centralizados e sem uma placa externa. */
 @Composable
 fun PageHeader(modifier: Modifier = Modifier) {
-    val colors = OlenaTheme.colors
-    val dark = colors.isDark
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(68.dp)
-            .paperPanel(
-                fill = if (dark) Color(0xFF292432) else Color(0xFFFFF9EF),
-                base = if (dark) Color(0xFF17151C) else Color(0xFFC8BAA4),
-                facetLight = if (dark) Color(0xFF393244) else Color(0xFFEEE5D5),
-                facetDark = if (dark) Color(0xFF17151C) else Color(0xFFE9DDC6),
-                border = if (dark) Color(0xFF51465D) else Color(0xFFD7CBB7),
-                shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomEnd = 18.dp, bottomStart = 12.dp),
-                radius = 18.dp,
-                facet = 30.dp,
-                shift = 4.dp,
-            ),
+    val bell = olenastudy.app.ui.screens.rememberBell()
+    Row(
+        modifier.fillMaxWidth().height(52.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        olenastudy.app.ui.screens.HeaderStreakChips(
+            olenastudy.app.ui.screens.rememberDaily(emptyList()),
+            coins = olenastudy.app.ui.screens.rememberStardust(),
+        )
+        Box(Modifier.size(58.dp, 52.dp)) {
         Box(
             modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 11.dp, end = 13.dp)
-                .size(width = 58.dp, height = 44.dp)
-                .semantics { contentDescription = "Atualizações do sistema, 0 não lidas" }
+                .align(Alignment.Center)
+                .size(width = 58.dp, height = 48.dp)
+                .profileAction(role = Role.Button) { olenastudy.app.ui.screens.NoticeRequests.open = true }
+                .semantics { contentDescription = "Notificações, ${bell.unread} não lidas" }
                 .paperPanel(
-                    fill = Color(0xFFFFF9EF),
-                    base = Color(0xFFC8BAA4),
-                    facetLight = Color(0xFFE9DDC6),
+                    fill = Color(0xFFF4FCE3),
+                    base = Color(0xFFA9C46C),
+                    facetLight = Color(0xFFE0F5B0),
                     facetDark = Color.Transparent,
-                    border = Color(0xFFD7CBB7),
+                    border = Color(0xFFC5DC8E),
                     shape = RoundedCornerShape(topStart = 5.dp, topEnd = 13.dp, bottomEnd = 6.dp, bottomStart = 11.dp),
                     radius = 13.dp,
                     facet = 16.dp,
@@ -413,7 +422,10 @@ fun PageHeader(modifier: Modifier = Modifier) {
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            Image(painterResource(R.drawable.art_bell_icon), null, Modifier.size(width = 25.dp, height = 24.dp))
+            olenastudy.app.ui.screens.PaperBell(Modifier.size(width = 28.dp, height = 30.dp))
+        }
+        if (bell.unread > 0) olenastudy.app.ui.screens.BellBadge(bell.unread,
+            Modifier.align(Alignment.TopEnd))
         }
     }
 }

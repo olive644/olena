@@ -1,5 +1,5 @@
 {
-  "total": 187,
+  "total": 235,
   "achievements": [
     {
       "id": "rounds-1",
@@ -16,7 +16,7 @@
       "course": null,
       "courseTitle": null,
       "art": "rounds-1",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "rounds-5",
@@ -33,7 +33,7 @@
       "course": null,
       "courseTitle": null,
       "art": "rounds-5",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "rounds-10",
@@ -50,7 +50,7 @@
       "course": null,
       "courseTitle": null,
       "art": "rounds-10",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "rounds-25",
@@ -67,7 +67,7 @@
       "course": null,
       "courseTitle": null,
       "art": "rounds-25",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "rounds-50",
@@ -84,7 +84,7 @@
       "course": null,
       "courseTitle": null,
       "art": "rounds-50",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "rounds-100",
@@ -101,7 +101,7 @@
       "course": null,
       "courseTitle": null,
       "art": "rounds-100",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "correct-1",
@@ -118,7 +118,7 @@
       "course": null,
       "courseTitle": null,
       "art": "correct-1",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "correct-10",
@@ -135,7 +135,7 @@
       "course": null,
       "courseTitle": null,
       "art": "correct-10",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "correct-50",
@@ -152,7 +152,7 @@
       "course": null,
       "courseTitle": null,
       "art": "correct-50",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "correct-100",
@@ -169,7 +169,7 @@
       "course": null,
       "courseTitle": null,
       "art": "correct-100",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "correct-250",
@@ -186,7 +186,7 @@
       "course": null,
       "courseTitle": null,
       "art": "correct-250",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "correct-500",
@@ -203,7 +203,7 @@
       "course": null,
       "courseTitle": null,
       "art": "correct-500",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "correct-1000",
@@ -220,7 +220,7 @@
       "course": null,
       "courseTitle": null,
       "art": "correct-1000",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "correct-2500",
@@ -237,7 +237,7 @@
       "course": null,
       "courseTitle": null,
       "art": "correct-2500",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "days-1",
@@ -254,7 +254,7 @@
       "course": null,
       "courseTitle": null,
       "art": "days-1",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "days-3",
@@ -271,7 +271,7 @@
       "course": null,
       "courseTitle": null,
       "art": "days-3",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "days-7",
@@ -288,7 +288,7 @@
       "course": null,
       "courseTitle": null,
       "art": "days-7",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "days-14",
@@ -305,7 +305,7 @@
       "course": null,
       "courseTitle": null,
       "art": "days-14",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "days-30",
@@ -322,7 +322,7 @@
       "course": null,
       "courseTitle": null,
       "art": "days-30",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "stages-1",
@@ -339,7 +339,7 @@
       "course": null,
       "courseTitle": null,
       "art": "stages-1",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "stages-6",
@@ -356,7 +356,7 @@
       "course": null,
       "courseTitle": null,
       "art": "stages-6",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "stages-12",
@@ -373,7 +373,7 @@
       "course": null,
       "courseTitle": null,
       "art": "stages-12",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "stages-24",
@@ -390,7 +390,7 @@
       "course": null,
       "courseTitle": null,
       "art": "stages-24",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "stages-36",
@@ -407,7 +407,7 @@
       "course": null,
       "courseTitle": null,
       "art": "stages-36",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "islands-1",
@@ -424,7 +424,7 @@
       "course": null,
       "courseTitle": null,
       "art": "islands-1",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "islands-3",
@@ -441,7 +441,7 @@
       "course": null,
       "courseTitle": null,
       "art": "islands-3",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "islands-6",
@@ -458,7 +458,7 @@
       "course": null,
       "courseTitle": null,
       "art": "islands-6",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "foundations-correct-20",
@@ -475,7 +475,7 @@
       "course": "foundations",
       "courseTitle": "Pátio das Primeiras Contas",
       "art": "foundations-correct-20",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "foundations-correct-100",
@@ -492,7 +492,7 @@
       "course": "foundations",
       "courseTitle": "Pátio das Primeiras Contas",
       "art": "foundations-correct-100",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "foundations-stages-1",
@@ -509,7 +509,7 @@
       "course": "foundations",
       "courseTitle": "Pátio das Primeiras Contas",
       "art": "foundations-stages-1",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "foundations-stages-3",
@@ -526,7 +526,7 @@
       "course": "foundations",
       "courseTitle": "Pátio das Primeiras Contas",
       "art": "foundations-stages-3",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "foundations-stages-6",
@@ -543,7 +543,7 @@
       "course": "foundations",
       "courseTitle": "Pátio das Primeiras Contas",
       "art": "foundations-stages-6",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "school-correct-20",
@@ -560,7 +560,7 @@
       "course": "school",
       "courseTitle": "Oficina das Equações",
       "art": "school-correct-20",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "school-correct-100",
@@ -577,7 +577,7 @@
       "course": "school",
       "courseTitle": "Oficina das Equações",
       "art": "school-correct-100",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "school-stages-1",
@@ -594,7 +594,7 @@
       "course": "school",
       "courseTitle": "Oficina das Equações",
       "art": "school-stages-1",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "school-stages-3",
@@ -611,7 +611,7 @@
       "course": "school",
       "courseTitle": "Oficina das Equações",
       "art": "school-stages-3",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "school-stages-6",
@@ -628,7 +628,7 @@
       "course": "school",
       "courseTitle": "Oficina das Equações",
       "art": "school-stages-6",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "advanced-correct-20",
@@ -645,7 +645,7 @@
       "course": "advanced",
       "courseTitle": "Torre das Funções",
       "art": "advanced-correct-20",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "advanced-correct-100",
@@ -662,7 +662,7 @@
       "course": "advanced",
       "courseTitle": "Torre das Funções",
       "art": "advanced-correct-100",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "advanced-stages-1",
@@ -679,7 +679,7 @@
       "course": "advanced",
       "courseTitle": "Torre das Funções",
       "art": "advanced-stages-1",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "advanced-stages-3",
@@ -696,7 +696,7 @@
       "course": "advanced",
       "courseTitle": "Torre das Funções",
       "art": "advanced-stages-3",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "advanced-stages-6",
@@ -713,7 +713,7 @@
       "course": "advanced",
       "courseTitle": "Torre das Funções",
       "art": "advanced-stages-6",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "calculus1-correct-20",
@@ -730,7 +730,7 @@
       "course": "calculus1",
       "courseTitle": "Ponte das Tangentes",
       "art": "calculus1-correct-20",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "calculus1-correct-100",
@@ -747,7 +747,7 @@
       "course": "calculus1",
       "courseTitle": "Ponte das Tangentes",
       "art": "calculus1-correct-100",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "calculus1-stages-1",
@@ -764,7 +764,7 @@
       "course": "calculus1",
       "courseTitle": "Ponte das Tangentes",
       "art": "calculus1-stages-1",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "calculus1-stages-3",
@@ -781,7 +781,7 @@
       "course": "calculus1",
       "courseTitle": "Ponte das Tangentes",
       "art": "calculus1-stages-3",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "calculus1-stages-6",
@@ -798,7 +798,7 @@
       "course": "calculus1",
       "courseTitle": "Ponte das Tangentes",
       "art": "calculus1-stages-6",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "calculus2-correct-20",
@@ -815,7 +815,7 @@
       "course": "calculus2",
       "courseTitle": "Porto das Integrais",
       "art": "calculus2-correct-20",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "calculus2-correct-100",
@@ -832,7 +832,7 @@
       "course": "calculus2",
       "courseTitle": "Porto das Integrais",
       "art": "calculus2-correct-100",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "calculus2-stages-1",
@@ -849,7 +849,7 @@
       "course": "calculus2",
       "courseTitle": "Porto das Integrais",
       "art": "calculus2-stages-1",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "calculus2-stages-3",
@@ -866,7 +866,7 @@
       "course": "calculus2",
       "courseTitle": "Porto das Integrais",
       "art": "calculus2-stages-3",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "calculus2-stages-6",
@@ -883,7 +883,7 @@
       "course": "calculus2",
       "courseTitle": "Porto das Integrais",
       "art": "calculus2-stages-6",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "calculus3-correct-20",
@@ -900,7 +900,7 @@
       "course": "calculus3",
       "courseTitle": "Mirante dos Vetores",
       "art": "calculus3-correct-20",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "calculus3-correct-100",
@@ -917,7 +917,7 @@
       "course": "calculus3",
       "courseTitle": "Mirante dos Vetores",
       "art": "calculus3-correct-100",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "calculus3-stages-1",
@@ -934,7 +934,7 @@
       "course": "calculus3",
       "courseTitle": "Mirante dos Vetores",
       "art": "calculus3-stages-1",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "calculus3-stages-3",
@@ -951,7 +951,7 @@
       "course": "calculus3",
       "courseTitle": "Mirante dos Vetores",
       "art": "calculus3-stages-3",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "calculus3-stages-6",
@@ -968,7 +968,7 @@
       "course": "calculus3",
       "courseTitle": "Mirante dos Vetores",
       "art": "calculus3-stages-6",
-      "numberY": 115
+      "numberY": 112.1
     },
     {
       "id": "general-streak-bronze",
@@ -985,7 +985,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-streak-bronze",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-streak-silver",
@@ -1002,7 +1002,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-streak-silver",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-streak-gold",
@@ -1019,7 +1019,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-streak-gold",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-streak-emerald",
@@ -1036,7 +1036,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-streak-emerald",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-pomodoro-bronze",
@@ -1053,7 +1053,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-pomodoro-bronze",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-pomodoro-silver",
@@ -1070,7 +1070,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-pomodoro-silver",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-pomodoro-gold",
@@ -1087,7 +1087,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-pomodoro-gold",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-pomodoro-emerald",
@@ -1104,7 +1104,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-pomodoro-emerald",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-timer-bronze",
@@ -1121,7 +1121,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-timer-bronze",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-timer-silver",
@@ -1138,7 +1138,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-timer-silver",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-timer-gold",
@@ -1155,7 +1155,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-timer-gold",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-timer-emerald",
@@ -1172,7 +1172,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-timer-emerald",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-sessions-bronze",
@@ -1189,7 +1189,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-sessions-bronze",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-sessions-silver",
@@ -1206,7 +1206,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-sessions-silver",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-sessions-gold",
@@ -1223,7 +1223,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-sessions-gold",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-sessions-emerald",
@@ -1240,7 +1240,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-sessions-emerald",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-studyDays-bronze",
@@ -1257,7 +1257,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-studyDays-bronze",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-studyDays-silver",
@@ -1274,7 +1274,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-studyDays-silver",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-studyDays-gold",
@@ -1291,7 +1291,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-studyDays-gold",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-studyDays-emerald",
@@ -1308,7 +1308,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-studyDays-emerald",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-notebooks-bronze",
@@ -1325,7 +1325,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-notebooks-bronze",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-notebooks-silver",
@@ -1342,7 +1342,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-notebooks-silver",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-notebooks-gold",
@@ -1359,7 +1359,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-notebooks-gold",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-notebooks-emerald",
@@ -1376,7 +1376,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-notebooks-emerald",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-pages-bronze",
@@ -1393,7 +1393,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-pages-bronze",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-pages-silver",
@@ -1410,7 +1410,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-pages-silver",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-pages-gold",
@@ -1427,7 +1427,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-pages-gold",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-pages-emerald",
@@ -1444,7 +1444,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-pages-emerald",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-tasks-bronze",
@@ -1461,7 +1461,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-tasks-bronze",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-tasks-silver",
@@ -1478,7 +1478,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-tasks-silver",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-tasks-gold",
@@ -1495,7 +1495,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-tasks-gold",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-tasks-emerald",
@@ -1512,7 +1512,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-tasks-emerald",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-quizzes-bronze",
@@ -1529,7 +1529,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-quizzes-bronze",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-quizzes-silver",
@@ -1546,7 +1546,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-quizzes-silver",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-quizzes-gold",
@@ -1563,7 +1563,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-quizzes-gold",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-quizzes-emerald",
@@ -1580,7 +1580,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-quizzes-emerald",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-quizCorrect-bronze",
@@ -1597,7 +1597,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-quizCorrect-bronze",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-quizCorrect-silver",
@@ -1614,7 +1614,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-quizCorrect-silver",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-quizCorrect-gold",
@@ -1631,7 +1631,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-quizCorrect-gold",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-quizCorrect-emerald",
@@ -1648,7 +1648,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-quizCorrect-emerald",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-following-bronze",
@@ -1665,7 +1665,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-following-bronze",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-following-silver",
@@ -1682,7 +1682,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-following-silver",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-following-gold",
@@ -1699,7 +1699,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-following-gold",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-following-emerald",
@@ -1716,7 +1716,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-following-emerald",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-followers-bronze",
@@ -1733,7 +1733,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-followers-bronze",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-followers-silver",
@@ -1750,7 +1750,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-followers-silver",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-followers-gold",
@@ -1767,7 +1767,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-followers-gold",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-followers-emerald",
@@ -1784,7 +1784,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-followers-emerald",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-balanced",
@@ -1801,7 +1801,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-balanced",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-author",
@@ -1818,7 +1818,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-author",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-flashcards",
@@ -1835,7 +1835,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-flashcards",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-agenda",
@@ -1852,7 +1852,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-agenda",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-collection",
@@ -1869,7 +1869,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-collection",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-explorer",
@@ -1886,7 +1886,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-explorer",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-subjects",
@@ -1903,7 +1903,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-subjects",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "general-perfect",
@@ -1920,7 +1920,7 @@
       "course": null,
       "courseTitle": null,
       "art": "general-perfect",
-      "numberY": 109
+      "numberY": 112.1
     },
     {
       "id": "english-rounds-1",
@@ -1937,7 +1937,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-rounds-1",
-      "numberY": 111.86
+      "numberY": 112.1
     },
     {
       "id": "english-rounds-5",
@@ -1954,7 +1954,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-rounds-5",
-      "numberY": 111.86
+      "numberY": 112.1
     },
     {
       "id": "english-rounds-10",
@@ -1971,7 +1971,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-rounds-10",
-      "numberY": 111.86
+      "numberY": 112.1
     },
     {
       "id": "english-rounds-25",
@@ -1988,7 +1988,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-rounds-25",
-      "numberY": 111.86
+      "numberY": 112.1
     },
     {
       "id": "english-rounds-50",
@@ -2005,7 +2005,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-rounds-50",
-      "numberY": 115.82
+      "numberY": 112.1
     },
     {
       "id": "english-rounds-100",
@@ -2022,7 +2022,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-rounds-100",
-      "numberY": 115.82
+      "numberY": 112.1
     },
     {
       "id": "english-correct-1",
@@ -2039,7 +2039,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-correct-1",
-      "numberY": 115.94
+      "numberY": 112.1
     },
     {
       "id": "english-correct-10",
@@ -2056,7 +2056,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-correct-10",
-      "numberY": 115.94
+      "numberY": 112.1
     },
     {
       "id": "english-correct-50",
@@ -2073,7 +2073,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-correct-50",
-      "numberY": 115.18
+      "numberY": 112.1
     },
     {
       "id": "english-correct-100",
@@ -2090,7 +2090,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-correct-100",
-      "numberY": 115.18
+      "numberY": 112.1
     },
     {
       "id": "english-correct-250",
@@ -2107,7 +2107,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-correct-250",
-      "numberY": 115.31
+      "numberY": 112.1
     },
     {
       "id": "english-correct-500",
@@ -2124,7 +2124,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-correct-500",
-      "numberY": 115.31
+      "numberY": 112.1
     },
     {
       "id": "english-correct-1000",
@@ -2141,7 +2141,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-correct-1000",
-      "numberY": 117.73
+      "numberY": 112.1
     },
     {
       "id": "english-correct-2500",
@@ -2158,7 +2158,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-correct-2500",
-      "numberY": 117.73
+      "numberY": 112.1
     },
     {
       "id": "english-days-1",
@@ -2175,7 +2175,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-days-1",
-      "numberY": 117.73
+      "numberY": 112.1
     },
     {
       "id": "english-days-3",
@@ -2192,7 +2192,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-days-3",
-      "numberY": 117.73
+      "numberY": 112.1
     },
     {
       "id": "english-days-7",
@@ -2209,7 +2209,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-days-7",
-      "numberY": 114.41
+      "numberY": 112.1
     },
     {
       "id": "english-days-14",
@@ -2226,7 +2226,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-days-14",
-      "numberY": 114.41
+      "numberY": 112.1
     },
     {
       "id": "english-days-30",
@@ -2243,7 +2243,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-days-30",
-      "numberY": 114.41
+      "numberY": 112.1
     },
     {
       "id": "english-parts-1",
@@ -2260,7 +2260,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-parts-1",
-      "numberY": 114.41
+      "numberY": 112.1
     },
     {
       "id": "english-parts-2",
@@ -2277,7 +2277,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-parts-2",
-      "numberY": 119.52
+      "numberY": 112.1
     },
     {
       "id": "english-parts-4",
@@ -2294,7 +2294,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-parts-4",
-      "numberY": 119.52
+      "numberY": 112.1
     },
     {
       "id": "english-parts-6",
@@ -2311,7 +2311,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-parts-6",
-      "numberY": 119.52
+      "numberY": 112.1
     },
     {
       "id": "english-parts-8",
@@ -2328,7 +2328,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-parts-8",
-      "numberY": 119.52
+      "numberY": 112.1
     },
     {
       "id": "english-perfect-1",
@@ -2345,7 +2345,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-perfect-1",
-      "numberY": 117.22
+      "numberY": 112.1
     },
     {
       "id": "english-perfect-5",
@@ -2362,7 +2362,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-perfect-5",
-      "numberY": 117.22
+      "numberY": 112.1
     },
     {
       "id": "english-perfect-10",
@@ -2379,7 +2379,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-perfect-10",
-      "numberY": 117.22
+      "numberY": 112.1
     },
     {
       "id": "english-perfect-25",
@@ -2396,7 +2396,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-perfect-25",
-      "numberY": 117.22
+      "numberY": 112.1
     },
     {
       "id": "english-variety-10",
@@ -2413,7 +2413,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-variety-10",
-      "numberY": 117.73
+      "numberY": 112.1
     },
     {
       "id": "english-variety-50",
@@ -2430,7 +2430,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-variety-50",
-      "numberY": 117.73
+      "numberY": 112.1
     },
     {
       "id": "english-variety-100",
@@ -2447,7 +2447,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-variety-100",
-      "numberY": 117.73
+      "numberY": 112.1
     },
     {
       "id": "english-variety-250",
@@ -2464,7 +2464,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-variety-250",
-      "numberY": 117.73
+      "numberY": 112.1
     },
     {
       "id": "english-variety-500",
@@ -2481,7 +2481,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-variety-500",
-      "numberY": 122.71
+      "numberY": 112.1
     },
     {
       "id": "english-variety-1000",
@@ -2498,7 +2498,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-variety-1000",
-      "numberY": 122.71
+      "numberY": 112.1
     },
     {
       "id": "english-part-0-correct-20",
@@ -2515,7 +2515,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-0-correct-20",
-      "numberY": 117.47
+      "numberY": 112.1
     },
     {
       "id": "english-part-0-correct-100",
@@ -2532,7 +2532,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-0-correct-100",
-      "numberY": 117.47
+      "numberY": 112.1
     },
     {
       "id": "english-part-0-variety-25",
@@ -2549,7 +2549,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-0-variety-25",
-      "numberY": 117.47
+      "numberY": 112.1
     },
     {
       "id": "english-part-0-variety-50",
@@ -2566,7 +2566,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-0-variety-50",
-      "numberY": 117.47
+      "numberY": 112.1
     },
     {
       "id": "english-part-0",
@@ -2583,7 +2583,7 @@
       "course": null,
       "courseTitle": null,
       "art": "part-0",
-      "numberY": 119.64
+      "numberY": 112.1
     },
     {
       "id": "english-part-1-correct-20",
@@ -2600,7 +2600,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-1-correct-20",
-      "numberY": 119.77
+      "numberY": 112.1
     },
     {
       "id": "english-part-1-correct-100",
@@ -2617,7 +2617,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-1-correct-100",
-      "numberY": 119.77
+      "numberY": 112.1
     },
     {
       "id": "english-part-1-variety-25",
@@ -2634,7 +2634,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-1-variety-25",
-      "numberY": 119.77
+      "numberY": 112.1
     },
     {
       "id": "english-part-1-variety-50",
@@ -2651,7 +2651,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-1-variety-50",
-      "numberY": 119.77
+      "numberY": 112.1
     },
     {
       "id": "english-part-1",
@@ -2668,7 +2668,7 @@
       "course": null,
       "courseTitle": null,
       "art": "part-1",
-      "numberY": 119.64
+      "numberY": 112.1
     },
     {
       "id": "english-part-2-correct-20",
@@ -2685,7 +2685,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-2-correct-20",
-      "numberY": 117.73
+      "numberY": 112.1
     },
     {
       "id": "english-part-2-correct-100",
@@ -2702,7 +2702,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-2-correct-100",
-      "numberY": 117.73
+      "numberY": 112.1
     },
     {
       "id": "english-part-2-variety-25",
@@ -2719,7 +2719,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-2-variety-25",
-      "numberY": 117.73
+      "numberY": 112.1
     },
     {
       "id": "english-part-2-variety-50",
@@ -2736,7 +2736,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-2-variety-50",
-      "numberY": 117.73
+      "numberY": 112.1
     },
     {
       "id": "english-part-2",
@@ -2753,7 +2753,7 @@
       "course": null,
       "courseTitle": null,
       "art": "part-2",
-      "numberY": 119.64
+      "numberY": 112.1
     },
     {
       "id": "english-part-3-correct-20",
@@ -2770,7 +2770,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-3-correct-20",
-      "numberY": 117.6
+      "numberY": 112.1
     },
     {
       "id": "english-part-3-correct-100",
@@ -2787,7 +2787,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-3-correct-100",
-      "numberY": 117.6
+      "numberY": 112.1
     },
     {
       "id": "english-part-3-variety-25",
@@ -2804,7 +2804,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-3-variety-25",
-      "numberY": 117.6
+      "numberY": 112.1
     },
     {
       "id": "english-part-3-variety-50",
@@ -2821,7 +2821,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-3-variety-50",
-      "numberY": 117.6
+      "numberY": 112.1
     },
     {
       "id": "english-part-3",
@@ -2838,7 +2838,7 @@
       "course": null,
       "courseTitle": null,
       "art": "part-3",
-      "numberY": 119.64
+      "numberY": 112.1
     },
     {
       "id": "english-part-6-correct-20",
@@ -2855,7 +2855,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-6-correct-20",
-      "numberY": 115.43
+      "numberY": 112.1
     },
     {
       "id": "english-part-6-correct-100",
@@ -2872,7 +2872,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-6-correct-100",
-      "numberY": 115.43
+      "numberY": 112.1
     },
     {
       "id": "english-part-6-variety-25",
@@ -2889,7 +2889,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-6-variety-25",
-      "numberY": 115.43
+      "numberY": 112.1
     },
     {
       "id": "english-part-6-variety-50",
@@ -2906,7 +2906,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-6-variety-50",
-      "numberY": 115.43
+      "numberY": 112.1
     },
     {
       "id": "english-part-6",
@@ -2923,7 +2923,7 @@
       "course": null,
       "courseTitle": null,
       "art": "part-6",
-      "numberY": 120.03
+      "numberY": 112.1
     },
     {
       "id": "english-part-4-correct-20",
@@ -2940,7 +2940,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-4-correct-20",
-      "numberY": 117.47
+      "numberY": 112.1
     },
     {
       "id": "english-part-4-correct-100",
@@ -2957,7 +2957,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-4-correct-100",
-      "numberY": 117.47
+      "numberY": 112.1
     },
     {
       "id": "english-part-4-variety-25",
@@ -2974,7 +2974,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-4-variety-25",
-      "numberY": 117.47
+      "numberY": 112.1
     },
     {
       "id": "english-part-4-variety-50",
@@ -2991,7 +2991,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-4-variety-50",
-      "numberY": 117.47
+      "numberY": 112.1
     },
     {
       "id": "english-part-4",
@@ -3008,7 +3008,7 @@
       "course": null,
       "courseTitle": null,
       "art": "part-4",
-      "numberY": 119.9
+      "numberY": 112.1
     },
     {
       "id": "english-part-7-correct-20",
@@ -3025,7 +3025,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-7-correct-20",
-      "numberY": 118.11
+      "numberY": 112.1
     },
     {
       "id": "english-part-7-correct-100",
@@ -3042,7 +3042,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-7-correct-100",
-      "numberY": 118.11
+      "numberY": 112.1
     },
     {
       "id": "english-part-7-variety-25",
@@ -3059,7 +3059,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-7-variety-25",
-      "numberY": 118.11
+      "numberY": 112.1
     },
     {
       "id": "english-part-7-variety-50",
@@ -3076,7 +3076,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-7-variety-50",
-      "numberY": 118.11
+      "numberY": 112.1
     },
     {
       "id": "english-part-7",
@@ -3093,7 +3093,7 @@
       "course": null,
       "courseTitle": null,
       "art": "part-7",
-      "numberY": 120.03
+      "numberY": 112.1
     },
     {
       "id": "english-part-5-correct-20",
@@ -3110,7 +3110,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-5-correct-20",
-      "numberY": 120.15
+      "numberY": 112.1
     },
     {
       "id": "english-part-5-correct-100",
@@ -3127,7 +3127,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-5-correct-100",
-      "numberY": 120.03
+      "numberY": 112.1
     },
     {
       "id": "english-part-5-variety-25",
@@ -3144,7 +3144,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-5-variety-25",
-      "numberY": 120.15
+      "numberY": 112.1
     },
     {
       "id": "english-part-5-variety-50",
@@ -3161,7 +3161,7 @@
       "course": null,
       "courseTitle": null,
       "art": "english-part-5-variety-50",
-      "numberY": 120.15
+      "numberY": 112.1
     },
     {
       "id": "english-part-5",
@@ -3178,7 +3178,823 @@
       "course": null,
       "courseTitle": null,
       "art": "part-5",
-      "numberY": 119.9
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-wins-1",
+      "tab": "chess",
+      "family": "chess-wins",
+      "theme": "routine",
+      "name": "Salto da vitória",
+      "description": "Vença {0} partidas contra a Olena.",
+      "target": 1,
+      "metric": "wins",
+      "rarity": "common",
+      "tier": "1",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-cavalo-1",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-wins-5",
+      "tab": "chess",
+      "family": "chess-wins",
+      "theme": "routine",
+      "name": "Salto da vitória",
+      "description": "Vença {0} partidas contra a Olena.",
+      "target": 5,
+      "metric": "wins",
+      "rarity": "common",
+      "tier": "2",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-cavalo-2",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-wins-10",
+      "tab": "chess",
+      "family": "chess-wins",
+      "theme": "routine",
+      "name": "Salto da vitória",
+      "description": "Vença {0} partidas contra a Olena.",
+      "target": 10,
+      "metric": "wins",
+      "rarity": "uncommon",
+      "tier": "3",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-cavalo-3",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-wins-25",
+      "tab": "chess",
+      "family": "chess-wins",
+      "theme": "routine",
+      "name": "Salto da vitória",
+      "description": "Vença {0} partidas contra a Olena.",
+      "target": 25,
+      "metric": "wins",
+      "rarity": "rare",
+      "tier": "4",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-cavalo-4",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-elo-300",
+      "tab": "chess",
+      "family": "chess-elo",
+      "theme": "routine",
+      "name": "Coroa do tabuleiro",
+      "description": "Chegue a {0} de Elo contra a Olena.",
+      "target": 300,
+      "metric": "elo",
+      "rarity": "common",
+      "tier": "1",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-coroa-1",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-elo-700",
+      "tab": "chess",
+      "family": "chess-elo",
+      "theme": "routine",
+      "name": "Coroa do tabuleiro",
+      "description": "Chegue a {0} de Elo contra a Olena.",
+      "target": 700,
+      "metric": "elo",
+      "rarity": "common",
+      "tier": "2",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-coroa-2",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-elo-1200",
+      "tab": "chess",
+      "family": "chess-elo",
+      "theme": "routine",
+      "name": "Coroa do tabuleiro",
+      "description": "Chegue a {0} de Elo contra a Olena.",
+      "target": 1200,
+      "metric": "elo",
+      "rarity": "uncommon",
+      "tier": "3",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-coroa-3",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-elo-1500",
+      "tab": "chess",
+      "family": "chess-elo",
+      "theme": "routine",
+      "name": "Coroa do tabuleiro",
+      "description": "Chegue a {0} de Elo contra a Olena.",
+      "target": 1500,
+      "metric": "elo",
+      "rarity": "rare",
+      "tier": "4",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-coroa-4",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-games-5",
+      "tab": "chess",
+      "family": "chess-games",
+      "theme": "routine",
+      "name": "Tempo de tabuleiro",
+      "description": "Termine {0} partidas de 10 minutos contra a Olena.",
+      "target": 5,
+      "metric": "games",
+      "rarity": "common",
+      "tier": "1",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-ampulheta-1",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-games-15",
+      "tab": "chess",
+      "family": "chess-games",
+      "theme": "routine",
+      "name": "Tempo de tabuleiro",
+      "description": "Termine {0} partidas de 10 minutos contra a Olena.",
+      "target": 15,
+      "metric": "games",
+      "rarity": "common",
+      "tier": "2",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-ampulheta-2",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-games-30",
+      "tab": "chess",
+      "family": "chess-games",
+      "theme": "routine",
+      "name": "Tempo de tabuleiro",
+      "description": "Termine {0} partidas de 10 minutos contra a Olena.",
+      "target": 30,
+      "metric": "games",
+      "rarity": "uncommon",
+      "tier": "3",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-ampulheta-3",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-games-60",
+      "tab": "chess",
+      "family": "chess-games",
+      "theme": "routine",
+      "name": "Tempo de tabuleiro",
+      "description": "Termine {0} partidas de 10 minutos contra a Olena.",
+      "target": 60,
+      "metric": "games",
+      "rarity": "rare",
+      "tier": "4",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-ampulheta-4",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-mates-5",
+      "tab": "chess",
+      "family": "chess-mates",
+      "theme": "routine",
+      "name": "Livro de mates",
+      "description": "Aprenda {0} mates nos treinos da Torre dos Lances.",
+      "target": 5,
+      "metric": "mates",
+      "rarity": "common",
+      "tier": "1",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-livro-1",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-mates-15",
+      "tab": "chess",
+      "family": "chess-mates",
+      "theme": "routine",
+      "name": "Livro de mates",
+      "description": "Aprenda {0} mates nos treinos da Torre dos Lances.",
+      "target": 15,
+      "metric": "mates",
+      "rarity": "common",
+      "tier": "2",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-livro-2",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-mates-30",
+      "tab": "chess",
+      "family": "chess-mates",
+      "theme": "routine",
+      "name": "Livro de mates",
+      "description": "Aprenda {0} mates nos treinos da Torre dos Lances.",
+      "target": 30,
+      "metric": "mates",
+      "rarity": "uncommon",
+      "tier": "3",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-livro-3",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-mates-60",
+      "tab": "chess",
+      "family": "chess-mates",
+      "theme": "routine",
+      "name": "Livro de mates",
+      "description": "Aprenda {0} mates nos treinos da Torre dos Lances.",
+      "target": 60,
+      "metric": "mates",
+      "rarity": "rare",
+      "tier": "4",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-livro-4",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-checkmate-1",
+      "tab": "chess",
+      "family": "chess-checkmate",
+      "theme": "routine",
+      "name": "Mate de mestre",
+      "description": "Dê xeque-mate em {0} partidas contra a Olena.",
+      "target": 1,
+      "metric": "checkmate",
+      "rarity": "common",
+      "tier": "1",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-xeque-mate-1",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-checkmate-3",
+      "tab": "chess",
+      "family": "chess-checkmate",
+      "theme": "routine",
+      "name": "Mate de mestre",
+      "description": "Dê xeque-mate em {0} partidas contra a Olena.",
+      "target": 3,
+      "metric": "checkmate",
+      "rarity": "common",
+      "tier": "2",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-xeque-mate-2",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-checkmate-10",
+      "tab": "chess",
+      "family": "chess-checkmate",
+      "theme": "routine",
+      "name": "Mate de mestre",
+      "description": "Dê xeque-mate em {0} partidas contra a Olena.",
+      "target": 10,
+      "metric": "checkmate",
+      "rarity": "uncommon",
+      "tier": "3",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-xeque-mate-3",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-checkmate-25",
+      "tab": "chess",
+      "family": "chess-checkmate",
+      "theme": "routine",
+      "name": "Mate de mestre",
+      "description": "Dê xeque-mate em {0} partidas contra a Olena.",
+      "target": 25,
+      "metric": "checkmate",
+      "rarity": "rare",
+      "tier": "4",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-xeque-mate-4",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-castle-1",
+      "tab": "chess",
+      "family": "chess-castle",
+      "theme": "routine",
+      "name": "Rei em segurança",
+      "description": "Faça roque em {0} partidas contra a Olena.",
+      "target": 1,
+      "metric": "castle",
+      "rarity": "common",
+      "tier": "1",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-roque-1",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-castle-5",
+      "tab": "chess",
+      "family": "chess-castle",
+      "theme": "routine",
+      "name": "Rei em segurança",
+      "description": "Faça roque em {0} partidas contra a Olena.",
+      "target": 5,
+      "metric": "castle",
+      "rarity": "common",
+      "tier": "2",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-roque-2",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-castle-15",
+      "tab": "chess",
+      "family": "chess-castle",
+      "theme": "routine",
+      "name": "Rei em segurança",
+      "description": "Faça roque em {0} partidas contra a Olena.",
+      "target": 15,
+      "metric": "castle",
+      "rarity": "uncommon",
+      "tier": "3",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-roque-3",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-castle-30",
+      "tab": "chess",
+      "family": "chess-castle",
+      "theme": "routine",
+      "name": "Rei em segurança",
+      "description": "Faça roque em {0} partidas contra a Olena.",
+      "target": 30,
+      "metric": "castle",
+      "rarity": "rare",
+      "tier": "4",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-roque-4",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-promotion-1",
+      "tab": "chess",
+      "family": "chess-promotion",
+      "theme": "routine",
+      "name": "Peão coroado",
+      "description": "Promova um peão em {0} partidas contra a Olena.",
+      "target": 1,
+      "metric": "promotion",
+      "rarity": "common",
+      "tier": "1",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-promocao-1",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-promotion-3",
+      "tab": "chess",
+      "family": "chess-promotion",
+      "theme": "routine",
+      "name": "Peão coroado",
+      "description": "Promova um peão em {0} partidas contra a Olena.",
+      "target": 3,
+      "metric": "promotion",
+      "rarity": "common",
+      "tier": "2",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-promocao-2",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-promotion-10",
+      "tab": "chess",
+      "family": "chess-promotion",
+      "theme": "routine",
+      "name": "Peão coroado",
+      "description": "Promova um peão em {0} partidas contra a Olena.",
+      "target": 10,
+      "metric": "promotion",
+      "rarity": "uncommon",
+      "tier": "3",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-promocao-3",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-promotion-25",
+      "tab": "chess",
+      "family": "chess-promotion",
+      "theme": "routine",
+      "name": "Peão coroado",
+      "description": "Promova um peão em {0} partidas contra a Olena.",
+      "target": 25,
+      "metric": "promotion",
+      "rarity": "rare",
+      "tier": "4",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-promocao-4",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-fork-1",
+      "tab": "chess",
+      "family": "chess-fork",
+      "theme": "routine",
+      "name": "Garfo certeiro",
+      "description": "Ataque duas peças maiores ao mesmo tempo, com uma peça só, em {0} partidas.",
+      "target": 1,
+      "metric": "fork",
+      "rarity": "common",
+      "tier": "1",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-garfo-1",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-fork-5",
+      "tab": "chess",
+      "family": "chess-fork",
+      "theme": "routine",
+      "name": "Garfo certeiro",
+      "description": "Ataque duas peças maiores ao mesmo tempo, com uma peça só, em {0} partidas.",
+      "target": 5,
+      "metric": "fork",
+      "rarity": "common",
+      "tier": "2",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-garfo-2",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-fork-15",
+      "tab": "chess",
+      "family": "chess-fork",
+      "theme": "routine",
+      "name": "Garfo certeiro",
+      "description": "Ataque duas peças maiores ao mesmo tempo, com uma peça só, em {0} partidas.",
+      "target": 15,
+      "metric": "fork",
+      "rarity": "uncommon",
+      "tier": "3",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-garfo-3",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-fork-30",
+      "tab": "chess",
+      "family": "chess-fork",
+      "theme": "routine",
+      "name": "Garfo certeiro",
+      "description": "Ataque duas peças maiores ao mesmo tempo, com uma peça só, em {0} partidas.",
+      "target": 30,
+      "metric": "fork",
+      "rarity": "rare",
+      "tier": "4",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-garfo-4",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-pin-1",
+      "tab": "chess",
+      "family": "chess-pin",
+      "theme": "routine",
+      "name": "Cravada firme",
+      "description": "Crave uma peça da Olena contra outra de maior valor em {0} partidas.",
+      "target": 1,
+      "metric": "pin",
+      "rarity": "common",
+      "tier": "1",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-cravada-1",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-pin-5",
+      "tab": "chess",
+      "family": "chess-pin",
+      "theme": "routine",
+      "name": "Cravada firme",
+      "description": "Crave uma peça da Olena contra outra de maior valor em {0} partidas.",
+      "target": 5,
+      "metric": "pin",
+      "rarity": "common",
+      "tier": "2",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-cravada-2",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-pin-15",
+      "tab": "chess",
+      "family": "chess-pin",
+      "theme": "routine",
+      "name": "Cravada firme",
+      "description": "Crave uma peça da Olena contra outra de maior valor em {0} partidas.",
+      "target": 15,
+      "metric": "pin",
+      "rarity": "uncommon",
+      "tier": "3",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-cravada-3",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-pin-30",
+      "tab": "chess",
+      "family": "chess-pin",
+      "theme": "routine",
+      "name": "Cravada firme",
+      "description": "Crave uma peça da Olena contra outra de maior valor em {0} partidas.",
+      "target": 30,
+      "metric": "pin",
+      "rarity": "rare",
+      "tier": "4",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-cravada-4",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-defense-1",
+      "tab": "chess",
+      "family": "chess-defense",
+      "theme": "routine",
+      "name": "Defesa de ferro",
+      "description": "Vença {0} partidas depois de ficar 3 pontos de material atrás.",
+      "target": 1,
+      "metric": "defense",
+      "rarity": "common",
+      "tier": "1",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-defesa-1",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-defense-3",
+      "tab": "chess",
+      "family": "chess-defense",
+      "theme": "routine",
+      "name": "Defesa de ferro",
+      "description": "Vença {0} partidas depois de ficar 3 pontos de material atrás.",
+      "target": 3,
+      "metric": "defense",
+      "rarity": "common",
+      "tier": "2",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-defesa-2",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-defense-8",
+      "tab": "chess",
+      "family": "chess-defense",
+      "theme": "routine",
+      "name": "Defesa de ferro",
+      "description": "Vença {0} partidas depois de ficar 3 pontos de material atrás.",
+      "target": 8,
+      "metric": "defense",
+      "rarity": "uncommon",
+      "tier": "3",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-defesa-3",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-defense-20",
+      "tab": "chess",
+      "family": "chess-defense",
+      "theme": "routine",
+      "name": "Defesa de ferro",
+      "description": "Vença {0} partidas depois de ficar 3 pontos de material atrás.",
+      "target": 20,
+      "metric": "defense",
+      "rarity": "rare",
+      "tier": "4",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-defesa-4",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-opening-1",
+      "tab": "chess",
+      "family": "chess-opening",
+      "theme": "routine",
+      "name": "Abertura sólida",
+      "description": "Jogue os 10 primeiros lances sem perder nenhuma peça em {0} partidas.",
+      "target": 1,
+      "metric": "opening",
+      "rarity": "common",
+      "tier": "1",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-abertura-1",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-opening-5",
+      "tab": "chess",
+      "family": "chess-opening",
+      "theme": "routine",
+      "name": "Abertura sólida",
+      "description": "Jogue os 10 primeiros lances sem perder nenhuma peça em {0} partidas.",
+      "target": 5,
+      "metric": "opening",
+      "rarity": "common",
+      "tier": "2",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-abertura-2",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-opening-15",
+      "tab": "chess",
+      "family": "chess-opening",
+      "theme": "routine",
+      "name": "Abertura sólida",
+      "description": "Jogue os 10 primeiros lances sem perder nenhuma peça em {0} partidas.",
+      "target": 15,
+      "metric": "opening",
+      "rarity": "uncommon",
+      "tier": "3",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-abertura-3",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-opening-30",
+      "tab": "chess",
+      "family": "chess-opening",
+      "theme": "routine",
+      "name": "Abertura sólida",
+      "description": "Jogue os 10 primeiros lances sem perder nenhuma peça em {0} partidas.",
+      "target": 30,
+      "metric": "opening",
+      "rarity": "rare",
+      "tier": "4",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-abertura-4",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-endgame-1",
+      "tab": "chess",
+      "family": "chess-endgame",
+      "theme": "routine",
+      "name": "Mestre dos finais",
+      "description": "Vença {0} partidas que acabam com 8 peças ou menos no tabuleiro.",
+      "target": 1,
+      "metric": "endgame",
+      "rarity": "common",
+      "tier": "1",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-finais-1",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-endgame-3",
+      "tab": "chess",
+      "family": "chess-endgame",
+      "theme": "routine",
+      "name": "Mestre dos finais",
+      "description": "Vença {0} partidas que acabam com 8 peças ou menos no tabuleiro.",
+      "target": 3,
+      "metric": "endgame",
+      "rarity": "common",
+      "tier": "2",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-finais-2",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-endgame-10",
+      "tab": "chess",
+      "family": "chess-endgame",
+      "theme": "routine",
+      "name": "Mestre dos finais",
+      "description": "Vença {0} partidas que acabam com 8 peças ou menos no tabuleiro.",
+      "target": 10,
+      "metric": "endgame",
+      "rarity": "uncommon",
+      "tier": "3",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-finais-3",
+      "numberY": 112.1
+    },
+    {
+      "id": "chess-endgame-20",
+      "tab": "chess",
+      "family": "chess-endgame",
+      "theme": "routine",
+      "name": "Mestre dos finais",
+      "description": "Vença {0} partidas que acabam com 8 peças ou menos no tabuleiro.",
+      "target": 20,
+      "metric": "endgame",
+      "rarity": "rare",
+      "tier": "4",
+      "material": null,
+      "course": null,
+      "courseTitle": null,
+      "art": "chess-finais-4",
+      "numberY": 112.1
     }
   ]
 }

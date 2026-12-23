@@ -128,8 +128,6 @@ export async function handleOnlinePresence(request: Request) {
       ))
     )
       return reply(429);
-    if (!(await checkRateLimit(store, "online-count-global", "all", 60000, 86400)))
-      return reply(429);
     const reader = request.body?.getReader();
     if (!reader) return reply(400);
     let body = "";
@@ -156,6 +154,9 @@ export async function handleOnlinePresence(request: Request) {
     const account = await verify(request);
     if (!account || account.anonymous) return reply(401);
     if (!(await checkRateLimit(store, "online-count-user", account.uid, 2, 60))) return reply(429);
+    // O teto do dia só conta contas de verdade: pedidos sem login não podem gastá-lo.
+    if (!(await checkRateLimit(store, "online-count-global", "all", 60000, 86400)))
+      return reply(429);
     const key = createHash("sha256").update(account.uid).digest("hex");
     await tracker.heartbeat(key);
     return reply(204);

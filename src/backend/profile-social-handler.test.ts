@@ -181,7 +181,7 @@ it("compartilha somente metadados públicos validados da própria conta", async 
   expect(visited.profile?.details).toMatchObject({
     level: 7,
     streaks: action.details.streaks,
-    socialLinks: ["https://github.com/alice"],
+    socialLinks: [],
   });
   expect((await app.feed("b")).self.details).toBeUndefined();
   for (const details of [
@@ -412,7 +412,14 @@ function setup(
     allowedOrigins: ["https://app.test"],
     identify: async (request) => {
       const uid = request.headers.get("x-test-uid");
-      return uid ? { uid, anonymous: uid === "guest", emailVerified: true } : undefined;
+      return uid
+        ? {
+            uid,
+            anonymous: uid === "guest",
+            emailVerified: true,
+            ...(uid === "c" ? { createdAt: Date.parse("2026-10-07T12:00:00Z") } : {}),
+          }
+        : undefined;
     },
     handles: async () => handles,
     consume: async () => allowed,
@@ -795,7 +802,7 @@ it("publica somente IDs de decoração conhecidos e preserva o perfil visitado",
   ).toBe(400);
 });
 
-it("publica a coleção ampliada com datas distintas em v2 dentro do limite da API", async () => {
+it("publica a coleção ampliada com datas distintas em v3 dentro do limite da API", async () => {
   const app = setup();
   const ids = ALL_ACHIEVEMENTS.map(({ id }) => id);
   const dates = Object.fromEntries(
@@ -810,7 +817,7 @@ it("publica a coleção ampliada com datas distintas em v2 dentro do limite da A
     achievementDates: dates,
     achievementFavorites: ["english-part-0"],
   });
-  expect("achievementWire" in action && action.achievementWire?.v).toBe(2);
+  expect("achievementWire" in action && action.achievementWire?.v).toBe(3);
   expect((await app.request("a", action)).status).toBe(200);
   expect((await app.feed("b", "username=alice")).profile).toMatchObject({
     achievements: ids,
@@ -1020,4 +1027,136 @@ it("atividade feita ANTES de consentir não aparece; só a feita depois", async 
   const feed = await app.feed("b");
   expect(feed.activities).toHaveLength(1);
   expect(feed.activities?.[0]?.kind).toBe("practice");
+});
+
+it("sequência em dupla exige seguir dos dois lados, convite e aceite", async () => {
+  const app = setup();
+  const today = "2026-10-17";
+  const streak = (uid: string, action: string, username: string) =>
+    app.request(uid, { action, username, today }, "streaks=1");
+  await app.request("a", { action: "follow", username: "bob" });
+  expect((await streak("a", "streak-invite", "bob")).status).toBe(403);
+  await app.request("b", { action: "follow", username: "alice" });
+  expect((await streak("a", "streak-invite", "bob")).status).toBe(200);
+  expect((await streak("b", "streak-accept", "alice")).status).toBe(200);
+  for (const uid of ["a", "b"])
+    await app.request(uid, { action: "streak-sync", days: [today], frozen: [], today });
+  const feed = await app.feed("a", `streaks=1&today=${today}`);
+  expect(feed.friendStreaks?.pairs[0]).toMatchObject({ status: "active", count: 1 });
+  expect((await app.feed("a")).friendStreaks).toBeUndefined();
+  await app.request("b", { action: "unfollow", username: "alice" });
+  expect((await app.feed("a", `streaks=1&today=${today}`)).friendStreaks?.pairs).toEqual([]);
+});
+it("ranking global: só perfis públicos entram, ordenado por XP, com teto de salto e bloqueio nos dois sentidos", async () => {
+  const app = setup();
+  const share = (name: string, xp: { practice: number; chess: number }) => ({
+    action: "share",
+    enabled: true,
+    name,
+    photoUrl: "/profile-avatars/alice.svg",
+    xp,
+  });
+  expect((await app.request("a", share("Alice", { practice: 900, chess: 300 }))).status).toBe(200);
+  expect((await app.request("b", share("Bob", { practice: 500, chess: 450 }))).status).toBe(200);
+  const practice = (await app.feed("b", "leaderboard=practice")) as unknown as {
+    leaderboard: {
+      entries: { rank: number; username: string; xp: number }[];
+      mine: { rank: number; xp: number } | null;
+    };
+  };
+  expect(practice.leaderboard.entries.map((e) => [e.rank, e.username, e.xp])).toEqual([
+    [1, "alice", 900],
+    [2, "bob", 500],
+  ]);
+  expect(practice.leaderboard.mine).toEqual({ rank: 2, xp: 500 });
+  const chess = (await app.feed("a", "leaderboard=chess")) as unknown as {
+    leaderboard: { entries: { username: string }[]; mine: { rank: number } | null };
+  };
+  expect(chess.leaderboard.entries.map((e) => e.username)).toEqual(["bob", "alice"]);
+  expect(chess.leaderboard.mine?.rank).toBe(2);
+  // Entradas inválidas e o salto limitado.
+  expect((await app.request("a", share("Alice", { practice: 10, chess: 20 }))).status).toBe(400);
+  expect((await app.request("a", share("Alice", { practice: -1, chess: 0 }))).status).toBe(400);
+  await app.request("a", share("Alice", { practice: 9_000_000, chess: 8_000_000 }));
+  const capped = (await app.feed("b", "leaderboard=practice")) as unknown as {
+    leaderboard: { entries: { xp: number }[] };
+  };
+  expect(capped.leaderboard.entries[0]!.xp).toBe(8_000);
+  // Repetir o envio na mesma hora não soma de novo.
+  for (let i = 0; i < 10; i++)
+    await app.request("a", share("Alice", { practice: 9_000_000, chess: 8_000_000 }));
+  const repeated = (await app.feed("b", "leaderboard=practice")) as unknown as {
+    leaderboard: { entries: { xp: number }[] };
+  };
+  expect(repeated.leaderboard.entries[0]!.xp).toBeLessThan(8_100);
+  // Conta de dez dias, primeira publicação: o limite vem da idade informada pelo Firebase.
+  await app.request("c", share("Carol", { practice: 9_000_000, chess: 0 }));
+  expect(app.state().accounts[key("c")]?.xp?.practice).toBe(8_000 + 240 * 300);
+  expect(
+    ((await app.feed("b", "leaderboard=outro")) as unknown as { error?: string }).error,
+  ).toBeDefined();
+  // Quem bloqueou ou foi bloqueado some do ranking.
+  await app.request("b", { action: "block", username: "alice" });
+  const hidden = (await app.feed("b", "leaderboard=practice")) as unknown as {
+    leaderboard: { entries: { username: string }[] };
+  };
+  expect(hidden.leaderboard.entries.map((e) => e.username)).toEqual(["carol", "bob"]);
+});
+it("liga da Olena: cada um só vê a própria sala, a semana fecha sozinha e o bloqueio não muda os lugares", async () => {
+  type Reply = {
+    league: {
+      tier: number;
+      endsAt: number;
+      promoteTo: number;
+      demoteFrom: number;
+      entries: { rank: number; username: string; xp: number }[];
+      mine: { rank: number; xp: number } | null;
+      last: { rank: number; move: string } | null;
+    } | null;
+  };
+  const app = setup();
+  const send = (uid: string, name: string, practice: number, enabled = true) =>
+    app.request(uid, {
+      action: "share",
+      enabled,
+      name,
+      photoUrl: "/profile-avatars/alice.svg",
+      xp: { practice, chess: 0 },
+    });
+  const league = async (uid: string) =>
+    ((await app.feed(uid, "league=1")) as unknown as Reply).league;
+  expect(await league("a")).toBeNull();
+  await send("a", "Alice", 400);
+  await send("b", "Bob", 450);
+  await send("c", "Carol", 5000);
+  await send("a", "Alice", 480);
+  await send("b", "Bob", 470);
+  const mine = (await league("b"))!;
+  expect(mine).toMatchObject({
+    tier: 2,
+    promoteTo: 3,
+    demoteFrom: 8,
+    mine: { rank: 2, xp: 20 },
+    last: null,
+  });
+  expect(mine.entries.map((e) => [e.rank, e.username, e.xp])).toEqual([
+    [1, "alice", 80],
+    [2, "bob", 20],
+  ]);
+  expect((await league("c"))!.entries.map((e) => e.username)).toEqual(["carol"]);
+  await app.request("b", { action: "block", username: "alice" });
+  expect((await league("b"))!.entries.map((e) => [e.rank, e.username])).toEqual([[2, "bob"]]);
+  await app.request("b", { action: "unblock", username: "alice" });
+  app.advance(7 * 24 * 60 * 60 * 1000);
+  const closed = (await league("a"))!;
+  expect(closed).toMatchObject({ tier: 3, entries: [], mine: null, last: { rank: 1, move: "up" } });
+  await send("a", "Alice", 500);
+  expect((await league("a"))!).toMatchObject({
+    tier: 3,
+    mine: { rank: 1, xp: 20 },
+    last: { move: "up" },
+  });
+  expect((await league("c"))!).toMatchObject({ tier: 5, last: { move: "stay" } });
+  await send("a", "Alice", 500, false);
+  expect(await league("a")).toBeNull();
 });

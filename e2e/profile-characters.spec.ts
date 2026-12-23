@@ -44,20 +44,11 @@ for (const theme of ["light", "dark"]) {
     await expect(page.locator('input[type="file"]')).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Editar capa" })).toBeVisible();
     const connections = page.getByLabel("Sequências de estudo");
-    const streakGroup = connections.locator(".profile-streak-group");
-    await expect(streakGroup).not.toHaveAttribute("open", "");
-    await streakGroup.locator("summary").click();
-    for (const name of ["Pomodoro", "Cronômetro", "Ilhas"])
-      await expect(
-        streakGroup.locator(".profile-streak-group-row").filter({ hasText: name }),
-      ).toContainText("1 dia seguido");
-    await expect(
-      streakGroup.locator(".profile-streak-group-list .agenda-week-flower.is-active"),
-    ).toBeVisible();
-    await expect(
-      streakGroup.locator('.profile-streak-group-list img[src="/math-islands/flame.svg"]'),
-    ).toBeVisible();
-    await streakGroup.locator("summary").click();
+    await connections.getByRole("button", { name: /Sequência de dias/ }).click();
+    const streak = page.getByRole("dialog", { name: "Sequência de dias" });
+    await expect(streak.locator(".daily-streak-week li")).toHaveCount(7);
+    await expect(streak).toContainText("congelamentos guardados");
+    await streak.getByRole("button", { name: "Fechar" }).click();
     const name = await page.locator(".profile-cover__lettering").boundingBox();
     const edit = await page
       .getByRole("button", { name: "Editar perfil", exact: true })

@@ -50,7 +50,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_OlenaStudy)
         super.onCreate(savedInstanceState)
+        takeNoticeRequest(intent)
         setIntent(Intent(intent).replaceExtras(null as Bundle?))
+        olenastudy.app.data.notifications.NoticeJobService.schedule(applicationContext)
         if (savedInstanceState == null) {
             if (!receiveLink(intent, closeAfterForward = true)) return
         } else {
@@ -74,7 +76,10 @@ class MainActivity : ComponentActivity() {
             var lastLoaded by remember { mutableStateOf(loaded) }
             SideEffect { if (loaded != null) lastLoaded = loaded }
             val appearance = loaded ?: lastLoaded
-            SideEffect { vibrationOn = appearance?.second?.flag(SettingFlags.Vibration) ?: true }
+            SideEffect {
+                vibrationOn = appearance?.second?.flag(SettingFlags.Vibration) ?: true
+                olenastudy.app.ui.Haptics.on = vibrationOn
+            }
             val themeMode = appearance?.first?.themeMode ?: ThemeMode.System
             val dark =
                 when (themeMode) {
@@ -89,7 +94,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 // Conta: lê o cofre uma vez e fica disponível para o Perfil (XP, cartas, amigos) e a tela de entrada.
                 val identityActions = (application as OlenaApplication).identityActions
-                LaunchedEffect(Unit) { account.start(); identityActions.start(); olenaApp.mathSync; olenaApp.englishAchievements }
+                LaunchedEffect(Unit) { account.start(); identityActions.start(); olenaApp.mathSync; olenaApp.englishAchievements; olenaApp.chessAchievements }
                 CompositionLocalProvider(LocalAccountRuntime provides account, olenastudy.app.ui.screens.LocalIdentityActions provides identityActions) {
                     ReadStateContent(startup.state, startup.retry, stringResource(R.string.loading_app)) { (profile, _) ->
                         val identity = olenastudy.app.ui.screens.rememberAccountIdentity(profile.info, profile.look)
@@ -112,6 +117,7 @@ class MainActivity : ComponentActivity() {
                             },
                             saveAvatar = { look -> scope.launch { settings.setAvatar(look) } },
                         ) {
+                        olenastudy.app.ui.plan.BlackHoleHost {
                         androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
                         AppShell(
                             focusController = focusController,
@@ -141,6 +147,7 @@ class MainActivity : ComponentActivity() {
                         }
                         }
                         }
+                        }
                     }
                 }
             }
@@ -149,7 +156,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Toque numa notificação do sino abre a tela de Notificações. */
+    private fun takeNoticeRequest(intent: Intent) {
+        if (intent.getBooleanExtra(olenastudy.app.data.notifications.NoticeNotifier.EXTRA_OPEN, false))
+            olenastudy.app.ui.screens.NoticeRequests.open = true
+    }
+
     override fun onNewIntent(intent: Intent) {
+        takeNoticeRequest(intent)
         val incoming = Intent(intent).replaceExtras(null as Bundle?)
         super.onNewIntent(incoming)
         receiveLink(incoming, closeAfterForward = false)

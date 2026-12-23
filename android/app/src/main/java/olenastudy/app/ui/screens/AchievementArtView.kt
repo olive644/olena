@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -57,13 +58,21 @@ internal fun rememberAchievementArt(entry: AchievementEntry, full: Boolean): Ima
 
 /**
  * `AchievementArt` do site: a placa de 160 x 160 com o número da meta desenhado em dígitos de papel por cima.
- * Gerais usam dígitos de 12 x 18 na altura 109; as demais, 14 x 21 na altura do catálogo (115 em matemática, a
- * altura da placa em inglês). [locked] é a conquista ainda não obtida: cinza e opacidade 0,36, como no site. Obtida e
+ * Os dígitos têm 14 x 21, na altura do catálogo: a placa é a mesma nas quatro abas, desenhada por
+ * scripts/conquistas. [locked] é a conquista ainda não obtida: cinza e opacidade 0,36, como no site. Obtida e
  * rara (ou geral com material) ganha o brilho `achievement-foil`, que só se move com o movimento permitido.
  */
 @Composable
 internal fun AchievementArtView(entry: AchievementEntry, art: ImageBitmap?, modifier: Modifier = Modifier, locked: Boolean = false, previewArt: ImageBitmap? = null) {
     val rare = !locked && entry.rarity == "rare"
+    // Xadrez: o brilho cresce a cada etapa (1 a 4) e só existe na arte obtida; bloqueada não brilha.
+    val chessStage = if (!locked && entry.tab == "chess") entry.tier?.toIntOrNull() ?: 0 else 0
+    val reduce = LocalReduceMotion.current
+    val pulse = if (chessStage >= 2 && !reduce) {
+        rememberInfiniteTransition(label = "chess-glow")
+            .animateFloat(.82f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Reverse), label = "chess-glow-pulse").value
+    } else 1f
+    val glowScale = if (chessStage > 0) chessStage / 2f * pulse else 1f
     Box(modifier.aspectRatio(1f)) {
         Canvas(Modifier.fillMaxSize()) {
             if (locked) {
@@ -76,7 +85,7 @@ internal fun AchievementArtView(entry: AchievementEntry, art: ImageBitmap?, modi
                 drawContext.canvas.restore()
             } else {
                 // Brilho suave do selo raro (`drop-shadow(0 0 5px #facc1555)`): a própria placa em amarelo, um pouco maior.
-                if (rare && art != null) drawGlow(art)
+                if ((rare || chessStage > 0) && art != null) drawGlow(art, glowScale)
                 drawAchievementPlate(entry, art, previewArt)
             }
         }
@@ -87,8 +96,8 @@ internal fun AchievementArtView(entry: AchievementEntry, art: ImageBitmap?, modi
     }
 }
 
-private fun DrawScope.drawGlow(art: ImageBitmap) {
-    for ((grow, alpha) in listOf(.10f to .10f, .05f to .16f)) {
+private fun DrawScope.drawGlow(art: ImageBitmap, strength: Float = 1f) {
+    for ((grow, alpha) in listOf(.10f to .10f * strength, .05f to .16f * strength)) {
         val side = size.width * (1f + grow)
         val offset = (size.width - side) / 2f
         drawImage(
@@ -97,7 +106,7 @@ private fun DrawScope.drawGlow(art: ImageBitmap) {
             srcSize = IntSize(art.width, art.height),
             dstOffset = IntOffset(offset.toInt(), offset.toInt()),
             dstSize = IntSize(side.toInt(), side.toInt()),
-            alpha = alpha,
+            alpha = alpha.coerceIn(0f, 1f),
             colorFilter = ColorFilter.tint(Color(0xFFFACC15), BlendMode.SrcIn),
             filterQuality = FilterQuality.Medium,
         )
@@ -187,13 +196,12 @@ internal fun DrawScope.drawAchievementPlate(entry: AchievementEntry, art: ImageB
             filterQuality = FilterQuality.High,
         )
     }
-    val general = entry.tab == "general"
     val digits = entry.target.toString()
-    // O <use> do site é largura x altura 12 x 18 (gerais) ou 14 x 21 e encaixa o dígito de 66 x 98 pela largura.
-    val width = if (general) 12f else 14f
+    // O dígito de 66 x 98 encaixa pela largura.
+    val width = 14f
     val height = width * 98f / 66f
     digits.forEachIndexed { index, digit ->
-        val x = if (general) 80f - digits.length * 6f + index * 12f else 80f - digits.length * 7f + index * 14f
+        val x = 80f - digits.length * width / 2f + index * width
         drawPaperDigit(digit, x * unit, entry.numberY * unit, height * unit, NumberColors)
     }
 }

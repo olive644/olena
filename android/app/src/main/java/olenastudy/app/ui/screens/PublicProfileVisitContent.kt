@@ -84,8 +84,6 @@ internal fun PublicProfileVisitContent(
             Text(person.name, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 30.sp, color = p.text,
                 modifier = Modifier.semantics { heading() })
             ProfileStreakBadges(streaks)
-            // Redes da pessoa ao lado do nome, acima das etiquetas; sem redes adicionadas nada aparece.
-            ProfileNetworks(ProfileInfo(socialLinks = person.details?.socialLinks.orEmpty()), arrangement = Arrangement.spacedBy(0.dp), iconSize = 26.dp)
         }
         ProfileAccountLabels(ProfileShareLabel.forAccountUsername(person.username))
         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -194,7 +192,7 @@ internal data class FriendPractice(val subject: PracticeSubject, val rounds: Int
  */
 internal fun friendPractices(catalog: List<AchievementEntry>, published: AchievementCollection, fresh: SocialProfileStreaks?): List<FriendPractice> =
     PracticeSubject.entries.map { subject ->
-        val days = if (subject == PracticeSubject.Mathematics) fresh?.islands ?: 0 else fresh?.english ?: 0
+        val days = when (subject) { PracticeSubject.Mathematics -> fresh?.islands ?: 0; PracticeSubject.English -> fresh?.english ?: 0; PracticeSubject.Chess -> 0 }
         FriendPractice(subject, PracticeCrests.rounds(subject, catalog, published), days)
     }.filter { it.rounds > 0 || it.days > 0 }
         .sortedWith(compareByDescending<FriendPractice> { it.rounds }.thenByDescending { it.days })

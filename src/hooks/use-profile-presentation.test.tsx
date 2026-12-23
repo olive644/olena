@@ -31,7 +31,7 @@ it("publica nível, streaks e redes sem enviar registros privados", async () => 
   await waitFor(() => expect(mocks.request).toHaveBeenCalled());
   expect(mocks.request.mock.calls[0]?.[0].details).toEqual({
     level: 1,
-    streaks: { islands: 0, timer: 0, pomodoro: 0, english: 0 },
+    streaks: { islands: 0, timer: 0, pomodoro: 0, daily: 0 },
     socialLinks: ["github.com/alice"],
   });
   expect(mocks.request.mock.calls[0]?.[0].workspace).toBeUndefined();
@@ -179,7 +179,7 @@ it("com as 78 cartas obtidas publica só três destaques e um payload compacto",
   expect(localStorage.getItem("helena.mathPlaceRewards.v1")).toBe(ledgerBefore);
 });
 
-it("publica ofensiva e conquista inglesas sem enviar as respostas da conta", async () => {
+it("publica a sequência única e a conquista inglesa sem enviar as respostas da conta", async () => {
   mocks.request.mockResolvedValue({});
   localStorage.setItem("helena.account.v1", "alice-id");
   const workspace = createInitialWorkspace();
@@ -211,7 +211,7 @@ it("publica ofensiva e conquista inglesas sem enviar as respostas da conta", asy
   );
   await waitFor(() => expect(mocks.request).toHaveBeenCalled());
   const published = mocks.request.mock.calls[0]?.[0];
-  expect(published.details.streaks.english).toBe(1);
+  expect(published.details.streaks.daily).toBe(1);
   expect(published.achievements).toContain("english-correct-1");
   expect(JSON.stringify(published)).not.toContain("correctQuestions");
 });

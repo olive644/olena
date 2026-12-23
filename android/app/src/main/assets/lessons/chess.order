@@ -1,0 +1,14 @@
+O tabuleiro e as peças ~ Para armar o tabuleiro, ordene:|Colocar o tabuleiro com a casa clara à direita|Colocar as torres nos cantos|Colocar cavalos e bispos ao lado delas|Colocar a dama na casa da sua cor e o rei ao lado
+Xeque e xeque-mate ~ Ao receber um xeque, ordene:|Perceber qual peça dá o xeque|Procurar as formas de sair|Escolher entre mover, bloquear ou capturar|Conferir se o novo lance é seguro
+Regras especiais ~ Para fazer o roque curto das brancas, ordene:|Conferir que rei e torre ainda não se moveram|Liberar as casas entre eles|Mover o rei duas casas para g1|Colocar a torre em f1
+Notação algébrica ~ Para anotar um lance de cavalo, ordene:|Escrever a letra C|Escrever a coluna de destino|Escrever a fileira de destino|Acrescentar x se houver captura
+Princípios da abertura ~ Em uma abertura sólida, ordene:|Ocupar o centro com um peão|Desenvolver os cavalos|Desenvolver os bispos|Fazer o roque
+Mates básicos ~ Para dar o mate da escada com duas torres, ordene:|Colocar uma torre dando xeque|Colocar a outra torre na fileira seguinte|Empurrar o rei para a borda|Dar o mate na última fileira
+Garfo e cravada ~ Para executar um garfo de cavalo, ordene:|Achar duas peças valiosas ao alcance|Verificar se a casa é segura|Mover o cavalo atacando as duas|Capturar a que o adversário não salvar
+Empates ~ Antes de pedir empate por repetição, ordene:|Ver que a posição já apareceu duas vezes|Conferir a posição atual|Fazer o lance que a repete|Pedir o empate ao árbitro
+Finais básicos ~ Para promover um peão passado com o rei, ordene:|Levar o rei para a frente do peão|Avançar o peão com apoio do rei|Manter a oposição quando precisar|Chegar à última fileira e promover
+Estratégia e plano ~ Para montar um plano, ordene:|Avaliar a posição e os reis|Achar a fraqueza do adversário|Escolher o plano e melhorar as peças|Calcular os lances táticos
+Ataque duplo e descoberto ~ Para montar um ataque descoberto, ordene:|Alinhar a peça de trás contra o alvo|Mover a peça da frente com ameaça|Liberar o ataque da peça de trás|Ganhar material no lance seguinte
+Movimento das peças ~ Para capturar com o peão, faça na ordem:|Conferir se há peça adversária na diagonal à frente|Mover o peão na diagonal|Retirar a peça capturada|Parar na casa dela
+Valor das peças ~ Ordene da peça de menor valor para a de maior valor:|Peão|Cavalo|Torre|Dama
+Estrutura de peões ~ Ordene o caminho de um peão passado até virar dama:|Avançar com o apoio do rei|Chegar à sexta fileira|Chegar à sétima fileira|Promover na última fileira

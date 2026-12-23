@@ -1,5 +1,6 @@
 package olenastudy.app.ui.screens
 
+import androidx.compose.animation.core.snap
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
 import android.content.Context
@@ -83,6 +84,7 @@ private fun art(id: String): Int =
         "programming" -> R.drawable.art_island_programming
         "spanish" -> R.drawable.art_island_spanish
         "japanese" -> R.drawable.art_island_japanese
+        "chess" -> R.drawable.art_island_chess
         else -> R.drawable.art_island_chinese
     }
 
@@ -127,6 +129,7 @@ fun PracticeScreen(avatarId: String = "helena") {
     }
     var mathOpen by remember { mutableStateOf(false) }
     var englishOpen by remember { mutableStateOf(false) }
+    var chessOpen by remember { mutableStateOf(false) }
     // Curso ou parte pedidos pelo Espaço do aluno (os `olena:enter-*` do site).
     var startCourse by remember { mutableStateOf<String?>(null) }
     var startPart by remember { mutableIntStateOf(0) }
@@ -145,6 +148,8 @@ fun PracticeScreen(avatarId: String = "helena") {
             startPart = 0
             islandMemory.remember(owner.syncOwner(), english = true)
             englishOpen = true
+        } else if (current.id == "chess") {
+            chessOpen = true
         } else notice = current
     }
     val request = olenastudy.app.ui.home.PracticeEntry.request
@@ -170,7 +175,7 @@ fun PracticeScreen(avatarId: String = "helena") {
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 10.dp, start = 14.dp, end = 15.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 76.dp, start = 14.dp, end = 15.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         IslandCarousel(islands, index, avatarId, onVisit = visit, onEnter = enter, onPortrait = { portrait = it })
@@ -178,6 +183,7 @@ fun PracticeScreen(avatarId: String = "helena") {
     }
     if (mathOpen) MathIslandDialog(avatarId, entryOrigin, startCourse) { mathOpen = false }
     if (englishOpen) EnglishIslandDialog(avatarId, startPart) { englishOpen = false }
+    if (chessOpen) olenastudy.app.ui.plan.ChessIslandDialog { chessOpen = false }
     notice?.let { island ->
         AlertDialog(
             onDismissRequest = { notice = null },
@@ -201,6 +207,7 @@ private fun IslandCarousel(
     val density = LocalDensity.current
     val position by animateFloatAsState(index.toFloat(), tween(if (reduceMotion) 0 else 550, easing = SlideEasing), label = "island-slide")
     var drag by remember { mutableFloatStateOf(0f) }
+    val shift by animateFloatAsState(drag, if (reduceMotion || drag != 0f) snap() else tween(550, easing = SlideEasing), label = "island-drag")
     // Ilha de Matemática animada: a imagem parada some quando o primeiro quadro existe, e o retrato acompanha o balanço (em dp).
     var mathReady by remember { mutableStateOf(false) }
     var mathShift by remember { mutableStateOf(Offset.Zero) }
@@ -235,7 +242,7 @@ private fun IslandCarousel(
             val distance = abs(offset).coerceAtMost(1f)
             val scale = 1f - (1f - PreviewScale) * distance
             val opacity = if (abs(offset) <= 1f) 1f - 0.62f * distance else (2f - abs(offset)) * 0.38f
-            val x = center + PreviewStep * offset + drag.dp - IslandSize / 2
+            val x = center + PreviewStep * offset + shift.dp - IslandSize / 2
             val y = IslandTop - PreviewRise * distance
             val isCurrent = i == index
             val animated = island.id == "mathematics"
@@ -273,7 +280,7 @@ private fun IslandCarousel(
         val t = position - low
         val left = islands[low].travelerLeft + (islands[high].travelerLeft - islands[low].travelerLeft) * t
         val top = islands[low].travelerTop + (islands[high].travelerTop - islands[low].travelerTop) * t
-        val portraitX = center + IslandSize * (left - 0.5f) + drag.dp - PortraitSize / 2
+        val portraitX = center + IslandSize * (left - 0.5f) + shift.dp - PortraitSize / 2
         val portraitY = IslandTop + IslandSize * top - 13.dp - PortraitSize / 2 + if (reduceMotion) 0.dp else lift.dp
         Box(
             Modifier.offset(portraitX, portraitY)

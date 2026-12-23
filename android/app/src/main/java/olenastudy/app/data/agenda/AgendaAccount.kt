@@ -52,6 +52,8 @@ class AgendaAccount(
     private val remote: MathRewardsRemote,
     private val account: StateFlow<AccountState>,
     private val onChanged: suspend () -> Unit = {},
+    /** Criar ou concluir algo na Agenda conta para a sequência do dia. Excluir não conta. */
+    private val onProgress: suspend (uid: String) -> Unit = {},
 ) {
     private class Entry(val owner: String?, val op: AgendaOp)
 
@@ -186,6 +188,7 @@ class AgendaAccount(
             }
             if ((account.value as? AccountState.SignedIn)?.uid != uid) return wiped
             saveQueue(queue().filterNot { entry -> waiting.any { it.owner == entry.owner && it.op == entry.op } })
+            if (waiting.any { it.op !is AgendaOp.Remove }) onProgress(uid)
             val snapshot = AgendaJson.snapshot(next)
             val before = cache.read()
             saveSubjects(snapshot.subjects)

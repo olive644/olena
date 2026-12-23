@@ -99,6 +99,14 @@
   background: transparent;
   box-shadow: none;
 }
+/* Pronomes logo abaixo do @, menores que ele. */
+.profile-cover__pronouns {
+  margin: -4px 0 0;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
 .profile-cover__tags {
   display: flex;
   flex-wrap: wrap;
@@ -150,12 +158,6 @@
 .profile-cover--app .profile-cover__streaks:empty {
   display: none;
 }
-:root body .profile-view .profile-cover--app .profile-cover__networks {
-  position: static;
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-}
 :root[data-theme="dark"] body .profile-view .profile-cover--app {
   background: #201d26;
 }
@@ -204,20 +206,4 @@
   width: 18px;
   height: 18px;
   flex-basis: 18px;
-}
-:root body .profile-view .profile-cover--app .profile-cover__networks > a,
-:root body .social-profile .social-profile-networks > a {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.profile-cover--app .profile-cover__networks .profile-paper-icon {
-  width: 32px;
-  height: 32px;
 }

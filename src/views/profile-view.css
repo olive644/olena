@@ -263,28 +263,6 @@ html[data-theme] .profile-view .profile-toolbar .page-header {
   color: var(--muted);
   font-size: calc(15px - 3px * var(--profile-collapse));
 }
-.profile-cover__networks {
-  position: absolute;
-  top: calc(420px - 402px * var(--profile-collapse));
-  right: calc(32px + 48px * var(--profile-collapse));
-  display: flex;
-  gap: 6px;
-}
-.profile-cover__networks a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 6px;
-  transition: translate 180ms ease;
-}
-.profile-cover__networks a:hover {
-  translate: 0 -3px;
-}
-.profile-cover__networks:empty {
-  display: none;
-}
 .profile-chrome[data-compact="true"] .profile-cover__bio {
   width: calc(58% - 340px);
 }
@@ -294,9 +272,6 @@ html[data-theme] .profile-view .profile-toolbar .page-header {
   }
   .profile-cover__bridge {
     display: none;
-  }
-  .profile-cover__networks {
-    top: calc(420px - 344px * var(--profile-collapse));
   }
   .profile-cover__bio {
     top: calc(328px - 220px * var(--profile-collapse));
@@ -400,41 +375,6 @@ html[data-theme="dark"] .profile-editor {
   font-size: 0.75rem;
   line-height: 1.5;
 }
-.profile-editor__socials {
-  border: 0;
-  padding: 16px;
-  margin: 24px 0;
-}
-.profile-editor__socials legend {
-  margin-bottom: 12px;
-  font-weight: 700;
-}
-.profile-editor__socials {
-  background: var(--soft);
-  border-radius: 4px 18px 4px 12px;
-}
-.profile-editor__social-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px;
-  align-items: start;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.profile-editor__social-row > button {
-  width: 44px;
-  padding: 8px;
-  margin-top: 24px;
-}
-.profile-editor__detected {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.profile-editor__detected img {
-  width: 20px;
-  height: 20px;
-  flex-basis: 20px;
-}
 .profile-editor footer {
   justify-content: flex-end;
   margin-top: 24px;
@@ -490,9 +430,6 @@ html[data-reduce-motion="true"] .profile-cover__spark {
 }
 html[data-reduce-motion="true"] .profile-cover__art {
   transform: none;
-}
-html[data-reduce-motion="true"] .profile-cover__networks a {
-  transition: none;
 }
 @media (max-width: 899px) {
   .profile-toolbar {
@@ -566,11 +503,6 @@ html[data-reduce-motion="true"] .profile-cover__networks a {
 .profile-chrome[data-compact="true"] .profile-cover__bio {
   width: calc(100% - 40px);
 }
-.profile-cover__networks {
-  top: calc(530px - 430px * var(--profile-collapse));
-  left: 20px;
-  right: auto;
-}
 .profile-cover__spark--one {
   left: 10%;
 }
@@ -615,9 +547,6 @@ html[data-reduce-motion="true"] .profile-cover__networks a {
   border-color: #c9bba2;
 }
 @media (prefers-reduced-motion: reduce) {
-  .profile-cover__networks a {
-    transition: none;
-  }
   .profile-cover__spark {
     animation: none;
   }
@@ -828,7 +757,6 @@ html[data-theme] .profile-view .profile-toolbar[data-compact="true"] .page-heade
 .profile-cover__identity,
 .profile-cover__handle,
 .profile-cover__bio,
-.profile-cover__networks,
 .profile-cover__connections {
   position: static;
   width: auto;
@@ -879,10 +807,6 @@ html[data-theme] .profile-view .profile-toolbar[data-compact="true"] .page-heade
 }
 .profile-chrome[data-compact="true"] .profile-cover__bio {
   width: auto;
-}
-.profile-cover__networks {
-  order: 4;
-  flex-wrap: wrap;
 }
 :root body .profile-view .profile-cover__identity .profile-cover__edit {
   flex: 0 0 44px;
@@ -1305,24 +1229,6 @@ html[data-reduce-motion="true"]
 }
 .onboarding-initial-subject select {
   min-height: 44px;
-}
-
-:root body .profile-editor .profile-editor__remove-social {
-  display: grid;
-  place-items: center;
-  height: 44px;
-  min-height: 44px;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.profile-editor__remove-social::before,
-.profile-editor__remove-social::after {
-  display: none;
-}
-.profile-editor__remove-social .shelf-tool-icon {
-  width: 26px;
-  height: 26px;
 }
 
 /* Perfil em coluna única, como no app, também no computador. */

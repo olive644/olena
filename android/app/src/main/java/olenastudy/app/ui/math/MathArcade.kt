@@ -789,6 +789,26 @@ internal fun ExpressionParts(value: String, fontSize: Dp, digits: olenastudy.app
     }
 }
 
+/** Cometa turquesa do combo de acertos. O fogo é só da sequência de dias. */
+@Composable
+private fun ComboComet(modifier: Modifier) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val unit = size.width / 32f
+        fun shape(color: Color, vararg p: Float) {
+            val path = androidx.compose.ui.graphics.Path()
+            path.moveTo(p[0] * unit, p[1] * unit)
+            for (i in 2 until p.size step 2) path.lineTo(p[i] * unit, p[i + 1] * unit)
+            path.close()
+            drawPath(path, color)
+        }
+        shape(Color(0xFF0F766E), 0f, 2f, 19f, 11f, 14f, 20f)
+        shape(Color(0xFF2DD4BF), 3f, 13f, 20f, 12f, 17f, 23f)
+        shape(Color(0xFF99F6E4), 9f, 27f, 17f, 16f, 23f, 23f)
+        shape(Color(0xFF2DD4BF), 22f, 8f, 25f, 15f, 32f, 18f, 25f, 21f, 22f, 28f, 19f, 21f, 12f, 18f, 19f, 15f)
+        shape(Color.White, 22f, 13f, 24f, 16f, 27f, 18f, 24f, 20f, 22f, 23f, 20f, 20f, 17f, 18f, 20f, 16f)
+    }
+}
+
 @Composable
 internal fun Insane(streak: Int) {
     // .math-insane: math-cheer 0,4 s ao aparecer; a chama em math-fire 0,5 s alternate infinite.
@@ -797,7 +817,7 @@ internal fun Insane(streak: Int) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        FlameIcon(Modifier.size(24.dp, 28.dp).cssLoop(MathKeyframes.fire, 500, alternate = true))
+        ComboComet(Modifier.size(30.dp, 28.dp).cssLoop(MathKeyframes.fire, 500, alternate = true))
         Text("VOCÊ ESTÁ INSANO! ", color = Color(0xFFFFF5D9), fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 14.sp)
         Text("$streak×", color = Color(0xFFFACC15), fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 16.sp)
     }

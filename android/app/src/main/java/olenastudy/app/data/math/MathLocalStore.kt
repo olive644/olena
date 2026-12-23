@@ -56,6 +56,8 @@ class MathLocalStore(context: Context, name: String = "math_island") : MathRewar
     // -----------------------------------------------------------------------------------------
     // Recompensas (math-place-rewards.ts)
 
+    fun stardust(): Int = stardustBalance(raw(MATH_PLACE_REWARDS_KEY), raw(ENGLISH_REWARDS_KEY))
+
     fun rewards(course: String, key: String = MATH_PLACE_REWARDS_KEY): MathPlaceRewards = MathRewardsCodec.parse(raw(key))[course] ?: MathPlaceRewards()
 
     private fun saveRewards(course: String, value: MathPlaceRewards, key: String = MATH_PLACE_REWARDS_KEY): MathPlaceRewards {
@@ -232,6 +234,8 @@ data class MathChest(
     val revealedAt: List<Long?>? = null,
     val kind: String? = null,
     val arcana: String? = null,
+    /** Poeira estelar que esta Poeira cósmica rendeu ao ser aberta. Nulo nas abertas antes da moeda existir. */
+    val stardust: Int? = null,
 ) {
     /** chestCards: a carta arcana ou as cartas sorteadas. */
     fun cardIds(): List<String> = arcana?.let { listOf(it) } ?: cards ?: emptyList()
@@ -271,6 +275,7 @@ internal object MathRewardsCodec {
                     revealedAt = (chest["revealedAt"] as? JsonArray)?.map { if (it is JsonNull) null else long(it) },
                     kind = (chest["kind"] as? JsonPrimitive)?.contentOrNull,
                     arcana = (chest["arcana"] as? JsonPrimitive)?.contentOrNull,
+                    stardust = long(chest["stardust"])?.toInt(),
                 )
             } ?: return@mapNotNull null
             val rounds = (o["rounds"] as? JsonObject)?.mapNotNull { (k, v) -> long(v)?.let { k to it.toInt() } }?.toMap() ?: emptyMap()
@@ -301,21 +306,43 @@ internal object MathRewardsCodec {
             c.cards?.let { put("cards", JsonArray(it.map(::JsonPrimitive))) }
             c.revealed?.let { put("revealed", JsonPrimitive(it)) }
             c.revealedAt?.let { put("revealedAt", JsonArray(it.map { at -> at?.let(::JsonPrimitive) ?: JsonNull })) }
+            c.stardust?.let { put("stardust", JsonPrimitive(it)) }
         },
     )
 }
+
+/** Cada Poeira cósmica rende uma coisa só: carta (nesta chance) ou, no resto das vezes, Poeira estelar. */
+internal const val CARD_CHANCE = 0.3
+
+/** Quanto rende quando vem Poeira estelar. */
+internal const val STARDUST_MIN = 2
+internal const val STARDUST_MAX = 6
+
+/** Saldo de Poeira estelar: a soma do que cada Poeira cósmica aberta rendeu, nos registros de recompensas. */
+internal fun stardustBalance(vararg raws: String?): Int =
+    raws.sumOf { raw -> MathRewardsCodec.parse(raw).values.sumOf { place -> place.chests.sumOf { it.stardust ?: 0 } } }
 
 /** Regra de openMathChest sem gravar: só a Poeira pronta e fechada abre; a arcana mantém a carta, as outras sorteiam. */
 internal fun MathPlaceRewards.withOpenedChest(id: String, now: Long, random: () -> Double): MathPlaceRewards =
     copy(
         chests = chests.map { chest ->
             if (chest.id == id && !chest.opened && chest.unlockAt != null && chest.unlockAt <= now) {
-                chest.copy(
-                    opened = true,
-                    cards = if (chest.arcana != null) chest.cards
-                    else olenastudy.app.domain.cards.OliverCards.draw(random, olenastudy.app.domain.cards.OliverCards.cardBoost((rounds[id] ?: 0).toDouble())),
-                    revealed = 0,
-                )
+                when {
+                    chest.arcana != null -> chest.copy(opened = true, revealed = 0)
+                    random() < CARD_CHANCE -> chest.copy(
+                        opened = true,
+                        cards = olenastudy.app.domain.cards.OliverCards.draw(random, olenastudy.app.domain.cards.OliverCards.cardBoost((rounds[id] ?: 0).toDouble())),
+                        revealed = 0,
+                    )
+                    // Sorteada uma vez e guardada junto: abrir de novo não paga outra vez. A lista vazia diz que
+                    // esta Poeira não tem carta.
+                    else -> chest.copy(
+                        opened = true,
+                        cards = emptyList(),
+                        revealed = 0,
+                        stardust = STARDUST_MIN + (random() * (STARDUST_MAX - STARDUST_MIN + 1)).toInt().coerceIn(0, STARDUST_MAX - STARDUST_MIN),
+                    )
+                }
             } else chest
         },
     )

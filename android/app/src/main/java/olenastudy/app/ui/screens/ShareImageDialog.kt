@@ -62,9 +62,19 @@ import olenastudy.app.ui.components.PaperButtonStyle
 internal object ShareFiles {
     fun authority(context: Context): String = context.packageName + ".shareprovider"
 
+    /** A pasta, já sem as imagens e fotos velhas: respostas fotografadas e cartões não ficam guardados para sempre. */
+    fun folder(context: Context): File = File(context.cacheDir, "share").apply { mkdirs(); clean(this, System.currentTimeMillis()) }
+
+    /** Apaga o que tem mais de um dia. O app que recebeu a imagem já teve tempo de ler. */
+    fun clean(dir: File, now: Long) {
+        dir.listFiles()?.forEach { if (it.isFile && now - it.lastModified() > KEEP_MS) it.delete() }
+    }
+
+    private const val KEEP_MS = 24 * 60 * 60 * 1000L
+
     /** Grava o PNG no cache e devolve o URI que só o app escolhido no seletor pode ler. */
     fun write(context: Context, bitmap: Bitmap, fileName: String): Uri {
-        val dir = File(context.cacheDir, "share").apply { mkdirs() }
+        val dir = folder(context)
         // O nome vem do id do catálogo; ainda assim só letras, números, ponto, hífen e sublinhado entram no caminho.
         val safe = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
         val file = File(dir, safe)

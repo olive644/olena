@@ -1,0 +1,5 @@
+Laços ~ Ordene a execução de um laço while:|Testar a condição|Executar o bloco|Atualizar a variável|Voltar ao teste até ficar falso
+Ordenação e busca ~ Ordene a busca binária:|Olhar o item do meio|Comparar com o valor procurado|Descartar a metade que não serve|Repetir até achar
+Git e testes ~ Ordene o fluxo de trabalho no Git:|Criar um branch|Fazer as alterações|Fazer o commit|Enviar com push
+Lógica ~ Ordene o ciclo de um algoritmo:|Entrada dos dados|Processamento|Saída do resultado|Conferência do resultado
+Redes ~ Ordene o que acontece ao abrir um site:|O navegador pede o IP ao DNS|O DNS responde com o endereço|O navegador pede a página ao servidor|O servidor envia a página

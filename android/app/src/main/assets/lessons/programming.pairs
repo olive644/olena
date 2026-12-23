@@ -1,0 +1,34 @@
+Tecnologia da informação e sociedade ~ Inclusão digital|acesso e uso da tecnologia por todos ~ Cidadania digital|uso responsável e respeitoso da rede ~ Cibercrime|crime praticado por meio digital ~ Home office|trabalho feito de casa com tecnologia
+Lógica e sequências ~ Sequência|lista ordenada de elementos ~ Padrão|regra que se repete ~ Próximo termo|o que continua a regra ~ Contraexemplo|caso que derruba uma afirmação
+Leitura de fluxogramas ~ Losango|decisão com sim ou não ~ Retângulo|ação ou processo ~ Oval|início e fim ~ Seta|direção do fluxo
+Internet e redes sociais ~ Algoritmo de recomendação|escolhe o que aparece para você ~ Bolha de filtro|só vê opiniões parecidas ~ Cookie|pequeno dado guardado pelo site ~ Cyberbullying|ofensas repetidas pela internet
+Algoritmos no cotidiano ~ Receita|sequência de passos para um prato ~ Rota de GPS|algoritmo que busca o melhor caminho ~ Entrada|dado que o algoritmo recebe ~ Saída|resultado que o algoritmo entrega
+Dados e privacidade ~ LGPD|lei de proteção de dados pessoais ~ Dado sensível|origem, saúde, religião e similares ~ Consentimento|autorização clara para usar dados ~ Criptografia|embaralha dados para só quem tem a chave ler
+Inteligência artificial e trabalho ~ Aprendizado de máquina|sistema aprende com exemplos ~ Viés algorítmico|reproduz preconceitos dos dados ~ Automação|tarefas feitas por máquinas ~ Requalificação|aprender novas habilidades para o trabalho
+Automação ~ Robô industrial|repete tarefas de produção ~ Sensor|capta informações do ambiente ~ Atuador|executa a ação no mundo físico ~ Internet das coisas|objetos conectados à rede
+Inclusão digital ~ Leitor de tela|lê o conteúdo para quem não enxerga ~ Legenda|ajuda quem não ouve ~ Contraste alto|facilita a leitura ~ Telecentro|espaço público com computadores e internet
+Lógica ~ E|verdadeiro só se os dois forem verdadeiros ~ Ou|verdadeiro se pelo menos um for verdadeiro ~ Não|inverte o valor lógico ~ Tabela verdade|lista todas as combinações possíveis
+Variáveis ~ Variável|espaço da memória com um nome ~ Atribuição|guardar um valor na variável ~ Tipo inteiro|números sem parte decimal ~ Tipo texto|sequência de caracteres
+Condicionais ~ if|executa se a condição for verdadeira ~ else|executa se a condição for falsa ~ Operador ==|compara se dois valores são iguais ~ Operador !=|compara se são diferentes
+Laços ~ for|repete um número conhecido de vezes ~ while|repete enquanto a condição for verdadeira ~ Laço infinito|a condição nunca fica falsa ~ Contador|variável que conta as repetições
+Funções ~ Parâmetro|dado que a função recebe ~ Retorno|valor que a função devolve ~ Chamada|usar a função no programa ~ Reutilização|escrever uma vez e usar muitas vezes
+Vetores e matrizes ~ Índice|posição de um item, começando em zero ~ Vetor|lista de itens do mesmo tipo ~ Matriz|tabela com linhas e colunas ~ length|quantidade de elementos
+Sistema binário ~ Bit|0 ou 1 ~ Byte|8 bits ~ 101 em binário|5 ~ Base 2|só usa dois algarismos
+Recursão ~ Caso base|condição que para a recursão ~ Chamada recursiva|a função chama a si mesma ~ Pilha de chamadas|guarda as chamadas pendentes ~ Fatorial|exemplo clássico de recursão
+Ordenação e busca ~ Busca binária|divide a lista ordenada ao meio ~ Busca linear|olha item por item ~ Bubble sort|troca vizinhos fora de ordem ~ Pré-condição da busca binária|lista ordenada
+Complexidade ~ O(1)|tempo constante ~ O(n)|cresce junto com a entrada ~ O(n²)|laços aninhados ~ O(log n)|divide o problema pela metade
+Entrada e saída ~ Entrada|dado vindo do usuário ou de um arquivo ~ Saída|resultado mostrado ou gravado ~ Leitura de arquivo|abrir e ler o conteúdo ~ Validação|conferir se o dado faz sentido
+HTML e CSS ~ HTML|estrutura da página ~ CSS|aparência da página ~ Tag h1|título principal ~ Seletor|escolhe os elementos para estilizar
+Objetos e classes ~ Classe|molde de objetos ~ Objeto|instância de uma classe ~ Atributo|dado do objeto ~ Método|ação que o objeto realiza
+Banco de dados ~ Tabela|organiza registros em linhas e colunas ~ Chave primária|identifica cada registro ~ SELECT|consulta dados ~ JOIN|une dados de tabelas
+JavaScript ~ const|variável que não é reatribuída ~ Função seta|forma curta de escrever função ~ Evento|clique, tecla ou outra ação do usuário ~ DOM|representação da página que o script altera
+Python ~ Indentação|define os blocos do código ~ Lista|coleção ordenada e mutável ~ def|cria uma função ~ print|mostra algo na tela
+Hardware e software ~ CPU|processa instruções ~ Memória RAM|guarda dados em uso e perde ao desligar ~ SSD|armazena dados de forma permanente ~ Driver|permite ao sistema usar um dispositivo
+Sistemas operacionais ~ Kernel|núcleo que controla o hardware ~ Processo|programa em execução ~ Sistema de arquivos|organiza pastas e arquivos ~ Permissão|define quem pode ler ou alterar
+Redes ~ Endereço IP|identifica um dispositivo na rede ~ DNS|traduz nomes em endereços IP ~ Roteador|encaminha pacotes entre redes ~ HTTPS|protocolo web com criptografia
+Estruturas de dados ~ Pilha|último a entrar, primeiro a sair ~ Fila|primeiro a entrar, primeiro a sair ~ Árvore|dados em hierarquia ~ Tabela hash|acesso rápido por chave
+Engenharia de software ~ Requisito|o que o sistema precisa atender ~ Teste|verifica se o programa se comporta como esperado ~ Refatoração|melhorar o código sem mudar o comportamento ~ Metodologia ágil|entregas curtas e frequentes
+Segurança da informação ~ Confidencialidade|só quem pode, acessa ~ Integridade|o dado não é alterado indevidamente ~ Disponibilidade|o serviço está acessível quando preciso ~ Phishing|golpe que imita um site ou mensagem confiável
+Git e testes ~ commit|registra uma versão das mudanças ~ branch|ramo para trabalhar em paralelo ~ git push|envia commits ao repositório remoto ~ Teste unitário|verifica uma pequena parte do código
+Arquitetura ~ Camadas|separam responsabilidades ~ API|contrato para sistemas conversarem ~ Cache|responde mais rápido o que se repete ~ Balanceador de carga|distribui pedidos entre servidores
+Governança de TI ~ PDTI|plano diretor de tecnologia da informação ~ Indicador|mede se a meta foi atingida ~ Gestão de incidentes|restabelece o serviço após falhas ~ Alinhamento estratégico|tecnologia a serviço dos objetivos

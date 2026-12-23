@@ -31,7 +31,7 @@ it("card de perfil sem feed mostra o aviso de limite uma só vez", async () => {
   await waitFor(() => expect(screen.queryByLabelText("Carregando")).toBeNull());
   expect(screen.getAllByText("Aguarde um pouco antes de tentar novamente.")).toHaveLength(1);
 });
-it("inspeção mostra nível, streak e redes, mas deixa atividades somente no sino", async () => {
+it("inspeção mostra nível e streak, sem redes, mas deixa atividades somente no sino", async () => {
   mocks.request.mockResolvedValue({
     ...feed,
     profile: {
@@ -41,7 +41,7 @@ it("inspeção mostra nível, streak e redes, mas deixa atividades somente no si
         level: 7,
         frame: "bi",
         background: "trans",
-        streaks: { islands: 4, pomodoro: 0, timer: 2 },
+        streaks: { islands: 0, pomodoro: 0, timer: 0, daily: 4 },
         socialLinks: ["https://github.com/bob"],
         updatedAt: Date.now(),
       },
@@ -70,22 +70,8 @@ it("inspeção mostra nível, streak e redes, mas deixa atividades somente no si
   expect(screen.queryByRole("textbox", { name: "Buscar por nome ou @" })).toBeNull();
   // A insígnia existe antes do efeito que abre o dialog nativo.
   expect(await screen.findByRole("dialog", { name: "Perfil de @bob" })).toBeTruthy();
-  expect(screen.getByRole("link", { name: "GitHub" }).getAttribute("href")).toBe(
-    "https://github.com/bob",
-  );
-  const streakGroup = document.querySelector<HTMLDetailsElement>(
-    ".social-profile-streaks details",
-  )!;
-  expect(streakGroup.open).toBe(false);
-  expect(streakGroup.querySelector("summary strong")?.textContent).toBe("2");
-  fireEvent.click(streakGroup.querySelector("summary")!);
-  expect(streakGroup.open).toBe(true);
-  expect(
-    [...streakGroup.querySelectorAll(".profile-streak-group-row strong")]
-      .map((node) => node.textContent)
-      .sort(),
-  ).toEqual(["2 dias seguidos", "4 dias seguidos"]);
-  expect(streakGroup.querySelectorAll(".profile-streak-group-row")).toHaveLength(2);
+  expect(screen.queryByRole("link", { name: "GitHub" })).toBeNull();
+  expect(document.querySelector(".social-profile-streaks")?.textContent).toContain("4");
   expect(
     document
       .querySelector(".social-profile-name")

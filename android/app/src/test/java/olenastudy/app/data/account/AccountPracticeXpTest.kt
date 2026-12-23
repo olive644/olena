@@ -17,7 +17,7 @@ class AccountPracticeXpTest {
         ).joinToString(",")}]}"""
         val rewards = mapOf("m1" to 30L, "m2" to 20L, "e1" to 40L, "e2" to 40L, "e3" to 0L, "x1" to 99L, "solto" to 500L)
         val result = AccountPracticeXp.compute(rewards, workspace)!!
-        assertEquals(listOf(PracticeSubject.English, PracticeSubject.Mathematics), result.map { it.subject })
+        assertEquals(listOf(PracticeSubject.English, PracticeSubject.Mathematics, PracticeSubject.Chess), result.map { it.subject })
         assertEquals(PracticeXpEntry(PracticeSubject.English, 80L, 3), result[0])
         assertEquals(PracticeXpEntry(PracticeSubject.Mathematics, 50L, 2), result[1])
     }
@@ -27,7 +27,14 @@ class AccountPracticeXpTest {
         val twice = """{"practiceActivities":[${activity("m1", "math")},${activity("m1", "math")}]}"""
         assertEquals(PracticeXpEntry(PracticeSubject.Mathematics, 10L, 1), AccountPracticeXp.compute(mapOf("m1" to 10L), twice)!!.first())
         val empty = AccountPracticeXp.compute(emptyMap(), null)!!
-        assertEquals(listOf(PracticeXpEntry(PracticeSubject.Mathematics, 0, 0), PracticeXpEntry(PracticeSubject.English, 0, 0)), empty)
+        assertEquals(listOf(PracticeXpEntry(PracticeSubject.Mathematics, 0, 0), PracticeXpEntry(PracticeSubject.English, 0, 0), PracticeXpEntry(PracticeSubject.Chess, 0, 0)), empty)
+    }
+
+    @Test
+    fun `partidas e mates de xadrez contam na materia Xadrez`() {
+        val workspace = """{"practiceActivities":[${activity("chess-game-1", "chess")},${activity("chess-mate-1", "chess")}]}"""
+        val result = AccountPracticeXp.compute(mapOf("chess-game-1" to 30L, "chess-mate-1" to 10L), workspace)!!
+        assertEquals(PracticeXpEntry(PracticeSubject.Chess, 40L, 2), result[0])
     }
 
     @Test

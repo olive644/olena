@@ -8,7 +8,7 @@ it("oferece capas originais e novas, cancelar não grava e salvar preserva a fic
   localStorage.setItem("helena.profile.v1", JSON.stringify({ name: "Oli", cover: "forest" }));
   const close = vi.fn();
   const { rerender } = render(<ProfileCoverDialog onClose={close} />);
-  expect(document.querySelectorAll(".avatar-headers button")).toHaveLength(22);
+  expect(document.querySelectorAll(".avatar-headers button")).toHaveLength(23);
   fireEvent.click(screen.getByRole("button", { name: "Oceano" }));
   expect(screen.getByRole("button", { name: "Oceano" }).getAttribute("aria-pressed")).toBe("true");
   fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));

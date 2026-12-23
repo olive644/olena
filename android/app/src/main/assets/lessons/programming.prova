@@ -1,0 +1,45 @@
+E|Tecnologia da informação e sociedade|Um serviço público passa a atender só por aplicativo. O principal risco é:|excluir quem não tem acesso ou preparo digital|aumentar as filas presenciais extintas|reduzir o uso de energia|melhorar o acesso de todos sem exceção|apagar os documentos|Digitalizar sem alternativa deixa pessoas de fora.
+E|Lógica e sequências|A sequência 3, 6, 12, 24 segue um padrão. O próximo termo é:|48|36|30|27|72|Cada termo é o dobro do anterior.
+E|Leitura de fluxogramas|Um fluxograma pergunta "nota >= 6?". Se sim, "aprovado"; senão, "recuperação". Com nota 6, a saída é:|aprovado|recuperação|as duas|nenhuma|erro de leitura|O sinal >= inclui o 6.
+E|Internet e redes sociais|Um usuário só vê opiniões parecidas com as suas na rede. Isso se deve em parte a:|algoritmos que priorizam o que ele já curte|falta total de conteúdo diferente no mundo|leis que proíbem opiniões|defeito na tela|velocidade da internet|A recomendação cria bolhas de informação.
+E|Algoritmos no cotidiano|Um app de mapas sugere o caminho mais rápido usando:|passos que comparam rotas com dados de trânsito|sorteio puro|a memória do motorista|apenas a distância em linha reta|um mapa de papel|O algoritmo calcula e compara alternativas.
+E|Dados e privacidade|Um jogo simples pede acesso aos contatos e à localização. Pela lei de proteção de dados, a coleta deve:|ter finalidade clara e se limitar ao necessário|ser ilimitada se o app for grátis|ocorrer sem avisar|valer para sempre|dispensar consentimento sempre|Finalidade e necessidade são princípios da LGPD.
+E|Inteligência artificial e trabalho|Um sistema de seleção de currículos treinado em contratações antigas pode:|reproduzir preconceitos presentes nos dados|ser sempre neutro em qualquer seleção|recusar aprender com os dados antigos|eliminar todo erro cometido por pessoas|criar novas vagas sem ninguém pedir|O modelo aprende os padrões, inclusive os injustos.
+E|Automação|Caixas de autoatendimento ilustram que a automação:|muda funções e exige requalificação|cria apenas empregos repetitivos|não afeta o trabalho|acaba com o consumo|dispensa manutenção|Algumas tarefas somem e outras surgem.
+E|Inclusão digital|Legendas, leitor de tela e contraste alto servem para:|tornar o conteúdo acessível a mais pessoas|enfeitar o site com efeitos visuais|reduzir o público que acessa a página|esconder informações de alguns usuários|aumentar o preço cobrado pelo serviço|São recursos de acessibilidade.
+V|Lógica|A negação de "todos os alunos passaram" é:|algum aluno não passou|nenhum aluno passou|todos reprovaram|algum aluno passou|Basta um contraexemplo.
+V|Variáveis|x = 3; y = x; x = 5. O valor de y é:|3|5|8|0|y recebeu uma cópia do valor antigo.
+V|Condicionais|x = 7. Se x % 2 == 0, imprime "par", senão "ímpar". A saída é:|ímpar|par|7|nada|7 dividido por 2 tem resto 1.
+V|Laços|s = 0; para i de 1 a 3: s = s + i*i. No fim, s vale:|14|6|9|36|1 + 4 + 9 = 14.
+V|Funções|f(x) = x + 2 e g(x) = 3x. O valor de f(g(4)) é:|14|18|12|20|g(4) = 12 e f(12) = 14.
+V|Vetores e matrizes|v = [5, 8, 2, 9]. O valor de v[1] + v[3], com índice começando em 0, é:|17|7|14|13|v[1] = 8 e v[3] = 9.
+V|Sistema binário|O número decimal 13 em binário é:|1101|1011|1110|1001|8 + 4 + 1 = 13.
+V|Recursão|f(n) = 1 se n <= 1, senão f(n-1) + f(n-2). f(4) vale:|5|3|4|8|f(2) = 2, f(3) = 3, f(4) = 5.
+V|Ordenação e busca|A busca binária exige que a lista esteja:|ordenada|com números pares|vazia|invertida ao acaso|Sem ordem não há como descartar metades.
+V|Complexidade|Um algoritmo O(log n) que leva 10 passos para mil itens levará, para um milhão, cerca de:|20 passos|10.000 passos|1.000 passos|1 passo|Cada multiplicação por mil soma cerca de 10 passos.
+S|Lógica|Se hoje é terça, depois de amanhã será:|quinta|quarta|sexta|Amanhã é quarta e depois quinta.
+S|Algoritmos|Para fazer um sanduíche, um algoritmo é:|a sequência ordenada de passos|o pão|a fome|A ordem das instruções importa.
+S|Variáveis|Numa calculadora de média, "nota1" serve para:|guardar um valor|apagar o programa|desenhar a tela|Variável é um espaço nomeado.
+S|Entrada e saída|Pedir o nome e depois mostrar "Olá, Ana" usa:|entrada e depois saída|só saída|só memória apagada|Lê o dado e exibe a resposta.
+S|Condicionais|Um portão abre se a senha estiver certa. O programa usa:|um se|um laço infinito|um comentário|A decisão depende de uma condição.
+S|Laços|Para mostrar os números de 1 a 100 sem escrever 100 linhas, usa-se:|um laço|uma imagem|um título|O laço repete a instrução.
+S|Funções|Um trecho que calcula área e é usado em vários lugares deve virar:|uma função|uma cópia em cada lugar|um comentário|Evita repetição e facilita correção.
+S|Listas|Para guardar os nomes de 30 alunos, o melhor é:|uma lista|30 programas|uma única letra|A lista agrupa vários valores em ordem.
+S|HTML e CSS|Para mudar só a aparência de um título, edita-se o:|CSS|HTML do servidor de e-mail|sistema operacional|HTML dá estrutura, CSS dá estilo.
+S|Objetos e classes|Se "Cachorro" é a classe, o seu cachorro Rex é:|um objeto|outra linguagem|um laço|O objeto é um exemplar da classe.
+S|Recursão|Uma função recursiva precisa de um caso base para:|parar|ficar mais colorida|não usar memória|Sem ele, ela se chama para sempre.
+S|Banco de dados|Numa tabela de alunos, cada linha representa:|um registro|um nome de coluna|uma senha do sistema|Colunas são os campos.
+S|JavaScript|Numa página, o JavaScript serve principalmente para:|reagir a ações do usuário|definir o hardware|substituir a energia|Ele dá comportamento à página.
+S|Python|Em Python, print("oi") serve para:|mostrar o texto na tela|apagar o arquivo|ler do teclado|É a função de saída.
+C|Hardware e software|A memória que perde o conteúdo ao desligar é a:|RAM|SSD|ROM|fita magnética|A RAM é volátil.
+C|Sistemas operacionais|A função de decidir qual processo usa o processador cabe ao:|escalonador|compilador|navegador|editor de texto|Ele distribui o tempo de CPU.
+C|Lógica de programação|Com a = 10 e b = 3, o resultado de a % b é:|1|3|0|7|10 = 3 x 3 + 1.
+C|Banco de dados e SQL|Para contar pedidos por cliente usa-se:|GROUP BY com COUNT|ORDER BY apenas|DELETE|CREATE VIEW sem consulta|Agrupa e conta cada grupo.
+C|Redes|O serviço que traduz nomes de sites em endereços IP é o:|DNS|DHCP|FTP|SMTP|DNS resolve nomes.
+C|Estruturas de dados|Atendimento por ordem de chegada se modela com:|fila|pilha|árvore binária|grafo completo|Primeiro a entrar, primeiro a sair.
+C|Orientação a objetos|Métodos com o mesmo nome e comportamentos diferentes em subclasses ilustram:|polimorfismo|encapsulamento|normalização|compilação|Cada classe responde à sua maneira.
+C|Engenharia de software|Entregas curtas com retorno frequente do cliente caracterizam:|metodologias ágeis|modelo em cascata puro|ausência de testes|documentação apenas no fim|O ágil trabalha em ciclos.
+C|Segurança da informação|Garantir que só pessoas autorizadas leiam um dado é:|confidencialidade|disponibilidade|integridade|redundância|Integridade é não ser alterado; disponibilidade é estar acessível.
+C|Git e testes|Um teste automatizado serve para:|detectar quando uma mudança quebra algo|substituir o código|publicar sem revisar|apagar o histórico|Ele verifica o comportamento esperado.
+C|Arquitetura|Separar interface, regras e dados em camadas facilita:|manter e trocar partes com menos impacto|misturar responsabilidades|duplicar regras|impedir testes|Cada camada tem um papel.
+C|Governança de TI|O framework COBIT trata de:|governança e gestão de TI|linguagem de programação|cabeamento elétrico|edição de imagens|Liga a TI aos objetivos da organização.

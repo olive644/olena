@@ -60,6 +60,21 @@ class AccountAccessTest {
         assertTrue(transport.requests.isEmpty())
     }
 
+    @Test fun `codigo malformado de outro app nao gasta o pedido em andamento`() = runBlocking {
+        val (access, _, transport) = setup { ok("{}") }
+        attempts.saved = DiscordAttempt("segredo", link = false, expectedUid = null)
+        for (code in listOf("x", "c".repeat(42) + "&", "c".repeat(44))) assertTrue(access.finishDiscord(code) is AccountResult.Err)
+        assertTrue(attempts.saved != null)
+        assertTrue(transport.requests.isEmpty())
+    }
+
+    @Test fun `pedido de login do Discord vence em quinze minutos`() {
+        val fresh = olenastudy.app.data.account.PreferencesDiscordAttempts
+        assertTrue(fresh.isFresh(60_000))
+        assertTrue(!fresh.isFresh(16 * 60_000L))
+        assertTrue(!fresh.isFresh(-1))
+    }
+
     @Test fun `endereco que nao e o do Discord e recusado`() = runBlocking {
         val (access, _, _) = setup { ok("""{"url":"https://evil.example/oauth2/authorize"}""") }
         assertTrue(access.startDiscord(link = false) is AccountResult.Err)

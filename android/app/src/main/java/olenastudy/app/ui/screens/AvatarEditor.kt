@@ -208,7 +208,7 @@ private fun OptionTile(option: AvatarOption, avatar: AvatarComposition, selected
             val icon = option.icon
             when {
                 swatch != null -> Box(Modifier.size(44.dp).clip(CircleShape).background(swatch).border(2.dp, AvatarInk.copy(alpha = 0.25f), CircleShape))
-                face != null -> AvatarView(face, Modifier.size(64.dp), AvatarFraming.Head)
+                face != null -> AvatarView(face, Modifier.size(64.dp), AvatarFraming.Head, blinks = false)
                 icon != null -> Image(painterResource(icon), null, Modifier.size(48.dp))
                 bitmap != null -> Image(bitmap, null, Modifier.size(64.dp), contentScale = ContentScale.Fit)
                 else -> Text("×", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = AvatarInk)

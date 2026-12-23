@@ -6,9 +6,16 @@ import java.time.ZoneId
 import olenastudy.app.domain.focus.FocusFlower
 import olenastudy.app.domain.focus.FocusRecord
 
-enum class StreakKind { Pomodoro, Timer, Mathematics, English }
+/** Só [StreakKind.Daily] aparece na tela. As outras são o histórico por modalidade, sem selo próprio. */
+enum class StreakKind { Pomodoro, Timer, Mathematics, English, Daily }
 
-data class ProfileStreak(val kind: StreakKind, val days: Int)
+data class ProfileStreak(
+    val kind: StreakKind,
+    val days: Int,
+    /** Semana e saldo de gelo da sequência única. */
+    val record: DailyStreak? = null,
+    val today: java.time.LocalDate? = null,
+)
 
 /** Atividades aceitas pelo módulo de prática, nunca tentativas pendentes ou prévias. */
 data class PracticeStreakRecord(val kind: StreakKind, val completedAtMs: Long, val answers: Int)

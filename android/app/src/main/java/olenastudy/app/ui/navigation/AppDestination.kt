@@ -21,6 +21,8 @@ enum class AppDestination(
     Today("today", R.string.nav_today, R.drawable.ic_nav_today_claro, R.drawable.ic_nav_today_escuro, R.drawable.ic_nav_today_roxo),
     Planner("planner", R.string.nav_planner, R.drawable.ic_nav_planner_claro, R.drawable.ic_nav_planner_escuro, R.drawable.ic_nav_planner_roxo),
     Learn("learn", R.string.nav_learn, R.drawable.ic_nav_gamepad_claro, R.drawable.ic_nav_gamepad_escuro, R.drawable.ic_nav_gamepad_roxo),
+    // Só do app: a liga semanal da Olena em que a pessoa está.
+    Ranking("ranking", R.string.nav_ranking, R.drawable.ic_nav_ranking_claro, R.drawable.ic_nav_ranking_escuro, R.drawable.ic_nav_ranking_roxo),
     Focus("focus", R.string.nav_focus, R.drawable.ic_nav_focus_claro, R.drawable.ic_nav_focus_escuro, R.drawable.ic_nav_focus_roxo),
     Library("library", R.string.nav_library, R.drawable.ic_nav_library_claro, R.drawable.ic_nav_library_escuro, R.drawable.ic_nav_library_roxo),
     // O Perfil mostra o avatar da pessoa (a Helena por padrão), igual ao site; o app ainda não tem conta, então usa o padrão.

@@ -71,6 +71,25 @@ class PracticeUploadTest {
         assertTrue(PracticeQueue(storage).pending("me").isEmpty())
     }
 
+    @Test fun a_long_session_sends_together_and_the_queue_still_counts() = runBlocking {
+        val storage = Memory()
+        val remote = Remote(workspace("antiga"))
+        var now = 0L
+        var waiting = 0
+        val uploader = PracticeUploader(PracticeQueue(storage), storage, remote, MutableStateFlow(AccountState.SignedIn("me", "a@b.c")), onWaiting = { waiting++ }, clock = { now })
+        PracticeQueue(storage).add(math("m0"))
+        uploader.settled()
+        assertEquals(1, remote.writes)
+        for (i in 1..4) { now += 60_000; PracticeQueue(storage).add(math("m$i")); uploader.settled() }
+        assertEquals(1, remote.writes)
+        assertEquals(4, waiting)
+        assertEquals(4, PracticeQueue(storage).pending("me").size)
+        now += 60_000
+        uploader.settled()
+        assertEquals(2, remote.writes)
+        assertEquals(listOf("antiga", "m0", "m1", "m2", "m3", "m4"), ids(remote.text))
+    }
+
     @Test fun another_device_writing_in_the_middle_is_kept() = runBlocking {
         val storage = Memory()
         val remote = Remote(workspace("site")).apply { changedOnce = true }

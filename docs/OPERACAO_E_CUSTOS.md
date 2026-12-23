@@ -60,6 +60,7 @@ Ao adicionar uma chave nova a `SYNCED_STORAGE_KEYS`, as regras precisam ser atua
 - **Troca conhecida:** uma sessão de Foco em andamento no aparelho A não aparece em tempo real num aparelho B que já esteja aberto. Ela aparece quando B carregar de novo ou quando a pessoa tocar em "Sincronizar agora".
 - **Não verificado:** o `PATCH` multi-caminho (`items/<chave>` junto com `updatedAt`) contra as regras publicadas e o Firebase real. Os testes usam um servidor falso. Conferir após o deploy: salvar uma mudança e ver se o aparelho não cai no fallback de `PUT` (aba Rede do navegador, método `PATCH` com status 200).
 - **Como medir o efeito:** aba Uso do Realtime Database nos dias seguintes ao deploy. A CLI `firebase database:profile` mostra o consumo por caminho. Se continuar alto, o suspeito seguinte é a chave única do espaço de estudos (`helenastudy.workspace.v1`, até 20 milhões de caracteres) sendo baixada inteira a cada mudança de outro aparelho.
+- **App Android e registro de amigos (22 de dezembro):** o app passou a conferir `updatedAt` antes de baixar a conta e a juntar os envios de prática, e o servidor só baixa o registro de amigos quando ele muda. Detalhes na entrada (18) de 2026-12-22 em `CURRENT_STATE_AUDIT.md`. Efeito medido só em teste. Conferir na aba Uso alguns dias depois de publicar o servidor e o app.
 - **Custo do Blaze** (não verificado, conferir na página oficial): cerca de US$ 1 por GB de download acima do limite gratuito. O excesso deste mês daria algo perto de US$ 15. Se pagar, configure alerta de orçamento no Google Cloud antes.
 
 ## 3. Trocar de banco de dados
@@ -203,3 +204,11 @@ Só vale reavaliar quando existir a versão nativa do Olena. No navegador contin
 - Nenhum teto foi aumentado. A variável `OLENA_ESSAY_SCORE=on` liga a nota numérica (padrão desligada; não gasta mais, só muda o que a tela mostra). Detalhes em `docs/REDACAO_IA.md`.
 
 - Atualização de 21/11/2026: a correção passou a gerar só nível e nota (observações no Olena Pro, em breve). Reserva de cerca de 31 créditos por redação cheia e gasto real estimado em 7 a 10 neurons (não verificado), o que dá cerca de 25 correções por pessoa no piso de 250 créditos. Ver `docs/REDACAO_IA.md`.
+
+### Xadrez com amigos (2026-12-22)
+
+- Limites: 60 pedidos por minuto e 5.000 por dia por conta, 20 convites por dia por conta e teto global de 100.000 pedidos por dia.
+- São 10 minutos para cada um. Na vez do amigo o app consulta a cada 2 segundos e, na própria vez, a cada 10. Fora da tela, para. Sem novidade, a resposta lê só o registro da partida.
+- Conta de papel, não medida: uma partida que gasta os 20 minutos faz cerca de 800 pedidos somando os dois. O teto global de 100.000 por dia comporta cerca de 120 partidas dessas por dia. Aumentar o teto exige olhar antes o limite de chamadas do plano da Vercel.
+- Na sala de espera, um sinal a cada 8 segundos por até 10 minutos.
+- O gasto real no painel do Firebase e da Vercel não foi verificado: conferir alguns dias depois de publicar.

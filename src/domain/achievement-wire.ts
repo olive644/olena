@@ -14,7 +14,9 @@ function code(id: string) {
 const known = new Map(ALL_ACHIEVEMENTS.map(({ id }) => [code(id), id]));
 if (known.size !== ALL_ACHIEVEMENTS.length) throw Error("Achievement catalog token collision");
 type AchievementWireV1 = { v: 1; at: number; items: [string, number | null][] };
-export type AchievementWire = AchievementWireV1 | { v: 2; at: number; items: string[] };
+// v3 junta os itens de v2 numa só string separada por vírgulas: poupa as aspas de cada item.
+export type AchievementWire =
+  AchievementWireV1 | { v: 2; at: number; items: string[] } | { v: 3; at: number; items: string };
 
 export function encodeAchievements(
   ids: readonly string[],
@@ -41,16 +43,12 @@ export function compactAchievementAction(action: SocialAction) {
   const wire = encodeAchievements(achievements, achievementDates ?? {});
   const compact = { ...rest, achievementWire: wire };
   if (new TextEncoder().encode(JSON.stringify(compact)).length <= 4096) return compact;
-  return {
-    ...rest,
-    achievementWire: {
-      v: 2 as const,
-      at: wire.at,
-      items: wire.items.map(
-        ([token, offset]) => `${token}.${offset === null ? "" : offset.toString(36)}`,
-      ),
-    },
-  };
+  const parts = wire.items.map(
+    ([token, offset]) => `${token}.${offset === null ? "" : offset.toString(36)}`,
+  );
+  const v2 = { ...rest, achievementWire: { v: 2 as const, at: wire.at, items: parts } };
+  if (new TextEncoder().encode(JSON.stringify(v2)).length <= 4096) return v2;
+  return { ...rest, achievementWire: { v: 3 as const, at: wire.at, items: parts.join(",") } };
 }
 export function decodeAchievements(
   value: unknown,
@@ -59,19 +57,23 @@ export function decodeAchievements(
   const item = value as Record<string, unknown>;
   if (
     Object.keys(item).some((key) => !["v", "at", "items"].includes(key)) ||
-    (item["v"] !== 1 && item["v"] !== 2) ||
+    (item["v"] !== 1 && item["v"] !== 2 && item["v"] !== 3) ||
     !Number.isSafeInteger(item["at"]) ||
     Number(item["at"]) < 0 ||
-    Number(item["at"]) > 253402300799999 ||
-    !Array.isArray(item["items"]) ||
-    item["items"].length > ALL_ACHIEVEMENTS.length
+    Number(item["at"]) > 253402300799999
   )
     return;
+  let list: unknown = item["items"];
+  if (item["v"] === 3) {
+    if (typeof list !== "string" || list.length > 4096) return;
+    list = list === "" ? [] : list.split(",");
+  }
+  if (!Array.isArray(list) || list.length > ALL_ACHIEVEMENTS.length) return;
   const ids: string[] = [],
     dates: Record<string, string> = {};
-  for (const entry of item["items"]) {
+  for (const entry of list) {
     let pair: unknown = entry;
-    if (item["v"] === 2) {
+    if (item["v"] === 2 || item["v"] === 3) {
       if (typeof entry !== "string" || !/^[a-z0-9]{1,7}\.[a-z0-9]{0,10}$/.test(entry)) return;
       const [token, offset] = entry.split(".");
       const delta = offset ? Number.parseInt(offset, 36) : null;

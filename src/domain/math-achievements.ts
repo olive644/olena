@@ -5,6 +5,7 @@ import type { PracticeActivity } from "./workspace.js";
 import { zonedDateTime } from "./agenda-calendar.js";
 import { GENERAL_ACHIEVEMENTS, type GeneralAchievement } from "./general-achievement-catalog.js";
 import { ENGLISH_ACHIEVEMENTS, type EnglishAchievement } from "./english-achievement-catalog.js";
+import { CHESS_ACHIEVEMENTS, type ChessAchievement } from "./chess-achievement-catalog.js";
 
 export type MathAchievement = {
   category?: "mathematics";
@@ -17,7 +18,8 @@ export type MathAchievement = {
   course?: MathCourseId;
   art: number;
 };
-export type Achievement = MathAchievement | GeneralAchievement | EnglishAchievement;
+export type Achievement =
+  MathAchievement | GeneralAchievement | EnglishAchievement | ChessAchievement;
 const milestones: readonly [MathAchievement["metric"], string, string, readonly number[]][] = [
   [
     "rounds",
@@ -76,6 +78,7 @@ export const ALL_ACHIEVEMENTS: readonly Achievement[] = [
   ...MATH_ACHIEVEMENTS,
   ...GENERAL_ACHIEVEMENTS,
   ...ENGLISH_ACHIEVEMENTS,
+  ...CHESS_ACHIEVEMENTS,
 ];
 export function validAchievementFavorites(value: unknown): value is string[] {
   return validAchievementIds(value) && value.length <= 3;

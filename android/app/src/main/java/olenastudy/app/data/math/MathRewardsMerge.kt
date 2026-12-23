@@ -77,6 +77,7 @@ internal object MathRewardsMerge {
                 val hasLoot = selected.arcana != null || !selected.cards.isNullOrEmpty()
                 chests[chest.id] = selected.copy(
                     revealedAt = revealedAt,
+                    stardust = listOfNotNull(previous.stardust, chest.stardust).maxOrNull(),
                     opened = previous.opened || chest.opened,
                     unlockAt = deadlines.minOrNull(),
                     revealed = if (!hasLoot) selected.revealed

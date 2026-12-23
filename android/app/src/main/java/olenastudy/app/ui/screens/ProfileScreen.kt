@@ -1,5 +1,6 @@
 package olenastudy.app.ui.screens
 
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,6 +18,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -81,7 +85,6 @@ import androidx.compose.ui.zIndex
 import olenastudy.app.R
 import olenastudy.app.data.arcana.ArcanaCatalog
 import olenastudy.app.domain.profile.AvatarFraming
-import olenastudy.app.domain.profile.SocialNetwork
 import olenastudy.app.domain.profile.ProfileInfo
 import olenastudy.app.domain.profile.ProfileLook
 import olenastudy.app.domain.profile.ProfileRules
@@ -129,7 +132,9 @@ fun ProfileScreen(
     val streakRaw = accountStreakNotice()
     val identityRaw = accountIdentityNotice()
     val favoritesRaw = favorites.notice
-    val moduleLoading = listOf(streakRaw, identityRaw, favoritesRaw).any { it in loadingTexts }
+    // Só a primeira leitura da conta cobre o Perfil. Sequências (histórico inteiro, a parte mais pesada) e a releitura
+    // dos favoritos terminam depois, com a tela já visível.
+    val moduleLoading = identityRaw in loadingTexts
     val streakNotice = streakRaw?.takeIf { it !in loadingTexts }
     val identityNotice = identityRaw?.takeIf { it !in loadingTexts }
     val identityActions = LocalIdentityActions.current
@@ -157,16 +162,26 @@ fun ProfileScreen(
     BoxWithConstraints(Modifier.fillMaxSize().profilePageCanvas()) {
         val profileWidth = maxWidth
         val wide = profileWidth > 600.dp
+        val statusInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        var statusCoverHeight by remember { mutableStateOf(ProfileCoverEstimate + statusInset) }
         val progress = profileCollapseProgress(scroll.value, scroll.maxValue, with(LocalDensity.current) { (if (wide) 462.dp else ProfileMobileCollapseRange).toPx() }, reduceMotion)
         val opaqueToolbar = scroll.value > with(LocalDensity.current) { 32.dp.toPx() }
+        val coverDark = profileCoverHasDarkStatus(look.coverId, profileWidth,
+            if (wide) 260.dp * (1f - progress) + statusInset else statusCoverHeight, statusInset,
+            OlenaTheme.colors.surface, opacity = if (wide) 1f - progress else 1f)
+        olenastudy.app.ui.onboarding.PaperSystemBars(
+            dark = if (!wide && opaqueToolbar) OlenaTheme.colors.isDark else coverDark,
+            navigationDark = OlenaTheme.colors.isDark,
+        )
         Column(Modifier.fillMaxSize().verticalScroll(scroll), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.fillMaxWidth()) {
                 if (wide) {
                     // CSS: chrome sticky de 136/88px seguido do spacer original de 462px.
-                    Box(Modifier.height(((if (profileWidth <= 1050.dp) 136 else 88) + 462).dp))
+                    Box(Modifier.height(((if (profileWidth <= 1050.dp) 136 else 88) + 462).dp + statusInset))
                 } else {
                     CoverCard(look = look, info = info, streaks = streaks, onAvatar = { coverTab = false; avatarOpen = true }, onCover = { coverTab = true; avatarOpen = true }, onEdit = { editOpen = true }, onFriends = { friendsOpen = true }, onQr = { shareOpen = true }, onConnections = { connections = it },
-                        practiceSubject = practiceSubject, onPractice = { practicesOpen = true })
+                        practiceSubject = practiceSubject, onPractice = { practicesOpen = true },
+                        statusInset = statusInset, onCoverHeight = { statusCoverHeight = it })
                 }
                 Column(Modifier.fillMaxWidth()) {
                     favoritesRaw?.takeIf { it !in loadingTexts }?.let { notice ->
@@ -194,12 +209,12 @@ fun ProfileScreen(
             WideProfileCover(look, info, streaks, progress,
                 onAvatar = { coverTab = false; avatarOpen = true }, onCover = { coverTab = true; avatarOpen = true },
                 onEdit = { editOpen = true }, onFriends = { friendsOpen = true }, onQr = { shareOpen = true },
-                onConnections = { connections = it })
+                onConnections = { connections = it }, statusInset = statusInset)
         }
         if (moduleLoading) {
             Box(Modifier.fillMaxSize().background(OlenaTheme.colors.page), contentAlignment = Alignment.Center) { olenastudy.app.ui.components.HelenaLoading() }
         }
-        CompactProfileHeader(info, look, onOpenSettings, progress = progress, opaque = opaqueToolbar && !wide, showIdentity = !wide, labels = labels)
+        CompactProfileHeader(info, look, onOpenSettings, progress = progress, opaque = opaqueToolbar && !wide, showIdentity = !wide, labels = labels, statusInset = statusInset)
     }
     if (practicesOpen) PracticesScreen(onDismiss = { practicesOpen = false }, name = info.name.ifBlank { stringResource(R.string.profile_title) }, username = confirmedUsername ?: info.username, look = look, state = practiceXp)
     if (achievementsOpen) AchievementsScreen(onDismiss = { achievementsOpen = false; selectedAchievement = null }, collection = effectiveAchievements, onFavoritesChange = achievementFavoritesChange, initialSelected = selectedAchievement, ownerName = info.name)
@@ -312,6 +327,8 @@ internal fun CoverCard(
     labels: List<ProfileShareLabel> = rememberConfirmedAccountUsername()?.let(ProfileShareLabel::forAccountUsername).orEmpty(),
     practiceSubject: PracticeSubject? = null,
     onPractice: () -> Unit = {},
+    statusInset: Dp = 0.dp,
+    onCoverHeight: (Dp) -> Unit = {},
 ) {
     val colors = OlenaTheme.colors
     val dark = colors.isDark
@@ -336,7 +353,7 @@ internal fun CoverCard(
                     base = line,
                     facetLight = Color.Transparent,
                     facetDark = Color.Transparent,
-                    border = line,
+                    border = if (statusInset > 0.dp) Color.Transparent else line,
                     shape = RoundedCornerShape(0.dp),
                     radius = 0.dp,
                     facet = 0.dp,
@@ -344,15 +361,17 @@ internal fun CoverCard(
                 ),
         ) {
           Column(Modifier.fillMaxWidth()) {
-            Box(Modifier.fillMaxWidth().testTag("profile-cover").onSizeChanged { coverPx = it.height }) {
+            Box(Modifier.fillMaxWidth().testTag("profile-cover").onSizeChanged {
+                coverPx = it.height; onCoverHeight(with(density) { it.height.toDp() })
+            }) {
                 Image(painterResource(coverArt(look.coverId)), null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                 Column(
-                    Modifier.fillMaxWidth().padding(top = if (wide) 28.dp else 18.dp),
+                    Modifier.fillMaxWidth().padding(top = statusInset + if (wide) 28.dp else 18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     // Nome em maiúsculas com as letras de papel do site. A faixa deixa livres os cantos de cima
                     // (engrenagem); o lápis de editar fica na linha do @, logo abaixo da capa.
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 56.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically,
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 84.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center) {
                         ProfileNameLettering(info.name.ifBlank { stringResource(R.string.profile_title) },
                             Modifier.weight(1f, fill = false).testTag("profile-name"), maxLetterHeight = 34.dp)
@@ -363,6 +382,9 @@ internal fun CoverCard(
                             OwnAvatarImage(look.avatarId, Modifier.fillMaxSize(), profileAvatarDescription(look.avatarId), AvatarFraming.Bust)
                         }
                         LevelBadge(Modifier.offset(avatarWidth - 30.dp, avatarHeight - 60.dp), xp)
+                        // A sequência é a fala do personagem, do lado esquerdo da cabeça.
+                        ProfileStreakBubble(streaks, Modifier.align(Alignment.TopStart).wrapContentSize(Alignment.TopStart, unbounded = true)
+                            .offset((-62).dp, (-4).dp))
                     }
                 }
                 // Lápis da personalização geral (personagem e header) no canto direito de baixo da capa.
@@ -375,10 +397,17 @@ internal fun CoverCard(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     // Espaço do tamanho do lápis do outro lado, para o @ continuar no centro da tela.
                     Box(Modifier.size(40.dp))
-                    if (info.username.isNotBlank()) {
-                        Text("@${info.username}", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = colors.text,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
-                            modifier = Modifier.weight(1f, fill = false).testTag("profile-username"))
+                    // Pronomes colados embaixo do @, menores que ele.
+                    Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (info.username.isNotBlank()) {
+                            Text("@${info.username}", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = colors.text,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                                modifier = Modifier.testTag("profile-username"))
+                        }
+                        if (info.pronouns.isNotBlank()) {
+                            Text(info.pronouns, fontFamily = ManropeFamily, fontSize = 11.sp, lineHeight = 14.sp, color = colors.muted,
+                                textAlign = TextAlign.Center, modifier = Modifier.testTag("profile-pronouns"))
+                        }
                     }
                     Box(Modifier.size(40.dp).testTag("profile-edit").profileAction(onClick = onEdit).semantics { contentDescription = "Editar perfil" },
                         contentAlignment = Alignment.Center) {
@@ -388,9 +417,6 @@ internal fun CoverCard(
                 FlowRow(Modifier.fillMaxWidth().padding(top = 6.dp).testTag("profile-tags"), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                     ProfileAccountLabels(labels)
-                    if (info.pronouns.isNotBlank()) {
-                        Text(info.pronouns, fontFamily = ManropeFamily, fontSize = 12.sp, color = colors.muted)
-                    }
                 }
                 Row(Modifier.padding(top = 6.dp).fillMaxWidth().semantics(mergeDescendants = true) {
                     stateDescription = xp.description
@@ -421,11 +447,6 @@ internal fun CoverCard(
                     CountChip(Modifier.weight(1f).height(44.dp), R.drawable.ic_profile_followers, connectionLabel(ConnectionKind.Followers)) { onConnections(ConnectionKind.Followers) }
                     CountChip(Modifier.weight(1f).height(44.dp), R.drawable.ic_profile_following, connectionLabel(ConnectionKind.Following)) { onConnections(ConnectionKind.Following) }
                 }
-                FlowRow(Modifier.padding(top = 6.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ProfileStreakBadges(streaks)
-                }
-                // Redes no centro, como o @ e as etiquetas; sem redes adicionadas nada aparece.
-                ProfileNetworks(info, Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally))
                 Box(Modifier.height(20.dp))
             }
           }
@@ -662,14 +683,15 @@ internal fun CompactProfileHeader(
     opaque: Boolean = true,
     showIdentity: Boolean = true,
     labels: List<ProfileShareLabel> = emptyList(),
+    statusInset: Dp = 0.dp,
 ) {
     val colors = OlenaTheme.colors
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min = if (showIdentity) compactProfileHeaderMinHeight(density.fontScale) else 72.dp)
         .then(if (opaque && showIdentity) Modifier.paperPanel(
-            colors.surface, colors.line, Color.Transparent, Color.Transparent, colors.line,
-            RoundedCornerShape(8.dp, 20.dp, 8.dp, 14.dp), 8.dp, 0.dp, 4.dp,
-        ) else Modifier)) {
+            colors.surface, colors.line, Color.Transparent, Color.Transparent, if (statusInset > 0.dp) Color.Transparent else colors.line,
+            RoundedCornerShape(if (statusInset > 0.dp) 0.dp else 8.dp, if (statusInset > 0.dp) 0.dp else 20.dp, 8.dp, 14.dp), 8.dp, 0.dp, 4.dp,
+        ) else Modifier).padding(top = statusInset)) {
         val profileWidth = maxWidth
         val endInset = if (profileWidth <= 899.dp) 8.dp else 16.dp
         if (showIdentity && progress > 0f) {
@@ -699,34 +721,6 @@ internal fun CompactProfileHeader(
         }
         ProfileSettingsButton(onSettings,
             Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = endInset))
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun ProfileNetworks(
-    info: ProfileInfo,
-    modifier: Modifier = Modifier,
-    arrangement: Arrangement.Horizontal = Arrangement.spacedBy(6.dp),
-    iconSize: Dp = 32.dp,
-) {
-    val uriHandler = LocalUriHandler.current
-    val links = info.socialLinks.mapNotNull { ProfileRules.recognizeSocialLink(it) }
-    if (links.isEmpty()) return
-    FlowRow(modifier.testTag("profile-networks"), horizontalArrangement = arrangement) {
-        links.forEach { link ->
-            val icon = when (link.network) {
-                SocialNetwork.instagram -> R.drawable.art_profile_network_instagram
-                SocialNetwork.facebook -> R.drawable.art_profile_network_facebook
-                SocialNetwork.linkedin -> R.drawable.art_profile_network_linkedin
-                SocialNetwork.github -> R.drawable.art_profile_network_github
-                SocialNetwork.tiktok -> R.drawable.art_profile_network_tiktok
-            }
-            Box(Modifier.size(44.dp).profileAction { uriHandler.openUri(link.url) }
-                .semantics { contentDescription = link.network.label }, contentAlignment = Alignment.Center) {
-                Image(painterResource(icon), null, Modifier.size(iconSize))
-            }
-        }
     }
 }
 
@@ -765,16 +759,21 @@ internal fun WideProfileCover(
     look: ProfileLook, info: ProfileInfo, streaks: List<ProfileStreak>, collapse: Float,
     onAvatar: () -> Unit, onCover: () -> Unit, onEdit: () -> Unit,
     onFriends: () -> Unit, onQr: () -> Unit, onConnections: (ConnectionKind) -> Unit,
+    statusInset: Dp = 0.dp,
 ) {
     val colors = OlenaTheme.colors
     val density = LocalDensity.current
     val reduced = LocalReduceMotion.current
-    val shape = RoundedCornerShape(8.dp, 28.dp, 8.dp, 24.dp)
+    val shape = RoundedCornerShape(if (statusInset > 0.dp) 0.dp else 8.dp, if (statusInset > 0.dp) 0.dp else 28.dp, 8.dp, 24.dp)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val profileWidth = maxWidth
-        val g = wideProfileGeometry(profileWidth.value, collapse)
+        val raw = wideProfileGeometry(profileWidth.value, collapse)
+        val inset = statusInset.value
+        val g = raw.copy(coverHeight = raw.coverHeight + inset, artHeight = raw.artHeight + inset,
+            avatarTop = raw.avatarTop + inset, nameTop = raw.nameTop + inset, handleTop = raw.handleTop + inset,
+            bioTop = raw.bioTop + inset, networksTop = raw.networksTop + inset)
         Box(Modifier.fillMaxWidth().height(g.coverHeight.dp)
-            .paperPanel(colors.surface, colors.line, Color.Transparent, Color.Transparent, colors.line,
+            .paperPanel(colors.surface, colors.line, Color.Transparent, Color.Transparent, if (statusInset > 0.dp) Color.Transparent else colors.line,
                 shape, 8.dp, 0.dp, 5.dp)) {
             Box(Modifier.fillMaxSize().clip(shape)) {
                 if (g.artHeight > 0f) {
@@ -791,6 +790,8 @@ internal fun WideProfileCover(
                     OwnAvatarImage(look.avatarId, Modifier.fillMaxSize(), profileAvatarDescription(look.avatarId), AvatarFraming.Bust)
                 }
                 if (g.secondaryAlpha > 0f) {
+                    ProfileStreakBubble(streaks, Modifier.offset((g.avatarLeft - 62f).dp, (g.avatarTop - 4f).dp)
+                        .zIndex(2f).graphicsLayer { alpha = g.secondaryAlpha })
                     LevelBadge(Modifier.offset((g.avatarLeft + g.avatarSize - 39f).dp, (g.avatarTop + g.avatarSize - 37f).dp)
                         .zIndex(2f).graphicsLayer { alpha = g.secondaryAlpha })
                     Box(Modifier.offset(x = profileWidth - 64.dp, y = 196.dp).size(44.dp)
@@ -850,13 +851,7 @@ internal fun WideProfileCover(
                         verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         CountChip(Modifier.size(114.dp, 44.dp), R.drawable.ic_profile_followers, connectionLabel(ConnectionKind.Followers)) { onConnections(ConnectionKind.Followers) }
                         CountChip(Modifier.size(104.dp, 44.dp), R.drawable.ic_profile_following, connectionLabel(ConnectionKind.Following)) { onConnections(ConnectionKind.Following) }
-                        ProfileStreakBadges(streaks)
                     }
-                }
-                val links = info.socialLinks.mapNotNull { ProfileRules.recognizeSocialLink(it) }
-                if (links.isNotEmpty()) {
-                    val networkWidth = (links.size * 44 + (links.size - 1) * 6).dp
-                    ProfileNetworks(info, Modifier.offset(profileWidth - g.networksRight.dp - networkWidth, g.networksTop.dp).width(networkWidth))
                 }
             }
         }

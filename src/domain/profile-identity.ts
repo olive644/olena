@@ -51,9 +51,7 @@ export function recognizeSocialLink(input: string): { network: SocialNetwork; ur
   }
 }
 
-export type ProfileDraft = Required<
-  Pick<StoredProfile, "name" | "username" | "bio" | "pronouns" | "socialLinks">
->;
+export type ProfileDraft = Required<Pick<StoredProfile, "name" | "username" | "bio" | "pronouns">>;
 
 export function validateProfileDraft(draft: ProfileDraft): string | null {
   if (!draft.name.trim() || draft.name.trim().length > 60)
@@ -62,12 +60,5 @@ export function validateProfileDraft(draft: ProfileDraft): string | null {
     return "Nome de usuário: use até 30 letras minúsculas, números, ponto ou _.";
   if (draft.bio.length > 240) return "A bio pode ter até 240 caracteres.";
   if (draft.pronouns.length > 40) return "Os pronomes podem ter até 40 caracteres.";
-  const links = draft.socialLinks.filter((link) => link.trim());
-  if (links.length > 5) return "Adicione no máximo cinco redes sociais.";
-  const recognized = links.map(recognizeSocialLink);
-  if (recognized.some((link) => !link))
-    return "Use links de perfil do Instagram, Facebook, LinkedIn, GitHub ou TikTok.";
-  if (new Set(recognized.map((link) => link?.network)).size !== links.length)
-    return "Use apenas um link por rede social.";
   return null;
 }

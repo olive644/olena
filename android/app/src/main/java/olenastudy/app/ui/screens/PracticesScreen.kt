@@ -65,6 +65,7 @@ import olenastudy.app.ui.components.PaperButton
 internal fun PracticeSubject.topicIcon(): Int = when (this) {
     PracticeSubject.Mathematics -> R.drawable.art_conq_tab_mathematics
     PracticeSubject.English -> R.drawable.art_conq_tab_english
+    PracticeSubject.Chess -> R.drawable.chess_n_gold
 }
 
 /** O que a tela Práticas pode mostrar. Sem conta não há XP por matéria: nada é inventado neste aparelho. */

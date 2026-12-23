@@ -37,7 +37,7 @@ class CosmicDustOpeningDeviceTest {
             compose.activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             compose.activity.setContent {
                 OlenaTheme(darkTheme = dark, reduceMotion = true) {
-                    CosmicDustOpening(ids.mapNotNull { catalog[it] }, startIndex = 0, arcane = false, onReveal = { revealed++; true }, onClose = { closed++ })
+                    CosmicDustOpening(ids.mapNotNull { catalog[it] }, stardust = 0, startIndex = 0, arcane = false, onReveal = { revealed++; true }, onClose = { closed++ })
                 }
             }
         }

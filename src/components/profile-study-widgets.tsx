@@ -1,7 +1,6 @@
 import { uiText, useLanguage } from "../i18n/runtime";
 import { useProfileStudy } from "../hooks/use-profile-study";
 import { PaperDigits } from "./paper-digits";
-import { RoomPointsIcon } from "./room-paper-icons";
 // Mantidos como estavam: o Perfil continua carregando estes estilos junto com este módulo.
 import "../practice-islands.css";
 import "../solo-journey.css";
@@ -15,7 +14,14 @@ export function ProfileXpBar() {
     <div className="profile-xp" title={uiText(950)}>
       <div>
         <strong>
-          <RoomPointsIcon xp /> {uiText(449)} {stats.level}
+          <img
+            className="profile-xp__icon"
+            src="/navigation-icons/paper/profile-xp.svg"
+            alt=""
+            width="18"
+            height="18"
+          />{" "}
+          {uiText(449)} {stats.level}
         </strong>
         <span>
           {stats.current} / {stats.next} {uiText(468)}

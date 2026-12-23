@@ -2338,3 +2338,39 @@ Atendimento aceita POST com operation close/reopen, restrito ao dono da conversa
 ## Atendimento: abrir, fechar e reabrir
 
 O usuário abre o ticket antes de escrever. POST em action=support aceita open, close e reopen, e cada mudança vira aviso no thread do Discord. Detalhes em docs/SUPPORT_DISCORD_SETUP.md.
+
+## Espaço e notificações Android, 14/12/2026
+
+Continuidade local em `helenastudy-support`, `fix/perfil-app-dados`, ainda sem commit. `HomeScreen.kt` mostra apenas saudação e primeiro nome em `PaperLine`, com `MilestonesButton` abaixo; a saudação atualiza no ciclo de vida. `NotificationsHeader` fica junto da seta e o sino não duplica o atalho dos marcos. Autocurtida continua bloqueada, agora com explicação visível e semântica desabilitada.
+
+`NoticeNotifier.allowed` verifica permissão, bloqueio do app e do canal. `openSettings` aponta para as configurações do canal quando ele está bloqueado; a tela relê o estado ao retomar e trata a recusa da permissão. Eventos novos usam `NoticeDelivery` em primeiro plano e `NoticeJobService` em segundo plano. Este último consulta periodicamente, pode atrasar e não substitui um serviço de push.
+
+Validações: `NotificationRulesTest`, `ProfileSocialApiTest`, 8 capturas Paparazzi revisadas e `NoticeDeliveryDeviceTest` no aparelho. O teste nativo publica apenas fixtures locais e limpa os próprios avisos. Detalhes, comandos e limites no registro de 14/12/2026 em `CURRENT_STATE_AUDIT.md`.
+
+Ajuste posterior do Espaço: saudação com vírgula de 28 dp, nome de 52 dp logo abaixo, ambos à esquerda. `PaperLine` recebeu alinhamento opcional (padrão continua centralizado) e `PaperGlyphDraw` inclui vírgula. Capturas clara/escura e `PaperGlyphsTest` conferidos.
+
+## Convite à prática no início Android, 14/12/2026
+
+`HomeScreen` agora inclui `HomePracticeInvitation` abaixo de Seus marcos. A ilustração é Canvas com coordenadas comuns aos recortes originais do onboarding; respeita a largura útil, com limite de 340 dp para a arte e 440 dp para título/CTA. `AppShell` passa `onPractice` que usa a navegação existente para Learn. Não alterar a navegação inferior para ligar esse CTA. Capturas em `HomePracticeInvitationTest` cobrem 360/411/840 dp nos dois temas, junto das capturas completas do Espaço. Não instalar APK sem avisar o proprietário para ele coordenar com Claude.
+
+Revisão de 15/12/2026: o bloco abaixo dos marcos é `HomeDiscoveryInvitation`, sem ligação com Learn. Callback `onDiscover` opcional em HomeScreen; CTA Vamos lá! desabilitado até a criação da experiência, conforme resposta do proprietário. Arte nova art_olena_discoveries.png, título amarelo e texto amplo sobre curiosidade. Detalhes da geração em OLENA_DISCOVERIES_ART.md.
+
+Pose ativa do convite revisada em 15/12/2026: art_olena_meditating.png, com meditação de pernas cruzadas. Lettering NOVAS DESCOBERTAS novamente roxo. As demais decisões do convite permanecem.
+
+Arte ativa do convite após nova direção do proprietário em 15/12/2026: art_olena_widget_welcome.png, derivada diretamente da Olena orgulhosa dos widgets, abraçando estrela e com pequeno aceno. Substitui as poses de meditação. Tamanho de 125 unidades, proporção preservada; título roxo e callback pendente mantidos.
+
+Arte ativa do convite: art_olena_discovery_peeking.png, composição nova gerada a partir da identidade dos widgets, com cabeça inclinada e duas patinhas apoiadas na trilha. Tamanho 118 unidades. Substitui a edição da pose que abraçava a estrela.
+
+Posição vigente da Olena no convite: art_olena_button_rest.png, deitada sobre o PaperButton real, fora da trilha. Box compartilhado mantém a imagem acima do rótulo, sem interceptar o botão. As propostas anteriores de personagem na trilha foram substituídas por pedido explícito do proprietário.
+
+Layout vigente do Espaço após teste no celular: HomeScreen usa fillMaxSize sem scroll; convite ocupa o restante com weight e a trilha se adapta proporcionalmente à altura livre. Removidos texto pequeno e Olena sobre o botão por pedido do proprietário. HomePracticeInvitationTest.espaco_sem_rolagem captura a página completa em altura realista de 750 dp, com header e navegação. Não restaurar a imagem ou o espaçador antigo de 144 dp do CTA.
+
+Olena nova sobre o círculo amarelo do convite: art_olena_discovery_balance.png, posição 166/145 e tamanho 105 dentro da base 310x290 da trilha. Não aumenta altura, não altera o layout sem scroll aprovado e não repõe personagem no CTA. Pose e identidade documentadas em OLENA_DISCOVERIES_ART.md.
+
+Arte escolhida explicitamente pelo proprietário para o círculo amarelo: art_olena_widget_pleading.png, cópia exata de 04-implorando dos widgets, sem redesenho. Posição 166/145, tamanho 105. Substitui art_olena_discovery_balance, mantendo todo o layout sem rolagem.
+
+## Xadrez: conta e partidas com amigos (2026-12-22)
+
+- Conta: `ChessIslandStore` (aparelho) -> `ChessAccountSync` -> `stateV2/items` (`olena.chess.device.v1`).
+- Amigos: `ChessOnline.kt` -> `ChessMatchApi` -> `/api/profile-social?chess=list|match|waiting` -> `chess-match-handler.ts` -> `privateChess`.
+- Novos desafios: `CHESS_PUZZLES=arquivo CHESS_PART=n ./gradlew :app:testDebugUnitTest --rerun --tests '*DailyPuzzleFactory'`.

@@ -11,5 +11,6 @@ it("soma XP e rodadas por matéria e ordena pela de mais XP", () => {
   expect(entries).toEqual([
     { subject: "english", xp: 30, rounds: 1 },
     { subject: "mathematics", xp: 15, rounds: 1 },
+    { subject: "chess", xp: 0, rounds: 0 },
   ]);
 });

@@ -1,7 +1,12 @@
 package olenastudy.app.data.account
 
+import olenastudy.app.domain.notifications.SystemUpdate
+import java.time.Instant
 import java.net.URLEncoder
+import java.time.LocalDate
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
+import olenastudy.app.domain.profile.DailyStreak
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import olenastudy.app.data.auth.AccountConfig
@@ -78,6 +83,106 @@ class ProfileSocialApi(
             put("username", username)
         }.toString()
         return session.withToken { token -> send(token, "POST", "rewards=1", body, retry = false) }
+    }
+
+    /** Publica o resumo recente de estudo desta conta; o servidor limita quantas vezes. */
+    suspend fun publishActivities(): AccountResult<SocialFeedData> =
+        post(buildJsonObject { put("action", "publish-activities") }.toString())
+
+    suspend fun setActivitySharing(enabled: Boolean): AccountResult<SocialFeedData> =
+        post(buildJsonObject {
+            put("action", "activity-privacy")
+            put("enabled", enabled)
+        }.toString())
+
+    suspend fun markRead(): AccountResult<SocialFeedData> = post(buildJsonObject { put("action", "read") }.toString())
+
+    suspend fun like(username: String, activityId: String, liked: Boolean): AccountResult<SocialFeedData> =
+        post(buildJsonObject {
+            put("action", "like-activity")
+            put("username", username)
+            put("activityId", activityId)
+            put("liked", liked)
+        }.toString())
+
+    private suspend fun post(body: String): AccountResult<SocialFeedData> =
+        session.withToken { token -> send(token, "POST", "rewards=1", body, retry = false) }
+
+    /** Lista pública de novidades, a mesma do sino da web. Sem token. Nulo quando não deu para consultar. */
+    suspend fun systemUpdates(): List<SystemUpdate>? {
+        if (!config.isComplete) return null
+        return try {
+            val reply = transport.execute(HttpRequest("GET", "${config.apiBase.trimEnd('/')}/system-updates.json",
+                headers = mapOf("Accept" to "application/json")))
+            if (reply.status !in 200..299) return null
+            (kotlinx.serialization.json.Json.parseToJsonElement(reply.body) as? JsonArray)?.mapNotNull { element ->
+                val row = element as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+                fun text(name: String) = (row[name] as? JsonPrimitive)?.content
+                SystemUpdate(
+                    id = text("id")?.toIntOrNull() ?: return@mapNotNull null,
+                    version = text("version") ?: return@mapNotNull null,
+                    title = text("title")?.take(200) ?: return@mapNotNull null,
+                    date = text("date")?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: return@mapNotNull null,
+                )
+            }
+        } catch (_: NetworkException) {
+            null
+        } catch (_: kotlinx.serialization.SerializationException) {
+            null
+        }
+    }
+
+    /** Sequência em dupla. [today] é a data local: o servidor conta os dias por ela. */
+    suspend fun friendStreaks(today: LocalDate): AccountResult<SocialFeedData> = read("streaks=1&today=$today")
+
+    /** Envia os dias recentes desta conta; o servidor só guarda quando há dupla ou convite. */
+    suspend fun syncStreak(record: DailyStreak, today: LocalDate): AccountResult<SocialFeedData> {
+        fun recent(days: Set<LocalDate>) = JsonArray(days.filter { it <= today }.sorted().takeLast(60).map { JsonPrimitive(it.toString()) })
+        val body = buildJsonObject {
+            put("action", "streak-sync")
+            put("days", recent(record.days))
+            put("frozen", recent(record.frozen))
+            put("today", today.toString())
+        }.toString()
+        return session.withToken { token -> send(token, "POST", "rewards=1&streaks=1", body, retry = false) }
+    }
+
+    /** [action]: invite, accept, end ou nudge. */
+    suspend fun streakAct(action: String, username: String, today: LocalDate): AccountResult<SocialFeedData> {
+        val body = buildJsonObject {
+            put("action", "streak-$action")
+            put("username", username)
+            put("today", today.toString())
+        }.toString()
+        return session.withToken { token -> send(token, "POST", "rewards=1&streaks=1", body, retry = false) }
+    }
+
+    /** O ranking global (`practice`: todas as práticas, `chess`: só xadrez): os 10 primeiros e a posição desta conta. */
+    suspend fun leaderboard(board: String): AccountResult<Leaderboard> {
+        if (board != "practice" && board != "chess") return AccountResult.Err(AccountFailure.InvalidResponse)
+        if (!config.isComplete) return AccountResult.Err(AccountFailure.NotConfigured)
+        return session.withToken { token ->
+            val request = HttpRequest("GET", "${config.apiBase.trimEnd('/')}/api/profile-social?leaderboard=$board",
+                headers = mapOf("Authorization" to "Bearer ${token.idToken}", "Origin" to config.origin, "Accept" to "application/json"))
+            try {
+                val reply = transport.execute(request)
+                if (reply.status !in 200..299) AccountResult.Err(failureFor(reply.status))
+                else parseLeaderboard(reply.body)?.takeIf { it.board == board }?.let { AccountResult.Ok(it) } ?: AccountResult.Err(AccountFailure.InvalidResponse)
+            } catch (failure: NetworkException) { AccountResult.Err(failure.toAccountFailure()) }
+        }
+    }
+
+    /** A liga semanal desta conta. O servidor só entrega a sala em que ela está; nulo dentro do Ok é "ainda não entrou em nenhuma". */
+    suspend fun league(): AccountResult<OlenaLeague?> {
+        if (!config.isComplete) return AccountResult.Err(AccountFailure.NotConfigured)
+        return session.withToken { token ->
+            val request = HttpRequest("GET", "${config.apiBase.trimEnd('/')}/api/profile-social?league=1",
+                headers = mapOf("Authorization" to "Bearer ${token.idToken}", "Origin" to config.origin, "Accept" to "application/json"))
+            try {
+                val reply = transport.execute(request)
+                if (reply.status !in 200..299) AccountResult.Err(failureFor(reply.status)) else parseLeague(reply.body)
+            } catch (failure: NetworkException) { AccountResult.Err(failure.toAccountFailure()) }
+        }
     }
 
     /** Envia o corpo de um `share` (nunca repete). Usado por [publishAchievements]. */
@@ -170,7 +275,7 @@ suspend fun ProfileSocialApi.publishAchievements(self: SocialProfileData, ids: S
     if (!ids.containsAll(published) || ids.size > MAX_PUBLISHED) return AccountResult.Err(AccountFailure.InvalidResponse)
     val photo = SocialFeedParser.avatarByFile.entries.firstOrNull { it.value == self.avatarId }?.key
     if (self.shared && photo == null) return AccountResult.Err(AccountFailure.InvalidResponse)
-    val body = buildJsonObject {
+    fun build(wire: Boolean) = buildJsonObject {
         put("action", "share")
         put("enabled", self.shared)
         if (self.shared) {
@@ -179,10 +284,76 @@ suspend fun ProfileSocialApi.publishAchievements(self: SocialProfileData, ids: S
             self.coverId?.let { put("cover", it) }
         }
         put("expectedUsername", self.username)
-        put("achievements", kotlinx.serialization.json.JsonArray(ids.sorted().map(::JsonPrimitive)))
-        put("achievementDates", kotlinx.serialization.json.JsonObject(ids.sorted().mapNotNull { id -> dates[id]?.let { id to JsonPrimitive(java.time.Instant.ofEpochMilli(it).toString()) } }.toMap()))
+        val sorted = ids.sorted()
+        if (wire) {
+            // Lista grande: o formato compacto v3 do servidor (token público de cada id e diferença exata em ms da data mais antiga).
+            val at = sorted.mapNotNull { dates[it] }.minOrNull() ?: 0L
+            val items = sorted.joinToString(",") { id -> achievementToken(id) + "." + (dates[id]?.let { (it - at).toString(36) } ?: "") }
+            put("achievementWire", kotlinx.serialization.json.JsonObject(mapOf("v" to JsonPrimitive(3), "at" to JsonPrimitive(at), "items" to JsonPrimitive(items))))
+        } else {
+            put("achievements", kotlinx.serialization.json.JsonArray(sorted.map(::JsonPrimitive)))
+            put("achievementDates", kotlinx.serialization.json.JsonObject(sorted.mapNotNull { id -> dates[id]?.let { id to JsonPrimitive(java.time.Instant.ofEpochMilli(it).toString()) } }.toMap()))
+        }
+    }.toString()
+    // O pedido da API tem teto de 4096 bytes: coleções grandes vão no formato compacto.
+    val literal = build(false)
+    return sendShare(if (literal.toByteArray().size <= MAX_REQUEST_BYTES) literal else build(true))
+}
+
+/** O token público de um id de conquista (FNV-1a de 32 bits em base 36), o mesmo de `achievement-wire.ts`. */
+internal fun achievementToken(id: String): String {
+    var value = -2128831035
+    for (ch in id) value = (value xor ch.code) * 16777619
+    return java.lang.Long.toString(value.toLong() and 0xFFFFFFFFL, 36)
+}
+
+private const val MAX_REQUEST_BYTES = 4096
+
+private const val MAX_PUBLISHED = 400
+
+/** Uma linha do ranking global. */
+data class LeaderboardEntry(val rank: Int, val username: String, val name: String, val photoUrl: String, val cover: String?, val xp: Long)
+
+/** O ranking de uma lista (`practice` ou `chess`), com a posição e o XP desta conta quando ela aparece nele. */
+data class Leaderboard(val board: String, val entries: List<LeaderboardEntry>, val mineRank: Int?, val mineXp: Long?)
+
+/** Lê a resposta do ranking do servidor; qualquer coisa fora do formato vira nulo. */
+internal fun parseLeaderboard(text: String): Leaderboard? = try {
+    val root = kotlinx.serialization.json.Json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject
+    val board = root?.get("leaderboard") as? kotlinx.serialization.json.JsonObject
+    val name = (board?.get("board") as? JsonPrimitive)?.takeIf { it.isString }?.content
+    val rows = board?.get("entries") as? JsonArray
+    if (board == null || name == null || rows == null) null else {
+        fun text(o: kotlinx.serialization.json.JsonObject, key: String) = (o[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        val entries = rows.map { row ->
+            val o = row as? kotlinx.serialization.json.JsonObject ?: return null
+            LeaderboardEntry(
+                rank = (o["rank"] as? JsonPrimitive)?.content?.toIntOrNull() ?: return null,
+                username = text(o, "username") ?: return null, name = text(o, "name") ?: return null,
+                photoUrl = text(o, "photoUrl") ?: return null, cover = text(o, "cover"),
+                xp = (o["xp"] as? JsonPrimitive)?.content?.toLongOrNull() ?: return null,
+            )
+        }
+        val mine = board["mine"] as? kotlinx.serialization.json.JsonObject
+        Leaderboard(name, entries, (mine?.get("rank") as? JsonPrimitive)?.content?.toIntOrNull(), (mine?.get("xp") as? JsonPrimitive)?.content?.toLongOrNull())
+    }
+} catch (_: Exception) { null }
+
+/**
+ * Publica o XP da conta (todas as práticas e só o de xadrez) para os rankings globais. Só vale com o perfil público ligado (é de lá que
+ * o servidor tira o nome); o resto do `share` é repetido igual, para não mudar o perfil. O servidor limita o salto por envio.
+ */
+suspend fun ProfileSocialApi.publishXp(self: SocialProfileData, practice: Long, chess: Long): AccountResult<SocialFeedData> {
+    if (!self.shared || practice < 0 || chess < 0 || chess > practice || practice > 10_000_000L) return AccountResult.Err(AccountFailure.InvalidResponse)
+    val photo = SocialFeedParser.avatarByFile.entries.firstOrNull { it.value == self.avatarId }?.key ?: return AccountResult.Err(AccountFailure.InvalidResponse)
+    val body = buildJsonObject {
+        put("action", "share")
+        put("enabled", true)
+        put("name", self.name)
+        put("photoUrl", "/profile-avatars/$photo")
+        self.coverId?.let { put("cover", it) }
+        put("expectedUsername", self.username)
+        put("xp", kotlinx.serialization.json.JsonObject(mapOf("practice" to JsonPrimitive(practice), "chess" to JsonPrimitive(chess))))
     }.toString()
     return sendShare(body)
 }
-
-private const val MAX_PUBLISHED = 400

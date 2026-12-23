@@ -1,0 +1,25 @@
+Unidades e notação científica ~ Metro|unidade de comprimento no SI ~ Quilograma|unidade de massa no SI ~ 3 x 10³|3000 ~ 5 x 10⁻²|0,05
+Velocidade e aceleração ~ Velocidade média|distância dividida pelo tempo ~ Aceleração|variação da velocidade por tempo ~ m/s|unidade de velocidade no SI ~ m/s²|unidade de aceleração no SI
+Movimento uniforme ~ Velocidade constante|aceleração nula ~ Equação horária|s = s0 + vt ~ Gráfico s por t|reta inclinada ~ Gráfico v por t|reta horizontal
+Movimento variado ~ Aceleração constante|velocidade muda de modo uniforme ~ Equação de Torricelli|v² = v0² + 2aΔs ~ Queda livre|aceleração igual à da gravidade ~ Área do gráfico v por t|deslocamento
+Leis de Newton ~ Primeira lei|inércia ~ Segunda lei|F = m·a ~ Terceira lei|ação e reação ~ Peso|força da gravidade sobre a massa
+Calor e temperatura ~ Temperatura|medida da agitação das partículas ~ Calor|energia em trânsito por diferença de temperatura ~ Condução|calor passa de partícula a partícula ~ Convecção|calor transportado por correntes de fluido
+Trabalho, energia e potência ~ Trabalho|força vezes deslocamento ~ Energia cinética|energia do movimento ~ Energia potencial|energia guardada pela posição ~ Potência|trabalho por unidade de tempo
+Circuitos elétricos ~ Corrente|fluxo de cargas elétricas ~ Tensão|diferença de potencial ~ Resistência|oposição à passagem da corrente ~ Lei de Ohm|U = R·i
+Consumo de energia ~ Quilowatt-hora|unidade de energia da conta de luz ~ Potência em watts|energia por segundo ~ Chuveiro elétrico|alta potência e alto consumo ~ Lâmpada de LED|mesma luz com menos potência
+Ondas ~ Frequência|ciclos por segundo ~ Comprimento de onda|distância entre duas cristas ~ Onda transversal|vibra perpendicular à propagação ~ Som|onda mecânica longitudinal
+Hidrostática ~ Pressão|força por área ~ Empuxo|força do fluido para cima ~ Princípio de Pascal|pressão se transmite por todo o líquido ~ Densidade|massa por volume
+Máquinas térmicas ~ Primeira lei da termodinâmica|conservação de energia ~ Segunda lei|calor flui do quente para o frio ~ Rendimento|trabalho útil dividido pelo calor recebido ~ Refrigerador|retira calor do interior
+Magnetismo ~ Polos iguais|se repelem ~ Polos diferentes|se atraem ~ Bússola|agulha que se alinha ao campo da Terra ~ Linhas de campo|saem do norte e entram no sul
+Óptica geométrica ~ Reflexão|a luz volta ao meio ~ Refração|a luz muda de meio e de velocidade ~ Espelho plano|imagem virtual e do mesmo tamanho ~ Lente convergente|junta os raios de luz
+Gravitação ~ Lei da gravitação|força proporcional às massas ~ Satélite|permanece em órbita pela gravidade ~ Peso na Lua|menor, pela gravidade menor ~ Período orbital|tempo de uma volta completa
+Fenômenos ondulatórios ~ Difração|onda contorna obstáculos ~ Interferência|ondas se somam ou se anulam ~ Efeito Doppler|frequência muda com o movimento ~ Ressonância|frequência externa igual à natural
+Vetores ~ Módulo|tamanho do vetor ~ Direção|reta sobre a qual o vetor atua ~ Sentido|para onde o vetor aponta ~ Resultante|soma vetorial das forças
+Impulso e quantidade de movimento ~ Quantidade de movimento|massa vezes velocidade ~ Impulso|força vezes tempo ~ Conservação|vale em sistema isolado ~ Colisão elástica|conserva também a energia cinética
+Calorimetria ~ Calor específico|energia para variar 1 grau em 1 grama ~ Calor latente|energia na mudança de estado ~ Equilíbrio térmico|corpos com a mesma temperatura ~ Caloria|unidade de energia ligada ao calor
+Eletrostática ~ Eletrização por atrito|troca de elétrons ao esfregar ~ Lei de Coulomb|força entre cargas ~ Campo elétrico|região de influência de uma carga ~ Condutor|permite o movimento das cargas
+Estática de corpos rígidos ~ Equilíbrio|força resultante nula ~ Torque|força vezes distância ao eixo ~ Centro de massa|ponto onde se concentra a massa ~ Alavanca|multiplica força
+Eletromagnetismo ~ Experimento de Oersted|corrente cria campo magnético ~ Eletroímã|bobina com corrente e núcleo de ferro ~ Motor elétrico|energia elétrica vira movimento ~ Força magnética|age sobre carga em movimento
+Indução ~ Lei de Faraday|variação do fluxo gera tensão ~ Lei de Lenz|a corrente induzida se opõe à variação ~ Transformador|muda a tensão alternada ~ Gerador|movimento vira energia elétrica
+Física moderna ~ Efeito fotoelétrico|luz arranca elétrons de um metal ~ Fóton|pacote de energia da luz ~ Relatividade|tempo e espaço dependem do referencial ~ Dualidade onda-partícula|luz e matéria têm os dois comportamentos
+Instalações e segurança ~ Disjuntor|desliga com excesso de corrente ~ Fio terra|desvia correntes de fuga ~ Fusível|queima para proteger o circuito ~ DR|desliga em caso de choque

@@ -40,7 +40,7 @@ object ProfileCosmetics {
             Cosmetic("aurora", "Aurora"),
             Cosmetic("forest", "Bosque"),
             Cosmetic("ocean", "Oceano"),
-        ) + pride + listOf(Cosmetic("mathematics", "Horizonte dos números"), Cosmetic("english", "Horizonte das palavras")) + christmas
+        ) + pride + listOf(Cosmetic("mathematics", "Horizonte dos números"), Cosmetic("english", "Horizonte das palavras"), Cosmetic("chess", "Horizonte do tabuleiro")) + christmas
 
     /** Headers natalinos de 2026, no tópico próprio, abertos para todos. Só existem no app Android por enquanto. */
     private val christmas: List<Cosmetic>
@@ -62,7 +62,7 @@ object ProfileCosmetics {
     fun topic(id: String): String =
         when {
             pride.any { it.id == id } -> "Orgulho gay"
-            id == "mathematics" || id == "english" -> "Matérias"
+            id == "mathematics" || id == "english" || id == "chess" -> "Matérias"
             id.startsWith("natal_") -> "Natal 2026"
             else -> "Padrões"
         }
@@ -80,11 +80,14 @@ object ProfileCosmetics {
         when (id) {
             "english" -> earned.contains(if (kind == Kind.Frame) "english-parts-8" else "english-correct-100")
             "mathematics" -> earned.contains(if (kind == Kind.Frame) "islands-1" else "correct-100")
+            "chess" -> earned.contains("chess-wins-10")
             else -> true
         }
 
     fun lockedHint(kind: Kind, id: String): String =
-        if (id == "english") {
+        if (id == "chess") {
+            "Vença 10 partidas de xadrez contra a Olena."
+        } else if (id == "english") {
             if (kind == Kind.Frame) "Complete a ilha de Inglês." else "Acerte 100 atividades de Inglês."
         } else if (kind == Kind.Frame) {
             "Complete uma ilha de Matemática."

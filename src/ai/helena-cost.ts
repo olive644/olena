@@ -34,6 +34,8 @@ export function maxOutputTokens(capability: HelenaRequest["capability"], count =
   if (capability === "flashcards") return 1_600;
   // Só o nível e a nota das cinco competências, sem comentários (as observações ficam para o Olena Pro).
   if (capability === "essay") return 600;
+  // Nota, acertos, faltas e uma orientação curta.
+  if (capability === "grade") return 500;
   if (capability === "quiz" || capability === "exam") return Math.min(3_800, 500 + count * 190);
   return 700;
 }
