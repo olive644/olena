@@ -428,10 +428,11 @@ test("agenda displays compact filtered islands and Pomodoro weeks in both themes
       correct: 4,
     },
   ];
-  await page.addInitScript(
-    (workspace) => localStorage.setItem("helenastudy.workspace.v1", JSON.stringify(workspace)),
-    state,
-  );
+  await page.addInitScript((workspace) => {
+    localStorage.setItem("helenastudy.workspace.v1", JSON.stringify(workspace));
+    // O dia 7 fica congelado: o aviso do gelo já foi visto e não cobre a agenda.
+    localStorage.setItem("helena.daily-streak.seen.v1", "2026-10-31");
+  }, state);
   await page.goto("/planejador");
   await page.evaluate(() => {
     localStorage.setItem(

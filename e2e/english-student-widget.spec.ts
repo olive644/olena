@@ -73,11 +73,13 @@ for (const theme of ["light", "dark"]) {
 }
 
 for (const urgent of [false, true]) {
-  test(`carrossel prioriza Inglês por ${urgent ? "expiração próxima" : "maior ofensiva"}`, async ({
+  test(`carrossel abre no Inglês praticado por último${urgent ? " e avisa que a sequência termina" : ""}`, async ({
     page,
   }) => {
     const workspace = createInitialWorkspace();
-    const now = Date.now();
+    // 23h30 em São Paulo.
+    const now = Date.parse("2026-10-07T02:30:00Z");
+    await page.clock.setFixedTime(now);
     const record = (english: boolean, time: number, id: number) => ({
       id: `hero-priority-${english}-${id}`,
       islandId: english ? "english" : "mathematics:foundations",
@@ -98,16 +100,13 @@ for (const urgent of [false, true]) {
           }
         : {}),
     });
-    workspace.practiceActivities = urgent
-      ? [
-          record(true, now - 23.5 * 3600000, 0),
-          ...[0, 1, 2].map((day) => record(false, now - day * 86400000, day)),
-        ]
-      : [...[0, 1, 2].map((day) => record(true, now - day * 86400000, day)), record(false, now, 0)];
+    // No caso urgente a última atividade foi ontem à noite, então falta meia hora para o dia acabar.
+    const last = now - (urgent ? 25 * 3600000 : 60000);
+    workspace.practiceActivities = [record(true, last, 0), record(false, last - 3600000, 0)];
     await page.addInitScript((state) => {
       localStorage.setItem("helena.onboarding.v1", '{"completed":true}');
       localStorage.setItem("helena.guest.v1", "1");
-      localStorage.setItem("helena.agendaTimeZone.v1", "UTC");
+      localStorage.setItem("helena.agendaTimeZone.v1", "America/Sao_Paulo");
       localStorage.setItem("helenastudy.workspace.v1", JSON.stringify(state));
     }, workspace);
     await page.goto("/");
@@ -120,7 +119,7 @@ for (const urgent of [false, true]) {
     ).toBeVisible();
     if (urgent)
       await expect(
-        page.getByRole("status").filter({ hasText: "Sua ofensiva de Inglês termina" }),
+        page.getByRole("status").filter({ hasText: "Sua sequência termina em 30 min" }),
       ).toBeVisible();
     await page.getByRole("button", { name: "Mostrar Matemática" }).click();
     await expect(page.getByRole("button", { name: "Mostrar Matemática" })).toHaveAttribute(
