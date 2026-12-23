@@ -56,14 +56,15 @@ describe("página da Política de Privacidade", () => {
     for (const id of targets) expect(html).toContain(`id="${id}"`);
   });
 
-  it("identifica a empresa responsável e a equipe, e avisa que o contato ainda está em definição", () => {
+  it("identifica a empresa responsável e a equipe, e traz o e-mail de contato", () => {
     expect(text).toContain("Galeria.Oli");
     expect(text).toContain("José Oliver");
     for (const pessoa of ["Erick Gabriel", "Leo Bizzocchi"]) {
       expect(text).not.toContain(pessoa);
     }
     expect(text).not.toContain("pessoa física");
-    expect(text).toContain("Canal de contato em definição");
+    expect(html).toContain("mailto:olenasuporte@gmail.com");
+    expect(text).toContain("Entrar com e-mail e senha");
   });
 
   it("cobre os direitos da LGPD e o caminho para pedir a exclusão", () => {
