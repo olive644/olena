@@ -81,8 +81,14 @@ describe("página da Política de Privacidade", () => {
     }
   });
 
-  it("explica que o app não usa microfone e já não descreve as salas", () => {
-    expect(text).toContain("Não pedimos localização nem acesso ao microfone");
+  it("explica o microfone da prática de fala, o Ranking e o xadrez, e já não descreve as salas", () => {
+    const manifest = readFileSync("android/app/src/main/AndroidManifest.xml", "utf8");
+    expect(manifest).toContain("android.permission.RECORD_AUDIO");
+    expect(text).not.toContain("nem acesso ao microfone");
+    expect(text).toContain("Prática de fala em inglês");
+    expect(text).toContain("não são enviados a ninguém nem guardados");
+    expect(text).toContain("Xadrez com amigos");
+    expect(text).toContain("Só aparece quem tem o perfil público");
     expect(text).not.toContain("Salas de estudo");
   });
 
