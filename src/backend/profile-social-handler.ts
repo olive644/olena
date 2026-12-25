@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { allowXp, type PublishedXp } from "../domain/xp-allowance.js";
-import { decodeAchievements } from "../domain/achievement-wire.js";
+import { decodeAchievements, SHARE_BODY_LIMIT } from "../domain/achievement-wire.js";
+import { publicAvatar } from "../domain/avatar.js";
+import { publicShowcase, validShowcase, type Showcase } from "../domain/profile-showcase.js";
 import { PROFILE_AVATARS, profileAvatarSource } from "../domain/profile-avatars.js";
 import { PROFILE_COVERS, profileCover } from "../domain/profile-covers.js";
 import type { SocialFeed, SocialProfile } from "../domain/profile-social.js";
@@ -55,7 +57,10 @@ type Account = StreakOwner & {
   achievementFavorites?: Record<string, number>;
   achievementFavoritesUpdatedAt?: number;
   achievementsUpdatedAt?: number;
-  display?: { name: string; photoUrl: string; cover?: string };
+  /** `avatar` é o personagem montado por peças, no texto "av1" (ver avatar.ts). */
+  display?: { name: string; photoUrl: string; cover?: string; avatar?: string };
+  /** O que o balão do perfil mostra a quem visita: fogo e elo do xadrez (ver profile-showcase.ts). */
+  showcase?: Showcase;
   details?: SocialProfileDetails;
   /** XP publicado pela própria conta (todas as práticas e só xadrez), usado nos rankings globais. */
   xp?: PublishedXp;
@@ -147,7 +152,7 @@ export function createProfileSocialHandler(options: {
         if (!request.headers.get("content-type")?.startsWith("application/json"))
           return reply(415, { error: "Envie JSON." });
         const raw = await request.text();
-        if (new TextEncoder().encode(raw).length > 4096)
+        if (new TextEncoder().encode(raw).length > SHARE_BODY_LIMIT)
           return reply(413, { error: "Requisição muito longa." });
         try {
           const parsed: unknown = JSON.parse(raw);
@@ -180,6 +185,8 @@ export function createProfileSocialHandler(options: {
                       "cardDates",
                       "cardFavorites",
                       "xp",
+                      "avatar",
+                      "showcase",
                     ]
                   : body["action"] === "read"
                     ? ["action"]
@@ -249,6 +256,10 @@ export function createProfileSocialHandler(options: {
           !PROFILE_COVERS.some((item) => item.id === body["cover"])
         )
           return reply(400, { error: "Capa inválida." });
+        if (body["avatar"] !== undefined && !publicAvatar(body["avatar"]))
+          return reply(400, { error: "Personagem inválido." });
+        if (body["showcase"] !== undefined && !validShowcase(body["showcase"], now))
+          return reply(400, { error: "Resumo do perfil inválido." });
         if (body["expectedUsername"] !== undefined && body["expectedUsername"] !== username)
           return reply(409, { error: "A conta mudou. Abra seu perfil novamente." });
         if (body["details"] !== undefined && !validSocialProfileDetails(body["details"]))
@@ -299,6 +310,7 @@ export function createProfileSocialHandler(options: {
             name: account.display!.name,
             photoUrl: account.display!.photoUrl,
             ...(account.display!.cover ? { cover: account.display!.cover } : {}),
+            ...(account.display!.avatar ? { avatar: account.display!.avatar } : {}),
             xp: account.xp![board],
           }))
           .sort((a, b) => b.xp - a.xp || a.username.localeCompare(b.username));
@@ -312,6 +324,7 @@ export function createProfileSocialHandler(options: {
               name: item.name,
               photoUrl: item.photoUrl,
               ...(item.cover ? { cover: item.cover } : {}),
+              ...(item.avatar ? { avatar: item.avatar } : {}),
               xp: item.xp,
             })),
             mine: position >= 0 ? { rank: position + 1, xp: ranked[position]!.xp } : null,
@@ -345,6 +358,9 @@ export function createProfileSocialHandler(options: {
                       username: handles[id]!.username,
                       name: accounts[id]!.display!.name,
                       photoUrl: accounts[id]!.display!.photoUrl,
+                      ...(accounts[id]!.display!.avatar
+                        ? { avatar: accounts[id]!.display!.avatar }
+                        : {}),
                       xp: theirs.xp,
                     },
                   ],
@@ -450,6 +466,10 @@ export function createProfileSocialHandler(options: {
             followed: self.following[id] !== undefined,
             shared: !!account.display,
             cover: profileCover(account.display?.cover),
+            ...(account.display?.avatar ? { avatar: account.display.avatar } : {}),
+            ...(!blocked(id) && account.display
+              ? { showcase: publicShowcase(account.showcase, account.xp?.practice ?? 0, now) }
+              : {}),
             blocked: self.blocked?.[id] !== undefined,
             ...(!blocked(id) && account.display && account.achievementsUpdatedAt !== undefined
               ? {
@@ -824,15 +844,31 @@ export function createProfileSocialHandler(options: {
                 updatedAt: now,
               };
             }
+            // As versões antigas do app somavam só Matemática, Inglês e xadrez. A primeira publicação com o resumo do
+            // perfil traz o livro de XP inteiro: vale o limite da idade da conta, uma vez, e o salto não conta na semana.
+            const wholeLedger = body["showcase"] !== undefined && self.showcase === undefined;
             if (validXp(body["xp"])) {
               // O XP é informado pelo app da própria conta: o ritmo é limitado no servidor (ver xp-allowance.ts).
-              self.xp = allowXp(self.xp, body["xp"], now, identity.createdAt);
+              const paced = allowXp(self.xp, body["xp"], now, identity.createdAt);
+              const first = wholeLedger
+                ? allowXp(undefined, body["xp"], now, identity.createdAt)
+                : paced;
+              self.xp = first.practice > paced.practice ? { ...first, chess: paced.chess } : paced;
+              if (wholeLedger && self.league)
+                self.league = {
+                  ...self.league,
+                  peak: Math.max(self.league.peak, self.xp.practice),
+                };
             }
+            if (validShowcase(body["showcase"], now)) self.showcase = body["showcase"];
+            // Versões antigas do app não mandam o personagem: o último publicado continua valendo.
+            const avatar = publicAvatar(body["avatar"]) ?? self.display?.avatar;
             if (body["enabled"])
               self.display = {
                 name: String(body["name"]).trim(),
                 photoUrl: String(body["photoUrl"]),
                 ...(body["cover"] !== undefined ? { cover: String(body["cover"]) } : {}),
+                ...(avatar ? { avatar } : {}),
               };
             else delete self.display;
             if (self.xp && self.display && body["xp"] !== undefined) {

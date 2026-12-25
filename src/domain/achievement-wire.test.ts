@@ -4,8 +4,9 @@ import {
   compactAchievementAction,
   decodeAchievements,
   encodeAchievements,
+  SHARE_BODY_LIMIT,
 } from "./achievement-wire";
-it("fits all known IDs and precise dates inside the unchanged public request budget", () => {
+it("fits all known IDs and precise dates inside the public request budget", () => {
   const ids = ALL_ACHIEVEMENTS.map(({ id }) => id);
   const dates = Object.fromEntries(
     ids.map((id, i) => [id, new Date(1793520000123 + i * 86400000).toISOString()]),
@@ -21,7 +22,9 @@ it("fits all known IDs and precise dates inside the unchanged public request bud
   };
   expect(new TextEncoder().encode(JSON.stringify(action)).length).toBeGreaterThan(4096);
   const compressed = compactAchievementAction(action);
-  expect(new TextEncoder().encode(JSON.stringify(compressed)).length).toBeLessThanOrEqual(4096);
+  expect(new TextEncoder().encode(JSON.stringify(compressed)).length).toBeLessThanOrEqual(
+    SHARE_BODY_LIMIT,
+  );
   expect("achievementWire" in compressed).toBe(true);
   if (!("achievementWire" in compressed)) throw Error("Missing compact representation");
   expect(decodeAchievements(compressed.achievementWire)).toEqual({ ids, dates });

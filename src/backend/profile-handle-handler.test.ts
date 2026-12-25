@@ -114,6 +114,26 @@ it("não aceita guests, ausência de login, nomes inválidos ou origem externa",
     ).status,
   ).toBe(403);
 });
+it("pergunta quais @ estão livres sem reservar e sem contar de quem são", async () => {
+  const { call, handler } = setup();
+  await call("a", "caio");
+  const check = (uid: string, names: string) =>
+    handler(
+      new Request(`https://app.test/api/profile-handle?check=${names}`, {
+        headers: { origin: "https://app.test", authorization: uid },
+      }),
+    );
+  expect(await (await check("b", "caio,caio.estuda,4dmin,oliver644")).json()).toEqual({
+    username: "",
+    creks: false,
+    free: ["caio.estuda"],
+  });
+  expect(await (await check("a", "caio")).json()).toMatchObject({ free: ["caio"] });
+  expect((await call("c", "caio.estuda")).status).toBe(200);
+  for (const names of ["", "Caio", "a/b", Array(9).fill("a").join(",")])
+    expect((await check("b", names)).status).toBe(400);
+  expect((await check("guest", "caio")).status).toBe(401);
+});
 it("exclusão remove somente a reserva autenticada e permite reutilização", async () => {
   const { call } = setup();
   await call("a", "a");

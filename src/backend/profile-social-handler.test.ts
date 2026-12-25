@@ -1160,3 +1160,84 @@ it("liga da Olena: cada um só vê a própria sala, a semana fecha sozinha e o b
   await send("a", "Alice", 500, false);
   expect(await league("a")).toBeNull();
 });
+
+const LOOK = "av1.r0.p3.c4.o0.s0.n0.b0.a1";
+it("personagem montado: quem visita e os rankings recebem o que a pessoa publicou, e o app antigo não o apaga", async () => {
+  const app = setup();
+  const share = (extra: Record<string, unknown>) =>
+    app.request("a", {
+      action: "share",
+      enabled: true,
+      name: "Alice",
+      photoUrl: "/profile-avatars/alice.svg",
+      ...extra,
+    });
+  expect((await share({ avatar: LOOK, xp: { practice: 50, chess: 0 } })).status).toBe(200);
+  expect((await app.feed("b", "username=alice")).profile?.avatar).toBe(LOOK);
+  const board = (await app.feed("b", "leaderboard=practice")) as unknown as {
+    leaderboard: { entries: { avatar?: string }[] };
+  };
+  expect(board.leaderboard.entries[0]?.avatar).toBe(LOOK);
+  const room = (await app.feed("a", "league=1")) as unknown as {
+    league: { entries: { avatar?: string }[] };
+  };
+  expect(room.league.entries[0]?.avatar).toBe(LOOK);
+  await share({});
+  expect((await app.feed("b", "username=alice")).profile?.avatar).toBe(LOOK);
+  for (const avatar of ["av1.r999.p0.c0.o0.s0.n0.b0.a1", "<svg>", 3, "x".repeat(500)])
+    expect((await share({ avatar })).status).toBe(400);
+  await share({ enabled: false });
+  expect((await app.feed("b", "username=alice")).profile?.avatar).toBeUndefined();
+});
+it("resumo do perfil: mostra fogo, elo e XP, apaga o fogo de quem parou e some no bloqueio", async () => {
+  const app = setup();
+  const share = (showcase: unknown) =>
+    app.request("a", {
+      action: "share",
+      enabled: true,
+      name: "Alice",
+      photoUrl: "/profile-avatars/alice.svg",
+      xp: { practice: 70, chess: 10 },
+      showcase,
+    });
+  expect((await share({ streak: 6, day: "2026-10-17", elo: 820 })).status).toBe(200);
+  const seen = async () => (await app.feed("b", "username=alice")).profile?.showcase;
+  expect(await seen()).toEqual({ streak: 6, elo: 820, xp: 70 });
+  app.advance(60 * 60 * 60 * 1000);
+  expect(await seen()).toEqual({ streak: 0, elo: 820, xp: 70 });
+  for (const bad of [
+    { streak: -1, day: "2026-10-17", elo: 1 },
+    { streak: 1, day: "2027-10-17", elo: 1 },
+    { streak: 1, day: "ontem", elo: 1 },
+    { streak: 1, day: "2026-10-17", elo: 1, extra: 1 },
+    [],
+  ])
+    expect((await share(bad)).status).toBe(400);
+  await app.request("b", { action: "block", username: "alice" });
+  expect(await seen()).toBeUndefined();
+});
+it("XP do livro inteiro entra uma vez, sem virar vantagem na semana do ranking", async () => {
+  const app = setup();
+  const share = (practice: number, extra = {}) =>
+    app.request("c", {
+      action: "share",
+      enabled: true,
+      name: "Carol",
+      photoUrl: "/profile-avatars/alice.svg",
+      xp: { practice, chess: 0 },
+      ...extra,
+    });
+  const showcase = { streak: 1, day: "2026-10-17", elo: 0 };
+  const weekly = () => app.state().accounts[key("c")]?.league?.xp;
+  await share(100);
+  await share(150);
+  expect(weekly()).toBe(50);
+  await share(30_000, { showcase });
+  expect(app.state().accounts[key("c")]?.xp?.practice).toBe(30_000);
+  expect(weekly()).toBe(50);
+  await share(30_040, { showcase });
+  expect(weekly()).toBe(90);
+  // Só a primeira vez: depois o ritmo volta a valer.
+  await share(79_000, { showcase });
+  expect(app.state().accounts[key("c")]?.xp?.practice).toBeLessThanOrEqual(38_040);
+});

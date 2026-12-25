@@ -319,3 +319,10 @@ export function bustLayers(avatar: Avatar): AvatarLayer[] {
   const { clothes } = normalizeAvatar(avatar);
   return [layer(`pescoco-${clothes}`, true), layer(`roupa-${clothes}`)];
 }
+
+/** O texto "av1" recebido de um app, regravado na forma canônica; qualquer outra coisa vira nulo. */
+export function publicAvatar(value: unknown): string | undefined {
+  if (typeof value !== "string" || value.length > 64) return undefined;
+  const avatar = decodeAvatar(value);
+  return avatar ? encodeAvatar(avatar) : undefined;
+}

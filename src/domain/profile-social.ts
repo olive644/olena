@@ -1,5 +1,6 @@
 import type { SocialProfileDetails } from "./social-profile-details.js";
 import type { AchievementWire } from "./achievement-wire.js";
+import type { Showcase } from "./profile-showcase.js";
 export type SocialProfile = {
   blocked?: boolean;
   achievements?: string[];
@@ -17,6 +18,9 @@ export type SocialProfile = {
   followed: boolean;
   shared: boolean;
   cover?: string;
+  /** Personagem montado por peças, no texto "av1". */
+  avatar?: string;
+  showcase?: { streak: number; elo: number; xp: number };
   details?: SocialProfileDetails;
 };
 export type SocialActivitySummary = {
@@ -91,4 +95,6 @@ export type SocialAction =
       cards?: string[];
       cardDates?: Record<string, string>;
       cardFavorites?: string[];
+      avatar?: string;
+      showcase?: Showcase;
     };
