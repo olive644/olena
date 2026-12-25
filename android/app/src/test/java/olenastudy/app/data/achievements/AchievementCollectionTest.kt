@@ -34,12 +34,12 @@ class AchievementCollectionTest {
     }
 
     @Test
-    fun `no catalogo do site ha 71 familias e as abas somam 17, 22, 20 e 12`() {
+    fun `no catalogo do site ha 79 familias e as abas somam 17, 22, 28 e 12`() {
         val reps = AchievementFamilies.representatives(catalog, emptySet())
-        assertEquals(71, reps.size)
+        assertEquals(79, reps.size)
         assertEquals(17, AchievementFamilies.visible(catalog, emptySet(), "math").size)
         assertEquals(22, AchievementFamilies.visible(catalog, emptySet(), "english").size)
-        assertEquals(20, AchievementFamilies.visible(catalog, emptySet(), "general").size)
+        assertEquals(28, AchievementFamilies.visible(catalog, emptySet(), "general").size)
         assertEquals(12, AchievementFamilies.visible(catalog, emptySet(), "chess").size)
     }
 

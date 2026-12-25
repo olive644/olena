@@ -180,7 +180,7 @@ internal fun ProfileStreakDetail(active: List<ProfileStreak>, modifier: Modifier
                 if (record != null && today != null) {
                     Column(Modifier.fillMaxWidth().semantics { contentDescription = "${item.kind.label()}: $days" },
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PaperFlame(Modifier.size(56.dp, 66.dp))
+                        PaperFlame(Modifier.size(56.dp, 66.dp), days = item.days)
                         StreakNumber(item.days, height = 48.dp)
                         Text(item.kind.label(), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = colors.text)
                         DailyStreakWeek(record, today)

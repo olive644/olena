@@ -49,16 +49,21 @@ class AccountServices(
     val stateCache = AccountStateCache(java.io.File(context.applicationContext.filesDir, "account-state"))
     private val state = AccountStateApi(config, transport, session, stateCache)
     private val workspaceStreaks = AccountWorkspaceStreakApi(config, session)
-    private val practiceQueue = PracticeQueue(MathLocalStore(context.applicationContext).practiceStorage())
-    val data = AccountDataRepository(session, social, state, ::readStudyHistory, practiceQueue::pending) { uid, record -> keepStreak(uid, record) }
+    private val localStore = MathLocalStore(context.applicationContext)
+    private val practiceQueue = PracticeQueue(localStore.practiceStorage())
+    /** Dias estudados e descongelados neste aparelho que a conta ainda não confirmou. */
+    val studyDays = olenastudy.app.data.practice.StudyDays(localStore.practiceStorage())
+    val data = AccountDataRepository(session, social, state, ::readStudyHistory, practiceQueue::pending,
+        localLedger = { uid -> if (localStore.syncOwner() == uid) localStore.raw(MathLocalStore.XP_LEDGER_KEY) else null }) { uid, record -> keepStreak(uid, record) }
     val favoriteEdits = AccountProfileEdits.create(context.applicationContext, config, transport, session)
     val mathRewards: MathRewardsRemote = FirebaseMathRewardsRemote(config, transport, session, cache = stateCache)
     val dailyStreak by lazy { DailyStreakAccount(mathRewards) }
 
     /** Grava a sequência na conta e avisa a sequência em dupla. */
-    suspend fun keepStreak(uid: String, record: olenastudy.app.domain.profile.DailyStreak) {
-        dailyStreak.save(uid, record)
+    suspend fun keepStreak(uid: String, record: olenastudy.app.domain.profile.DailyStreak): Boolean {
+        val saved = dailyStreak.save(uid, record)
         social.syncStreak(record, java.time.LocalDate.now())
+        return saved
     }
     /** O espaço de estudos, só para acrescentar práticas: é o único item com teto de 20 milhões de caracteres. */
     val workspace: MathRewardsRemote = FirebaseMathRewardsRemote(

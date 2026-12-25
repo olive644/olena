@@ -181,6 +181,9 @@ internal fun StreakScreen(onClose: () -> Unit) {
     val record = item?.record ?: DailyStreak()
     val today = item?.today ?: LocalDate.now()
     val count = item?.days ?: 0
+    val context = LocalContext.current
+    // A meta de dias escolhida no onboarding, que mora no registro da conta.
+    val goal = remember { olenastudy.app.data.onboarding.OnboardingStore(olenastudy.app.data.math.MathLocalStore(context.applicationContext)).read()?.details?.get("streakGoal")?.toIntOrNull() }
     var tab by rememberSaveable { mutableStateOf(0) }
     var sharing by rememberSaveable { mutableStateOf(false) }
     var friends by rememberSaveable { mutableStateOf(false) }
@@ -240,7 +243,7 @@ internal fun StreakScreen(onClose: () -> Unit) {
                             },
                             label = "streak-tab",
                         ) { page ->
-                            if (page == 0) PersonalStreak(count, record, today) else FriendStreakTab(record, today) { friends = true }
+                            if (page == 0) PersonalStreak(count, record, today, goal) else FriendStreakTab(record, today) { friends = true }
                         }
                     }
                 }
@@ -292,8 +295,12 @@ private fun FriendFlame(modifier: Modifier) {
     }
 }
 
+/** O andamento da meta do onboarding. */
+internal fun streakGoalLine(count: Int, goal: Int): String =
+    if (count >= goal) "Sua meta de $goal dias está cumprida!" else "Sua meta: $goal dias. " + if (goal - count == 1) "Falta 1." else "Faltam ${goal - count}."
+
 @Composable
-internal fun PersonalStreak(count: Int, record: DailyStreak, today: LocalDate) {
+internal fun PersonalStreak(count: Int, record: DailyStreak, today: LocalDate, goal: Int? = null) {
     val colors = OlenaTheme.colors
     val dark = colors.isDark
     val lit = record.status(today).activeToday
@@ -310,7 +317,7 @@ internal fun PersonalStreak(count: Int, record: DailyStreak, today: LocalDate) {
                     RoundedCornerShape(8.dp, 24.dp, 12.dp, 20.dp), radius = 24.dp, facet = 46.dp, shift = 5.dp)
                 .padding(20.dp)
                 .clearAndSetSemantics {
-                    contentDescription = "$count dias de sequência. " + if (lit) "Hoje já conta." else "Faça uma atividade hoje para acender a chama."
+                    contentDescription = "$count dias de sequência. " + (if (lit) "Hoje já conta." else "Faça uma atividade hoje para acender a chama.") + (goal?.let { " " + streakGoalLine(count, it) } ?: "")
                 },
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -321,6 +328,7 @@ internal fun PersonalStreak(count: Int, record: DailyStreak, today: LocalDate) {
                     fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 20.sp)
                 Text(if (lit) "Hoje já conta." else "Estude hoje para acender.", color = colors.muted,
                     fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                if (goal != null) Text(streakGoalLine(count, goal), Modifier.padding(top = 4.dp), color = colors.text, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
             }
             Box(contentAlignment = Alignment.Center) {
                 if (lit) Canvas(Modifier.size(120.dp, 150.dp)) {
@@ -333,7 +341,7 @@ internal fun PersonalStreak(count: Int, record: DailyStreak, today: LocalDate) {
                         facet((if (index % 2 == 0) CoralSoft else Sun).copy(alpha = alpha.coerceIn(0f, 1f)), unit, x, y - 4f, x + 2.6f, y, x, y + 4f, x - 2.6f, y)
                     }
                 }
-                PaperFlame(Modifier.size(96.dp, 116.dp), lit = lit)
+                PaperFlame(Modifier.size(96.dp, 116.dp), lit = lit, days = count)
             }
         }
         val freezes = record.freezesLeft
@@ -362,9 +370,49 @@ internal fun PersonalStreak(count: Int, record: DailyStreak, today: LocalDate) {
                 }
             }
         }
+        val missed = record.rescue(today)
+        if (missed.isNotEmpty()) {
+            var thawing by remember { mutableStateOf<FireScene?>(null) }
+            val thaw = rememberThaw()
+            PaperButton("Descongelar meu fogo", { thawing = FireScene(record.thaw(today), today, missed) }, Modifier.rise(2).fillMaxWidth(), style = PaperButtonStyle.Accent)
+            thawing?.let { scene -> StreakFireDialog(scene, onThaw = { thaw(scene.missed) }) { thawing = null } }
+        }
+        FireShelf(count, record, Modifier.rise(2))
         label("Calendário da sequência", 20, colors.text, Modifier.rise(2).semantics { heading() }, FontWeight.ExtraBold)
         StreakCalendar(record, today, Modifier.rise(3))
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+/** Todos os fogos, do primeiro ao de 500 dias: os que o aluno já alcançou queimam, os outros são cinza e mostram quantos dias pedem. */
+@Composable
+internal fun FireShelf(count: Int, record: DailyStreak, modifier: Modifier = Modifier) {
+    val colors = OlenaTheme.colors
+    val best = maxOf(count, olenastudy.app.domain.notifications.Milestones.longestRun(record.days, record.frozen))
+    val now = FireStages.of(count)
+    val next = FireStages.next(count)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        label("Seus fogos", 20, colors.text, Modifier.semantics { heading() }, FontWeight.ExtraBold)
+        if (next != null) label((next.days - count).let { if (it == 1) "Falta 1 dia" else "Faltam $it dias" } + " para o fogo ${next.name}.", 14, colors.muted)
+        FireStages.all.chunked(4).forEach { line ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                line.forEach { stage ->
+                    val won = best >= stage.days
+                    Column(
+                        Modifier.weight(1f).clearAndSetSemantics {
+                            contentDescription = "Fogo ${stage.name}, ${stage.days} dias. " + if (stage == now) "É o seu agora." else if (won) "Conquistado." else "Ainda apagado."
+                        },
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        PaperFlame(Modifier.size(58.dp, 74.dp), lit = won, stage = stage)
+                        PaperDigits(stage.days.toString(), digitHeight = 19.dp)
+                        label(stage.name, 12, if (won) colors.text else colors.muted, weight = FontWeight.ExtraBold)
+                        Box(Modifier.size(34.dp, 4.dp).background(if (stage == now) Sun else Color.Transparent))
+                    }
+                }
+                repeat(4 - line.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
     }
 }
 
@@ -511,7 +559,7 @@ private fun FriendStreakTab(record: DailyStreak, today: LocalDate, onAdd: () -> 
         else if (state !is FriendStreakUi.Ready) state = if (result is AccountResult.Ok) FriendStreakUi.Unavailable else FriendStreakUi.Failed
         return result is AccountResult.Ok
     }
-    LaunchedEffect(runtime, attempt, record.days.size) {
+    LaunchedEffect(runtime, attempt, record) {
         if (runtime == null) {
             state = FriendStreakUi.SignedOut
             return@LaunchedEffect
@@ -529,7 +577,8 @@ private fun FriendStreakTab(record: DailyStreak, today: LocalDate, onAdd: () -> 
         scope.launch {
             val result = account.streakAct(action, username, today)
             if (!show(result)) notice = "Não foi possível agora. Tente de novo."
-            else if (action == "accept") {
+            else if (action == "accept" || action == "invite") {
+                // O servidor só guarda os dias de quem tem dupla ou convite: com o primeiro, manda os que já existem.
                 account.syncStreak(record, today)
                 show(account.friendStreaks(today))
             }
@@ -688,7 +737,7 @@ internal fun StreakShareCard(count: Int, lit: Boolean, username: String, today: 
             Image(painterResource(R.drawable.ic_launcher_olena), null, Modifier.size(38.dp).clip(RoundedCornerShape(9.dp)))
             PaperLine("OLENASTUDY", Color(0xFF17151C), Color(0xFFBDB3A2), 30.dp, Modifier.weight(1f, fill = false))
         }
-        PaperFlame(Modifier.size(120.dp, 150.dp), lit = lit)
+        PaperFlame(Modifier.size(120.dp, 150.dp), lit = lit, days = count)
         PaperDigits(count.toString(), digitHeight = 72.dp, darkDigits = false)
         PaperLine(if (count == 1) "dia de sequência" else "dias de sequência", Coral, Color(0xFF8F1526), 28.dp, Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))

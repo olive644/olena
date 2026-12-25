@@ -163,7 +163,6 @@ fun AppShell(
         onAppLinkHandled(request.id)
     }
 
-    olenastudy.app.ui.screens.DailyStreakThaw(olenastudy.app.ui.screens.rememberProfileStreaks(emptyList()))
     var streakOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     if (streakOpen) olenastudy.app.ui.screens.StreakScreen { streakOpen = false }
     androidx.compose.runtime.CompositionLocalProvider(olenastudy.app.ui.screens.LocalOpenStreak provides { streakOpen = true }) {
@@ -184,6 +183,12 @@ fun AppShell(
         planStore, open = planOpen, editing = planEditing,
         onClose = { planOpen = false },
         onBuilt = { planOpen = false; planBorn = true; onNavigate(AppDestination.Today) },
+    )
+    // O fogo só chama atenção com o aluno no Espaço ou no Perfil, nunca no meio de uma lição ou de outra tela cheia.
+    val route = entry?.destination?.route ?: initialTab.route
+    olenastudy.app.ui.screens.DailyStreakThaw(
+        olenastudy.app.ui.screens.rememberDaily(emptyList()),
+        calm = (route == AppDestination.Today.route || route == AppDestination.Profile.route) && !planOpen && !streakOpen && !requested.open && !switching,
     )
     Box(Modifier.fillMaxSize().background(colors.page)) {
     PaperDecoration()

@@ -252,6 +252,12 @@ private fun DrawScope.drawHead(mat: Mat, starMat: Mat?, shine: Float?, polished:
     }
 }
 
+/** A cabeça da Olena dentro do último fogo da sequência: de ouro quando ele está aceso, de pedra quando apagado. */
+internal fun DrawScope.drawFireOlena(lit: Boolean) = drawHead(if (lit) Gold else Stone, if (lit) Violet else null, null)
+
+/** A cabeça da Olena no centro do QR code: roxa da marca, com a estrela dourada. Ocupa de 11 a 89 da área de 100. */
+internal fun DrawScope.drawQrOlena() = drawHead(Violet, Gold, null)
+
 /** O brilho parado de quatro pontas do metal polido. */
 private fun DrawScope.glint(c: Offset, r: Float) {
     drawPath(pathOf(listOf(P(c.x, c.y - r), P(c.x + r * .24f, c.y - r * .24f), P(c.x + r, c.y), P(c.x + r * .24f, c.y + r * .24f), P(c.x, c.y + r), P(c.x - r * .24f, c.y + r * .24f), P(c.x - r, c.y), P(c.x - r * .24f, c.y - r * .24f))), Color(0xFFFFF0A1))

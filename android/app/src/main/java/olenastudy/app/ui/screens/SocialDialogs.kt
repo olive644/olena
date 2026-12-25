@@ -115,6 +115,8 @@ import olenastudy.app.domain.qr.QrLevel
 import olenastudy.app.domain.qr.QrMatrix
 import olenastudy.app.ui.ManropeFamily
 import olenastudy.app.ui.OlenaTheme
+import olenastudy.app.ui.components.OLENA_QR_RATIO
+import olenastudy.app.ui.components.drawOlenaQr
 import olenastudy.app.ui.components.paperPanel
 
 /** Medidas do site (px CSS = dp): .social-directory, .social-share-card e .secondary-button, 390 de largura. */
@@ -469,7 +471,7 @@ internal fun PersonRow(person: SocialPerson, onClick: (() -> Unit)?, modifier: M
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
-            PersonAvatar(person.username, Modifier.size(36.dp))
+            PersonAvatar(person.username, Modifier.size(36.dp), published = person.avatar)
         }
         Column(Modifier.weight(1f)) {
             Text(person.name, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 22.4.sp, color = p.text)
@@ -519,34 +521,10 @@ internal fun ConnectionDirectoryLayout(directory: (@Composable () -> Unit)?, con
 // Cartão de compartilhar perfil
 // ---------------------------------------------------------------------------------------------
 
-/** QR do perfil, gerado no aparelho: células arredondadas, três finders de papel e a estrela no centro, como o site. */
+/** O QR da Olena ([drawOlenaQr]) com [width] de largura. */
 @Composable
-fun ProfileQr(matrix: QrMatrix, size: Dp, description: String) {
-    Box(Modifier.size(size).semantics { contentDescription = description }) {
-        Canvas(Modifier.size(size)) {
-            val total = this.size.width
-            val count = matrix.size
-            val quiet = total * 4f / (count + 8)
-            val cell = (total - quiet * 2) / count
-            drawRect(Cream)
-            fun finder(x: Float, y: Float, side: Float, color: Color, radius: Float) =
-                drawRoundRect(color, Offset(x, y), Size(side, side), CornerRadius(radius))
-            for (row in 0 until count) for (column in 0 until count) {
-                val inFinder = (row < 7 && column < 7) || (row < 7 && column >= count - 7) || (row >= count - 7 && column < 7)
-                if (inFinder || !matrix.dark(row, column)) continue
-                drawRoundRect(CardInk, Offset(quiet + column * cell, quiet + row * cell), Size(cell, cell), CornerRadius(cell * 0.18f))
-            }
-            for ((column, row) in listOf(0 to 0, count - 7 to 0, 0 to count - 7)) {
-                val x = quiet + column * cell
-                val y = quiet + row * cell
-                finder(x, y, cell * 7, Color(0xFF0B5C66), cell * 0.12f)
-                finder(x + cell, y + cell, cell * 5, Cream, cell * 0.1f)
-                finder(x + cell * 2, y + cell * 2, cell * 3, CardInk, cell * 0.08f)
-            }
-        }
-        val logo = size * (1 - 8f / (matrix.size + 8)) * 0.24f
-        Image(painterResource(R.drawable.art_friends_logo), null, Modifier.align(Alignment.Center).size(logo))
-    }
+fun ProfileQr(matrix: QrMatrix, width: Dp, description: String) {
+    Canvas(Modifier.size(width, width * OLENA_QR_RATIO).semantics { contentDescription = description }) { drawOlenaQr(matrix) }
 }
 
 /**
@@ -587,7 +565,7 @@ private fun ShareCardNotes(status: String?, username: String) {
 /** Só o cartão claro (o mesmo desenho nos dois temas): painel com header e avatar, nome, etiquetas, @, marca e QR. */
 @Composable
 private fun ShareCard(name: String, username: String, look: ProfileLook, link: String, details: ProfileShareDetails) {
-    val matrix = remember(link) { QrCode.encode(link, QrLevel.H) }
+    val matrix = remember(link) { QrCode.encode(link, QrLevel.M) }
         OlenaTheme(darkTheme = false, reduceMotion = true) {
             Box(Modifier.padding(bottom = 20.dp).fillMaxWidth().clip(CardShape).background(Color(0xFFCFC4AF)).padding(bottom = 6.dp)) {
                 Column(Modifier.fillMaxWidth().background(Cream).padding(14.dp)
@@ -613,9 +591,8 @@ private fun ShareCard(name: String, username: String, look: ProfileLook, link: S
                             ProfileNameLettering(stringResource(R.string.share_brand), Modifier.padding(top = 8.dp).testTag("share-brand"),
                                 maxLetterHeight = 30.dp, heading = false, colors = BrandLettering)
                         }
-                        ProfileQr(matrix, 104.dp, stringResource(R.string.share_qr_description))
+                        ProfileQr(matrix, 124.dp, stringResource(R.string.share_qr_description))
                     }
-                    ShareProfileHighlights(details)
                 }
             }
         }
@@ -642,32 +619,6 @@ private fun ShareProfileLabels(labels: List<ProfileShareLabel>) {
                             drawRect(Color(label.shade), Offset(0f, h - 2.dp.toPx()), Size(w, 2.dp.toPx()))
                         }
                     }.padding(horizontal = 5.dp, vertical = 2.dp))
-        }
-    }
-}
-
-/** Static real miniatures, reusing the gallery drawing and shipped artwork without selection or drag controls. */
-@Composable
-private fun ShareProfileHighlights(details: ProfileShareDetails) {
-    if (details.unavailableHighlights) {
-        Text(stringResource(R.string.share_highlights_unavailable), fontFamily = ManropeFamily, fontSize = 12.sp,
-            color = Color(0xFF51465D), textAlign = TextAlign.Center)
-    }
-    if (details.achievements.isNotEmpty()) {
-        Row(Modifier.padding(vertical = 8.dp).semantics { contentDescription = "Conquistas destacadas" },
-            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
-            details.achievements.forEach { entry ->
-                val art = rememberAchievementArt(entry, full = false)
-                Canvas(Modifier.size(56.dp).semantics { contentDescription = entry.name }) { drawAchievementPlate(entry, art) }
-            }
-        }
-    }
-    if (details.cards.isNotEmpty()) {
-        Row(Modifier.padding(vertical = 12.dp).semantics { contentDescription = "Cartas destacadas" },
-            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
-            details.cards.forEach { card ->
-                ArcanaCardView(card, rememberArcanaArt(card, full = false), Modifier.width(56.dp), thumbnail = true)
-            }
         }
     }
 }
@@ -701,13 +652,13 @@ fun ProfileShareDialog(name: String, username: String, look: ProfileLook, @Suppr
 ) {
     val context = LocalContext.current
     val ownAvatar = olenastudy.app.ui.components.LocalOwnAvatar.current
-    val link = remember(username) { ProfileShare.link(username) }
+    val link = ProfileShare.APP_URL
     val avatarForCard = ownAvatar ?: olenastudy.app.domain.profile.AvatarComposition.Default
     CardShareDialog(
         heading = stringResource(R.string.social_share_profile),
         previewLabel = stringResource(R.string.share_card_preview, name),
         shareTitle = stringResource(R.string.share_title, name),
-        shareText = ProfileShare.shareText(stringResource(R.string.share_tagline), link),
+        shareText = ProfileShare.shareText(stringResource(R.string.share_tagline), username),
         fileName = "olena-perfil-${username.ifBlank { "cartao" }}.png",
         username = username,
         renderKey = listOf(name, username, look, details, avatarForCard),

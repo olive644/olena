@@ -92,6 +92,14 @@ export const handleProfileHandle = createProfileHandleHandler({
       (await checkRateLimit(rateStore, "profile-handles-write-global", "all", 2000, 86400))
     );
   },
+  // Perguntar se um @ está livre usa a cópia compartilhada do registro. O teto por conta cobre quem
+  // escolhe com calma; o global segura muitas contas juntas.
+  async consumeCheck(uid) {
+    return (
+      (await checkRateLimit(rateStore, "profile-handles-check-day", uid, 150, 86400)) &&
+      (await checkRateLimit(rateStore, "profile-handles-check-global", "all", 5000, 86400))
+    );
+  },
   store: {
     async readOne(key) {
       const response = await fetch(`${config.databaseUrl}/privateProfileHandles/${key}.json`, {

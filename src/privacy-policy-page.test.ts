@@ -93,6 +93,18 @@ describe("página da Política de Privacidade", () => {
     expect(text).not.toContain("Salas de estudo");
   });
 
+  it("explica as perguntas de boas-vindas, a bio, os pronomes e o fogo com amigo", () => {
+    for (const trecho of [
+      "Perguntas de boas-vindas",
+      "Prefiro não dizer",
+      "meta de dias seguidos",
+      "nome da escola e a cidade",
+      "Bio e pronomes",
+      "Fogo com amigo",
+    ])
+      expect(text, `falta na política: ${trecho}`).toContain(trecho);
+  });
+
   it("fala em linguagem simples: sem nomes de fornecedores nem termos técnicos", () => {
     const proibidos = [
       "Firebase",

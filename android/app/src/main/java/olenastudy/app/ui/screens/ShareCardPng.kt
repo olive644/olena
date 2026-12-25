@@ -26,6 +26,8 @@ import olenastudy.app.domain.qr.QrLevel
 import olenastudy.app.ui.components.AvatarDrawPlan
 import olenastudy.app.ui.components.drawAvatar
 import olenastudy.app.ui.components.GlyphColors
+import olenastudy.app.ui.components.OLENA_QR_RATIO
+import olenastudy.app.ui.components.drawOlenaQr
 import olenastudy.app.ui.components.drawPaperText
 import olenastudy.app.ui.components.paperDigitRes
 import olenastudy.app.ui.components.paperTextWidth
@@ -34,11 +36,11 @@ import kotlin.math.max
 /**
  * PNG do cartão do perfil, no mesmo desenho da prévia: um painel grande com o header escolhido e o avatar de corpo
  * (busto) apoiado na borda de baixo, o selo de nível no canto, e embaixo o nome, o @, as etiquetas e a marca à
- * esquerda com o QR à direita. Conquistas e cartas destacadas vêm depois, com os mesmos dados da prévia.
- * Tela de 720 x 960 (1160 com cartas).
+ * esquerda com o QR da Olena à direita. Tela de 720 x 872, sem sobra embaixo.
  */
 object ShareCardPng {
     private const val W = 720
+    internal const val H = 872
     private val Cream = Color.parseColor("#FFF9EF")
     private val Ink = Color.parseColor("#292432")
     private val Muted = Color.parseColor("#51465D")
@@ -46,25 +48,19 @@ object ShareCardPng {
 
     /** Posições fixas do cartão, usadas também pelos testes. */
     internal val Panel = RectF(32f, 32f, 688f, 528f)
-    internal const val QR_X = 456f
-    internal const val QR_Y = 556f
-    internal const val QR_SIZE = 224f
+    internal const val QR_X = 440f
+    internal const val QR_Y = 548f
+    internal const val QR_SIZE = 248f
     /** Topo da primeira linha de etiquetas, ao lado do nome (linha de base em 604). */
     internal const val LABELS_TOP = 574f
-    internal const val BRAND_TOP = 676f
+    internal const val BRAND_TOP = 768f
     internal const val BRAND_LETTER_SVG_HEIGHT = 56f
     internal const val BRAND = "OLENASTUDY"
-    internal const val ACHIEVEMENTS_TOP = 806f
-    internal const val CARDS_TOP_AFTER_ACHIEVEMENTS = 906f
-
+    private const val CALL = "vem estudar comigo"
     fun render(context: Context, name: String, username: String, look: ProfileLook, link: String, level: Int? = null,
         details: ProfileShareDetails = ProfileShareDetails.Empty, avatar: AvatarComposition = AvatarComposition.Default,
     ): Bitmap {
-        check(!details.unavailableHighlights) { "Highlight catalog unavailable" }
-        // A requested real highlight must not silently disappear from the exported card.
-        val cardArt = details.cards.associate { it.id to requireNotNull(loadArcanaArt(context, it, full = false)) { "Card art unavailable" } }
-        val achievementArt = details.achievements.associate { it.id to requireNotNull(loadAchievementArt(context, it, full = true)) { "Achievement art unavailable" } }
-        val height = details.pngHeight
+        val height = H
         val effectiveLevel = (details.level ?: level)?.takeIf { it > 0 }
         val bitmap = Bitmap.createBitmap(W, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
@@ -191,18 +187,14 @@ object ShareCardPng {
         val brandWidth = paperTextWidth(BRAND, brandSvg, brandSvg * .3f)
         miniature(canvas, 40f, BRAND_TOP, brandWidth, brandSvg) { drawPaperText(BRAND, brandWidth / 2f, 0f, brandSvg, brandSvg * .3f, BrandLettering) }
 
-        drawQr(canvas, context, link)
+        // A frase do convite, em letras de papel, entre o @ e a marca.
+        val callWidth = paperTextWidth(CALL, 40f, 12f)
+        val callHeight = 40f * minOf(1f, (textRight - 40f) / callWidth)
+        val fitted = paperTextWidth(CALL, callHeight, callHeight * .3f)
+        miniature(canvas, 40f, 690f, fitted, callHeight * 1.2f) { drawPaperText(CALL, fitted / 2f, 0f, callHeight, callHeight * .3f, CallLettering) }
 
-        details.achievements.forEachIndexed { index, entry ->
-            miniature(canvas, 40f + index * 98f, ACHIEVEMENTS_TOP, 88f, 88f) { drawAchievementPlate(entry, achievementArt.getValue(entry.id)) }
-        }
-        val cardsTop = if (details.achievements.isEmpty()) ACHIEVEMENTS_TOP else CARDS_TOP_AFTER_ACHIEVEMENTS
-        details.cards.forEachIndexed { index, card ->
-            val x = 40f + index * 108f
-            val cardHeight = 90f * 598f / 348f
-            canvas.drawRect(x + 1f, cardsTop + 4f, x + 91f, cardsTop + 4f + cardHeight, Paint().apply { color = Color.parseColor("#6D28D9") })
-            miniature(canvas, x, cardsTop, 90f, cardHeight) { drawArcanaCard(card, cardArt.getValue(card.id), thumbnail = true) }
-        }
+        drawQr(canvas, link)
+
         return bitmap
     }
 
@@ -268,45 +260,12 @@ object ShareCardPng {
         } finally { canvas.restoreToCount(saved) }
     }
 
-    /** QR em ([QR_X], [QR_Y]): células arredondadas, três finders de papel e a estrela no centro. */
-    private fun drawQr(canvas: Canvas, context: Context, link: String) {
-        val matrix = QrCode.encode(link, QrLevel.H)
-        val count = matrix.size
-        val total = QR_SIZE
-        val quiet = total * 4f / (count + 8)
-        val cell = (total - quiet * 2f) / count
-        val ox = QR_X
-        val oy = QR_Y
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.color = Cream
-        canvas.drawRect(ox, oy, ox + total, oy + total, paint)
-        paint.color = Ink
-        for (row in 0 until count) for (column in 0 until count) {
-            val inFinder = (row < 7 && column < 7) || (row < 7 && column >= count - 7) || (row >= count - 7 && column < 7)
-            if (inFinder || !matrix.dark(row, column)) continue
-            val x = ox + quiet + column * cell
-            val y = oy + quiet + row * cell
-            canvas.drawRoundRect(RectF(x, y, x + cell, y + cell), cell * 0.18f, cell * 0.18f, paint)
-        }
-        for ((column, row) in listOf(0 to 0, count - 7 to 0, 0 to count - 7)) {
-            val x = ox + quiet + column * cell
-            val y = oy + quiet + row * cell
-            fun square(dx: Float, dy: Float, side: Float, color: Int, radius: Float) {
-                paint.color = color
-                canvas.drawRoundRect(RectF(x + dx, y + dy, x + dx + side, y + dy + side), radius, radius, paint)
-            }
-            square(0f, 0f, cell * 7, Color.parseColor("#0B5C66"), cell * 0.12f)
-            square(cell, cell, cell * 5, Cream, cell * 0.1f)
-            square(cell * 2, cell * 2, cell * 3, Ink, cell * 0.08f)
-        }
-        val logoSize = total * (1f - 8f / (count + 8)) * 0.24f
-        BitmapFactory.decodeResource(context.resources, R.drawable.art_friends_logo)?.let {
-            val left = ox + (total - logoSize) / 2f
-            val top = oy + (total - logoSize) / 2f
-            canvas.drawBitmap(it, null, RectF(left, top, left + logoSize, top + logoSize), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
-        }
-    }
+    /** O QR da Olena, com o canto de cima à esquerda em ([QR_X], [QR_Y]). */
+    private fun drawQr(canvas: Canvas, link: String) =
+        miniature(canvas, QR_X, QR_Y, QR_SIZE, QR_SIZE * OLENA_QR_RATIO) { drawOlenaQr(QrCode.encode(link, QrLevel.M)) }
 }
+
+private val CallLettering = GlyphColors(androidx.compose.ui.graphics.Color(0xFFFACC15), androidx.compose.ui.graphics.Color(0xFF8A6400))
 
 /** Cores da marca OLENASTUDY em letras de papel: face roxa da marca e profundidade escura, no cartão e no PNG. */
 internal val BrandLettering = GlyphColors(androidx.compose.ui.graphics.Color(0xFF7C3AED), androidx.compose.ui.graphics.Color(0xFF17151C))

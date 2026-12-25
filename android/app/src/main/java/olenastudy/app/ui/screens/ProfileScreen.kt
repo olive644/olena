@@ -34,6 +34,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -85,6 +86,8 @@ import androidx.compose.ui.zIndex
 import olenastudy.app.R
 import olenastudy.app.data.arcana.ArcanaCatalog
 import olenastudy.app.domain.profile.AvatarFraming
+import olenastudy.app.domain.profile.ProfileGap
+import olenastudy.app.domain.profile.gaps
 import olenastudy.app.domain.profile.ProfileInfo
 import olenastudy.app.domain.profile.ProfileLook
 import olenastudy.app.domain.profile.ProfileRules
@@ -145,6 +148,10 @@ fun ProfileScreen(
     var avatarOpen by rememberSaveable { mutableStateOf(false) }
     var coverTab by rememberSaveable { mutableStateOf(false) }
     var editOpen by rememberSaveable { mutableStateOf(false) }
+    var editAt by rememberSaveable { mutableStateOf<ProfileGap?>(null) }
+    val profileRead = rememberAccountProfileRead()
+    val gaps = if (profileRead) info.gaps() else emptyList()
+    val openGap: (ProfileGap) -> Unit = { editAt = it; editOpen = true }
     var achievementsOpen by rememberSaveable { mutableStateOf(false) }
     // Brasão da matéria mais praticada, das conquistas de rodadas de matemática e de inglês.
     val practiceCatalog = remember(context) { olenastudy.app.data.achievements.AchievementTotals.load(context)?.achievements.orEmpty() }
@@ -181,9 +188,13 @@ fun ProfileScreen(
                 } else {
                     CoverCard(look = look, info = info, streaks = streaks, onAvatar = { coverTab = false; avatarOpen = true }, onCover = { coverTab = true; avatarOpen = true }, onEdit = { editOpen = true }, onFriends = { friendsOpen = true }, onQr = { shareOpen = true }, onConnections = { connections = it },
                         practiceSubject = practiceSubject, onPractice = { practicesOpen = true },
-                        statusInset = statusInset, onCoverHeight = { statusCoverHeight = it })
+                        statusInset = statusInset, onCoverHeight = { statusCoverHeight = it }, gaps = gaps, onGap = openGap)
                 }
                 Column(Modifier.fillMaxWidth()) {
+                    if (wide) {
+                        ProfileBio(info.bio, Modifier.padding(horizontal = 32.dp, vertical = 8.dp))
+                        ProfileGapBubbles(gaps, openGap, Modifier.padding(horizontal = 32.dp, vertical = 8.dp))
+                    }
                     favoritesRaw?.takeIf { it !in loadingTexts }?.let { notice ->
                         ProfileSyncNotice(notice, favorites.actionLabel, favorites.retry)
                     }
@@ -223,17 +234,15 @@ fun ProfileScreen(
     connections?.let { kind ->
         AccountConnectionsDialog(initial = kind, onDismiss = { connections = null }, onBack = { connections = null; friendsOpen = true }, onOpenShare = { connections = null; shareOpen = true }, ownAvatarId = look.avatarId)
     }
-    if (shareOpen) {
-        val shareDetails = ProfileShareDetails.fromCollections(
-            cards = effectiveArcana,
-            arcanaCatalog = remember(context) { ArcanaCatalog.load(context) },
-            achievements = effectiveAchievements,
-            achievementCatalog = remember(context) { olenastudy.app.data.achievements.AchievementTotals.load(context)?.achievements.orEmpty() },
+    // Ninguém compartilha um cartão sem nome: antes o app pede o nome.
+    LaunchedEffect(shareOpen) { if (shareOpen && ProfileRules.needsName(info.name)) { shareOpen = false; editOpen = true } }
+    if (shareOpen && !ProfileRules.needsName(info.name)) {
+        val shareDetails = ProfileShareDetails(
             labels = confirmedUsername?.let(ProfileShareLabel::forAccountUsername).orEmpty(),
             level = rememberXpDisplay().level,
         )
         ProfileShareDialog(
-            name = info.name.ifBlank { stringResource(R.string.profile_title) },
+            name = info.name,
             username = confirmedUsername ?: info.username,
             look = look,
             details = shareDetails,
@@ -244,9 +253,12 @@ fun ProfileScreen(
     if (editOpen) {
         ProfileEditDialog(
             current = info,
-            onDismiss = { editOpen = false },
+            onDismiss = { editOpen = false; editAt = null },
+            authenticated = profileRead,
+            focus = editAt,
             onSave = { next ->
                 editOpen = false
+                editAt = null
                 onInfoChange(next)
             },
         )
@@ -329,6 +341,8 @@ internal fun CoverCard(
     onPractice: () -> Unit = {},
     statusInset: Dp = 0.dp,
     onCoverHeight: (Dp) -> Unit = {},
+    gaps: List<ProfileGap> = emptyList(),
+    onGap: (ProfileGap) -> Unit = {},
 ) {
     val colors = OlenaTheme.colors
     val dark = colors.isDark
@@ -414,6 +428,8 @@ internal fun CoverCard(
                         Image(painterResource(R.drawable.art_icon_pen), null, Modifier.size(20.dp))
                     }
                 }
+                ProfileBio(info.bio, Modifier.padding(top = 6.dp))
+                ProfileGapBubbles(gaps, onGap, Modifier.padding(top = 2.dp))
                 FlowRow(Modifier.fillMaxWidth().padding(top = 6.dp).testTag("profile-tags"), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                     ProfileAccountLabels(labels)
@@ -452,6 +468,14 @@ internal fun CoverCard(
           }
         }
     }
+}
+
+/** A bio, no centro, logo abaixo dos pronomes. */
+@Composable
+internal fun ProfileBio(bio: String, modifier: Modifier = Modifier) {
+    if (bio.isBlank()) return
+    Text(bio, modifier.fillMaxWidth().testTag("profile-bio"), fontFamily = ManropeFamily, fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 18.sp,
+        color = OlenaTheme.colors.text, textAlign = TextAlign.Center)
 }
 
 /** Altura da capa móvel antes da primeira medição: 18 + 44 + 6 + 150. */

@@ -79,6 +79,8 @@ import olenastudy.app.ui.components.PaperButton
 import olenastudy.app.ui.components.PaperButtonStyle
 import olenastudy.app.ui.screens.LocalAccountRuntime
 import olenastudy.app.ui.screens.personAvatarFor
+import olenastudy.app.ui.screens.AccountPublicProfileDialog
+import olenastudy.app.ui.screens.profileAction
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -102,11 +104,27 @@ internal sealed interface LeagueState {
  */
 @Composable
 internal fun LeagueScreen(player: olenastudy.app.sound.CuePlayer?) {
+    val view = rememberLeague()
+    LeagueContent(view.state, view.username, LocalOwnAvatar.current, onRetry = view.retry)
+    val username = view.username
+    val last = (view.state as? LeagueState.Ready)?.league?.last
+    if (username != null && last != null) {
+        val context = LocalContext.current
+        val seen = remember(context) { context.getSharedPreferences("olena-league", Context.MODE_PRIVATE) }
+        var shown by remember(username, last.week) { mutableStateOf(seen.getInt(username, -1) >= last.week) }
+        if (!shown) LeagueResultDialog(last, player) { seen.edit().putInt(username, last.week).apply(); shown = true }
+    }
+}
+
+private class LeagueView(val state: LeagueState, val username: String?, val retry: () -> Unit)
+
+/** Lê a liga desta conta e relê quando o XP muda. */
+@Composable
+private fun rememberLeague(): LeagueView {
     val runtime = LocalAccountRuntime.current
     val snapshot = runtime?.snapshot?.collectAsStateWithLifecycle()?.value
     val profile = ((snapshot as? Loadable.Ready)?.value?.profile as? AccountResult.Ok)?.value
     val practiceXp = rememberPracticeXpTotal()
-    val ownAvatar = LocalOwnAvatar.current
     var state by remember { mutableStateOf<LeagueState>(LeagueState.Loading) }
     var attempt by remember { mutableIntStateOf(0) }
     LaunchedEffect(runtime) { runtime?.refresh() }
@@ -125,14 +143,37 @@ internal fun LeagueScreen(player: olenastudy.app.sound.CuePlayer?) {
         // Uma falha ao atualizar não apaga o ranking que já estava na tela.
         if (loaded != LeagueState.Failed || state !is LeagueState.Ready) state = loaded
     }
-    LeagueContent(state, profile?.username, ownAvatar, onRetry = { state = LeagueState.Loading; attempt++ })
-    val username = profile?.username
-    val last = (state as? LeagueState.Ready)?.league?.last
-    if (username != null && last != null) {
-        val context = LocalContext.current
-        val seen = remember(context) { context.getSharedPreferences("olena-league", Context.MODE_PRIVATE) }
-        var shown by remember(username, last.week) { mutableStateOf(seen.getInt(username, -1) >= last.week) }
-        if (!shown) LeagueResultDialog(last, player) { seen.edit().putInt(username, last.week).apply(); shown = true }
+    return LeagueView(state, profile?.username) { state = LeagueState.Loading; attempt++ }
+}
+
+private const val HIDDEN_TEXT = "Seu perfil está privado. Deixe o perfil público para entrar no ranking: as pessoas da sua sala veem seu nome, seu @ e o XP da semana."
+
+/** O mesmo ranking da semana dentro da estante das Olenas: a sala da sua Olena, com cada pessoa aberta ao toque. */
+@Composable
+internal fun LeagueSection() {
+    val view = rememberLeague()
+    LeagueSectionContent(view.state, view.username, LocalOwnAvatar.current, onRetry = view.retry)
+}
+
+@Composable
+internal fun LeagueSectionContent(state: LeagueState, ownUsername: String?, ownAvatar: AvatarComposition?, now: Long? = null, onRetry: () -> Unit = {}) {
+    val colors = OlenaTheme.colors
+    @Composable fun note(text: String) = Text(text, color = colors.muted, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Lettering("ranking da semana", colors.text, colors.muted.copy(alpha = .35f), 26.dp, Modifier.weight(1f).semantics { heading() }, Alignment.CenterStart)
+            if (state is LeagueState.Ready && state.league.endsAt > 0L) Countdown(state.league.endsAt, now)
+        }
+        when (state) {
+            LeagueState.Loading -> note("Carregando o ranking...")
+            LeagueState.SignedOut -> note("Entre na sua conta para disputar o ranking da sua Olena.")
+            LeagueState.Hidden -> note(HIDDEN_TEXT)
+            LeagueState.Failed -> { note("Não deu para abrir o ranking agora."); PaperButton("Tentar de novo", onRetry, Modifier.fillMaxWidth(), style = PaperButtonStyle.Quiet) }
+            is LeagueState.Ready -> {
+                note("Olena de ${OlenaTierNames[state.league.tier - 1]}. ${standing(state.league)}")
+                Places(state.league, ownUsername, ownAvatar)
+            }
+        }
     }
 }
 
@@ -148,7 +189,7 @@ internal fun LeagueContent(state: LeagueState, ownUsername: String?, ownAvatar: 
         when (state) {
             LeagueState.Loading -> HelenaLoading("Abrindo o ranking…", Modifier.fillMaxSize())
             LeagueState.SignedOut -> Message("Entre na sua conta para disputar o ranking da sua Olena.")
-            LeagueState.Hidden -> Message("Seu perfil está privado. Deixe o perfil público para entrar no ranking: as pessoas da sua sala veem seu nome, seu @ e o XP da semana.")
+            LeagueState.Hidden -> Message(HIDDEN_TEXT)
             LeagueState.Failed -> Message("Não deu para abrir o ranking agora.") { PaperButton("Tentar de novo", onRetry, Modifier.fillMaxWidth(), style = PaperButtonStyle.Quiet) }
             is LeagueState.Ready -> Board(state.league, ownUsername, ownAvatar)
         }
@@ -188,29 +229,37 @@ private fun Countdown(endsAt: Long, fixed: Long?) {
 
 @Composable
 private fun Board(league: OlenaLeague, ownUsername: String?, ownAvatar: AvatarComposition?) {
-    val byRank = league.entries.associateBy { it.rank }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         LeagueStage(league.tier)
         Text(
             standing(league), Modifier.fillMaxWidth().padding(vertical = 4.dp), color = OlenaTheme.colors.text, fontFamily = ManropeFamily,
             fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, lineHeight = 21.sp, textAlign = TextAlign.Center,
         )
-        if (league.promoteTo > 0) ZoneTitle("zona de promoção", up = true)
-        for (rank in 1..PLACES) {
-            if (league.demoteFrom == rank) ZoneTitle("zona de rebaixamento", up = false)
-            val zone = when {
-                rank <= league.promoteTo -> Rising
-                league.demoteFrom in 1..rank -> Falling
-                else -> null
-            }
-            Place(rank, byRank[rank], zone, ownUsername, ownAvatar)
-            if (rank == league.promoteTo) Spacer(Modifier.height(6.dp))
-        }
+        Places(league, ownUsername, ownAvatar)
         Text(
             "Vale o XP que você ganha em qualquer prática até domingo. Descer de ranking não tira nenhum troféu seu.",
             Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 20.dp), color = OlenaTheme.colors.muted, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold,
             fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Center,
         )
+    }
+}
+
+/** Os 10 lugares com as zonas. O toque numa pessoa abre o perfil dela. */
+@Composable
+private fun Places(league: OlenaLeague, ownUsername: String?, ownAvatar: AvatarComposition?) {
+    val byRank = league.entries.associateBy { it.rank }
+    var visiting by remember { mutableStateOf<String?>(null) }
+    visiting?.let { username -> AccountPublicProfileDialog(username, onDismiss = { visiting = null }, onBack = { visiting = null }) }
+    if (league.promoteTo > 0) ZoneTitle("zona de promoção", up = true)
+    for (rank in 1..PLACES) {
+        if (league.demoteFrom == rank) ZoneTitle("zona de rebaixamento", up = false)
+        val zone = when {
+            rank <= league.promoteTo -> Rising
+            league.demoteFrom in 1..rank -> Falling
+            else -> null
+        }
+        Place(rank, byRank[rank], zone, ownUsername, ownAvatar) { visiting = it }
+        if (rank == league.promoteTo) Spacer(Modifier.height(6.dp))
     }
 }
 
@@ -263,7 +312,7 @@ private fun LeagueStage(tier: Int) {
 
 /** O nome da zona com três setas de papel que andam para cima ou para baixo. */
 @Composable
-private fun ZoneTitle(text: String, up: Boolean) {
+internal fun ZoneTitle(text: String, up: Boolean) {
     val reduce = LocalReduceMotion.current
     val color = if (up) Rising else Falling
     val beat = if (reduce) -1f else rememberInfiniteTransition(label = "setas").animateFloat(0f, 1f, infiniteRepeatable(tween(1500, easing = LinearEasing)), label = "passo").value
@@ -295,7 +344,7 @@ private val Arrive = CubicBezierEasing(.2f, .9f, .25f, 1.15f)
 
 /** Um dos 10 lugares: medalha nos três primeiros, a cor da zona no papel e o XP contando ao chegar. Lugar sem ninguém fica livre. */
 @Composable
-private fun Place(rank: Int, entry: LeagueEntry?, zone: Color?, ownUsername: String?, ownAvatar: AvatarComposition?) {
+internal fun Place(rank: Int, entry: LeagueEntry?, zone: Color?, ownUsername: String?, ownAvatar: AvatarComposition?, onVisit: (String) -> Unit) {
     val colors = OlenaTheme.colors
     val reduce = LocalReduceMotion.current
     val mine = entry != null && entry.username == ownUsername
@@ -306,11 +355,12 @@ private fun Place(rank: Int, entry: LeagueEntry?, zone: Color?, ownUsername: Str
         zone != null -> lerp(colors.soft, zone, if (colors.isDark) .22f else .13f)
         else -> colors.soft
     }
-    val spoken = if (entry == null) "${rank}º lugar, livre" else "${rank}º lugar, ${entry.name}, ${entry.xp} de XP na semana${if (mine) ", você" else ""}"
+    val spoken = if (entry == null) "${rank}º lugar, livre" else "${rank}º lugar, ${entry.name}, ${entry.xp} de XP na semana${if (mine) ", você" else ""}. Ver perfil"
     Row(
         Modifier.fillMaxWidth()
             .graphicsLayer { val k = arrive.value; alpha = k.coerceIn(0f, 1f) * (if (entry == null) .6f else 1f); translationX = (1f - k) * 46.dp.toPx(); rotationZ = (1f - k) * 2f }
             .paperPlate(base, edge = if (mine) colors.lineStrong else if (zone != null) lerp(base, zone, .45f) else colors.line)
+            .then(if (entry != null) Modifier.profileAction(onClick = { onVisit(entry.username) }) else Modifier)
             .semantics(mergeDescendants = true) { contentDescription = spoken }
             .padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 10.dp).height(if (entry == null && rank > 3) 30.dp else 48.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -323,7 +373,7 @@ private fun Place(rank: Int, entry: LeagueEntry?, zone: Color?, ownUsername: Str
             Text("Lugar livre", Modifier.weight(1f), color = colors.muted, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             return@Row
         }
-        Box(Modifier.size(44.dp)) { AvatarView(personAvatarFor(entry.username, ownUsername, ownAvatar), Modifier.size(44.dp), AvatarFraming.Bust) }
+        Box(Modifier.size(44.dp)) { AvatarView(personAvatarFor(entry.username, ownUsername, ownAvatar, entry.avatar), Modifier.size(44.dp), AvatarFraming.Bust) }
         Column(Modifier.weight(1f)) {
             Text(if (mine) "Você" else entry.name, color = colors.text, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text("@${entry.username}", color = colors.muted, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

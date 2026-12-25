@@ -91,6 +91,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import olenastudy.app.R
 import olenastudy.app.data.math.MathLocalStore
+import olenastudy.app.data.practice.practiceStorage
 import olenastudy.app.domain.profile.DailyStreak
 import olenastudy.app.domain.profile.ProfileStreak
 import olenastudy.app.sound.StreakSounds
@@ -103,15 +104,6 @@ import olenastudy.app.ui.components.PaperButtonStyle
 import olenastudy.app.ui.components.PaperDigits
 import olenastudy.app.ui.components.paperPanel
 
-/** O recorte da chama original com a cor própria da sequência, vermelho coral. */
-private val FlameBack = Color(0xFFD7263D)
-private val FlameMiddle = Color(0xFFFF5A36)
-private val FlameCore = Color(0xFFFFD3BD)
-
-/** A mesma chama apagada: cinza de brasa fria, levemente arroxeada como as sombras do app. */
-private val AshBack = Color(0xFF4C4656)
-private val AshMiddle = Color(0xFF6E6779)
-private val AshCore = Color(0xFF9A93A6)
 
 private val TAU = (2 * PI).toFloat()
 
@@ -121,25 +113,6 @@ internal fun DrawScope.facet(color: Color, unit: Float, vararg points: Float) {
     for (index in 2 until points.size step 2) path.lineTo(points[index] * unit, points[index + 1] * unit)
     path.close()
     drawPath(path, color)
-}
-
-/**
- * Chama num quadro de 48 por 56: cada faceta estica no seu tempo, presa na base. [heat] de 0 a 1 vai da brasa
- * apagada ao coral, e [flicker] dá a força do tremor (a apagada quase não se mexe).
- */
-private fun DrawScope.paperFlame(unit: Float, phase: Float, heat: Float = 1f, flicker: Float = 1f) {
-    fun wave(offset: Float) = sin((phase + offset) * TAU) * flicker
-    val base = Offset(24f * unit, 55f * unit)
-    val h = heat.coerceIn(0f, 1f)
-    scale(1f - .025f * wave(0f), 1f + .04f * wave(0f), base) {
-        facet(lerp(AshBack, FlameBack, h), unit, 25f, 0f, 31f, 21f, 41f, 15f, 47f, 34f, 39f, 51f, 23f, 56f, 5f, 47f, 0f, 32f, 13f, 15f, 15f, 28f)
-    }
-    scale(1f + .03f * wave(.33f), 1f + .09f * wave(.33f), base) {
-        facet(lerp(AshMiddle, FlameMiddle, h), unit, 25f, 0f, 15f, 28f, 30f, 36f, 31f, 21f)
-    }
-    scale(1f + .06f * wave(.66f), 1f + .12f * wave(.66f), base) {
-        facet(lerp(AshCore, FlameCore, h), unit, 23f, 25f, 36f, 43f, 26f, 53f, 14f, 44f)
-    }
 }
 
 /** Fumaça da chama apagada: três losangos que sobem torcendo e somem. [top] é a ponta da chama. */
@@ -165,13 +138,14 @@ private fun rememberPhase(millis: Int): State<Float> {
     )
 }
 
+/** O fogo da sequência. [days] escolhe qual dos fogos aparece ([FireStages]); sem ele, é a chama de sempre. */
 @Composable
-internal fun PaperFlame(modifier: Modifier = Modifier, lit: Boolean = true) {
-    val phase = rememberPhase(if (lit) 1300 else 2400)
+internal fun PaperFlame(modifier: Modifier = Modifier, lit: Boolean = true, days: Int = 0, stage: FireStage = FireStages.of(days)) {
+    val phase = rememberPhase(if (lit) stage.millis else 2400)
     Canvas(modifier) {
         val unit = minOf(size.width / 48f, size.height / 64f)
-        translate((size.width - 48f * unit) / 2f, size.height - 56f * unit) {
-            paperFlame(unit, phase.value, if (lit) 1f else 0f, if (lit) 1f else .15f)
+        translate((size.width - 48f * unit) / 2f, size.height - 57f * unit) {
+            fire(stage, unit, phase.value, if (lit) 1f else 0f, if (lit) 1f else .15f)
             if (!lit) smoke(unit, Offset(25f * unit, 2f * unit), phase.value, 1f)
         }
     }
@@ -211,100 +185,164 @@ private val Embers = List(22) { index -> (index * 97.3f + 20f) % 360f to (.6f + 
 internal class ThawScene(
     val phase: Float,
     val flamePhase: Float,
+    /** Quantas rachaduras já abriram, de 0 a 3. */
     val crack: Float,
     val shake: Float,
+    /** O gelo se partindo: até .15 os cacos só se afastam e ficam suspensos, depois voam. */
     val burst: Float,
-    val heat: Float,
+    /** O calor preso dentro do gelo, que cresce a cada toque. */
+    val glow: Float,
+    /** A brasa que cai de volta no pavio, de 0 a 1. */
+    val ember: Float,
+    /** O fogo subindo pela chama apagada, de 0 (cinza) a 1 (todo aceso). */
+    val climb: Float,
     val flare: Float,
     val sparks: Float,
+    val stage: FireStage = FireStages.Base,
 )
 
+/** O caminho da brasa: desce em zigue-zague, como uma folha, até a base da chama. No quadro de 100. */
+private fun emberAt(t: Float): Offset {
+    val fall = t * t * (3f - 2f * t)
+    return Offset(50f + sin(t * TAU * 1.6f) * 24f * (1f - t), -8f + 84f * fall)
+}
+
 /**
- * Cena do descongelar no quadro de 100: chama apagada no gelo, rachaduras, explosão de cacos e poeira, clarão,
- * a chama que acende exagerada com brasas e anéis de calor, e assenta.
+ * A cena de acender no quadro de 100. Com gelo: cada toque racha o cubo, a água escorre e o calor aparece por dentro; no último os cacos
+ * se afastam, ficam suspensos um instante e voam. Depois uma brasa cai em zigue-zague no pavio, as brasas em volta são puxadas em espiral
+ * e o fogo sobe pela chama cinza, de baixo para cima, até estourar para cima e assentar. Sem gelo, começa na brasa.
  */
 internal fun DrawScope.thawScene(s: ThawScene) {
     val unit = minOf(size.width, size.height) / 100f
-    val ice = 1f - s.burst
+    val ice = 1f - ((s.burst - .15f) / .85f).coerceIn(0f, 1f)
     val bob = sin(s.phase * TAU) * 2f * unit * ice
     translate((size.width - 100f * unit) / 2f + s.shake * unit, (size.height - 100f * unit) / 2f + bob) {
         val center = Offset(50f * unit, 54f * unit)
-        // Anéis de calor que se abrem quando a chama pega.
-        if (s.sparks > 0f && s.sparks < 1f) {
-            listOf(0f, .18f).forEach { delayRing ->
-                val t = ((s.sparks - delayRing) / (1f - delayRing)).coerceIn(0f, 1f)
-                if (t > 0f) drawCircle(FlameMiddle.copy(alpha = (1f - t) * .55f), (12f + 46f * t) * unit, center,
-                    style = Stroke((5f - 4f * t) * unit))
+        fun gem(at: Offset, r: Float, color: Color, alpha: Float) {
+            if (alpha <= 0f || r <= 0f) return
+            drawPath(Path().apply { moveTo(at.x, at.y - r * 1.6f); lineTo(at.x + r, at.y); lineTo(at.x, at.y + r * 1.6f); lineTo(at.x - r, at.y); close() }, color.copy(alpha = alpha.coerceIn(0f, 1f)))
+        }
+        // Ondas de papel que o fogo empurra quando pega: polígonos que se abrem, nas cores dele.
+        if (s.sparks > 0f && s.sparks < 1f) listOf(0f, .16f, .32f).forEachIndexed { ring, late ->
+            val t = ((s.sparks - late) / (1f - late)).coerceIn(0f, 1f)
+            if (t > 0f) {
+                val r = (10f + 52f * t) * unit
+                val path = Path().apply {
+                    for (i in 0 until 9) {
+                        val a = i * TAU / 9f + ring * .35f + t * .4f
+                        val x = center.x + cos(a) * r
+                        val y = center.y + sin(a) * r * .92f
+                        if (i == 0) moveTo(x, y) else lineTo(x, y)
+                    }
+                    close()
+                }
+                drawPath(path, listOf(s.stage.middle, s.stage.back, s.stage.core)[ring].copy(alpha = (1f - t) * .6f), style = Stroke((5f - 4f * t) * unit))
             }
         }
-        // Chama: apagada e encolhida no gelo, depois sobe além do tamanho e assenta.
-        val grow = .82f + .2f * s.burst + s.flare
-        val flameUnit = unit * grow
-        translate(50f * unit - 24f * flameUnit, 80f * unit - 56f * flameUnit) {
-            paperFlame(flameUnit, s.flamePhase, s.heat, .15f + .85f * s.heat + s.flare * 1.4f)
-            if (s.heat < .5f) smoke(flameUnit, Offset(25f * flameUnit, 2f * flameUnit), s.phase, (1f - s.heat * 2f) * ice.coerceAtLeast(.4f))
+        // As brasas em espiral, puxadas para o pavio enquanto o fogo sobe.
+        if (s.climb > 0f && s.climb < 1f) repeat(14) { i ->
+            val t = (s.climb * 1.5f - i * .035f).coerceIn(0f, 1f)
+            val a = i * 2.4f + t * 5f
+            val r = 46f * (1f - t)
+            gem(Offset((50f + cos(a) * r) * unit, (76f + sin(a) * r * .8f) * unit), (2.4f - t) * unit, if (i % 2 == 0) s.stage.middle else s.stage.core, sin(t * PI.toFloat()))
         }
-        // Brasas que saltam em leque e sobem.
+        // A chama: cinza embaixo do gelo; o aceso entra de baixo para cima com a borda recortada em dentes.
+        val grow = .82f + .2f * (1f - ice) + s.flare
+        val flameUnit = unit * grow
+        translate(50f * unit - 24f * flameUnit, 82f * unit - 56f * flameUnit) {
+            if (s.climb < 1f) {
+                fire(s.stage, flameUnit, s.flamePhase, s.glow * .35f, .15f)
+                smoke(flameUnit, Offset(25f * flameUnit, 2f * flameUnit), s.phase, 1f - s.climb)
+            }
+            if (s.climb > 0f) {
+                val line = 60f - 74f * s.climb
+                val edge = Path().apply {
+                    moveTo(-16f * flameUnit, 70f * flameUnit)
+                    lineTo(-16f * flameUnit, line * flameUnit)
+                    for (i in 0..10) lineTo((-16f + i * 8f) * flameUnit, (line + (if (i % 2 == 0) 5f else -5f) + sin(s.flamePhase * TAU + i) * 2f) * flameUnit)
+                    lineTo(64f * flameUnit, 70f * flameUnit)
+                    close()
+                }
+                if (s.climb < 1f) clipPath(edge) { fire(s.stage, flameUnit, s.flamePhase, 1f, 1f + s.flare * 1.4f) }
+                else fire(s.stage, flameUnit, s.flamePhase, 1f, 1f + s.flare * 1.4f)
+            }
+        }
+        // A brasa que cai, com o rastro dela, e o estalo de quando encosta.
+        if (s.ember > 0f && s.climb < .25f) {
+            repeat(6) { i ->
+                val t = (s.ember - i * .045f).coerceAtLeast(0f)
+                val at = emberAt(t)
+                gem(Offset(at.x * unit, at.y * unit), (4f - i * .5f) * unit, if (i == 0) Color.White else if (i < 3) s.stage.middle else s.stage.back, (1f - i * .16f) * (1f - s.climb * 4f))
+            }
+            if (s.ember >= 1f) repeat(8) { i ->
+                val a = i * TAU / 8f
+                val r = 4f + 60f * s.climb
+                gem(Offset((50f + cos(a) * r) * unit, (76f + sin(a) * r * .5f) * unit), 2f * unit, s.stage.core, 1f - s.climb * 4f)
+            }
+        }
+        // Brasas que saltam em leque e sobem quando ele estoura.
         if (s.sparks > 0f && s.sparks < 1f) Embers.forEachIndexed { index, (angle, speed) ->
             val t = s.sparks
             val rad = angle * PI.toFloat() / 180f
-            val x = center.x + cos(rad) * speed * 48f * t * unit
-            val y = center.y - 10f * unit + sin(rad) * speed * 30f * t * unit - 34f * t * t * unit
-            val r = (2.6f - 1.8f * t) * unit
-            val color = if (index % 3 == 0) FlameCore else if (index % 3 == 1) FlameMiddle else Color(0xFFFFE066)
-            val path = Path().apply { moveTo(x, y - r * 1.6f); lineTo(x + r, y); lineTo(x, y + r * 1.6f); lineTo(x - r, y); close() }
-            drawPath(path, color.copy(alpha = (1f - t).coerceIn(0f, 1f)))
+            gem(Offset(center.x + cos(rad) * speed * 48f * t * unit, center.y - 10f * unit + sin(rad) * speed * 30f * t * unit - 34f * t * t * unit),
+                (2.6f - 1.8f * t) * unit, listOf(s.stage.core, s.stage.middle, s.stage.back)[index % 3], 1f - t)
         }
-        // Cacos: cada um voa para fora do centro, gira no próprio eixo e cai.
-        if (ice > 0f) IceShards.forEach { shard ->
-            val dx = (shard.cx - 50f) * 2.1f * s.burst * unit
-            val dy = ((shard.cy - 50f) * 1.5f * s.burst + 60f * s.burst * s.burst) * unit
-            translate(dx, dy) {
-                rotate(shard.spin * 140f * s.burst, Offset(shard.cx * unit, shard.cy * unit)) {
-                    facet(shard.color.copy(alpha = .5f * ice), unit, *shard.points)
+        if (ice > 0f) {
+            // O calor preso: uma faceta quente que respira dentro do cubo.
+            if (s.glow > 0f) {
+                val r = (12f + 16f * s.glow + sin(s.flamePhase * TAU) * 1.5f) * unit
+                drawPath(Path().apply { moveTo(center.x, center.y - r); lineTo(center.x + r * .8f, center.y); lineTo(center.x, center.y + r); lineTo(center.x - r * .8f, center.y); close() },
+                    s.stage.middle.copy(alpha = .45f * s.glow * ice))
+            }
+            // Cacos: primeiro se afastam e param no ar, depois giram para fora e caem.
+            val apart = (s.burst / .15f).coerceIn(0f, 1f)
+            val fly = 1f - ice
+            IceShards.forEach { shard ->
+                val dx = (shard.cx - 50f) * (.16f * apart + 2.3f * fly) * unit
+                val dy = ((shard.cy - 50f) * (.16f * apart + 1.5f * fly) + 64f * fly * fly) * unit
+                translate(dx, dy) {
+                    rotate(shard.spin * (6f * apart + 170f * fly), Offset(shard.cx * unit, shard.cy * unit)) {
+                        facet(shard.color.copy(alpha = (.5f + .2f * apart) * ice), unit, *shard.points)
+                    }
                 }
             }
         }
-        if (ice > 0f && s.burst == 0f) {
+        if (s.burst == 0f) {
             facet(Color.White.copy(alpha = .85f), unit, 16f, 34f, 22f, 37f, 20f, 58f, 15f, 55f)
             facet(Color.White.copy(alpha = .7f), unit, 34f, 21f, 46f, 15f, 50f, 18f, 38f, 25f)
-            // Rachaduras crescendo por etapa, brancas sobre o azul.
+            // Rachaduras crescendo por etapa, com a luz do fogo por baixo.
             Cracks.forEachIndexed { stage, lines ->
-                val grow = (s.crack - stage).coerceIn(0f, 1f)
-                if (grow > 0f) lines.forEach { line ->
+                val open = (s.crack - stage).coerceIn(0f, 1f)
+                if (open > 0f) lines.forEach { line ->
                     val segments = line.size / 2 - 1
-                    val shown = grow * segments
+                    val shown = open * segments
                     for (index in 0 until segments) {
                         val part = (shown - index).coerceIn(0f, 1f)
                         if (part <= 0f) break
                         val a = Offset(line[index * 2] * unit, line[index * 2 + 1] * unit)
                         val b = Offset(line[index * 2 + 2] * unit, line[index * 2 + 3] * unit)
+                        drawLine(s.stage.middle.copy(alpha = s.glow), a, a + (b - a) * part, 3.4f * unit, StrokeCap.Round)
                         drawLine(Color.White, a, a + (b - a) * part, 1.4f * unit, StrokeCap.Round)
                     }
                 }
             }
+            // A água que escorre do cubo: mais gotas a cada toque.
+            if (s.crack > 0f) listOf(14f, 86f, 30f, 72f, 50f, 40f).take((s.crack * 2f).toInt()).forEachIndexed { i, x ->
+                val t = (s.phase * 2f + i * .37f) % 1f
+                val y = 80f + 18f * t * t
+                facet(Color(0xFF5DA6EE).copy(alpha = (1f - t)), unit, x, y - 5f, x + 2f, y, x, y + 2f, x - 2f, y)
+            }
+            listOf(6f to 18f, 93f to 44f, 4f to 66f, 88f to 90f, 70f to 2f).forEachIndexed { index, (x, y) ->
+                val turn = (s.phase + index * .2f) % 1f
+                val py = y - turn * 8f
+                facet(Color.White.copy(alpha = sin(turn * PI.toFloat()).coerceIn(0f, 1f)), unit, x, py - 3f, x + 2f, py, x, py + 3f, x - 2f, py)
+            }
         }
-        // Poeira de gelo: losangos pequenos que espirram e caem.
-        if (s.burst > 0f && s.burst < 1f) Dust.forEach { (angle, speed) ->
-            val t = s.burst
+        // Poeira de gelo que espirra e cai.
+        if (s.burst > .15f && s.burst < 1f) Dust.forEach { (angle, speed) ->
+            val t = 1f - ice
             val rad = angle * PI.toFloat() / 180f
-            val x = center.x + cos(rad) * speed * 70f * t * unit
-            val y = center.y + sin(rad) * speed * 50f * t * unit + 40f * t * t * unit
-            val r = 1.6f * unit
-            val path = Path().apply { moveTo(x, y - r); lineTo(x + r, y); lineTo(x, y + r); lineTo(x - r, y); close() }
-            drawPath(path, Color(0xFFE8F8FF).copy(alpha = (1f - t)))
-        }
-        // Clarão no instante da quebra.
-        if (s.burst in 0.001f..0.35f) {
-            val t = s.burst / .35f
-            drawCircle(Color.White.copy(alpha = (1f - t) * .8f), (10f + 50f * t) * unit, center)
-        }
-        // Flocos subindo enquanto ainda é gelo.
-        if (ice > 0f) listOf(6f to 18f, 93f to 44f, 4f to 66f, 88f to 90f, 70f to 2f).forEachIndexed { index, (x, y) ->
-            val turn = (s.phase + index * .2f) % 1f
-            val py = y - turn * 8f
-            val alpha = sin(turn * PI.toFloat()) * ice
-            facet(Color.White.copy(alpha = alpha.coerceIn(0f, 1f)), unit, x, py - 3f, x + 2f, py, x, py + 3f, x - 2f, py)
+            gem(Offset(center.x + cos(rad) * speed * 70f * t * unit, center.y + sin(rad) * speed * 50f * t * unit + 40f * t * t * unit), 1.4f * unit, Color(0xFFE8F8FF), 1f - t)
         }
     }
 }
@@ -397,27 +435,60 @@ internal fun StreakNumber(count: Int, modifier: Modifier = Modifier, height: Dp 
     PaperDigits(shown.toString(), modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value }, digitHeight = height)
 }
 
-private const val SEEN = "daily-streak-thaw-v2"
+private const val SEEN = "daily-streak-fire-v3"
 
-/** Aparece uma vez depois que o gelo salvou a sequência: toca no cubo e vê o resultado. */
+/** Descongela a sequência: os dias perdidos ficam cobertos pelo gelo neste aparelho e a conta recebe em seguida. */
 @Composable
-internal fun DailyStreakThaw(streaks: List<ProfileStreak>) {
-    val streak = streaks.firstOrNull { it.record != null } ?: return
-    val record = streak.record ?: return
-    val today = streak.today ?: return
-    val spent = record.frozen.maxOrNull() ?: return
+internal fun rememberThaw(): (Set<LocalDate>) -> Unit {
     val context = LocalContext.current
-    val preferences = remember { context.getSharedPreferences(SEEN, Context.MODE_PRIVATE) }
-    var seen by remember { mutableStateOf(preferences.getString(SEEN, "").orEmpty()) }
-    if (spent.toString() <= seen || spent < today.minusDays(3)) return
-    StreakThawDialog(streak.days, record, today) {
-        preferences.edit().putString(SEEN, spent.toString()).apply()
-        seen = spent.toString()
+    val owner = rememberPlanOwner()
+    return remember(owner) {
+        { days ->
+            olenastudy.app.data.achievements.TrailLedger(context, owner).thawed()
+            olenastudy.app.data.practice.StudyDays(MathLocalStore(context.applicationContext).practiceStorage()).freeze(days)
+        }
     }
 }
 
+/**
+ * O fogo pede atenção em dois momentos, uma vez por dia cada um: quando um dia se perdeu e ainda dá para descongelar, e quando o primeiro
+ * estudo do dia o acende. [calm] é falso no meio de uma lição ou de outra tela cheia, e aí ele espera.
+ */
 @Composable
-private fun StreakThawDialog(count: Int, record: DailyStreak, today: LocalDate, onClose: () -> Unit) {
+internal fun DailyStreakThaw(streaks: List<ProfileStreak>, calm: Boolean = true) {
+    val streak = streaks.firstOrNull { it.record != null } ?: return
+    val record = streak.record ?: return
+    val today = streak.today ?: return
+    val context = LocalContext.current
+    val preferences = remember { context.getSharedPreferences(SEEN, Context.MODE_PRIVATE) }
+    var iced by remember { mutableStateOf(preferences.getString("iced", "").orEmpty()) }
+    var lit by remember { mutableStateOf(preferences.getString("lit", "").orEmpty()) }
+    val thaw = rememberThaw()
+    // O que a cena mostra é decidido quando ela abre: descongelar muda a sequência no meio dela.
+    var scene by remember { mutableStateOf<FireScene?>(null) }
+    val status = record.status(today)
+    val missed = record.rescue(today)
+    LaunchedEffect(calm, record, today, iced, lit) {
+        if (!calm || scene != null) return@LaunchedEffect
+        delay(500)
+        if (missed.isNotEmpty() && iced != today.toString()) scene = FireScene(record.thaw(today), today, missed)
+        else if (status.activeToday && status.count > 0 && lit != today.toString()) scene = FireScene(record, today, emptySet())
+    }
+    scene?.let { shown ->
+        fun done(key: String) = preferences.edit().putString(key, today.toString()).apply()
+        StreakFireDialog(shown, onThaw = { thaw(shown.missed) }) {
+            if (shown.missed.isNotEmpty()) { done("iced"); iced = today.toString() }
+            if (shown.missed.isEmpty() || shown.record.status(today).activeToday) { done("lit"); lit = today.toString() }
+            scene = null
+        }
+    }
+}
+
+/** [record] é a sequência depois da cena; [missed] são os dias que o gelo vai cobrir (vazio: só acendeu). */
+internal class FireScene(val record: DailyStreak, val today: LocalDate, val missed: Set<LocalDate>)
+
+@Composable
+internal fun StreakFireDialog(scene: FireScene, onThaw: () -> Unit, onClose: () -> Unit) {
     val reduce = LocalReduceMotion.current
     val scope = rememberCoroutineScope()
     val enter = remember { Animatable(if (reduce) 1f else 0f) }
@@ -444,72 +515,99 @@ private fun StreakThawDialog(count: Int, record: DailyStreak, today: LocalDate, 
                 scaleY = .82f + .18f * value
                 translationY = (1f - value) * 80.dp.toPx()
             }.clickable(remember { MutableInteractionSource() }, indication = null) {}) {
-                StreakThawSheet(count, record, today, ::close)
+                StreakFireSheet(scene, onThaw, ::close)
             }
         }
     }
 }
 
 @Composable
-internal fun StreakThawSheet(count: Int, record: DailyStreak, today: LocalDate, onClose: () -> Unit, startThawed: Boolean = false) {
+internal fun StreakFireSheet(scene: FireScene, onThaw: () -> Unit, onClose: () -> Unit, preview: ThawScene? = null, startDone: Boolean = false) {
     val colors = OlenaTheme.colors
     val reduce = LocalReduceMotion.current
     val haptics = LocalHapticFeedback.current
     val sound = rememberCuePlayer()
     val scope = rememberCoroutineScope()
-    var thawed by rememberSaveable { mutableStateOf(startThawed) }
-    var breaking by remember { mutableStateOf(false) }
+    val icy = scene.missed.isNotEmpty()
+    val status = scene.record.status(scene.today)
+    val count = status.count
+    val stage = FireStages.of(count)
+    var done by rememberSaveable { mutableStateOf(startDone) }
+    var taps by remember { mutableIntStateOf(0) }
+    val end = if (startDone) 1f else 0f
     val crack = remember { Animatable(0f) }
     val shake = remember { Animatable(0f) }
-    val burst = remember { Animatable(if (startThawed) 1f else 0f) }
-    val heat = remember { Animatable(if (startThawed) 1f else 0f) }
-    val flare = remember { Animatable(if (startThawed) .4f else 0f) }
-    val sparks = remember { Animatable(if (startThawed) 1f else 0f) }
-    // O cartão passa do azul do gelo ao papel do tema junto com a chama.
-    val warm = remember { Animatable(if (startThawed) 1f else 0f) }
+    val glow = remember { Animatable(0f) }
+    val burst = remember { Animatable(if (icy) end else 1f) }
+    val ember = remember { Animatable(end) }
+    val climb = remember { Animatable(end) }
+    val flare = remember { Animatable(if (startDone) .4f else 0f) }
+    val sparks = remember { Animatable(end) }
+    // O cartão passa do azul do gelo ao papel do tema junto com o fogo.
+    val warm = remember { Animatable(if (icy) end else 1f) }
     val phase = rememberPhase(2600)
-    val flamePhase = rememberPhase(1100)
-    fun thaw() {
-        if (breaking) return
-        breaking = true
+    val flamePhase = rememberPhase(stage.millis)
+    suspend fun light() = kotlinx.coroutines.coroutineScope {
+        // 1. A brasa cai em zigue-zague no pavio.
+        sound.play("streak-ember") { StreakSounds.ember() }
+        ember.animateTo(1f, tween(780, easing = LinearEasing))
+        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        // 2. O fogo sobe pela chama cinza, puxando as brasas em volta.
+        sound.play("streak-ignite") { StreakSounds.ignite() }
+        launch { warm.animateTo(1f, tween(700)) }
+        climb.animateTo(1f, tween(620, easing = FastOutSlowInEasing))
+        // 3. Estoura para cima e assenta com mola.
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        launch { sparks.animateTo(1f, tween(1100, easing = LinearOutSlowInEasing)) }
+        flare.animateTo(.85f, tween(260, easing = FastOutSlowInEasing))
+        delay(120)
+        sound.play("streak-settle") { StreakSounds.settle() }
+        flare.animateTo(.4f, spring(.42f, Spring.StiffnessLow))
+        done = true
+    }
+    fun still() = scope.launch {
+        listOf(burst, ember, climb, sparks, warm).forEach { it.snapTo(1f) }
+        flare.snapTo(.4f)
+        done = true
+    }
+    fun tap() {
+        if (!icy || taps >= 3 || done) return
+        val step = taps++
+        if (reduce) {
+            taps = 3
+            onThaw()
+            still()
+            return
+        }
         scope.launch {
-            if (reduce) {
-                heat.snapTo(1f); burst.snapTo(1f); flare.snapTo(.4f); sparks.snapTo(1f); warm.snapTo(1f)
-                thawed = true
-                return@launch
-            }
-            // 1. Três estalos: a rachadura cresce a cada um e o cubo treme mais forte.
-            repeat(3) { step ->
-                sound.play("streak-crack-$step") { StreakSounds.crack(step) }
-                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                launch { crack.animateTo(step + 1f, tween(150, easing = LinearOutSlowInEasing)) }
-                val force = 2f + step * 2f
-                listOf(force, -force, force * .6f, 0f).forEach { shake.animateTo(it, tween(32)) }
-                delay(170)
-            }
-            // 2. Quebra: clarão, cacos e poeira.
+            // Cada toque abre uma rachadura, treme mais forte e acende mais calor lá dentro.
+            sound.play("streak-crack-$step") { StreakSounds.crack(step) }
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            launch { crack.animateTo(step + 1f, tween(170, easing = LinearOutSlowInEasing)) }
+            launch { glow.animateTo((step + 1) / 3f, tween(420)) }
+            val force = 2f + step * 2f
+            listOf(force, -force, force * .6f, 0f).forEach { shake.animateTo(it, tween(36)) }
+            if (step < 2) return@launch
+            onThaw()
+            // O gelo cede: os cacos se afastam, ficam suspensos e só então voam.
+            burst.animateTo(.15f, tween(150, easing = LinearOutSlowInEasing))
+            delay(260)
             sound.play("streak-shatter") { StreakSounds.shatter() }
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-            launch { burst.animateTo(1f, tween(700, easing = FastOutSlowInEasing)) }
-            delay(160)
-            // 3. A chama pega com exagero: esquenta, cresce muito além do normal e solta brasas.
-            sound.play("streak-ignite") { StreakSounds.ignite() }
-            launch { heat.animateTo(1f, tween(260)) }
-            launch { warm.animateTo(1f, tween(600)) }
-            launch { sparks.animateTo(1f, tween(1100, easing = LinearOutSlowInEasing)) }
-            flare.animateTo(.85f, tween(320, easing = FastOutSlowInEasing))
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-            delay(220)
-            // 4. Assenta com mola até o tamanho de repouso.
-            sound.play("streak-settle") { StreakSounds.settle() }
-            flare.animateTo(.4f, spring(.42f, Spring.StiffnessLow))
-            thawed = true
+            launch { glow.animateTo(0f, tween(400)) }
+            burst.animateTo(1f, tween(760, easing = FastOutSlowInEasing))
+            light()
         }
+    }
+    LaunchedEffect(Unit) {
+        if (icy || done || preview != null) return@LaunchedEffect
+        if (reduce) still() else { delay(320); light() }
     }
     val face = lerp(Color(0xFF5AA9F5), colors.surface, warm.value)
     val light = lerp(Color(0xFF7FC0FF), colors.soft, warm.value)
     val edge = lerp(Color(0xFF2774C9), colors.line, warm.value)
-    val stage by animateDpAsState(if (thawed) 170.dp else 260.dp, spring(.8f, Spring.StiffnessLow), label = "streak-stage")
+    val height by animateDpAsState(if (done) 190.dp else 270.dp, spring(.8f, Spring.StiffnessLow), label = "streak-stage")
+    val fresh = stage.days > 0 && stage.days == count && status.activeToday
     Column(
         Modifier.fillMaxWidth().paperSheet(face, light, edge).verticalScroll(rememberScrollState())
             .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 28.dp),
@@ -518,35 +616,48 @@ internal fun StreakThawSheet(count: Int, record: DailyStreak, today: LocalDate, 
     ) {
         Image(painterResource(R.drawable.art_close), "Fechar",
             Modifier.align(Alignment.End).profileAction(role = Role.Button, onClick = onClose).padding(8.dp).size(30.dp))
+        val waiting = icy && taps < 3 && !done
         Canvas(
-            Modifier.fillMaxWidth().height(stage)
-                .then(if (thawed) Modifier else Modifier.profileAction(role = Role.Button, onClick = ::thaw))
-                .semantics { contentDescription = if (thawed) "Chama acesa" else "Toque para descongelar" },
+            Modifier.fillMaxWidth().height(height)
+                .then(if (waiting) Modifier.profileAction(role = Role.Button, onClick = ::tap) else Modifier)
+                .semantics { contentDescription = if (waiting) "Fogo congelado. Toque para quebrar o gelo" else if (done) "Fogo aceso: ${stage.name}" else "Acendendo o fogo" },
         ) {
-            thawScene(ThawScene(phase.value, flamePhase.value, crack.value, shake.value, burst.value, heat.value, flare.value, sparks.value))
+            thawScene(preview ?: ThawScene(phase.value, flamePhase.value, crack.value, shake.value, burst.value, glow.value, ember.value, climb.value, flare.value, sparks.value, stage))
         }
-        if (!breaking && !thawed) {
-            Text("Toque para descongelar", fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold,
-                fontSize = 20.sp, textAlign = TextAlign.Center, color = Color(0xFF0B1B3A),
-                modifier = Modifier.padding(bottom = 24.dp).graphicsLayer {
-                    alpha = .78f + .22f * sin(phase.value * TAU)
-                })
+        if (waiting) {
+            val days = scene.missed.size
+            Text("Seu fogo congelou", fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 24.sp, textAlign = TextAlign.Center,
+                color = Color(0xFF0B1B3A), modifier = Modifier.semantics { heading() })
+            Text(
+                when (taps) {
+                    0 -> (if (days == 1) "Você ficou 1 dia sem estudar. " else "Você ficou $days dias sem estudar. ") +
+                        "Toque no gelo para salvar sua sequência de $count ${if (count == 1) "dia" else "dias"}."
+                    1 -> "Está rachando. Toque de novo!"
+                    else -> "Só mais um toque!"
+                },
+                fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 22.sp, textAlign = TextAlign.Center, color = Color(0xFF0B1B3A),
+            )
+            Text((if (days == 1) "Usa 1 dos seus " else "Usa $days dos seus ") + "${scene.record.freezesLeft + days} congelamentos. Se deixar apagar, volta para o zero.",
+                fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
+                color = Color(0xFF0B1B3A), modifier = Modifier.padding(bottom = 12.dp))
         }
         AnimatedVisibility(
-            thawed,
+            done,
             enter = if (reduce) fadeIn(tween(0)) else fadeIn(tween(320, 120)) + expandVertically(tween(380)) +
                 slideInVertically(tween(420, easing = FastOutSlowInEasing)) { it / 4 },
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 StreakNumber(count)
-                Text("Sequência de dias", fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp,
-                    textAlign = TextAlign.Center, color = colors.text, modifier = Modifier.semantics { heading() })
-                Text("O gelo segurou sua sequência.", fontFamily = ManropeFamily, fontSize = 14.sp,
-                    textAlign = TextAlign.Center, color = colors.muted)
-                Spacer(Modifier.height(4.dp))
-                DailyStreakWeek(record, today)
-                Spacer(Modifier.height(4.dp))
-                PaperButton("Vamos lá", onClose, Modifier.fillMaxWidth(), style = PaperButtonStyle.Accent)
+                Text(if (fresh) "Novo fogo: ${stage.name}!" else if (count == 1) "dia de sequência" else "dias de sequência", fontFamily = ManropeFamily,
+                    fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, textAlign = TextAlign.Center, color = colors.text, modifier = Modifier.semantics { heading() })
+                Text(
+                    if (!status.activeToday) "O gelo segurou sua sequência. Estude hoje para ela crescer."
+                    else FireStages.next(count)?.let { next -> (next.days - count).let { if (it == 1) "Falta 1 dia" else "Faltam $it dias" } + " para o fogo ${next.name}." }
+                        ?: "Você chegou ao último fogo. Ele é seu.",
+                    fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center, color = colors.muted,
+                )
+                DailyStreakWeek(scene.record, scene.today)
+                PaperButton("Vamos lá", onClose, Modifier.padding(top = 4.dp).fillMaxWidth(), style = PaperButtonStyle.Accent)
             }
         }
     }
@@ -648,7 +759,7 @@ internal fun HeaderStreakChips(streaks: List<ProfileStreak>, coins: Int = 0, mod
             contentDescription = if (streak == null) "Carregando a sequência" else
                 "Sequência de dias: $count, " + if (lit) "chama acesa hoje" else "chama apagada, faça uma atividade hoje"
         }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            PaperFlame(Modifier.size(22.dp, 28.dp), lit = lit)
+            PaperFlame(Modifier.size(22.dp, 28.dp), lit = lit, days = count)
             Text(if (streak == null) "…" else count.toString(), fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
                 color = if (lit) Color(0xFFC81E3A) else Color(0xFF6E6779))
         }

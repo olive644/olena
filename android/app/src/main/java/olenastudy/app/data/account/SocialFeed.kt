@@ -43,8 +43,12 @@ data class SocialProfileData(
     val level: Int? = null,
     val coverId: String? = null,
     val details: SocialProfileDetails? = null,
+    /** O personagem que a pessoa montou, como ela publicou. Nulo: nunca publicou. */
+    val avatar: olenastudy.app.domain.profile.AvatarComposition? = null,
+    /** Fogo, Elo e XP para o balão da visita. Nulo quando a pessoa ainda não publicou. */
+    val showcase: ProfileShowcase? = null,
 ) {
-    fun toPerson() = SocialPerson(username, name, avatarId, followsYou, followed, details?.frameId ?: "none")
+    fun toPerson() = SocialPerson(username, name, avatarId, followsYou, followed, details?.frameId ?: "none", avatar)
 }
 
 data class SocialConnectionsPage(val kind: String, val owner: String, val people: List<SocialProfileData>, val next: Int?)
@@ -212,7 +216,15 @@ object SocialFeedParser {
         return SocialProfileData(
             username, name, avatar, followers, following, followsYou, followed, shared, blocked,
             achievements, achievementDates, achievementFavorites, cardFavorites, cardDates, details?.level, cover, details,
+            olenastudy.app.domain.profile.AvatarComposition.decode(str("avatar")), showcase(item["showcase"]),
         )
+    }
+
+    /** Um resumo que o app não entende só não aparece: não derruba o perfil. */
+    private fun showcase(element: JsonElement?): ProfileShowcase? {
+        val item = element as? JsonObject ?: return null
+        fun number(name: String) = (item[name] as? JsonPrimitive)?.takeUnless { it.isString }?.longOrNull?.takeIf { it >= 0 }
+        return ProfileShowcase((number("streak") ?: return null).coerceAtMost(3650).toInt(), (number("elo") ?: 0L).coerceAtMost(4000).toInt(), number("xp") ?: 0L)
     }
 
     private fun idList(element: JsonElement?, max: Int = 1000): List<String>? {

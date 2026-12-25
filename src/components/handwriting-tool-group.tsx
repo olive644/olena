@@ -20,6 +20,15 @@ type HandwritingToolGroupProps = {
   onOpenShapeInsert: () => void;
 };
 
+/** Ícone recortado das ferramentas: o desenho mora no arquivo, não no JavaScript. */
+function ToolArt({ href }: { href: string }) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <use href={href} />
+    </svg>
+  );
+}
+
 export function HandwritingToolGroup({
   textMode,
   tool,
@@ -44,9 +53,7 @@ export function HandwritingToolGroup({
         aria-pressed={!textMode && tool === "ruler"}
         onClick={() => onSelectTool("ruler")}
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-          <use href="/navigation-icons/paper/handwriting-static-0.svg#art" />
-        </svg>
+        <ToolArt href="/navigation-icons/paper/handwriting-static-0.svg#art" />
         <b className="ruler-tool-unit" aria-hidden="true">
           {rulerUnit}
         </b>
@@ -64,9 +71,7 @@ export function HandwritingToolGroup({
         aria-pressed={!textMode && tool === "curve"}
         onClick={() => onSelectTool("curve")}
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-          <use href="/navigation-icons/paper/notebook-tool-curve.svg#art" />
-        </svg>{" "}
+        <ToolArt href="/navigation-icons/paper/notebook-tool-curve.svg#art" />{" "}
         <span>{uiText(347)}</span>
         {!textMode && tool === "curve" && (
           <span className="handwriting-tool-disclosure">
@@ -81,9 +86,7 @@ export function HandwritingToolGroup({
         aria-pressed={!textMode && tool === "coordinates"}
         onClick={() => onSelectTool("coordinates")}
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-          <use href="/navigation-icons/paper/notebook-tool-coordinates.svg#art" />
-        </svg>
+        <ToolArt href="/navigation-icons/paper/notebook-tool-coordinates.svg#art" />
         <span>{uiText(352)}</span>
         {!textMode && tool === "coordinates" && (
           <span className="handwriting-tool-disclosure">
@@ -98,9 +101,7 @@ export function HandwritingToolGroup({
         aria-pressed={layersOpen}
         onClick={() => onToggleLayers()}
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-          <use href="/navigation-icons/paper/notebook-tool-layers.svg#art" />
-        </svg>{" "}
+        <ToolArt href="/navigation-icons/paper/notebook-tool-layers.svg#art" />{" "}
         <span>{uiText(354)}</span>
       </button>
       <button
@@ -166,15 +167,11 @@ export function HandwritingToolGroup({
         <PaperEditorIcon name="sticky" /> <span>{uiText(363)}</span>
       </button>
       <button type="button" aria-label={uiText(364)} onClick={() => onAddTable()}>
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-          <use href="/navigation-icons/paper/notebook-tool-table.svg#art" />
-        </svg>
+        <ToolArt href="/navigation-icons/paper/notebook-tool-table.svg#art" />
         <span>{uiText(366)}</span>
       </button>
       <button type="button" aria-label={uiText(229)} onClick={() => onOpenShapeInsert()}>
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-          <use href="/navigation-icons/paper/notebook-tool-shapes.svg#art" />
-        </svg>
+        <ToolArt href="/navigation-icons/paper/notebook-tool-shapes.svg#art" />
         <span>{uiText(229)}</span>
       </button>
       <button

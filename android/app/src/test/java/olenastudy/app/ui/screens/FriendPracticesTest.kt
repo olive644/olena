@@ -4,9 +4,8 @@ import olenastudy.app.data.account.SocialProfileStreaks
 import olenastudy.app.data.achievements.AchievementCollection
 import olenastudy.app.data.achievements.AchievementEntry
 import olenastudy.app.data.achievements.PracticeSubject
-import olenastudy.app.domain.profile.AvatarCatalog
+import olenastudy.app.domain.profile.AvatarComposition
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -34,19 +33,13 @@ class FriendPracticesTest {
             friendPractices(catalog, published(), SocialProfileStreaks(pomodoro = 0, timer = 0, islands = 3)))
     }
 
-    @Test fun `avatar de outra pessoa e sorteado pelo arroba e sempre o mesmo`() {
-        assertEquals(AvatarCatalog.forPerson("ana.exemplo"), AvatarCatalog.forPerson("ana.exemplo"))
-        assertNotEquals(AvatarCatalog.forPerson("ana.exemplo"), AvatarCatalog.forPerson("bia.exemplo"))
-        val avatar = AvatarCatalog.forPerson("ana.exemplo")
-        assertEquals(avatar, avatar.normalized())
-        // Tom de pele humano, nunca um dos de fantasia (azul, menta, lilás).
-        (1..40).forEach { assertTrue(AvatarCatalog.forPerson("pessoa$it").skin in AvatarCatalog.HUMAN_SKINS) }
-    }
-
-    @Test fun `nas listas dos outros o proprio usuario aparece com o avatar que montou`() {
-        val mine = AvatarCatalog.forPerson("qualquer").copy(hair = 3)
-        assertEquals(mine, personAvatarFor("eu.exemplo", "eu.exemplo", mine))
-        assertEquals(AvatarCatalog.forPerson("ana.exemplo"), personAvatarFor("ana.exemplo", "eu.exemplo", mine))
-        assertEquals(AvatarCatalog.forPerson("eu.exemplo"), personAvatarFor("eu.exemplo", null, mine))
+    @Test fun `cada pessoa aparece com o personagem que publicou`() {
+        val mine = AvatarComposition(hair = 3)
+        val ana = AvatarComposition(clothes = 2, hair = 5)
+        assertEquals(mine, personAvatarFor("eu.exemplo", "eu.exemplo", mine, ana))
+        assertEquals(ana, personAvatarFor("ana.exemplo", "eu.exemplo", mine, ana))
+        // Quem nunca montou o seu vê o padrão no próprio perfil, e é o padrão que os outros veem.
+        assertEquals(AvatarComposition.Default, personAvatarFor("ana.exemplo", "eu.exemplo", mine))
+        assertEquals(ana, personAvatarFor("eu.exemplo", null, mine, ana))
     }
 }

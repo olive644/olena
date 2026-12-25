@@ -73,6 +73,16 @@ internal fun accountIdentityNotice(): String? {
     return if (ready == null) stringResource(R.string.profile_account_loading) else null
 }
 
+/** A conta foi lida nesta sessão: só assim um campo vazio quer dizer "não preenchido", e não "ainda não chegou". */
+@Composable
+internal fun rememberAccountProfileRead(): Boolean {
+    val runtime = LocalAccountRuntime.current ?: return false
+    val session by runtime.session.state.collectAsStateWithLifecycle()
+    val snapshot by runtime.snapshot.collectAsStateWithLifecycle()
+    val uid = (session as? olenastudy.app.data.auth.AccountState.SignedIn)?.uid ?: return false
+    return (snapshot as? Loadable.Ready)?.value?.takeIf { it.uid == uid }?.identity is AccountResult.Ok
+}
+
 /** O handle publicado, nunca o rascunho local, determina os rótulos da conta. */
 @Composable
 internal fun rememberConfirmedAccountUsername(): String? {

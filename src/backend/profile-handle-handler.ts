@@ -77,6 +77,8 @@ export function createProfileHandleHandler(options: {
   consume(uid: string): Promise<boolean>;
   // Limite mais apertado para reservar e apagar, que leem e gravam o registro inteiro.
   consumeWrite?(uid: string): Promise<boolean>;
+  // Limite de perguntar quais @ estão livres, que lê o registro inteiro quando a cópia envelhece.
+  consumeCheck?(uid: string): Promise<boolean>;
   afterDelete?(request: Request): Promise<void>;
 }) {
   return async (request: Request): Promise<Response> => {
@@ -135,6 +137,31 @@ export function createProfileHandleHandler(options: {
         username = body.username;
         if ((username === "oliver644" && !owner) || isReservedHandle(username))
           return reply(409, { error: "Esse @ já está reservado. Escolha outro." });
+      }
+      const asked =
+        request.method === "GET" ? new URL(request.url).searchParams.get("check") : null;
+      if (asked !== null) {
+        // Só diz se cada nome pedido está livre. Não reserva e não conta de quem é.
+        const names = asked.split(",");
+        if (names.length > 8 || !names.every((name) => /^[a-z0-9._]{1,30}$/.test(name)))
+          return reply(400, { error: "Use até 30 letras minúsculas, números, ponto ou _." });
+        if (options.consumeCheck && !(await options.consumeCheck(identity.uid)))
+          return reply(429, { error: "Aguarde um pouco antes de tentar novamente." });
+        const { value } = await options.store.read();
+        const taken = new Set(
+          Object.entries(value)
+            .filter(([id]) => id !== key)
+            .map(([, item]) => item.username),
+        );
+        const current = value[key]?.username || "";
+        return reply(200, {
+          username: current,
+          creks: owner && current === "oliver644",
+          free: names.filter(
+            (name) =>
+              !taken.has(name) && !isReservedHandle(name) && (name !== "oliver644" || owner),
+          ),
+        });
       }
       if (request.method === "GET" && options.store.readOne) {
         const current = (await options.store.readOne(key))?.username || "";

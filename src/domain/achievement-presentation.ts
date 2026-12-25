@@ -52,7 +52,7 @@ export const ACHIEVEMENT_THEMES: Record<
   },
 };
 export function achievementTheme(item: Achievement): AchievementTheme {
-  return item.category === "general"
+  return item.category === "general" || item.category === "trail"
     ? item.theme
     : item.category === "english"
       ? "english"
@@ -62,7 +62,7 @@ export function achievementTheme(item: Achievement): AchievementTheme {
 }
 export function achievementArtPath(item: Achievement, thumb = false) {
   const folder =
-    item.category === "general"
+    item.category === "general" || item.category === "trail"
       ? "general"
       : item.category === "english"
         ? "english"
@@ -79,7 +79,10 @@ export function achievementNumberY(item: Achievement): number {
   return ENGLISH_ACHIEVEMENT_PLATES[key] ?? 115;
 }
 export function achievementFamily(item: Achievement) {
-  return item.category === "general" || item.category === "english" || item.category === "chess"
+  return item.category === "general" ||
+    item.category === "english" ||
+    item.category === "chess" ||
+    item.category === "trail"
     ? item.family
     : `${item.course ?? "mathematics"}-${item.metric}`;
 }

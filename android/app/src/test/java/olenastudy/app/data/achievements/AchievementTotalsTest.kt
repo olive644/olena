@@ -13,9 +13,9 @@ class AchievementTotalsTest {
 
     @Test
     fun `o total e o ALL_ACHIEVEMENTS do site, nao as familias da galeria`() {
-        assertEquals(235, file.total)
-        assertEquals(235, file.achievements.size)
-        assertEquals(235, file.achievements.map { it.id }.toSet().size)
+        assertEquals(264, file.total)
+        assertEquals(264, file.achievements.size)
+        assertEquals(264, file.achievements.map { it.id }.toSet().size)
         assertEquals(59, tiles.size)
     }
 
@@ -23,9 +23,9 @@ class AchievementTotalsTest {
     fun `as abas somam as conquistas e as familias coincidem com os cartoes da galeria`() {
         assertEquals(57, file.achievements.count { it.tab == "math" })
         assertEquals(74, file.achievements.count { it.tab == "english" })
-        assertEquals(56, file.achievements.count { it.tab == "general" })
+        assertEquals(85, file.achievements.count { it.tab == "general" })
         listOf("math", "english", "general").forEach { tab ->
-            assertEquals("familias de $tab", AchievementCatalog.byTab(tiles, tab).size, file.achievements.filter { it.tab == tab }.map { it.family }.toSet().size)
+            assertEquals("familias de $tab", AchievementCatalog.byTab(tiles, tab).size, file.achievements.filter { it.tab == tab && !it.family.startsWith("fire-") && !it.family.startsWith("road-") }.map { it.family }.toSet().size)
         }
     }
 

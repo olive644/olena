@@ -207,6 +207,7 @@ export function createChessMatchHandler(options: {
           80,
         ),
         photoUrl: profileAvatarSource(accounts[id]?.display?.photoUrl),
+        ...(accounts[id]?.display?.avatar ? { avatar: accounts[id].display.avatar } : {}),
       });
       const view = (id: string, match: ChessMatch) => ({
         id,

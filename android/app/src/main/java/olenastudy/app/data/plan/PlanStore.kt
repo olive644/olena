@@ -24,6 +24,7 @@ class PlanStore(context: Context, private val owner: String) {
 
     var plans by mutableStateOf(read())
         private set
+    private val trail = olenastudy.app.data.achievements.TrailLedger(app, owner).also { it.roads(plans) }
     private var activeId by mutableStateOf(preferences.getString("active", null))
 
     /** O plano que aparece no Espaço do aluno. */
@@ -55,6 +56,7 @@ class PlanStore(context: Context, private val owner: String) {
     }
 
     private fun write() {
+        trail.roads(plans)
         preferences.edit().putString("plans", json.encodeToString(ListSerializer(StudyPlan.serializer()), plans))
             .putString("active", activeId).remove("plan").apply()
     }

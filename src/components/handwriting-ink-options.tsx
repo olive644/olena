@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { uiText, useLanguage, localizeLabels } from "../i18n/runtime";
 import type { HandwritingTool, Stroke } from "./handwriting-types";
 import { PaperCheckIcon } from "./paper-check-icon";
@@ -31,6 +31,26 @@ const DASH_CHOICES = localizeLabels(
       ["dotted", uiText(1639), uiText(1640), "0.1 9"],
     ] as const,
 );
+
+/** Borracha de papel. Cada modo muda a cor e o que ela apaga embaixo. */
+function EraserArt({
+  dark,
+  light,
+  children,
+}: {
+  dark: string;
+  light: string;
+  children: ReactNode;
+}) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      {children}
+      <path d="m6 13 10-10 7 7-10 10Z" fill={dark} />
+      <path d="m6 13 4-4 7 7-4 4Z" fill={light} />
+      <path d="m16 3 7 7-2 2-7-7Z" fill={light} />
+    </svg>
+  );
+}
 
 export function HandwritingInkOptions({
   tool,
@@ -71,12 +91,9 @@ export function HandwritingInkOptions({
             }}
           >
             <img className="eraser-instrument" src="/erasers/segment.svg" alt="" />
-            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <EraserArt dark="#218b73" light="#80d8bb">
               <path d="M3 21h5m4 0h4" stroke="#218b73" stroke-width="2" />
-              <path d="m6 13 10-10 7 7-10 10Z" fill="#218b73" />
-              <path d="m6 13 4-4 7 7-4 4Z" fill="#80d8bb" />
-              <path d="m16 3 7 7-2 2-7-7Z" fill="#80d8bb" />
-            </svg>
+            </EraserArt>
           </button>
           <button
             type="button"
@@ -89,12 +106,9 @@ export function HandwritingInkOptions({
             }}
           >
             <img className="eraser-instrument" src="/erasers/stroke.svg" alt="" />
-            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <EraserArt dark="#c33466" light="#ffa2ba">
               <path d="m2 18 4 3 4-3 4 3 5-4" fill="none" stroke="#c33466" stroke-width="2" />
-              <path d="m6 13 10-10 7 7-10 10Z" fill="#c33466" />
-              <path d="m6 13 4-4 7 7-4 4Z" fill="#ffa2ba" />
-              <path d="m16 3 7 7-2 2-7-7Z" fill="#ffa2ba" />
-            </svg>
+            </EraserArt>
           </button>
           {onEraserBackgroundChange && (
             <button
@@ -107,13 +121,10 @@ export function HandwritingInkOptions({
               onClick={() => onEraserBackgroundChange(true)}
             >
               <img className="eraser-instrument" src="/erasers/background.svg" alt="" />
-              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <EraserArt dark="#365dba" light="#94b7ff">
                 <path d="M2 3h13v17H2Z" fill="#d9e7ff" />
                 <path d="M4 7h8M4 11h5" stroke="#365dba" />
-                <path d="m6 13 10-10 7 7-10 10Z" fill="#365dba" />
-                <path d="m6 13 4-4 7 7-4 4Z" fill="#94b7ff" />
-                <path d="m16 3 7 7-2 2-7-7Z" fill="#94b7ff" />
-              </svg>
+              </EraserArt>
             </button>
           )}
         </HandwritingToolTips>

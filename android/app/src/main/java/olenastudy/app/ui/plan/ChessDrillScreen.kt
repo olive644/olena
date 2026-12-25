@@ -65,7 +65,7 @@ private fun legalOf(position: Position, text: String): Move? {
  * lance certo numa posição parecida, tocando ou arrastando. O motor decide o que é legal; aqui só se compara com as soluções.
  */
 @Composable
-internal fun ColumnScope.BoardDrill(page: PracticePage.Board, player: CuePlayer?, onAnswer: (Boolean) -> Unit, onNext: () -> Unit, guided: Boolean = false, reward: Int = 0) {
+internal fun ColumnScope.BoardDrill(page: PracticePage.Board, player: CuePlayer?, onAnswer: (Boolean) -> Unit, onNext: () -> Unit, guided: Boolean = false, reward: Int = 0, onContinue: (() -> Unit)? = null) {
     val colors = OlenaTheme.colors
     val reduce = LocalReduceMotion.current
     val scope = rememberCoroutineScope()
@@ -132,6 +132,22 @@ internal fun ColumnScope.BoardDrill(page: PracticePage.Board, player: CuePlayer?
             position = position.make(move)
             moving = false
             last = move
+            // Mate em dois: as pretas respondem no tabuleiro e o exercício segue para o lance final.
+            val answer = drill.reply?.takeIf { ok && onContinue != null }?.let { legalOf(position, it) }
+            if (answer != null) {
+                moving = true
+                hint = null
+                said = "Belo xeque! Olhe a resposta das pretas."
+                delay(if (reduce) 500 else 900)
+                val then = position.board.copyOf()
+                playMoveSound(player, then, answer, reduce = reduce)
+                motion.animate(then, answer, reduce)
+                position = position.make(answer)
+                last = answer
+                delay(700)
+                onContinue?.invoke()
+                return@launch
+            }
             if (ok) {
                 hint = null
                 said = if (drill.mate) "Xeque-mate! Era isso." else "Isso mesmo!"

@@ -3,6 +3,8 @@ package olenastudy.app.data.onboarding
 import olenastudy.app.data.ReadState
 import olenastudy.app.data.settings.AppPreferences
 import olenastudy.app.data.settings.SettingChoices
+import olenastudy.app.data.settings.SettingFlags
+import olenastudy.app.ui.onboarding.NotifyChoice
 import olenastudy.app.domain.focus.PomodoroConfig
 import olenastudy.app.domain.onboarding.OnboardingChoices
 import olenastudy.app.domain.onboarding.OnboardingConfiguration
@@ -23,6 +25,13 @@ class OnboardingApplier(
         if (!record.pending) return
         apply(configuration)
         store.markApplied()
+    }
+
+    /** O que a pessoa aceitou receber. "Agora não" não mexe em nada. */
+    suspend fun applyNotify(choice: NotifyChoice) {
+        if (choice == NotifyChoice.None) return
+        preferences.set(SettingFlags.NotifyStudy, true)
+        for (flag in listOf(SettingFlags.NotifyFollowers, SettingFlags.NotifyActivity, SettingFlags.NotifyNews)) preferences.set(flag, choice == NotifyChoice.All)
     }
 
     suspend fun apply(configuration: OnboardingConfiguration) {

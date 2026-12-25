@@ -312,7 +312,8 @@ private const val MAX_REQUEST_BYTES = 4096
 private const val MAX_PUBLISHED = 400
 
 /** Uma linha do ranking global. */
-data class LeaderboardEntry(val rank: Int, val username: String, val name: String, val photoUrl: String, val cover: String?, val xp: Long)
+data class LeaderboardEntry(val rank: Int, val username: String, val name: String, val photoUrl: String, val cover: String?, val xp: Long,
+    val avatar: olenastudy.app.domain.profile.AvatarComposition? = null)
 
 /** O ranking de uma lista (`practice` ou `chess`), com a posição e o XP desta conta quando ela aparece nele. */
 data class Leaderboard(val board: String, val entries: List<LeaderboardEntry>, val mineRank: Int?, val mineXp: Long?)
@@ -332,6 +333,7 @@ internal fun parseLeaderboard(text: String): Leaderboard? = try {
                 username = text(o, "username") ?: return null, name = text(o, "name") ?: return null,
                 photoUrl = text(o, "photoUrl") ?: return null, cover = text(o, "cover"),
                 xp = (o["xp"] as? JsonPrimitive)?.content?.toLongOrNull() ?: return null,
+                avatar = olenastudy.app.domain.profile.AvatarComposition.decode(text(o, "avatar")),
             )
         }
         val mine = board["mine"] as? kotlinx.serialization.json.JsonObject
@@ -341,19 +343,33 @@ internal fun parseLeaderboard(text: String): Leaderboard? = try {
 
 /**
  * Publica o XP da conta (todas as práticas e só o de xadrez) para os rankings globais. Só vale com o perfil público ligado (é de lá que
- * o servidor tira o nome); o resto do `share` é repetido igual, para não mudar o perfil. O servidor limita o salto por envio.
+ * o servidor tira o nome); o resto do `share` é repetido igual, para não mudar o perfil. O servidor limita o salto por envio. Junto vão o
+ * personagem ([avatar], quando mudou) e o resumo do balão. Sem XP nenhum, só o personagem e o resumo são enviados. Um servidor que ainda
+ * não conhece os dois recusa o pedido inteiro: nesse caso o XP segue sozinho.
  */
-suspend fun ProfileSocialApi.publishXp(self: SocialProfileData, practice: Long, chess: Long): AccountResult<SocialFeedData> {
+suspend fun ProfileSocialApi.publishXp(
+    self: SocialProfileData, practice: Long, chess: Long,
+    avatar: olenastudy.app.domain.profile.AvatarComposition? = null, showcase: ProfileShowcase? = null,
+): AccountResult<SocialFeedData> {
     if (!self.shared || practice < 0 || chess < 0 || chess > practice || practice > 10_000_000L) return AccountResult.Err(AccountFailure.InvalidResponse)
     val photo = SocialFeedParser.avatarByFile.entries.firstOrNull { it.value == self.avatarId }?.key ?: return AccountResult.Err(AccountFailure.InvalidResponse)
-    val body = buildJsonObject {
+    fun body(look: Boolean) = buildJsonObject {
         put("action", "share")
         put("enabled", true)
         put("name", self.name)
         put("photoUrl", "/profile-avatars/$photo")
         self.coverId?.let { put("cover", it) }
         put("expectedUsername", self.username)
-        put("xp", kotlinx.serialization.json.JsonObject(mapOf("practice" to JsonPrimitive(practice), "chess" to JsonPrimitive(chess))))
+        if (practice > 0) put("xp", kotlinx.serialization.json.JsonObject(mapOf("practice" to JsonPrimitive(practice), "chess" to JsonPrimitive(chess))))
+        if (look) {
+            avatar?.let { put("avatar", it.encode()) }
+            showcase?.day?.let { day ->
+                put("showcase", kotlinx.serialization.json.JsonObject(mapOf(
+                    "streak" to JsonPrimitive(showcase.streak.coerceIn(0, 3650)), "day" to JsonPrimitive(day.toString()), "elo" to JsonPrimitive(showcase.elo.coerceIn(0, 4000)))))
+            }
+        }
     }.toString()
-    return sendShare(body)
+    val sent = sendShare(body(look = true))
+    val old = (sent as? AccountResult.Err)?.failure == AccountFailure.InvalidResponse && (avatar != null || showcase != null)
+    return if (old && practice > 0) sendShare(body(look = false)) else sent
 }

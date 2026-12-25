@@ -94,14 +94,14 @@ class MainActivity : ComponentActivity() {
             ) {
                 // Conta: lê o cofre uma vez e fica disponível para o Perfil (XP, cartas, amigos) e a tela de entrada.
                 val identityActions = (application as OlenaApplication).identityActions
-                LaunchedEffect(Unit) { account.start(); identityActions.start(); olenaApp.mathSync; olenaApp.englishAchievements; olenaApp.chessAchievements }
+                LaunchedEffect(Unit) { account.start(); identityActions.start(); olenaApp.mathSync; olenaApp.englishAchievements; olenaApp.chessAchievements; olenaApp.trailAchievements }
                 CompositionLocalProvider(LocalAccountRuntime provides account, olenastudy.app.ui.screens.LocalIdentityActions provides identityActions) {
                     ReadStateContent(startup.state, startup.retry, stringResource(R.string.loading_app)) { (profile, _) ->
                         val identity = olenastudy.app.ui.screens.rememberAccountIdentity(profile.info, profile.look)
-                        // O avatar montado por peças fica só neste aparelho. Nada dele vai para a conta, que ainda guarda os 16 antigos.
+                        // O avatar montado por peças mora no aparelho e, com o perfil público, vai para a conta: é ele que os outros veem.
                         CompositionLocalProvider(
                             olenastudy.app.ui.components.LocalOwnAvatar provides (profile.avatar ?: olenastudy.app.domain.profile.AvatarComposition.Default),
-                            olenastudy.app.ui.components.LocalOwnAvatarSetter provides { next -> scope.launch { settings.setAvatar(next) } },
+                            olenastudy.app.ui.components.LocalOwnAvatarSetter provides { next -> scope.launch { settings.setAvatar(next); account.publishLook() } },
                         ) {
                         olenastudy.app.ui.onboarding.OnboardingHost(
                             store = onboardingStore,
@@ -116,6 +116,9 @@ class MainActivity : ComponentActivity() {
                                 true
                             },
                             saveAvatar = { look -> scope.launch { settings.setAvatar(look) } },
+                            profileUsername = identity.identity?.let { identity.info.username },
+                            handleDesk = identityActions.handleDesk,
+                            saveUsername = { handle -> if (identity.uid != null && identity.identity != null) identityActions.saveUsername(identity.uid, identity.identity, handle) },
                         ) {
                         olenastudy.app.ui.plan.BlackHoleHost {
                         androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {

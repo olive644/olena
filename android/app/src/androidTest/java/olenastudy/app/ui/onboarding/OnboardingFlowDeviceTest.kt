@@ -164,9 +164,11 @@ class OnboardingFlowDeviceTest {
         waitFor("Como devo te chamar?")
         compose.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("Maria")
         click("Avançar")
+        click("Prefiro não dizer")
         waitFor("Personalize seu visual!")
         click("Avançar")
-        click("Estudo por conta própria"); click("Avançar")
+        click("Estudo por conta própria")
+        wishToNotify()
         answerRest()
         waitFor("Continuar com e-mail")
         shotWindow("create-account-light")
@@ -199,12 +201,15 @@ class OnboardingFlowDeviceTest {
         shotWindow("olena-rive-b")
     }
 
+    /** Do que a pessoa mais quer até os lembretes: tocar já avança e as cenas passam sozinhas. */
+    private fun wishToNotify() {
+        for (option in listOf("Tirar notas melhores", "Praticando", "7 dias seguidos")) click(option)
+        waitFor("Agora não"); shot("notify")
+        click("Agora não")
+    }
+
     private fun answerRest() {
-        // Perguntas 2 a 9, sempre uma opção e Avançar.
-        for (option in listOf("Matemática", "Inglês", "Criar uma rotina")) { click(option); click("Avançar") }
-        compose.waitUntilAtLeastOneExists(androidx.compose.ui.test.hasText("Praticando"), 10_000); shot("question-5")
-        click("Visual"); click("Praticando"); click("Avançar")
-        for (option in listOf("Passo a passo", "Foco contínuo", "Python", "15 minutos")) { click(option); click("Avançar") }
+        for (option in listOf("Matemática", "Inglês", "Criar uma rotina", "Passo a passo", "Foco contínuo", "Python", "15 minutos")) click(option)
     }
 
     @Test fun with_an_account_the_name_the_avatar_and_the_school_are_collected_in_light_even_when_the_app_is_dark() {
@@ -212,9 +217,9 @@ class OnboardingFlowDeviceTest {
         click("Prosseguir")
         compose.waitUntilAtLeastOneExists(androidx.compose.ui.test.hasText("Como devo te chamar?"), 10_000)
         compose.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("Maria")
-        compose.waitUntilAtLeastOneExists(androidx.compose.ui.test.hasText("Prazer em te conhecer,", substring = true), 10_000)
         shot("name-dark")
         click("Avançar")
+        click("Feminino")
         compose.waitUntilAtLeastOneExists(androidx.compose.ui.test.hasText("Personalize seu visual!"), 10_000)
         assertEquals("Maria", savedName)
         shot("avatar-dark")
@@ -225,19 +230,20 @@ class OnboardingFlowDeviceTest {
         assertTrue(savedAvatar != null)
         // Ensino médio: modalidade, ano e a busca de escola com resultado real do catálogo.
         click("Estudante do ensino secundário")
-        shot("question-1-dark")
-        click("Avançar")
-        click("Ensino médio"); click("Avançar")
-        click("1º ano do médio"); shot("year-dark"); click("Avançar")
-        compose.waitUntilAtLeastOneExists(androidx.compose.ui.test.hasText("Onde você estuda?"), 10_000)
-        compose.waitUntilAtLeastOneExists(androidx.compose.ui.test.hasText("Recomendadas"), 20_000)
+        click("Ensino médio")
+        click("1º ano do médio")
+        wishToNotify()
+        click("Encontrar minha escola")
+        waitFor("Onde você estuda?")
+        waitFor(" · ")
         shot("school-dark")
         compose.onAllNodesWithText(" · ", substring = true)[0].performClick()
-        click("Avançar")
         answerRest()
         compose.waitUntil(20_000) { result != null }
         val done = result!!
         assertEquals("Maria", done.details["name"])
+        assertEquals("grades", done.details["wish"])
+        assertEquals("7", done.details["streakGoal"])
         assertEquals("custom", done.details["avatar"])
         assertEquals("Ensino médio", done.details["schoolLevel"])
         assertEquals("1º ano do médio", done.details["schoolYear"])

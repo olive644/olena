@@ -150,7 +150,7 @@ private fun ProfileCustomizerBody(
                     color = OlenaTheme.colors.text, textAlign = TextAlign.Center, modifier = Modifier.weight(1f).semantics { heading() })
                 Box(Modifier.size(44.dp))
             }
-            CustomizerStage(look, avatar)
+            CompositionLocalProvider(olenastudy.app.ui.components.LocalAvatarActs provides (category == CustomizerCategory.Expression)) { CustomizerStage(look, avatar) }
             Row(
                 Modifier.fillMaxWidth().background(Dlg.bg).padding(horizontal = 10.dp, vertical = 10.dp).testTag("profile-customizer-categories"),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),

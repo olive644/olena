@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -29,8 +31,9 @@ import olenastudy.app.domain.profile.AvatarLayer
 import olenastudy.app.domain.profile.AvatarLayers
 import olenastudy.app.domain.profile.LayerFrame
 import olenastudy.app.domain.profile.AvatarCatalog
+import olenastudy.app.domain.profile.ExpressionMotion
+import olenastudy.app.domain.profile.FacePose
 import olenastudy.app.domain.profile.SkinFilter
-import kotlin.math.roundToInt
 
 /**
  * Avatar montado por peças, desenhado em camadas como na prévia aprovada (`previews/avatar-editor`).
@@ -47,13 +50,19 @@ fun AvatarView(
     contentDescription: String? = null,
     /** Pisca de vez em quando. As miniaturas do editor ficam paradas, para a grade não virar um pisca-pisca. */
     blinks: Boolean = true,
+    /** Encena a expressão em repetição, com sobrancelhas, olhos, boca e cabeça. [actWait] atrasa o começo, em ms. */
+    acts: Boolean = LocalAvatarActs.current,
+    actWait: Int = 0,
 ) {
     val context = LocalContext.current
     val plan = remember(composition, framing) { AvatarDrawPlan.load(context, composition, framing) }
     val lid = rememberBlink(blinks)
+    val acting = rememberActing(acts, composition.mouth, actWait)
     val ratio = if (framing == AvatarFraming.Bust) AvatarLayers.BUST_WIDTH / AvatarLayers.BUST_HEIGHT else 1f
     val semanticsModifier = if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier
-    Canvas(modifier.aspectRatio(ratio).then(semanticsModifier)) { drawAvatar(plan, if (blinks) lid.value else 0f) }
+    Canvas(modifier.aspectRatio(ratio).then(semanticsModifier)) {
+        drawAvatar(plan, if (blinks) lid.value else 0f, if (acts) ExpressionMotion.pose(composition.mouth, acting.floatValue) else FacePose.Rest)
+    }
 }
 
 /** Camadas, imagens e filtro de pele de um avatar, prontos para desenhar na tela ou num PNG. */
@@ -75,8 +84,8 @@ class AvatarDrawPlan private constructor(
     }
 }
 
-/** O desenho cabe inteiro e centralizado na área, sem distorcer. [lid] vai de 0 (olhos abertos) a 1 (fechados). */
-fun DrawScope.drawAvatar(plan: AvatarDrawPlan, lid: Float = 0f) {
+/** O desenho cabe inteiro e centralizado na área, sem distorcer. [lid] vai de 0 (olhos abertos) a 1 (fechados); [pose] é a encenação. */
+fun DrawScope.drawAvatar(plan: AvatarDrawPlan, lid: Float = 0f, pose: FacePose = FacePose.Rest) {
     val designWidth = AvatarLayers.BUST_WIDTH
     val designHeight = if (plan.framing == AvatarFraming.Bust) AvatarLayers.BUST_HEIGHT else AvatarLayers.HEAD_SIZE
     val scale = minOf(size.width / designWidth, size.height / designHeight)
@@ -89,11 +98,20 @@ fun DrawScope.drawAvatar(plan: AvatarDrawPlan, lid: Float = 0f) {
         if (plan.framing == AvatarFraming.Bust) {
             drawLayers(plan.base, plan.images, plan.skinMatrix, left, top, width, height)
             val headSize = height * AvatarLayers.BUST_HEAD_FRACTION
-            drawLayers(plan.head, plan.images, plan.skinMatrix, left + (width - headSize) / 2f, top, headSize, headSize, lid)
+            drawHead(plan, left + (width - headSize) / 2f, top, headSize, headSize, lid, pose)
         } else {
-            drawLayers(plan.head, plan.images, plan.skinMatrix, left, top, width, height, lid)
+            drawHead(plan, left, top, width, height, lid, pose)
         }
     }
+}
+
+/** A cabeça inteira balança pelo pescoço; as peças do rosto se mexem dentro dela. */
+private fun DrawScope.drawHead(plan: AvatarDrawPlan, left: Float, top: Float, width: Float, height: Float, lid: Float, pose: FacePose) {
+    val unit = height / AvatarLayers.HEAD_SIZE
+    withTransform({
+        translate(pose.dx * unit, pose.dy * unit)
+        rotate(pose.tilt, Offset(left + 152f * unit, top + 250f * unit))
+    }) { drawLayers(plan.head, plan.images, plan.skinMatrix, left, top, width, height, lid, pose) }
 }
 
 /** Desenha as camadas na caixa dada. Camadas de pele seguidas formam um grupo e recebem o filtro juntas. */
@@ -106,7 +124,11 @@ private fun DrawScope.drawLayers(
     boxWidth: Float,
     boxHeight: Float,
     lid: Float = 0f,
+    pose: FacePose = FacePose.Rest,
 ) {
+    val unit = boxHeight / AvatarLayers.HEAD_SIZE
+    val lidL = maxOf(lid, pose.lidL)
+    val lidR = maxOf(lid, pose.lidR)
     val dstOffset = IntOffset(left.toInt(), top.toInt())
     val dstSize = IntSize(boxWidth.toInt().coerceAtLeast(1), boxHeight.toInt().coerceAtLeast(1))
     fun place(frame: LayerFrame): Pair<IntOffset, IntSize> =
@@ -122,10 +144,32 @@ private fun DrawScope.drawLayers(
             val layer = layers[index]
             if (!layer.skinTinted) {
                 val (offset, size) = place(layer.frame)
-                // A sobrancelha desce um pouquinho junto com a pálpebra.
-                val dip = if (lid > 0f && layer.asset.startsWith("sobrancelhas-")) (AvatarLid.BROW_DIP * lid * boxHeight / AvatarLayers.HEAD_SIZE).roundToInt() else 0
-                images[layer.path]?.let { drawAvatarImage(it, offset + IntOffset(0, dip), size) }
-                if (lid > 0f && layer.asset.startsWith("olhos-")) images["avatar/rosto-0.webp"]?.let { face -> drawLids(face, skinMatrix, lid, dstOffset, dstSize) }
+                images[layer.path]?.let { image ->
+                    when {
+                        layer.asset.startsWith("sobrancelhas-") -> {
+                            // Cada sobrancelha se mexe sozinha e desce um pouquinho junto com a pálpebra do olho dela.
+                            val middle = left + 152f * unit
+                            val downL = (pose.browL + AvatarLid.BROW_DIP * lidL) * unit
+                            val downR = (pose.browR + AvatarLid.BROW_DIP * lidR) * unit
+                            if (downL == downR) withTransform({ translate(0f, downL) }) { drawAvatarImage(image, offset, size) }
+                            else {
+                                withTransform({ clipRect(left, top, middle, top + boxHeight); translate(0f, downL) }) { drawAvatarImage(image, offset, size) }
+                                withTransform({ clipRect(middle, top, left + boxWidth, top + boxHeight); translate(0f, downR) }) { drawAvatarImage(image, offset, size) }
+                            }
+                        }
+                        layer.asset.startsWith("boca-") -> {
+                            // A boca abre para baixo, a partir da beira de cima.
+                            val pivot = Offset(left + 153f * unit, top + 228f * unit)
+                            withTransform({
+                                translate(pose.mouthDx * unit, 0f)
+                                rotate(pose.mouthTilt, pivot)
+                                scale(pose.mouthX, pose.mouthY, pivot)
+                            }) { drawAvatarImage(image, offset, size) }
+                        }
+                        else -> drawAvatarImage(image, offset, size)
+                    }
+                }
+                if ((lidL > 0f || lidR > 0f) && layer.asset.startsWith("olhos-")) images["avatar/rosto-0.webp"]?.let { face -> drawLids(face, skinMatrix, lidL, lidR, dstOffset, dstSize) }
                 index += 1
                 continue
             }

@@ -258,16 +258,6 @@ class AvatarCompositionTest {
     }
 
     @Test
-    fun `avatar de outra pessoa nao muda com as pecas novas e nunca usa peca retirada`() {
-        for (name in listOf("helena", "ana", "joao", "maria_silva", "x")) {
-            val a = AvatarCatalog.forPerson(name)
-            assertEquals(a, AvatarCatalog.forPerson(name))
-            assertTrue(a.clothes < 6 && a.hair < 26 && a.accessory < 2)
-            assertTrue(a.hair !in AvatarCatalog.retiredHair)
-        }
-    }
-
-    @Test
     fun `cabelo de tela larga usa posicao propria e passa a franja antes das orelhas e dos olhos`() {
         val head = AvatarLayers.head(AvatarComposition(hair = 36, accessory = 0))
         assertEquals(

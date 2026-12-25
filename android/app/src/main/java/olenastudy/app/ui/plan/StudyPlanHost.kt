@@ -1,5 +1,6 @@
 package olenastudy.app.ui.plan
 
+import olenastudy.app.data.practice.practiceStorage
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -62,6 +63,7 @@ fun PlanHome(
         else -> null
     }
     val xpStore = remember { MathLocalStore(context.applicationContext) }
+    val studyDays = remember { olenastudy.app.data.practice.StudyDays(xpStore.practiceStorage()) }
     val study = (context.applicationContext as? olenastudy.app.OlenaApplication)?.accountServices?.study
     PlanScreenContent(
         plan, player,
@@ -84,6 +86,8 @@ fun PlanHome(
             practice = island?.let { choice -> { onPractice(choice) } },
             focus = onFocus,
             answered = { question, right ->
+                // Responder uma questão da estrada já é estudar: o fogo do dia acende.
+                studyDays.mark()
                 if (right) store.plans.filter { it.id != plan.id && question in it.misses }.forEach { store.save(it.answered(question, true)) }
                 store.plans.firstOrNull { it.id == plan.id }?.let { store.save(it.answered(question, right)) }
             },

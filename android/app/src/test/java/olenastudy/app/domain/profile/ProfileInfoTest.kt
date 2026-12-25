@@ -29,7 +29,9 @@ class ProfileInfoTest {
     fun `validacao usa as mesmas mensagens do site`() {
         val ok = ProfileInfo(name = "Oliver", username = "oliver.644")
         assertNull(validate(ok))
-        assertEquals("Use um nome de até 60 caracteres.", validate(ok.copy(name = "  ")))
+        assertEquals("Escreva seu nome.", validate(ok.copy(name = "  ")))
+        assertEquals("Escreva seu nome.", validate(ok.copy(name = "Seu perfil")))
+        assertEquals("Use um nome de até 60 caracteres.", validate(ok.copy(name = "a".repeat(61))))
         assertEquals("Nome de usuário: use até 30 letras minúsculas, números, ponto ou _.", validate(ok.copy(username = "Oliver!")))
         assertEquals("A bio pode ter até 240 caracteres.", validate(ok.copy(bio = "a".repeat(241))))
         assertEquals("Use apenas um link por rede social.", validate(ok.copy(socialLinks = listOf("instagram.com/a", "instagram.com/b"))))

@@ -16,6 +16,7 @@ class AccountIdentityActions(context: Context, private val account: AccountRunti
     private val config = AccountConfigProvider.fromBuildConfig()
     private val transport = ProfileStateReadTransport(config, UrlConnectionTransport())
     private val handles = ProfileHandleApi(config, transport, account.session)
+    val handleDesk = HandleDesk(handles)
 
     /** Dispositivos conectados (Configurações > Segurança), como `requestAccountDevices` do site. */
     /** Métodos de acesso da conta (Configurações > Conta > Segurança e acesso). */
@@ -66,6 +67,14 @@ class AccountIdentityActions(context: Context, private val account: AccountRunti
             put("socialLinks", JsonArray(next.socialLinks.map(::JsonPrimitive)))
         }
         save(uid, identity, fields)
+    }
+
+    /** Grava só o @ já reservado. Espera a gravação do nome, que na conta nova acontece no mesmo instante. */
+    fun saveUsername(uid: String, identity: AccountIdentity, username: String) {
+        scope.launch {
+            _status.first { it !is Loadable.Loading }
+            save(uid, identity, buildJsonObject { put("username", username) })
+        }
     }
 
     fun retry() {

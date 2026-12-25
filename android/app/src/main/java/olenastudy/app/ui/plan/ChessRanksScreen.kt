@@ -102,9 +102,9 @@ internal fun ChessRanksScreen(elo: Int, onClose: () -> Unit, initialTab: Int = 0
     val runtime = LocalAccountRuntime.current
     val snapshot = runtime?.snapshot?.collectAsStateWithLifecycle()?.value
     val ready = (snapshot as? Loadable.Ready)?.value
-    val entries = (ready?.practiceXp as? AccountResult.Ok)?.value
+    val totalXp = (ready?.xp as? AccountResult.Ok)?.value?.total
     val localChessXp = remember { ChessIslandStore(context).xp.toLong() }
-    val practiceXp = entries?.sumOf { it.xp } ?: 0L
+    val practiceXp = totalXp ?: 0L
     val ownUsername = (ready?.profile as? AccountResult.Ok)?.value?.username
     val ownAvatar = LocalOwnAvatar.current
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
@@ -117,7 +117,7 @@ internal fun ChessRanksScreen(elo: Int, onClose: () -> Unit, initialTab: Int = 0
     val purpleDepth = Color(0x226D28D9)
     BackHandler(onBack = onClose)
     val trophyStore = remember { ChessIslandStore(context) }
-    TrophyEarnedHost(trophyStore, elo, trophyStore.wins, if (entries == null) null else tier, player)
+    TrophyEarnedHost(trophyStore, elo, trophyStore.wins, if (totalXp == null) null else tier, player)
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(48.dp).profileAction(onClick = onClose).semantics { contentDescription = "Fechar" }, contentAlignment = Alignment.Center) {
@@ -174,7 +174,7 @@ internal fun ChessRanksScreen(elo: Int, onClose: () -> Unit, initialTab: Int = 0
                 }
             }
             if (tab == 0) Column(Modifier.padding(horizontal = 16.dp).padding(top = 8.dp)) { LeaderboardSection("chess", ownUsername, ownAvatar) }
-            else Text("O ranking da sua Olena fica na aba Ranking.", color = colors.muted, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            else Column(Modifier.padding(horizontal = 16.dp).padding(top = 8.dp)) { LeagueSection() }
             Spacer(Modifier.height(16.dp))
         }
     }

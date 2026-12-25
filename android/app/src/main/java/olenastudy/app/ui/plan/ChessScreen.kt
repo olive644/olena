@@ -306,7 +306,7 @@ private fun MissedMoves(notation: List<String>, reviews: List<MoveReview?>, miss
 
 /** A janela do fim da partida, no meio da tela: resultado, os lances que valiam mais e a escolha entre rever ou ver o resultado. */
 @Composable
-internal fun EndModal(title: String, win: Boolean, line: String, analysing: Boolean, missed: List<Int>, notation: List<String>, reviews: List<MoveReview?>, onReplay: () -> Unit, onResult: () -> Unit, friend: Boolean = false, onAgain: () -> Unit = {}, onLeave: () -> Unit = {}, reward: String? = null, onShare: () -> Unit = {}, shareLabel: String = "Compartilhar com a Olena", tally: (@Composable () -> Unit)? = null) {
+internal fun EndModal(title: String, win: Boolean, line: String, analysing: Boolean, missed: List<Int>, notation: List<String>, reviews: List<MoveReview?>, onReplay: () -> Unit, onResult: () -> Unit, friend: Boolean = false, onAgain: () -> Unit = {}, onLeave: () -> Unit = {}, reward: String? = null, onShare: () -> Unit = {}, shareLabel: String = "Compartilhar com a Olena", tally: (@Composable () -> Unit)? = null, draw: DrawReason? = null, board: IntArray? = null) {
     val colors = OlenaTheme.colors
     val card = if (colors.isDark) Color(0xFF26222F) else Color(0xFFFFF9EF)
     val row = if (colors.isDark) Color(0xFF332C44) else Color.White
@@ -318,6 +318,7 @@ internal fun EndModal(title: String, win: Boolean, line: String, analysing: Bool
         ) {
             Lettering(title, if (win) Color(0xFFFACC15) else VioletSide, if (win) Color(0xFF4B2373) else Color(0xFF51259B), 44.dp, Modifier.fillMaxWidth(), Alignment.Center)
             Text(line, color = inkOn(card), fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, lineHeight = 21.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            if (draw != null) DrawReasonCard(draw, board)
             tally?.invoke()
             PaperButton(shareLabel, onShare, Modifier.fillMaxWidth(), style = PaperButtonStyle.Quiet, leading = { Image(painterResource(R.drawable.art_friends_share_dark), null, Modifier.size(24.dp)) })
             if (friend) {
@@ -705,8 +706,7 @@ internal fun ChessScreen(
         flagged == -1 -> "O tempo do roxo acabou. O amarelo ganhou!"
         resigned -> if (resignWhite) "O amarelo desistiu. O roxo ganhou!" else "O roxo desistiu. O amarelo ganhou!"
         outcome is Outcome.Checkmate -> if (outcome.whiteWins) "Xeque-mate! O amarelo ganhou." else "Xeque-mate! O roxo ganhou."
-        outcome is Outcome.Stalemate -> "Empate por afogamento."
-        outcome != Outcome.Playing -> "Empate."
+        outcome != Outcome.Playing -> "Ninguém ganhou desta vez."
         position.inCheck() -> if (position.whiteToMove) "Xeque no rei amarelo!" else "Xeque no rei roxo!"
         game.moves.isEmpty() -> "Passem o celular a cada lance. O amarelo começa."
         position.whiteToMove -> "Vez do amarelo. Passe o celular."
@@ -830,7 +830,8 @@ internal fun ChessScreen(
                 else -> "empate"
             }
             EndModal(title, win, line, analysing, missed, game.notation.toList(), reviews.toList(), onReplay = { said = null; reviewIdx = 0 }, onResult = { finish() }, friend = friend, onAgain = onRetry, onLeave = onClose,
-                tally = record?.let { r -> @Composable { ResultTally(r.eloAfter - r.eloDelta, r.eloAfter, r.xp) } }, onShare = { sharing = 1 }, shareLabel = if (friend) "Compartilhar com meu amigo" else "Compartilhar com a Olena")
+                tally = record?.let { r -> @Composable { ResultTally(r.eloAfter - r.eloDelta, r.eloAfter, r.xp) } }, onShare = { sharing = 1 }, shareLabel = if (friend) "Compartilhar com meu amigo" else "Compartilhar com a Olena",
+                draw = if (flagged == 0 && !resigned) DrawReason.of(outcome) else null, board = position.board)
         }
         if (confirming) ConfirmResign(if (friend) "TEM CERTEZA QUE QUER DESISTIR DA PARTIDA E DAR A VITÓRIA PARA O AMIGO?" else "TEM CERTEZA QUE QUER DESISTIR DA PARTIDA E DAR A VITÓRIA PARA OLENA?", onStay = { confirming = false }) { confirming = false; resignWhite = position.whiteToMove; resigned = true; said = null }
         if (sharing != 0) {

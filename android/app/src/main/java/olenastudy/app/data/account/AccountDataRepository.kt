@@ -117,6 +117,8 @@ class AccountDataRepository(
     private val readWorkspace: (suspend () -> AccountResult<String?>)? = null,
     /** Práticas jogadas neste aparelho que a conta ainda não recebeu: contam na tela desde já. */
     private val pendingPractice: (uid: String) -> List<kotlinx.serialization.json.JsonObject> = { emptyList() },
+    /** O livro de XP deste aparelho, quando é da mesma conta: o que ainda não subiu já conta no total e nos rankings. */
+    private val localLedger: (uid: String) -> String? = { null },
     private val saveStreak: suspend (uid: String, record: olenastudy.app.domain.profile.DailyStreak) -> Unit = { _, _ -> },
 ) {
     /**
@@ -144,7 +146,7 @@ class AccountDataRepository(
                     is AccountResult.Err -> feedResult
                 },
                 xp = both(room.await(), profileResult) { a, b ->
-                    val total = AccountXp.total(a, b)
+                    val total = AccountXp.total(a, b, localLedger(uid))
                     XpSummary(total, AccountXp.level(total))
                 },
                 cards = both(math.await(), english.await()) { a, b ->
@@ -163,7 +165,7 @@ class AccountDataRepository(
             )
             onCore?.invoke(core)
             val workspaceResult = workspace.await()
-            val computed = both(both(room.await(), profileResult) { a, b -> AccountXp.ledger(a, b)?.rewards.orEmpty() }, workspaceResult) { rewards, text ->
+            val computed = both(both(room.await(), profileResult) { a, b -> AccountXp.ledger(a, b, localLedger(uid))?.rewards.orEmpty() }, workspaceResult) { rewards, text ->
                 AccountPracticeXp.compute(rewards, text, pendingPractice(uid))
             }
             val practiceXp: AccountResult<List<PracticeXpEntry>> = when (computed) {

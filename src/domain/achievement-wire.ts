@@ -5,6 +5,8 @@ import {
 } from "./math-achievements.js";
 import type { SocialAction } from "./profile-social.js";
 
+/** Teto do corpo de um pedido social: cabe a coleção inteira, com as datas exatas, no formato compacto. */
+export const SHARE_BODY_LIMIT = 6144;
 // Public catalog tokens only. Not an authentication hash or a secret identifier.
 function code(id: string) {
   let value = 2166136261;
@@ -65,7 +67,7 @@ export function decodeAchievements(
     return;
   let list: unknown = item["items"];
   if (item["v"] === 3) {
-    if (typeof list !== "string" || list.length > 4096) return;
+    if (typeof list !== "string" || list.length > SHARE_BODY_LIMIT) return;
     list = list === "" ? [] : list.split(",");
   }
   if (!Array.isArray(list) || list.length > ALL_ACHIEVEMENTS.length) return;

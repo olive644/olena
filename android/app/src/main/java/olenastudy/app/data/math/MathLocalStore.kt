@@ -1,5 +1,6 @@
 package olenastudy.app.data.math
 
+import olenastudy.app.data.practice.practiceStorage
 import android.content.Context
 import android.content.SharedPreferences
 import kotlin.random.Random
@@ -179,6 +180,8 @@ class MathLocalStore(context: Context, name: String = "math_island") : MathRewar
 
     fun recordXp(id: String, xp: Int, completedAt: Long): Boolean = synchronized(LOCK) {
         require(id.isNotEmpty() && xp in 0..10000) { "XP inválido." }
+        // Qualquer prática que rende XP conta como estudo do dia.
+        olenastudy.app.data.practice.StudyDays(practiceStorage()).mark()
         val ledger = (raw(XP_LEDGER_KEY)?.let { runCatching { json.parseToJsonElement(it) as? JsonObject }.getOrNull() }) ?: JsonObject(emptyMap())
         val receipts = (ledger["receipts"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: emptyList()
         if (receipts.contains(id)) return@synchronized false

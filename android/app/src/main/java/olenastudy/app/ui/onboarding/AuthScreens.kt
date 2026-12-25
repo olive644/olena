@@ -1,5 +1,8 @@
 package olenastudy.app.ui.onboarding
 
+import olenastudy.app.sound.OnboardingSounds
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.mutableIntStateOf
 import android.os.Build
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Canvas
@@ -23,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -75,6 +77,22 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import olenastudy.app.ui.LocalReduceMotion
+import olenastudy.app.ui.plan.paperBar
+import olenastudy.app.ui.plan.Lettering
+import olenastudy.app.ui.OlenaWordmark
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import kotlinx.coroutines.launch
@@ -95,16 +113,15 @@ import olenastudy.app.ui.screens.messageRes
 
 private const val SITE = "https://www.olenastudy.com.br"
 
-/** Cores das telas de conta: o creme da tela de entrada no claro e o papel escuro do app no escuro. */
-internal class AuthColors(val dark: Boolean) {
-    val page = if (dark) Color(0xFF17131D) else Color(0xFFFDF6EB)
-    val ink = if (dark) Color(0xFFF4F2EE) else Color(0xFF292432)
-    val muted = if (dark) Color(0xFFBDB6C5) else Color(0xFF6B6570)
-    val field = if (dark) Color(0xFF292432) else Color.White
-    val line = if (dark) Color(0xFF51465D) else Color(0xFFD8C8AC)
-    val base = if (dark) Color(0xFF0F0C14) else Color(0xFFD8C8AC)
-    val link = if (dark) Color(0xFFC4A5FF) else Color(0xFF6A28D9)
-    val error = if (dark) Color(0xFFFF9C9C) else Color(0xFFB3261E)
+/** Cores das telas de conta. São sempre claras, como a entrada e as perguntas, também com o app no tema escuro. */
+internal object AuthColors {
+    val ink = Color(0xFF292432)
+    val muted = Color(0xFF6B6570)
+    val field = Color.White
+    val line = Color(0xFFD8C8AC)
+    val base = Color(0xFFD8C8AC)
+    val link = Color(0xFF6A28D9)
+    val error = Color(0xFFB3261E)
 }
 
 private val AuthPurple = Color(0xFF7433E0)
@@ -141,28 +158,81 @@ internal fun PaperSystemBars(dark: Boolean, navigationDark: Boolean = dark) {
     }
 }
 
-/** Tela inteira com a seta de voltar e a barra de caminho no alto. */
+/** Tela inteira sobre o creme facetado, com a seta de papel. Com [progress], a barra das lições; sem ele, o nome do app. */
 @Composable
-private fun AuthPage(c: AuthColors, progress: Float, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    PaperSystemBars(c.dark)
-    Column(Modifier.fillMaxSize().background(c.page).statusBarsPadding().navigationBarsPadding().imePadding()) {
-        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 24.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(48.dp).semantics { contentDescription = "Voltar" }.clickable(role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.size(24.dp)) {
-                    val u = size.width / 24f
-                    val arrow = Path().apply {
-                        moveTo(2f * u, 12f * u); lineTo(12f * u, 3f * u); lineTo(12f * u, 9f * u); lineTo(22f * u, 9f * u)
-                        lineTo(22f * u, 15f * u); lineTo(12f * u, 15f * u); lineTo(12f * u, 21f * u); close()
-                    }
-                    drawPath(arrow, c.ink)
-                }
-            }
-            Spacer(Modifier.width(8.dp))
-            Box(Modifier.weight(1f).height(12.dp).clip(CircleShape).background(c.line)) {
-                Box(Modifier.fillMaxWidth(progress).height(12.dp).background(AuthPurple, CircleShape))
-            }
-        }
+private fun AuthPage(c: AuthColors, progress: Float?, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    PaperSystemBars(dark = false)
+    EntryFacets(Modifier.fillMaxSize())
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
+        PaperTopBar(progress, onBack)
         content()
+    }
+}
+
+/**
+ * O topo das telas de conta e das perguntas: a seta de papel e, com [progress], a barra amarela das lições (que cresce de uma etapa para
+ * a outra); sem ele, o nome do app. Sem [onBack] o lugar da seta fica vazio, para a barra não pular.
+ */
+@Composable
+internal fun PaperTopBar(progress: Float?, onBack: (() -> Unit)?, onSkip: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (onBack == null) Spacer(Modifier.size(48.dp))
+        else Box(Modifier.size(48.dp).semantics { contentDescription = "Voltar" }.clickable(role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
+            Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.size(32.dp).graphicsLayer { rotationZ = 180f })
+        }
+        if (progress != null) {
+            val shown by animateFloatAsState(progress, if (LocalReduceMotion.current) snap() else spring(dampingRatio = .6f, stiffness = 120f), label = "progresso")
+            Canvas(Modifier.weight(1f).padding(start = 8.dp, end = 12.dp).height(20.dp).semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) }) {
+                paperBar(shown, Color(0xFFEFE4CC), Color(0xFFD7CBB7))
+            }
+            if (onSkip != null) Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onSkip).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                Text("Pular", fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 16.sp, color = Color(0xFF292432))
+            }
+        } else {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { OlenaWordmark() }
+            Spacer(Modifier.width(48.dp))
+        }
+    }
+}
+
+/** O título da entrada, em duas linhas de papel, com a frase de apoio embaixo. */
+@Composable
+private fun AuthTitle(c: AuthColors, top: String, bottom: String, support: String) {
+    Column(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$top $bottom".replaceFirstChar { it.uppercase() }; heading() }) {
+            Lettering(top, c.ink, Color(0xFFD9C7A3), 44.dp, Modifier.fillMaxWidth(), Alignment.Center)
+            Lettering(bottom, Color(0xFF7C3AED), Color(0xFF4B209B), 44.dp, Modifier.fillMaxWidth(), Alignment.Center)
+        }
+        Text(support, Modifier.padding(top = 10.dp), fontFamily = ManropeFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp, color = c.muted, textAlign = TextAlign.Center)
+    }
+}
+
+/** O fundo lilás facetado atrás do avatar. */
+@Composable
+private fun AvatarTile(avatar: AvatarComposition, description: String?, modifier: Modifier) {
+    Box(modifier.clip(ButtonShape).drawBehind {
+        val w = size.width
+        val h = size.height
+        fun cut(color: Long, vararg p: Float) = drawPath(Path().apply { for (i in p.indices step 2) if (i == 0) moveTo(p[0] * w, p[1] * h) else lineTo(p[i] * w, p[i + 1] * h); close() }, Color(color))
+        drawRect(Color(0xFFD9C8F8))
+        cut(0xFFE9DFFC, 0f, 0f, .62f, 0f, .24f, .7f, 0f, .52f)
+        cut(0xFFC9B1F4, 1f, .2f, 1f, 1f, .58f, 1f)
+        cut(0xFFB797EF, 1f, .68f, 1f, 1f, .78f, 1f)
+        cut(0xFFE1D3FA, .62f, 0f, 1f, 0f, 1f, .2f, .7f, .7f)
+    }, contentAlignment = Alignment.BottomCenter) {
+        AvatarView(avatar, Modifier.fillMaxHeight(.94f).aspectRatio(140f / 180f), AvatarFraming.Bust, description)
+    }
+}
+
+/** "ou" entre dois caminhos, com os losangos do carrossel. */
+@Composable
+private fun OrLine(c: AuthColors) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.weight(1f).height(2.dp).background(c.line))
+        EntryMark(false)
+        Text("ou com seu e-mail", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = c.muted)
+        EntryMark(false)
+        Box(Modifier.weight(1f).height(2.dp).background(c.line))
     }
 }
 
@@ -173,7 +243,12 @@ internal fun AuthButton(c: AuthColors, label: String, primary: Boolean, enabled:
     val base = if (primary) Color(0xFF4B209B) else c.base
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).alpha(if (enabled) 1f else .5f).semantics { if (!enabled) disabled() }
-            .onbPanel(face, base, Color(0x22FFFFFF), Color(0x14000000), if (primary) base else c.line, RoundedCornerShape(16.dp), 16.dp, 40.dp, 5.dp)
+            .onbPanel(
+                face, base,
+                facetLight = if (primary) Color(0xFF8A4CE5) else Color(0xFFFBF2E2),
+                facetDark = if (primary) Color(0xFF5924B4) else Color(0xFFF1E6D0),
+                border = if (primary) AuthPurple else c.line, shape = ButtonShape, radius = 13.dp, facet = 26.dp, shift = 5.dp,
+            )
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
@@ -187,16 +262,30 @@ internal fun AuthButton(c: AuthColors, label: String, primary: Boolean, enabled:
 }
 
 @Composable
-private fun GoogleMark() {
-    Image(painterResource(R.drawable.art_provider_google), null, Modifier.size(26.dp))
+private fun GoogleMark(size: Dp = 26.dp) {
+    Image(painterResource(R.drawable.art_provider_google), null, Modifier.size(size))
 }
 
 @Composable
-private fun MailMark() {
-    Canvas(Modifier.size(26.dp)) {
+private fun MailMark(side: Dp = 26.dp) {
+    Canvas(Modifier.size(side)) {
         val u = size.width / 24f
         drawRect(AuthPurple, Offset(2f * u, 5f * u), Size(20f * u, 14f * u))
         drawPath(Path().apply { moveTo(2f * u, 5f * u); lineTo(12f * u, 14f * u); lineTo(22f * u, 5f * u); close() }, Color(0xFFB88CF9))
+    }
+}
+
+/** O cadeado do campo de senha. */
+@Composable
+private fun LockMark() {
+    Canvas(Modifier.size(26.dp)) {
+        val u = size.width / 24f
+        fun cut(color: Long, vararg p: Float) = drawPath(Path().apply { for (i in p.indices step 2) if (i == 0) moveTo(p[0] * u, p[1] * u) else lineTo(p[i] * u, p[i + 1] * u); close() }, Color(color))
+        cut(0xFF7433E0, 6f, 11f, 6f, 6f, 9f, 2f, 15f, 2f, 18f, 6f, 18f, 11f, 15f, 11f, 15f, 7f, 13.5f, 5f, 10.5f, 5f, 9f, 7f, 9f, 11f)
+        cut(0xFFFACC15, 4f, 10f, 20f, 10f, 21f, 20f, 19f, 22f, 5f, 22f, 3f, 20f)
+        cut(0xFFFFE680, 4f, 10f, 13f, 10f, 3.4f, 17f)
+        cut(0xFFB88C13, 20f, 10f, 21f, 20f, 19f, 22f, 13f, 22f)
+        cut(0xFF292432, 12f, 13f, 14f, 15f, 13f, 19f, 11f, 19f, 10f, 15f)
     }
 }
 
@@ -273,48 +362,47 @@ private fun rememberGoogleAction(): GoogleAction {
     }
 }
 
-/** Quem já usou uma conta neste aparelho: o avatar, o nome, Entrar ou trocar de conta. */
+/** Quem já usou uma conta neste aparelho: o avatar, o nome, Entrar ou ir para outra conta. */
 @Composable
 internal fun WelcomeBackScreen(c: AuthColors, account: RememberedAccount, onPassword: () -> Unit, onSwitch: () -> Unit, onBack: () -> Unit) {
     val google = rememberGoogleAction()
     val name = account.name.ifBlank { account.email.substringBefore('@') }
-    AuthPage(c, 1f, onBack) {
+    AuthPage(c, null, onBack) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(Modifier.fillMaxWidth().padding(top = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                OlenaArt(Modifier.size(96.dp), talking = false)
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    "Boas-vindas de volta!",
-                    Modifier.weight(1f).semantics { heading() }
-                        .onbPanel(c.field, c.base, Color.Transparent, Color.Transparent, c.line, RoundedCornerShape(18.dp), 18.dp, 0.dp, 4.dp)
-                        .padding(horizontal = 18.dp, vertical = 14.dp),
-                    fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, lineHeight = 28.sp, color = c.ink,
-                )
+            AuthTitle(c, "boas-vindas", "de volta", "Esta é a última conta usada neste aparelho.")
+            Box(Modifier.widthIn(max = 340.dp).fillMaxWidth()) {
+                Column(
+                    Modifier.fillMaxWidth().padding(top = 74.dp)
+                        .onbPanel(c.field, c.base, Color(0xFFFBF2E2), Color(0xFFF1E6D0), c.line, RoundedCornerShape(12.dp, 26.dp, 12.dp, 22.dp), 22.dp, 28.dp, 6.dp).padding(14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    AvatarTile(LocalOwnAvatar.current ?: AvatarComposition.Default, "Avatar de $name", Modifier.fillMaxWidth().height(172.dp))
+                    Text(name, Modifier.padding(top = 12.dp), fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 24.sp, color = c.ink, textAlign = TextAlign.Center)
+                    Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (account.google) GoogleMark(18.dp) else MailMark(18.dp)
+                        Text(account.email, fontFamily = ManropeFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = c.muted)
+                    }
+                }
+                // A Olena espia por cima do cartão.
+                Image(painterResource(R.drawable.art_olena_discovery_peeking), null, Modifier.align(Alignment.TopCenter).size(96.dp))
             }
-            Spacer(Modifier.height(40.dp))
-            Box(Modifier.size(200.dp).clip(CircleShape).background(c.field), contentAlignment = Alignment.BottomCenter) {
-                AvatarView(LocalOwnAvatar.current ?: AvatarComposition.Default, Modifier.width(140.dp).height(180.dp), AvatarFraming.Bust, "Avatar de $name")
-            }
-            Spacer(Modifier.height(16.dp))
-            Text(name, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = c.ink, textAlign = TextAlign.Center)
-            Text(account.email, fontFamily = ManropeFamily, fontSize = 14.sp, color = c.muted, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(20.dp))
         }
-        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Notice(google.problem, c.error)
             AuthButton(c, "Entrar", primary = true, enabled = !google.busy) { if (account.google) google.start() else onPassword() }
-            Text(
-                "Trocar para outra conta existente",
-                Modifier.fillMaxWidth().clickable(enabled = !google.busy, role = Role.Button, onClick = onSwitch).padding(vertical = 18.dp),
-                fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = c.ink, textAlign = TextAlign.Center,
-            )
+            AuthButton(c, "Entrar em outra conta", primary = false, enabled = !google.busy, onClick = onSwitch)
             TermsLine(c, "Ao usar o app, você aceita os ", Modifier.padding(bottom = 12.dp))
         }
     }
 }
 
-/** Entrar numa conta que já existe: e-mail e senha, recuperação da senha, Google e o caminho para o cadastro. */
+/**
+ * Entrar numa conta que já existe: Google, e-mail e senha, recuperação da senha e o caminho para o cadastro. Com [openGoogle] (quem
+ * veio trocar de conta) a escolha de contas do Google abre sozinha, uma vez; se a pessoa fechar, a tela continua aqui.
+ */
 @Composable
-internal fun SignInScreen(c: AuthColors, initialEmail: String, notice: String?, onRegister: () -> Unit, onBack: () -> Unit) {
+internal fun SignInScreen(c: AuthColors, initialEmail: String, notice: String?, onRegister: () -> Unit, onBack: () -> Unit, openGoogle: Boolean = false, onGoogleOpened: () -> Unit = {}) {
     val runtime = LocalAccountRuntime.current
     val scope = rememberCoroutineScope()
     val google = rememberGoogleAction()
@@ -324,6 +412,11 @@ internal fun SignInScreen(c: AuthColors, initialEmail: String, notice: String?, 
     var failure by remember { mutableStateOf<AccountFailure?>(null) }
     var info by remember { mutableStateOf<String?>(null) }
     val available = runtime != null && runtime.session.configured
+    LaunchedEffect(openGoogle) {
+        if (!openGoogle) return@LaunchedEffect
+        onGoogleOpened()
+        if (available) google.start()
+    }
     val working = busy || google.busy
     val ready = available && !working && email.isNotBlank() && password.isNotEmpty()
     val submit: () -> Unit = {
@@ -339,18 +432,19 @@ internal fun SignInScreen(c: AuthColors, initialEmail: String, notice: String?, 
             }
         }
     }
-    AuthPage(c, 1f, onBack) {
+    AuthPage(c, null, onBack) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Vamos voltar a estudar", Modifier.padding(top = 28.dp).semantics { heading() }, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 27.sp, color = c.ink, textAlign = TextAlign.Center)
-            Text("Boas-vindas de volta!", Modifier.padding(top = 4.dp, bottom = 24.dp), fontFamily = ManropeFamily, fontSize = 18.sp, color = c.muted)
+            AuthTitle(c, "vamos voltar", "a estudar", "Entre e continue de onde parou.")
             Notice(notice, c.link)
             if (!available) Notice(stringResource(R.string.account_unavailable), c.muted)
-            AuthField(c, "E-mail", email, { email = it.take(254) }, KeyboardType.Email, !working, ImeAction.Next)
+            AuthButton(c, "Continuar com o Google", primary = true, enabled = available && !working, icon = { GoogleMark() }, onClick = google.start)
+            OrLine(c)
+            AuthField(c, "E-mail", email, { email = it.take(254) }, KeyboardType.Email, !working, ImeAction.Next, leading = { MailMark() })
             PasswordField(c, "Senha", password, { password = it.take(256) }, !working, submit)
             val problem = failure?.let { stringResource(if (it == AccountFailure.InvalidCredentials) R.string.account_err_credentials else it.messageRes()) }
             Notice(problem ?: google.problem, c.error)
             Notice(info, c.link)
-            AuthButton(c, if (busy) "Aguarde" else "Entrar", primary = true, enabled = ready, onClick = submit)
+            AuthButton(c, if (busy) "Aguarde" else "Entrar com e-mail", primary = false, enabled = ready, onClick = submit)
             LinkRow(c, "Esqueceu a senha? ", "Redefina aqui", !working) {
                 failure = null
                 if (email.isBlank()) {
@@ -366,17 +460,14 @@ internal fun SignInScreen(c: AuthColors, initialEmail: String, notice: String?, 
                     }
                 }
             }
-            Box(Modifier.fillMaxWidth().padding(vertical = 8.dp).height(1.dp).background(c.line))
-            Spacer(Modifier.height(12.dp))
-            AuthButton(c, "Continuar com o Google", primary = false, enabled = available && !working, icon = { GoogleMark() }, onClick = google.start)
             LinkRow(c, "Novo por aqui? ", "Cadastre-se", !working, onRegister)
         }
     }
 }
 
-/** Fim do onboarding de quem está criando a conta: escolher como. */
+/** Fim do onboarding de quem está criando a conta: escolher como. O cartão mostra o que a pessoa montou, com os ícones ([picks]) das respostas. */
 @Composable
-internal fun CreateAccountScreen(c: AuthColors, onEmail: () -> Unit, onBack: () -> Unit) {
+internal fun CreateAccountScreen(c: AuthColors, name: String, avatar: AvatarComposition, picks: List<PickOption>, onEmail: () -> Unit, onBack: () -> Unit) {
     val google = rememberGoogleAction()
     // Quem vem do nome ou da busca da escola pode chegar aqui com o teclado aberto.
     val focus = LocalFocusManager.current
@@ -385,15 +476,30 @@ internal fun CreateAccountScreen(c: AuthColors, onEmail: () -> Unit, onBack: () 
         focus.clearFocus()
         keyboard?.hide()
     }
-    AuthPage(c, .9f, onBack) {
+    AuthPage(c, OnbPath.ACCOUNT, onBack) {
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Text("Comece a estudar do seu jeito, de graça.", Modifier.semantics { heading() }, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, lineHeight = 37.sp, color = c.ink, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(32.dp))
-            OlenaArt(Modifier.size(220.dp), talking = false)
+            AuthTitle(c, "comece", "de graça", "Falta só a conta para guardar o que você montou.")
+            val clock = sceneClock()
+            SoundOnce("onb-account", render = OnboardingSounds::account)
+            Spacer(Modifier.height(10.dp))
+            // Ela sobe de trás do cartão da pessoa e apoia as patas na borda dele.
+            PeekingOlena(168.dp, Modifier.size(190.dp, 160.dp))
+            Row(
+                Modifier.widthIn(max = 340.dp).fillMaxWidth().popIn(delayMillis = 160, rise = 26.dp, from = .84f, tilt = -3f, duration = 560)
+                    .onbPanel(c.field, c.base, Color(0xFFFBF2E2), Color(0xFFF1E6D0), c.line, RoundedCornerShape(12.dp, 26.dp, 12.dp, 22.dp), 22.dp, 24.dp, 5.dp).padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                AvatarTile(avatar, null, Modifier.size(76.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(if (name.isBlank()) "Tudo pronto!" else "Tudo pronto, $name!", fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 18.sp, lineHeight = 22.sp, color = c.ink)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { picks.forEachIndexed { i, pick -> Box(Modifier.popIn(delayMillis = 520 + 140 * i, rise = 0.dp, from = .2f, tilt = -30f, duration = 420).idle(motionOf(pick.id), 5f) { clock.floatValue - 2f - i * .5f }) { PickArt(pick, 32.dp) } } }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Notice(google.problem, c.error)
@@ -428,12 +534,11 @@ internal fun CreateEmailScreen(c: AuthColors, name: String, onExisting: (String)
             }
         }
     }
-    AuthPage(c, .95f, onBack) {
+    AuthPage(c, .97f, onBack) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Crie sua conta", Modifier.padding(top = 28.dp).semantics { heading() }, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 27.sp, color = c.ink, textAlign = TextAlign.Center)
-            Text("Vamos enviar um e-mail para confirmar.", Modifier.padding(top = 4.dp, bottom = 24.dp), fontFamily = ManropeFamily, fontSize = 16.sp, color = c.muted, textAlign = TextAlign.Center)
-            AuthField(c, "E-mail", email, { email = it.take(254) }, KeyboardType.Email, !busy, ImeAction.Next)
-            PasswordField(c, "Senha (8 caracteres ou mais)", password, { password = it.take(128) }, !busy, submit)
+            AuthTitle(c, "crie sua", "conta", "Vamos enviar um e-mail para confirmar.")
+            AuthField(c, "E-mail", email, { email = it.take(254) }, KeyboardType.Email, !busy, ImeAction.Next, leading = { MailMark() })
+            PasswordField(c, "Senha (mínimo 8 caracteres)", password, { password = it.take(128) }, !busy, submit)
             Notice(failure?.let { stringResource(it.messageRes()) }, c.error)
             AuthButton(c, if (busy) "Criando" else "Criar conta", primary = true, enabled = ready, onClick = submit)
             TermsLine(c, "Ao criar a conta, você aceita os ", Modifier.padding(vertical = 16.dp))
@@ -444,7 +549,7 @@ internal fun CreateEmailScreen(c: AuthColors, name: String, onExisting: (String)
 @Composable
 private fun PasswordField(c: AuthColors, label: String, value: String, onChange: (String) -> Unit, enabled: Boolean, onDone: () -> Unit) {
     var visible by remember { mutableStateOf(false) }
-    AuthField(c, label, value, onChange, KeyboardType.Password, enabled, ImeAction.Done, secret = !visible, onDone = onDone) {
+    AuthField(c, label, value, onChange, KeyboardType.Password, enabled, ImeAction.Done, secret = !visible, onDone = onDone, leading = { LockMark() }) {
         Box(
             Modifier.size(48.dp).semantics { contentDescription = if (visible) "Ocultar senha" else "Mostrar senha" }.clickable(role = Role.Button) { visible = !visible },
             contentAlignment = Alignment.Center,
@@ -463,15 +568,17 @@ private fun AuthField(
     ime: ImeAction,
     secret: Boolean = false,
     onDone: () -> Unit = {},
+    leading: @Composable () -> Unit = {},
     trailing: @Composable () -> Unit = {},
 ) {
     val focus = LocalFocusManager.current
     Row(
         Modifier.fillMaxWidth().padding(bottom = 14.dp).heightIn(min = 58.dp)
-            .onbPanel(c.field, c.base, Color.Transparent, Color.Transparent, c.line, RoundedCornerShape(16.dp), 16.dp, 0.dp, 3.dp)
-            .padding(start = 18.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .onbPanel(c.field, c.base, Color(0xFFFBF2E2), Color.Transparent, c.line, ButtonShape, 13.dp, 18.dp, 4.dp)
+            .padding(start = 16.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        leading()
         Box(Modifier.weight(1f)) {
             if (value.isEmpty()) Text(label, fontFamily = ManropeFamily, fontSize = 17.sp, color = c.muted)
             BasicTextField(

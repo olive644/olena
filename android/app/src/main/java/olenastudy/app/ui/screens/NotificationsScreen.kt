@@ -588,9 +588,9 @@ internal fun ActivitiesTab(
                 else "Convide um amigo e mantenham a sequência juntos.", size = 14f)
         } else friends.forEach { pair ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PersonAvatar(pair.person.username, Modifier.size(40.dp))
+                PersonAvatar(pair.person.username, Modifier.size(40.dp), published = pair.person.avatar)
                 Text(pair.person.name, Modifier.weight(1f), color = colors.text, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                PaperFlame(Modifier.size(22.dp, 28.dp), lit = pair.meToday && pair.friendToday)
+                PaperFlame(Modifier.size(22.dp, 28.dp), lit = pair.meToday && pair.friendToday, days = pair.count)
                 Text("${pair.count}", color = colors.text, fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 18.sp)
             }
         }
@@ -614,10 +614,10 @@ internal fun ActivitiesTab(
 
 /** Avatares sobrepostos, como numa pilha de fotos. */
 @Composable
-internal fun AvatarStack(people: List<String>, size: Int = 40) {
-    val shown = people.distinct().take(3)
+internal fun AvatarStack(people: List<olenastudy.app.data.account.SocialProfileData>, size: Int = 40) {
+    val shown = people.distinctBy { it.username }.take(3)
     Box(Modifier.size((size + (shown.size - 1) * size * 6 / 10).dp, size.dp)) {
-        shown.forEachIndexed { index, username -> PersonAvatar(username, Modifier.offset(x = (index * size * 6 / 10).dp).size(size.dp)) }
+        shown.forEachIndexed { index, person -> PersonAvatar(person.username, Modifier.offset(x = (index * size * 6 / 10).dp).size(size.dp), published = person.avatar) }
     }
 }
 
@@ -633,7 +633,7 @@ private fun NoticeGroup(notices: List<SocialNotice>, names: ActivityNames, onVis
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            AvatarStack(notices.map { it.person.username })
+            AvatarStack(notices.map { it.person })
             Column(Modifier.weight(1f)) {
                 Text(NotificationRules.groupText(notices), color = colors.text, fontFamily = ManropeFamily,
                     fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)

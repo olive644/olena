@@ -56,6 +56,9 @@ class CuePlayer(private val enabled: () -> Boolean) {
     /** Sintetiza [key] antes da hora (fora da tela principal), para o som sair no quadro certo de uma animação. */
     fun prepare(key: String, render: () -> ShortArray) { if (enabled()) pcm.getOrPut(key, render) }
 
+    /** Solta da memória os efeitos guardados cuja chave começa com [prefix]. */
+    fun forget(prefix: String) { pcm.keys.removeAll { it.startsWith(prefix) } }
+
     private fun playSamples(samples: ShortArray) {
         try {
             val track = AudioTrack.Builder()

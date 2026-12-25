@@ -51,6 +51,33 @@ internal fun rememberBlink(enabled: Boolean): Animatable<Float, AnimationVector1
     return lid
 }
 
+/** Verdadeiro dentro da aba de expressões da personalização: o avatar grande encena a expressão escolhida. */
+val LocalAvatarActs = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/**
+ * O relógio da encenação, em segundos. Recomeça quando a expressão ([mouth]) muda, espera [wait] ms (cada miniatura entra um pouco
+ * depois da outra) e anda a cerca de 30 quadros por segundo. Com "reduzir movimento", fica em zero, que é o rosto parado.
+ */
+@Composable
+internal fun rememberActing(enabled: Boolean, mouth: Int, wait: Int): androidx.compose.runtime.FloatState {
+    val time = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val reduce = LocalReduceMotion.current
+    LaunchedEffect(enabled, reduce, mouth) {
+        time.floatValue = 0f
+        if (!enabled || reduce) return@LaunchedEffect
+        delay(wait.toLong())
+        val start = androidx.compose.runtime.withFrameNanos { it }
+        var last = start
+        while (true) androidx.compose.runtime.withFrameNanos { now ->
+            if (now - last >= 30_000_000L) {
+                last = now
+                time.floatValue = ((now - start) / 1_000_000L % (olenastudy.app.domain.profile.ExpressionMotion.PERIOD * 1000f).toLong()) / 1000f
+            }
+        }
+    }
+    return time
+}
+
 /**
  * A pálpebra de papel dos olhos "De lado" (`olhos-0`), os únicos que o avatar usa. Os pontos estão na tela de 296 por 296 da arte: a
  * borda de cima do olho, a de baixo e a linha dos cílios com ele fechado.
@@ -97,11 +124,13 @@ private const val STEPS = 12
 private val Lash = Color(0xFF17120F)
 
 /** Desce a pálpebra: o próprio papel do rosto cobre o olho por cima, com um tom de dobra e a linha dos cílios na beira. */
-internal fun DrawScope.drawLids(face: ImageBitmap, skinMatrix: FloatArray, lid: Float, offset: IntOffset, size: IntSize) {
+internal fun DrawScope.drawLids(face: ImageBitmap, skinMatrix: FloatArray, left: Float, right: Float, offset: IntOffset, size: IntSize) {
     val scale = size.width / AvatarLayers.HEAD_SIZE
     fun Offset.placed() = Offset(offset.x + x * scale, offset.y + y * scale)
-    val shut = lid > .94f
-    for (eye in AvatarLid.eyes) {
+    AvatarLid.eyes.forEachIndexed { side, eye ->
+        val lid = if (side == 0) left else right
+        if (lid <= 0f) return@forEachIndexed
+        val shut = lid > .94f
         val edge = List(STEPS + 1) { AvatarLid.edge(eye, lid, it / STEPS.toFloat()) }
         val cover = Path().apply {
             List(STEPS + 1) { AvatarLid.at(eye.top, it / STEPS.toFloat()) }.forEachIndexed { i, p -> p.placed().let { if (i == 0) moveTo(it.x, it.y) else lineTo(it.x, it.y) } }

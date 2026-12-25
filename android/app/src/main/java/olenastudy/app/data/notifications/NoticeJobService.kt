@@ -52,6 +52,7 @@ class NoticeJobService : JobService() {
         runtime.start()
         val uid = (runtime.session.state.first { it !is AccountState.Restoring } as? AccountState.SignedIn)?.uid ?: return
         val prefs = AppPreferences(this).snapshot.first()
+        if (prefs.flag(SettingFlags.NotifyStudy)) StudyReminder.check(this, uid)
         val store = NoticeStore(this)
         val before = store.seen(uid)
         val keys = mutableListOf<String>()

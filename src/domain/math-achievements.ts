@@ -6,6 +6,7 @@ import { zonedDateTime } from "./agenda-calendar.js";
 import { GENERAL_ACHIEVEMENTS, type GeneralAchievement } from "./general-achievement-catalog.js";
 import { ENGLISH_ACHIEVEMENTS, type EnglishAchievement } from "./english-achievement-catalog.js";
 import { CHESS_ACHIEVEMENTS, type ChessAchievement } from "./chess-achievement-catalog.js";
+import { TRAIL_ACHIEVEMENTS, type TrailAchievement } from "./trail-achievement-catalog.js";
 
 export type MathAchievement = {
   category?: "mathematics";
@@ -19,7 +20,7 @@ export type MathAchievement = {
   art: number;
 };
 export type Achievement =
-  MathAchievement | GeneralAchievement | EnglishAchievement | ChessAchievement;
+  MathAchievement | GeneralAchievement | EnglishAchievement | ChessAchievement | TrailAchievement;
 const milestones: readonly [MathAchievement["metric"], string, string, readonly number[]][] = [
   [
     "rounds",
@@ -79,6 +80,7 @@ export const ALL_ACHIEVEMENTS: readonly Achievement[] = [
   ...GENERAL_ACHIEVEMENTS,
   ...ENGLISH_ACHIEVEMENTS,
   ...CHESS_ACHIEVEMENTS,
+  ...TRAIL_ACHIEVEMENTS,
 ];
 export function validAchievementFavorites(value: unknown): value is string[] {
   return validAchievementIds(value) && value.length <= 3;

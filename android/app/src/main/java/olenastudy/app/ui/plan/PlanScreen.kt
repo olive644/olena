@@ -399,7 +399,7 @@ private fun view(context: Context, uri: String) {
 }
 
 @Composable
-private fun SessionCard(plan: StudyPlan, index: Int, color: Color, modifier: Modifier, onBook: () -> Unit) {
+internal fun SessionCard(plan: StudyPlan, index: Int, color: Color, modifier: Modifier, onBook: () -> Unit) {
     val session = plan.sessions[index]
     val colors = OlenaTheme.colors
     val ink = colors.text

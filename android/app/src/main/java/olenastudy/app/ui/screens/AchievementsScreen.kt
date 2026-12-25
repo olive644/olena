@@ -108,7 +108,7 @@ private enum class AchievementTab(val key: String, val icon: Int, val label: Int
 
 /** Nome da conquista com o nível: material nas gerais ("· Bronze") e a meta nas demais, como `title()` do site. */
 internal fun achievementTitle(entry: AchievementEntry): String =
-    if (entry.tab == "general") entry.name + (entry.material?.let { " · $it" } ?: "") else entry.name + " " + entry.target
+    if (entry.tab == "general") entry.name + (entry.material?.let { " $it" } ?: "") else entry.name + " " + entry.target
 
 /**
  * Galeria de Conquistas: título de papel, destaques do perfil, três abas e a grade do site, com a inspeção de cada

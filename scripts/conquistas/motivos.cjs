@@ -2624,4 +2624,163 @@ const gen = {
     s(reg(12, 0, 50, 24), "purple", 0) +
     check(-1, 47.5, 1.55, "white"),
 };
-module.exports = { ...math, ...eng, ...chess, ...gen };
+const FIRES = [
+  ["red", "gold", "glow"],
+  ["violet", "rose", "glow"],
+  ["cobalt", "turq", "white"],
+  ["emerald", "glow", "white"],
+];
+const signpost = (h) => s(box(0, 0, 8, h, 1), "wood", 0) + s(box(0, 0, 24, 6, 2), "leaf", 0);
+/** Placa de estrada em seta, para a direita (q = 1) ou para a esquerda (q = -1). */
+const sign = (y, q, m) =>
+  s(
+    [
+      [-24, 0],
+      [22, 0],
+      [34, 8],
+      [22, 16],
+      [-24, 16],
+    ].map(([a, b]) => [a * q, b + y]),
+    m,
+    3,
+  ) + s(box(-3 * q, y + 6, 26, 4, 0), "cream", 0);
+const trail = {
+  "fire-legend": (m, i) =>
+    s(rt(box(0, 2, 72, 10, 3), 14, 0, 7), "wood", 3) +
+    s(rt(box(0, 2, 72, 10, 3), -14, 0, 7), "wood", 3) +
+    flame(0, 11, 0.8 + i * 0.03, ...FIRES[i]) +
+    (i > 1 ? star(-42, 58, 7) + star(42, 58, 7) : "") +
+    (i > 2 ? star(0, 87, 8) : "") +
+    s(box(0, 0, 40, 6, 2), m, 2),
+  "fire-days": (m, i) =>
+    cal(0, 0, 70, 72, m, "gold") +
+    rep(4, (k) => {
+      const x = k % 2 ? 16 : -16,
+        y = k < 2 ? 29 : 5;
+      return k <= i ? flame(x, y, 0.27, ...FIRES[i]) : s(reg(8, x, y + 9, 5), "cream", 0);
+    }),
+  "fire-thaw": () =>
+    s(
+      [
+        [-40, 0],
+        [40, 0],
+        [46, 18],
+        [36, 62],
+        [14, 78],
+        [-20, 74],
+        [-42, 52],
+        [-46, 16],
+      ],
+      "diamond",
+      4,
+    ) +
+    p(
+      [
+        [-32, 48],
+        [-18, 66],
+        [-10, 66],
+        [-28, 42],
+      ],
+      "white",
+      0,
+    ) +
+    flame(0, 6, 0.66, "red", "gold", "glow") +
+    p(
+      line(
+        [
+          [14, 78],
+          [22, 62],
+          [16, 54],
+          [30, 42],
+        ],
+        2.6,
+      ),
+      "white",
+      0,
+    ) +
+    p(
+      line(
+        [
+          [-46, 16],
+          [-34, 22],
+          [-30, 14],
+        ],
+        2.6,
+      ),
+      "white",
+      0,
+    ) +
+    star(48, 74, 7),
+  "fire-duo": (m, i) =>
+    flame(-24, 6, 0.6 + i * 0.03, "red", "gold", "glow") +
+    flame(24, 6, 0.6 + i * 0.03, "purple", "rose", "glow") +
+    s(box(0, 0, 84, 8, 3), m, 3) +
+    (i > 0 ? star(0, 66, 7 + i * 1.5) : "") +
+    (i > 2 ? star(-24, 76, 5) + star(24, 76, 5) : ""),
+  "road-steps": (m, i) =>
+    rep(4, (k) => s(box(-33 + k * 22, 0, 22, 12 + k * 12, 1), k <= i ? m : "white", 0)) +
+    rep(4, (k) => s(box(-33 + k * 22, 10 + k * 12, 23, 5, 1), k <= i ? "leaf" : "cream", 0)) +
+    s(box(33, 50, 3.4, 34, 0), "ink", 0) +
+    s(
+      [
+        [33, 84],
+        [33, 64],
+        [56, 74],
+      ],
+      "red",
+      0,
+    ) +
+    (i > 2 ? star(-20, 62, 9) : ""),
+  "road-stops": (m, i) =>
+    s(
+      [
+        [-46, 0],
+        [46, 0],
+        [22, 22],
+        [-22, 22],
+      ],
+      "coal",
+      3,
+    ) +
+    rep(3, (k) => p(box((k - 1) * 20, 8, 10, 3.4, 0), "cream", 0)) +
+    s(
+      [
+        [0, 12],
+        [20, 40],
+        [24, 56],
+        [14, 72],
+        [0, 78],
+        [-14, 72],
+        [-24, 56],
+        [-20, 40],
+      ],
+      m,
+      4,
+    ) +
+    s(reg(12, 0, 55, 13), "white", 0) +
+    check(-1, 54.5, 0.9, "pine") +
+    (i > 1 ? star(-38, 50, 7) + star(38, 50, 7) : ""),
+  "road-done": (m, i) =>
+    [-1, 1].map((q) => s(box(q * 38, 0, 9, 66, 1), m, 2)).join("") +
+    s(box(0, 48, 92, 26, 2), "white", 4) +
+    rep(2, (r) =>
+      rep(8, (k) => ((k + r) % 2 ? "" : p(box(-38.5 + k * 11, 50 + r * 11, 11, 11, 0), "ink", 1))),
+    ) +
+    s(
+      [
+        [-24, 0],
+        [24, 0],
+        [9, 36],
+        [-9, 36],
+      ],
+      "coal",
+      0,
+    ) +
+    rep(3, (k) => p(box(0, 3 + k * 12, 5 - k, 6, 0), "cream", 0)) +
+    rep(i, (k) => star((k - (i - 1) / 2) * 20, 84, 7)),
+  "road-subjects": (m, i) =>
+    signpost(88) +
+    rep(i + 1, (k) => sign(64 - k * 17, k % 2 ? -1 : 1, ["cobalt", "teal", "ruby", "violet"][k])) +
+    s(reg(8, 0, 90, 7), m, 0),
+};
+module.exports = { ...math, ...eng, ...chess, ...gen, ...trail };
