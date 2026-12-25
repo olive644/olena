@@ -6,6 +6,7 @@ Conferido no código: o áudio da fala fica só em memória e é reconhecido no 
 
 ## Perfil, ranking, fogo e xadrez, 23/12/2026
 
+- **Versão 2.2.0 (14) e política de 25/12/2026.** A política passa a citar as perguntas de boas-vindas (gênero, objetivo, meta de dias, escola e cidade), a bio, os pronomes e o fogo com amigo. O formulário de segurança dos dados da Play precisa refletir o mesmo antes do envio.
 - **Orçamento de JavaScript mantido em 1996 KiB (25/12/2026).** O catálogo novo de conquistas levou o total a 1996,9 KiB no CI. Em vez de subir o teto, os ícones repetidos das ferramentas do caderno viraram `ToolArt` e `EraserArt`, e `paper-digits.svg` perdeu espaços e um atributo sem efeito. Medido 1995,6 KiB; os dez algarismos renderizam pixel a pixel iguais.
 - Personagem: o avatar montado, o fogo e o elo de quem tem perfil público vão para a conta e aparecem no ranking, no xadrez e na visita. Quem ainda não atualizou o app aparece com o personagem padrão.
 - Ranking: todo XP conta, de estrada ou de prática. Dá para abrir o perfil das pessoas pelo ranking geral, pelo de xadrez e pelos troféus da Olena.
