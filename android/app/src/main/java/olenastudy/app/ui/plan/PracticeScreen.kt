@@ -524,11 +524,11 @@ private fun ColumnScope.Ask(
     } else Spacer(Modifier.height(14.dp))
 }
 
-private enum class Verdict { Open, Right, Wrong, Faded }
+internal enum class Verdict { Open, Right, Wrong, Faded }
 
 /** Uma alternativa: ladrilho colorido que pula e solta faíscas no acerto, ou treme e solta cacos no erro. */
 @Composable
-private fun Option(text: String, color: Color, state: Verdict, mine: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun Option(text: String, color: Color, state: Verdict, mine: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val still = LocalReduceMotion.current || LocalInspectionMode.current
     val hit = remember { Animatable(1f) }
     LaunchedEffect(state) { if (!still && (state == Verdict.Right || state == Verdict.Wrong)) { hit.snapTo(0f); hit.animateTo(1f, tween(900)) } }

@@ -234,6 +234,7 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
                     Card("AGENDA E NOTIFICAÇÕES", "Lembretes neste aparelho") {
                         Text("Notificações por tipo", fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = colors.text, modifier = Modifier.padding(start = 2.dp))
                         Column {
+                        Toggle("Lembrete de estudo", "Um aviso por dia, a partir das 18h, se você ainda não estudou. Funciona com o aplicativo fechado.", flag(SettingFlags.NotifyStudy), divider = true) { onFlag(SettingFlags.NotifyStudy, it) }
                         Toggle("Novos seguidores", "Avisos na tela e no sino quando alguém seguir você.", flag(SettingFlags.NotifyFollowers), divider = true) { onFlag(SettingFlags.NotifyFollowers, it) }
                         Toggle("Atividades e curtidas", "Conquistas de amigos e apoio às suas atividades.", flag(SettingFlags.NotifyActivity), divider = true) { onFlag(SettingFlags.NotifyActivity, it) }
                         Toggle("Lembretes da agenda", "Avisos dos eventos enquanto o aplicativo estiver aberto.", flag(SettingFlags.NotifyAgenda), divider = true) { onFlag(SettingFlags.NotifyAgenda, it) }
@@ -244,7 +245,7 @@ fun SettingsScreen(themeMode: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit,
                             Text("Estado:", fontFamily = ManropeFamily, fontSize = 16.sp, color = colors.text)
                             Text(if (granted) "Permitidos" else "Bloqueados neste aparelho", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = colors.text)
                         }
-                        Body("Os lembretes funcionam enquanto o aplicativo estiver aberto. Escolha a antecedência dentro de cada evento da Agenda.")
+                        Body("Os lembretes da agenda funcionam enquanto o aplicativo estiver aberto. Escolha a antecedência dentro de cada evento da Agenda.")
                         if (!granted) Body("Para permitir, use o botão abaixo ou abra as configurações do aplicativo no aparelho.")
                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             StButton("Permitir notificações", Modifier.fillMaxWidth()) {

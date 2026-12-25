@@ -40,7 +40,7 @@ private val CoverKey = stringPreferencesKey("profile_cover")
 private val BackgroundKey = stringPreferencesKey("profile_background")
 
 /**
- * `avatar` é o avatar montado por peças, guardado só neste aparelho. `null` quando nunca foi escolhido ou o texto
+ * `avatar` é o avatar montado por peças deste aparelho (o perfil público recebe uma cópia). `null` quando nunca foi escolhido ou o texto
  * guardado não vale: quem lê decide o padrão. O perfil da conta continua com os 16 avatares antigos em `look`.
  */
 data class SettingsSnapshot(val themeMode: ThemeMode, val look: ProfileLook, val info: ProfileInfo, val avatar: AvatarComposition? = null)
@@ -100,7 +100,7 @@ class ThemeSettings(private val context: Context) {
         }
     }
 
-    /** Guarda o avatar montado por peças, só neste aparelho. Nada é enviado à conta. */
+    /** Guarda o avatar montado por peças. O perfil público recebe o mesmo por AccountRuntime.publishLook. */
     suspend fun setAvatar(avatar: AvatarComposition) {
         context.settingsStore.edit { it[AvatarCompositionKey] = avatar.encode() }
     }

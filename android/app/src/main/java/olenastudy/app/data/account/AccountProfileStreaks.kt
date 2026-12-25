@@ -42,10 +42,11 @@ class AccountStreakData internal constructor(
     /** Todos os dias com avanço, do histórico e do que já estava guardado. */
     private val history: DailyStreak = DailyStreak(),
 ) {
-    /** Sequência única com o gelo de hoje já gasto. Nula quando a resposta é de outra conta. */
+    /** Sequência única como a conta a tem: gelo só entra quando o usuário descongela. Nula quando a resposta é de outra conta. */
     fun dailyFor(currentUid: String?, nowMs: Long): DailyStreak? {
         if (currentUid != uid) return null
-        return history.settle(today(nowMs))
+        val today = today(nowMs)
+        return DailyStreak(history.days.filterTo(HashSet()) { it <= today }, history.frozen)
     }
 
     fun today(nowMs: Long): LocalDate = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()

@@ -14,7 +14,7 @@ enum class LeagueMove { Up, Down, Stay }
 /** O resultado da última semana: em que Olena ([tier]) e em que lugar ela terminou. */
 data class LeagueResult(val week: Int, val tier: Int, val rank: Int, val move: LeagueMove)
 
-data class LeagueEntry(val rank: Int, val username: String, val name: String, val xp: Long)
+data class LeagueEntry(val rank: Int, val username: String, val name: String, val xp: Long, val avatar: olenastudy.app.domain.profile.AvatarComposition? = null)
 
 /**
  * A liga semanal de uma Olena (as regras ficam no servidor, em src/domain/olena-league.ts). [promoteTo] é o último lugar que sobe e
@@ -38,7 +38,8 @@ internal fun parseLeague(text: String): AccountResult<OlenaLeague?> {
         fun JsonObject.string(key: String) = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
         val entries = (league["entries"] as? JsonArray ?: return bad).map { row ->
             val o = row as? JsonObject ?: return bad
-            LeagueEntry((o.number("rank") ?: return bad).toInt(), o.string("username") ?: return bad, o.string("name") ?: return bad, o.number("xp") ?: return bad)
+            LeagueEntry((o.number("rank") ?: return bad).toInt(), o.string("username") ?: return bad, o.string("name") ?: return bad, o.number("xp") ?: return bad,
+                olenastudy.app.domain.profile.AvatarComposition.decode(o.string("avatar")))
         }
         val mine = league["mine"] as? JsonObject
         val last = (league["last"] as? JsonObject)?.let { o ->

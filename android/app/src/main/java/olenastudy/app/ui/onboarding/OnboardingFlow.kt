@@ -1,5 +1,6 @@
 package olenastudy.app.ui.onboarding
 
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.activity.compose.BackHandler
 import olenastudy.app.data.onboarding.RememberedAccount
 import androidx.compose.foundation.Canvas
@@ -87,59 +88,42 @@ import olenastudy.app.domain.onboarding.OnboardingConfiguration
 import olenastudy.app.domain.onboarding.OnboardingConfigurations
 import olenastudy.app.ui.LocalReduceMotion
 import olenastudy.app.ui.ManropeFamily
-import olenastudy.app.ui.components.GlyphColors
+import olenastudy.app.sound.OnboardingSounds
+import olenastudy.app.ui.screens.valueOf
 import olenastudy.app.ui.components.PaperDigits
-import olenastudy.app.ui.screens.ProfileNameLettering
+import olenastudy.app.ui.plan.Lettering
+import androidx.compose.foundation.layout.ColumnScope
 
 /** O que o onboarding entrega ao terminar: respostas, a configuração que elas geram e os detalhes digitados. */
 class OnboardingResult(val answers: List<OnboardingAnswer>, val configuration: OnboardingConfiguration?, val details: Map<String, String>, val avatar: AvatarComposition? = null)
 
-private enum class Phase { Entry, WelcomeBack, SignIn, Welcome, School, Chat, Calculation, CreateAccount, CreateEmail }
-
-private enum class Stage { Typing, Ask, Reacting }
+private enum class Phase { Entry, WelcomeBack, SignIn, Questions, CreateAccount, CreateEmail }
 
 private const val PRIVACY_URL = "https://www.olenastudy.com.br/politica-de-privacidade.html"
 private const val TERMS_URL = "https://www.olenastudy.com.br/termos-de-uso.html"
 
-private val Questions: List<Pair<String, List<String>>> =
-    listOf(
-        "Em que fase dos estudos você está?" to listOf("Ensino médio", "Ensino superior", "Estudo por conta própria"),
-        "Qual disciplina você mais tem dificuldade?" to OnboardingConfigurations.OPTIONS[1].filter { it != "Artes e tecnologia" },
-        "Qual idioma você quer praticar?" to OnboardingConfigurations.OPTIONS[2].filter { it != "Outro idioma" },
-        "O que você quer conquistar?" to OnboardingConfigurations.OPTIONS[3],
-        "Como você prefere aprender?" to OnboardingConfigurations.OPTIONS[4],
-        "Como você gosta de organizar o estudo?" to OnboardingConfigurations.OPTIONS[5],
-        "Qual ritmo combina mais com você?" to OnboardingConfigurations.OPTIONS[6],
-        "Quer incluir programação na sua jornada?" to OnboardingConfigurations.OPTIONS[7].filter { it != "Python e JavaScript" },
-        "Quanto tempo cabe no seu dia?" to OnboardingConfigurations.OPTIONS[8],
+/** As perguntas que montam o espaço, com quantas palavras vêm em destaque. */
+private val Questions: Map<OnbStep, Pair<String, Int>> =
+    mapOf(
+        OnbStep.Learn to ("Como você prefere aprender?" to 2),
+        OnbStep.Subject to ("Em qual disciplina você tem mais dificuldade?" to 3),
+        OnbStep.Language to ("Qual idioma você quer praticar?" to 2),
+        OnbStep.Start to ("Por onde você quer começar?" to 2),
+        OnbStep.Organize to ("Como você gosta de organizar o estudo?" to 1),
+        OnbStep.Rhythm to ("Qual ritmo combina mais com você?" to 2),
+        OnbStep.Code to ("Quer incluir programação na sua jornada?" to 3),
+        OnbStep.Time to ("Quanto tempo cabe no seu dia?" to 2),
     )
 
-/** Ícones de cada pergunta, na ordem das opções mostradas (a primeira pergunta usa os três últimos do site). */
-private val QuestionIcons: List<List<String>> =
-    listOf(
-        listOf("book", "graduate", "compass"),
-        listOf("chat", "grammar", "calculator", "chemistry", "biology", "science", "globe", "code", "compass"),
-        listOf("flag-us", "flag-br", "flag-es", "flag-jp", "flag-cn", "pause"),
-        listOf("calendar", "exam", "bulb", "group"),
-        listOf("visual", "audio", "writing", "practice"),
-        listOf("steps", "overview"),
-        listOf("focus", "breaks"),
-        listOf("python", "javascript", "code-pair", "later"),
-        listOf("clock-5", "clock-15", "clock-30", "calendar"),
-    )
+private val PhaseIds = listOf("Ensino médio", "Ensino superior", "Estudo por conta própria")
+
+/** Em cada frase da apresentação ela se mexe de um jeito. */
+private val IntroMoves = listOf(listOf(OlenaMove.Rock, OlenaMove.Proud), listOf(OlenaMove.Think, OlenaMove.Curious))
 
 private val IntroLines = listOf("Olá! Eu sou a Olena.", "Obrigada por nos escolher para seus estudos.", "Vou te fazer algumas perguntas rápidas para personalizar seu espaço pessoal.")
 
-internal val BlackWordmark = GlyphColors(Color(0xFF17131D), Color(0xFF0F0F14), Color(0xFF51465D), Color(0xFF211B29))
-private val BrandViolet = GlyphColors(Color(0xFF7935E9), Color(0xFF4B209B), Color(0xFFA879EF), Color(0xFF562C98))
 
-private fun optionLabel(step: Int, option: String) =
-    when {
-        step == 0 && option == "Ensino médio" -> "Estudante do ensino secundário"
-        step == 0 && option == "Ensino superior" -> "Estudante universitário"
-        option == "História e geografia" -> "História"
-        else -> option
-    }
+private fun phaseLabel(option: String) = when (option) { "Ensino médio" -> "Estudante do ensino secundário"; "Ensino superior" -> "Estudante universitário"; else -> option }
 
 private fun List<String>.toAnswers(): List<OnboardingAnswer?> =
     mapIndexed { index, value ->
@@ -152,7 +136,7 @@ private fun List<String>.toAnswers(): List<OnboardingAnswer?> =
 
 /**
  * Entrada e onboarding do app. Sem conta: tela de entrada, que leva a entrar ([remembered] abre "Boas-vindas de volta")
- * ou a criar conta. Criar conta passa por nome, avatar, escola e as nove perguntas, e só no fim pede o cadastro: as
+ * ou a criar conta. Criar conta passa pelas telas de [OnbPath], e só no fim pede o cadastro: as
  * respostas ficam em [onAnswersReady] até a conta nova existir. Com [signedIn] (conta recém-criada que ainda não
  * respondeu) são as mesmas perguntas, e [onFinish] as grava.
  */
@@ -166,11 +150,11 @@ fun OnboardingFlow(
     modifier: Modifier = Modifier,
     remembered: RememberedAccount? = null,
     onAnswersReady: (OnboardingResult) -> Unit = {},
+    onNotify: (NotifyChoice) -> Unit = {},
 ) {
-    // As perguntas só existem no modo claro, como no site; as telas de conta seguem o tema do app.
-    val account = AuthColors(OlenaTheme.colors.isDark)
+    // Da entrada ao fim do cadastro tudo é claro, também com o app no tema escuro.
     OlenaTheme(darkTheme = false, reduceMotion = LocalReduceMotion.current, highlightSelections = LocalHighlightSelections.current) {
-        OnboardingFlowContent(signedIn, remembered, account, saveName, saveAvatar, search, onAnswersReady, onFinish, modifier)
+        OnbSoundStage { OnboardingFlowContent(signedIn, remembered, saveName, saveAvatar, search, onAnswersReady, onFinish, onNotify, modifier) }
     }
 }
 
@@ -178,45 +162,46 @@ fun OnboardingFlow(
 private fun OnboardingFlowContent(
     signedIn: Boolean,
     remembered: RememberedAccount?,
-    account: AuthColors,
     saveName: suspend (String) -> Boolean,
     saveAvatar: (AvatarComposition) -> Unit,
     search: suspend (university: Boolean, name: String, city: String) -> List<Institution>,
     onAnswersReady: (OnboardingResult) -> Unit,
     onFinish: (OnboardingResult) -> Unit,
+    onNotify: (NotifyChoice) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val c = onbColors()
+    val account = AuthColors
     val scope = rememberCoroutineScope()
-    var phase by rememberSaveable { mutableStateOf(if (signedIn) Phase.Welcome else Phase.Entry) }
-    var welcome by rememberSaveable { mutableStateOf("intro") }
+    var phase by rememberSaveable { mutableStateOf(if (signedIn) Phase.Questions else Phase.Entry) }
+    var step by rememberSaveable { mutableStateOf(OnbStep.Intro) }
     var name by rememberSaveable { mutableStateOf("") }
+    var gender by rememberSaveable { mutableStateOf("") }
     var avatar by rememberSaveable { mutableStateOf("") }
     var nameError by rememberSaveable { mutableStateOf(false) }
     var savingName by rememberSaveable { mutableStateOf(false) }
-    var schoolStep by rememberSaveable { mutableStateOf("") }
+    var wish by rememberSaveable { mutableStateOf("") }
+    var goal by rememberSaveable { mutableStateOf("") }
     var schoolLevel by rememberSaveable { mutableStateOf("") }
     var schoolYear by rememberSaveable { mutableStateOf("") }
     var schoolName by rememberSaveable { mutableStateOf("") }
     var schoolCity by rememberSaveable { mutableStateOf("") }
-    var step by rememberSaveable { mutableStateOf(0) }
-    var stage by rememberSaveable { mutableStateOf(Stage.Typing) }
     var signInEmail by rememberSaveable { mutableStateOf("") }
     var emailTaken by rememberSaveable { mutableStateOf(false) }
+    var openGoogle by rememberSaveable { mutableStateOf(false) }
     val answers = rememberSaveable(saver = listSaver(save = { it.toList() }, restore = { it.toMutableStateList() })) { mutableStateListOf(*Array(9) { "" }) }
     val university = answers[0] == "Ensino superior"
 
     fun result(): OnboardingResult {
         val parsed = OnboardingConfigurations.parse(answers.toAnswers())
         val details =
-            mapOf("name" to name.trim(), "avatar" to (if (avatar.isEmpty()) "" else "custom"), "schoolLevel" to schoolLevel, "schoolYear" to schoolYear, "institution" to schoolName.trim(), "municipality" to schoolCity.trim())
+            mapOf("name" to name.trim(), "gender" to genderDetail(gender), "avatar" to (if (avatar.isEmpty()) "" else "custom"), "schoolLevel" to schoolLevel, "schoolYear" to schoolYear, "wish" to wish, "streakGoal" to goal, "institution" to schoolName.trim(), "municipality" to schoolCity.trim())
                 .filterValues { it.isNotEmpty() }
         return OnboardingResult(parsed ?: emptyList(), parsed?.let { OnboardingConfigurations.prepare(it) }, details, AvatarComposition.decode(avatar))
     }
 
     fun startCreating() {
-        welcome = "intro"
-        phase = Phase.Welcome
+        step = OnbStep.Intro
+        phase = Phase.Questions
     }
     fun signInInstead(email: String = "", taken: Boolean = false) {
         signInEmail = email
@@ -224,130 +209,137 @@ private fun OnboardingFlowContent(
         phase = Phase.SignIn
     }
     fun backToQuestions() {
-        phase = Phase.Chat
-        stage = Stage.Ask
+        phase = Phase.Questions
+        step = OnbStep.Time
     }
     // Fica pronto enquanto a pessoa escolhe como criar a conta (e volta a ficar se a tela for recriada).
     LaunchedEffect(phase) {
         if (!signedIn && phase in listOf(Phase.CreateAccount, Phase.CreateEmail, Phase.SignIn) && answers.all { it.isNotEmpty() }) onAnswersReady(result())
     }
-    BackHandler(enabled = !signedIn && phase != Phase.Entry) {
+    // Conta que já entrou não tem para onde voltar antes da primeira tela.
+    val canGoBack = phase != Phase.Entry && step != OnbStep.Prepare && !(signedIn && phase == Phase.Questions && step == OnbStep.Intro)
+    val sounds = LocalOnbSounds.current
+    // A nota da melodia acompanha a barra, e as cenas têm o som pronto uma tela antes.
+    sounds?.place = OnbPath.note(step, answers[0])
+    LaunchedEffect(step) {
+        when (step) {
+            OnbStep.Commit -> sounds?.warm("onb-torch", OnboardingSounds::torch)
+            OnbStep.Torch -> sounds?.warm("onb-notify") { OnboardingSounds.notify(NOTIFY_S) }
+            OnbStep.Prepare -> sounds?.warm("onb-account", OnboardingSounds::account)
+            else -> Unit
+        }
+    }
+    fun goBack() {
+        sounds?.stop()
+        sounds?.play("onb-back", OnboardingSounds::back)
         when (phase) {
             Phase.CreateEmail -> phase = Phase.CreateAccount
             Phase.CreateAccount -> backToQuestions()
-            Phase.Chat -> if (step > 0) { step -= 1; stage = Stage.Ask } else { welcome = "avatar"; phase = Phase.Welcome }
-            Phase.School -> { schoolStep = ""; backToQuestions() }
-            Phase.Welcome -> when (welcome) { "avatar" -> welcome = "name"; "name" -> welcome = "intro"; else -> phase = Phase.Entry }
+            Phase.Questions -> OnbPath.back(step, answers[0]).let { if (it == null) phase = Phase.Entry else step = it }
             else -> phase = Phase.Entry
         }
     }
+    fun goNext() {
+        val next = OnbPath.next(step, answers[0])
+        if (next != null) step = next else if (signedIn) onFinish(result()) else phase = Phase.CreateAccount
+    }
+    fun choosePhase(picked: String) {
+        // Trocar de fase apaga o que só valia para a outra.
+        if (picked != "Ensino médio") { schoolLevel = ""; schoolYear = "" }
+        if (picked != answers[0]) { schoolName = ""; schoolCity = "" }
+        answers[0] = picked
+    }
+    BackHandler(enabled = canGoBack) { goBack() }
 
     when (phase) {
         Phase.Entry -> EntryScreen(onSignIn = { if (remembered != null) phase = Phase.WelcomeBack else signInInstead() }, onCreate = { startCreating() })
         Phase.WelcomeBack ->
-            if (remembered != null) WelcomeBackScreen(account, remembered, onPassword = { signInInstead(remembered.email) }, onSwitch = { signInInstead() }, onBack = { phase = Phase.Entry })
+            if (remembered != null) WelcomeBackScreen(account, remembered, onPassword = { signInInstead(remembered.email) }, onSwitch = { openGoogle = true; signInInstead() }, onBack = { phase = Phase.Entry })
         Phase.SignIn ->
-            SignInScreen(account, signInEmail, if (emailTaken) stringResource(R.string.account_err_email_in_use) else null, onRegister = { startCreating() }, onBack = { phase = Phase.Entry })
-        Phase.CreateAccount -> CreateAccountScreen(account, onEmail = { phase = Phase.CreateEmail }, onBack = { backToQuestions() })
+            SignInScreen(account, signInEmail, if (emailTaken) stringResource(R.string.account_err_email_in_use) else null, onRegister = { startCreating() }, onBack = { phase = Phase.Entry },
+                openGoogle = openGoogle, onGoogleOpened = { openGoogle = false })
+        Phase.CreateAccount -> CreateAccountScreen(account, name.trim(), AvatarComposition.decode(avatar) ?: AvatarComposition.Default, pickedOptions(answers), onEmail = { phase = Phase.CreateEmail }, onBack = { backToQuestions() })
         Phase.CreateEmail -> CreateEmailScreen(account, name.trim(), onExisting = { signInInstead(it, taken = true) }, onBack = { phase = Phase.CreateAccount })
-        else -> Column(modifier.fillMaxSize().background(c.page).windowInsetsPadding(WindowInsets.systemBars).imePadding()) {
-        Header(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp))
-        Box(Modifier.weight(1f).fillMaxWidth().popIn(key = phase.name + welcome + schoolStep, rise = 16.dp, from = .97f, tilt = 0f, duration = 380, peak = 1.1f)) {
-            when (phase) {
-                Phase.Welcome ->
-                    WelcomeScreen(
-                        step = welcome, name = name, onName = { name = it; nameError = false }, avatar = AvatarComposition.decode(avatar) ?: LocalOwnAvatar.current ?: AvatarComposition.Default, onAvatar = { avatar = it.encode() }, saving = savingName, error = nameError,
-                        onBack = { welcome = if (welcome == "avatar") "name" else "intro" },
+        Phase.Questions -> OnboardingPage(modifier, OnbPath.progress(step, answers[0]), onBack = if (canGoBack) ::goBack else null,
+            onSkip = if (step == OnbStep.School || step == OnbStep.FindSchool) ({ schoolName = ""; schoolCity = ""; step = OnbStep.Subject }) else null) {
+            Box(Modifier.weight(1f).fillMaxWidth().popIn(key = step, rise = 16.dp, from = .97f, tilt = 0f, duration = 380, peak = 1.1f)) {
+                // Cada tela nasce do zero: sem a chave, duas perguntas seguidas dividiriam o mesmo estado.
+                androidx.compose.runtime.key(step) { when (step) {
+                    OnbStep.Intro, OnbStep.Name, OnbStep.Avatar -> WelcomeScreen(
+                        step = when (step) { OnbStep.Intro -> "intro"; OnbStep.Name -> "name"; else -> "avatar" },
+                        name = name, onName = { name = it; nameError = false }, avatar = AvatarComposition.decode(avatar) ?: LocalOwnAvatar.current ?: AvatarComposition.Default, onAvatar = { avatar = it.encode() }, saving = savingName, error = nameError,
                         onNext = {
-                            when (welcome) {
-                                "intro" -> welcome = "name"
-                                "name" -> if (!signedIn) welcome = "avatar" else {
-                                    savingName = true
-                                    scope.launch {
-                                        val saved = saveName(name.trim())
-                                        savingName = false
-                                        if (saved) welcome = "avatar" else nameError = true
-                                    }
+                            if (step == OnbStep.Name && signedIn) {
+                                savingName = true
+                                scope.launch {
+                                    val saved = saveName(name.trim())
+                                    savingName = false
+                                    if (saved) goNext() else nameError = true
                                 }
-                                else -> {
+                            } else {
+                                if (step == OnbStep.Avatar) {
                                     val look = AvatarComposition.decode(avatar) ?: AvatarComposition.Default
                                     avatar = look.encode()
                                     if (signedIn) saveAvatar(look)
-                                    phase = Phase.Chat; stage = Stage.Typing
                                 }
+                                goNext()
                             }
                         },
                     )
-                Phase.School ->
-                    SchoolScreen(
-                        step = schoolStep, university = university, level = schoolLevel, year = schoolYear, name = schoolName, city = schoolCity,
-                        onLevel = { if (schoolLevel != it) schoolYear = ""; schoolLevel = it },
-                        onYear = { schoolYear = it },
-                        onName = { schoolName = it },
-                        onCity = { schoolCity = it },
-                        search = search,
-                        onBack = {
-                            if (schoolStep == "level" && schoolLevel == "Ensino fundamental") answers[0] = "Ensino médio"
-                            when {
-                                schoolStep == "school" && !university -> schoolStep = "year"
-                                schoolStep == "year" -> schoolStep = "level"
-                                else -> { schoolStep = ""; phase = Phase.Chat; stage = Stage.Ask }
-                            }
-                        },
-                        onSkip = { schoolName = ""; schoolStep = ""; step = 1; stage = Stage.Typing; phase = Phase.Chat },
-                        onNext = {
-                            when (schoolStep) {
-                                "level" -> { schoolName = ""; schoolCity = ""; answers[0] = if (schoolLevel == "Ensino fundamental") schoolLevel else "Ensino médio"; schoolStep = "year" }
-                                "year" -> schoolStep = "school"
-                                else -> { schoolStep = ""; step = 1; stage = Stage.Typing; phase = Phase.Chat }
-                            }
-                        },
-                    )
-                Phase.Chat ->
-                    ChatScreen(
-                        step = step, stage = stage, answers = answers, withIntro = false,
-                        canGoBack = true,
-                        onStage = { stage = it },
-                        onChoose = { option ->
-                            if (stage == Stage.Ask) {
-                                if (step == OnboardingConfigurations.MULTIPLE_STEP) {
-                                    val selected = answers[step].split("|").filter { it.isNotEmpty() }
-                                    answers[step] = (if (option in selected) selected - option else selected + option).joinToString("|")
-                                } else answers[step] = option
-                            }
-                        },
-                        onBack = {
-                            if (step > 0) { step -= 1; stage = Stage.Ask }
-                            else { welcome = "avatar"; phase = Phase.Welcome }
-                        },
-                        onNext = {
-                            when {
-                                step == 0 && (answers[0] == "Ensino médio" || answers[0] == "Ensino fundamental") -> { schoolStep = "level"; phase = Phase.School }
-                                step == 0 && university -> { schoolName = ""; schoolCity = ""; schoolStep = "school"; phase = Phase.School }
-                                else -> stage = Stage.Reacting
-                            }
-                        },
-                        onAdvance = { if (step >= Questions.lastIndex) phase = Phase.Calculation else { step += 1; stage = Stage.Typing } },
-                    )
-                Phase.Calculation -> CalculationScreen(onDone = { if (signedIn) onFinish(result()) else phase = Phase.CreateAccount })
-                else -> Unit
+                    OnbStep.Greet -> GreetScreen(name.trim(), onNext = ::goNext)
+                    OnbStep.Gender -> GenderScreen(gender, onPick = { gender = it }, onNext = ::goNext)
+                    OnbStep.Phase -> PhaseScreen(answers[0], onPick = ::choosePhase, onNext = ::goNext)
+                    OnbStep.Level -> PickScreen("Qual modalidade você cursa?", 2, LevelOptions, schoolLevel, onPick = {
+                        if (schoolLevel != it) schoolYear = ""
+                        schoolLevel = it
+                        answers[0] = if (it == "Ensino fundamental") it else "Ensino médio"
+                    }, onNext = ::goNext, moves = movesOf(OnbStep.Level))
+                    OnbStep.Year -> PickScreen("Em que ano você está?", 3, remember(schoolLevel) { yearOptions(schoolLevel) }, schoolYear, onPick = { schoolYear = it }, onNext = ::goNext, moves = movesOf(OnbStep.Year))
+                    OnbStep.Wish -> PickScreen("O que você mais quer?", 2, WishOptions, wish, onPick = { wish = it }, onNext = ::goNext, moves = movesOf(OnbStep.Wish))
+                    OnbStep.Commit -> CommitScreen(goal, onPick = { goal = it }, onNext = ::goNext)
+                    OnbStep.Torch -> TorchScreen(goal, onNext = ::goNext)
+                    OnbStep.Notify -> NotifyStep(wish, goal.toIntOrNull() ?: GoalDays[0]) { onNotify(it); goNext() }
+                    OnbStep.School -> SchoolIntroScreen(university, onNext = ::goNext)
+                    OnbStep.FindSchool -> FindSchoolScreen(university, schoolName, schoolCity, onName = { schoolName = it }, onCity = { schoolCity = it }, search = search, onNext = ::goNext)
+                    OnbStep.Prepare -> PrepareScreen(name.trim(), remember { islesFor(answers[1], answers[2]) }, remember { listOfNotNull(GoalOptions.firstOrNull { it.id == goal }) + pickedOptions(answers) }, onDone = ::goNext)
+                    else -> QuestionScreen(step, answers[step.answer], onPick = { answers[step.answer] = it }, onNext = ::goNext)
+                } }
             }
         }
     }
+}
+
+/** A disciplina, o jeito de aprender e o tempo que a pessoa escolheu, para a tela que monta o espaço e para o cartão do fim. */
+internal fun pickedOptions(answers: List<String>): List<PickOption> =
+    listOf(1, 4, 8).mapNotNull { step -> StepOptions[step].firstOrNull { it.id == answers.getOrNull(step) } }
+
+/** A folha das perguntas: o creme facetado da entrada com a seta e a barra no alto. Sem [progress], só o nome do app. */
+@Composable
+internal fun OnboardingPage(modifier: Modifier = Modifier, progress: Float? = null, onBack: (() -> Unit)? = null, onSkip: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    PaperSystemBars(dark = false)
+    EntryFacets(Modifier.fillMaxSize())
+    Column(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+        PaperTopBar(progress, onBack, onSkip)
+        content()
+    }
+}
+
+/** Conta que entrou sem passar pelo onboarding e está sem nome: a mesma pergunta, sozinha, antes de abrir o app. */
+@Composable
+internal fun NameRequest(onName: (String) -> Unit) {
+    var name by rememberSaveable { mutableStateOf("") }
+    OlenaTheme(darkTheme = false, reduceMotion = LocalReduceMotion.current, highlightSelections = LocalHighlightSelections.current) {
+        OnbSoundStage { OnboardingPage {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                WelcomeScreen(step = "name", name = name, onName = { name = it }, avatar = LocalOwnAvatar.current ?: AvatarComposition.Default, onAvatar = {},
+                    saving = false, error = false, onNext = { if (!olenastudy.app.domain.profile.ProfileRules.needsName(name)) onName(name.trim()) })
+            }
+        } }
     }
 }
 
 @Composable
-private fun Header(modifier: Modifier = Modifier) {
-    Row(modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        Image(painterResource(R.drawable.art_olena_favicon), null, Modifier.size(26.dp))
-        Spacer(Modifier.size(8.dp))
-        ProfileNameLettering("OlenaStudy", Modifier, 20.dp, heading = false, colors = BlackWordmark)
-    }
-}
-
-@Composable
-private fun WelcomeScreen(step: String, name: String, onName: (String) -> Unit, avatar: AvatarComposition, onAvatar: (AvatarComposition) -> Unit, saving: Boolean, error: Boolean, onBack: () -> Unit, onNext: () -> Unit) {
+internal fun WelcomeScreen(step: String, name: String, onName: (String) -> Unit, avatar: AvatarComposition, onAvatar: (AvatarComposition) -> Unit, saving: Boolean, error: Boolean, onNext: () -> Unit) {
     val c = onbColors()
     var line by rememberSaveable { mutableStateOf(0) }
     val text = IntroLines[line]
@@ -362,15 +354,31 @@ private fun WelcomeScreen(step: String, name: String, onName: (String) -> Unit, 
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             if (step != "avatar") {
-                OlenaArt(Modifier.size(190.dp), talking = true)
-                Spacer(Modifier.height(12.dp))
-                Box(Modifier.height(96.dp).fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, contentAlignment = Alignment.Center) {
-                    OlenaBubble {
-                        if (step == "name") {
-                            val trimmed = name.trim()
-                            if (trimmed.isEmpty()) AccentText("Como devo te chamar?", 0, 18f, weight = FontWeight.Bold, textAlign = TextAlign.Center)
-                            else AccentText("Prazer em te conhecer, $trimmed!", 4, 18f, weight = FontWeight.Bold, textAlign = TextAlign.Center)
-                        } else AccentText(text.take(typed), 4, 18f, weight = FontWeight.Bold, textAlign = TextAlign.Center)
+                // A Olena no meio e a fala saindo de cima da cabeça dela. O balão cresce para cima, então ela não sai do lugar entre as frases.
+                Column(Modifier.widthIn(max = 380.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 200.dp).semantics { liveRegion = LiveRegionMode.Polite }, contentAlignment = Alignment.BottomCenter) {
+                        if (step != "name") OlenaSpeech(text, typed, 4, key = line)
+                        else "Como devo te chamar?".let { OlenaSpeech(it, it.length, 0, key = "nome") }
+                    }
+                    val moves = if (step == "name") movesOf(OnbStep.Name) else IntroMoves[line.coerceAtMost(IntroMoves.lastIndex)]
+                    // No nome ela acompanha o que é escrito: o olhar corre com o texto e a cabeça marca cada letra.
+                    var letters by remember { mutableStateOf(0) }
+                    var before by remember { mutableStateOf(name) }
+                    val sounds = LocalOnbSounds.current
+                    LaunchedEffect(name) {
+                        if (name == before) return@LaunchedEffect
+                        before = name; letters += 1
+                        val note = (name.length - 1).coerceAtLeast(0) % 10
+                        sounds?.play("onb-letter-$note") { OnboardingSounds.letter(note) }
+                    }
+                    if (step == "intro") {
+                        SoundOnce("onb-line-$line", line) { if (line == 0) OnboardingSounds.hello() else OnboardingSounds.line(line) }
+                    }
+                    Box(Modifier.offset(y = (-14).dp).fillMaxWidth().height(240.dp), contentAlignment = Alignment.TopCenter) {
+                        OlenaArt(
+                            Modifier.offset(x = 9.dp).size(240.dp), talking = step == "intro" && !complete, greeting = step == "intro" && line == 0, moves = moves,
+                            look = if (step == "name" && letters > 0 && name.isNotEmpty()) androidx.compose.ui.geometry.Offset((-12f + name.length * 1.6f).coerceAtMost(12f), 17f) else null, nudge = letters,
+                        )
                     }
                 }
                 if (step == "name") {
@@ -380,10 +388,9 @@ private fun WelcomeScreen(step: String, name: String, onName: (String) -> Unit, 
             } else {
                 AvatarStep(avatar, onAvatar)
             }
-            if (error) Text("Não foi possível salvar seu nome. Tente novamente.", Modifier.padding(top = 10.dp), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (c.isDark) Color(0xFFFF9C9C) else Color(0xFFB3261E))
+            if (error) Text("Não foi possível salvar seu nome. Tente novamente.", Modifier.padding(top = 10.dp), fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFFB3261E))
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (step != "intro") OnbButton("Voltar", arrow = false, onClick = onBack)
             if (ready) OnbButton(if (step == "intro") "Prosseguir" else "Avançar", Modifier.weight(1f), primary = true, arrow = true, enabled = !saving && (step != "name" || name.isNotBlank()) && true, onClick = onNext)
         }
     }
@@ -391,8 +398,10 @@ private fun WelcomeScreen(step: String, name: String, onName: (String) -> Unit, 
 
 /**
  * "Personalize seu visual!" com a personalização nova: o avatar montado por peças (pele, cabelo, expressão, roupa e
- * acessório), o mesmo editor do Perfil. Fica só neste aparelho; a conta ainda não guarda o avatar montado.
+ * acessório), o mesmo editor do Perfil. É ele que as outras pessoas veem quando o perfil é público.
  */
+private val AvatarTones = listOf(PaperTone.Orange, PaperTone.Purple, PaperTone.Yellow, PaperTone.Blue, PaperTone.Pink)
+
 @Composable
 private fun AvatarStep(avatar: AvatarComposition, onAvatar: (AvatarComposition) -> Unit) {
     val c = onbColors()
@@ -400,7 +409,7 @@ private fun AvatarStep(avatar: AvatarComposition, onAvatar: (AvatarComposition) 
     var category by rememberSaveable { mutableStateOf(categories.first().name) }
     val current = categories.firstOrNull { it.name == category } ?: categories.first()
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("Personalize seu visual!", Modifier.semantics { heading() }.padding(vertical = 8.dp), fontFamily = ManropeFamily, fontWeight = FontWeight.Medium, fontSize = 26.sp, color = c.text, textAlign = TextAlign.Center)
+        Lettering("personalize seu visual", c.text, Color(0xFFD9C7A3), 32.dp, Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics { heading() }, Alignment.Center)
         val reduced = LocalReduceMotion.current
         val bounce = remember { androidx.compose.animation.core.Animatable(1f) }
         LaunchedEffect(avatar) {
@@ -408,8 +417,22 @@ private fun AvatarStep(avatar: AvatarComposition, onAvatar: (AvatarComposition) 
             bounce.snapTo(.93f)
             bounce.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = .35f, stiffness = 380f))
         }
-        AvatarView(avatar, Modifier.height(150.dp).width(116.dp).graphicsLayer { scaleX = bounce.value; scaleY = bounce.value }, AvatarFraming.Bust, "Seu avatar")
-        Spacer(Modifier.height(12.dp))
+        // A cada troca os recortes saltam de trás do personagem, na cor da aba. A Olena fica quieta: só espia.
+        val sounds = LocalOnbSounds.current
+        val snip = remember { androidx.compose.animation.core.Animatable(1f) }
+        var last by remember { mutableStateOf(avatar) }
+        LaunchedEffect(avatar) {
+            if (avatar == last) return@LaunchedEffect
+            last = avatar
+            val part = categories.indexOf(current); val piece = avatar.valueOf(current).coerceAtLeast(0) % 10
+            sounds?.play("onb-avatar-$part-$piece") { OnboardingSounds.avatar(part, piece) }
+            if (!reduced) { snip.snapTo(0f); snip.animateTo(1f, androidx.compose.animation.core.tween(760, easing = androidx.compose.animation.core.LinearEasing)) }
+        }
+        Box(Modifier.fillMaxWidth().height(162.dp), contentAlignment = Alignment.TopCenter) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) { scatter(center, AvatarTones[categories.indexOf(current).coerceAtLeast(0) % AvatarTones.size], snip.value) }
+        PeekingOlena(72.dp, Modifier.align(Alignment.BottomEnd).offset(x = (-8).dp).size(84.dp, 74.dp))
+        AvatarView(avatar, Modifier.height(150.dp).width(116.dp).graphicsLayer { scaleX = bounce.value; scaleY = bounce.value }, AvatarFraming.Bust, "Seu avatar", acts = current == CustomizerCategory.Expression)
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             categories.forEach { item ->
                 val on = item == current
@@ -427,211 +450,14 @@ private fun AvatarStep(avatar: AvatarComposition, onAvatar: (AvatarComposition) 
     }
 }
 
+/** A primeira pergunta. Quem escolheu a modalidade fundamental volta para cá com o ensino secundário marcado. */
 @Composable
-private fun ChatScreen(
-    step: Int, stage: Stage, answers: List<String>, withIntro: Boolean, canGoBack: Boolean,
-    onStage: (Stage) -> Unit, onChoose: (String) -> Unit, onBack: () -> Unit, onNext: () -> Unit, onAdvance: () -> Unit,
-) {
-    val c = onbColors()
-    val reduced = LocalReduceMotion.current
-    val (title, options) = Questions[step]
-    // Como `seen` do site: pergunta que já passou não espera a Olena digitar de novo ao voltar.
-    val seen = rememberSaveable(saver = listSaver(save = { it.toList() }, restore = { it.toMutableStateList() })) { mutableStateListOf<Int>() }
-    val titled = rememberSaveable(saver = listSaver(save = { it.toList() }, restore = { it.toMutableStateList() })) { mutableStateListOf<Int>() }
-    LaunchedEffect(step, stage) {
-        when (stage) {
-            Stage.Typing -> { if (!reduced && step !in seen) delay(if (step == 0) 1500 else 650); if (step !in seen) seen.add(step); onStage(Stage.Ask) }
-            Stage.Reacting -> { if (!reduced) delay(700); onAdvance() }
-            Stage.Ask -> Unit
-        }
-    }
-    val typed = typedLength(title, step, skip = step in titled)
-    LaunchedEffect(step, typed) { if (typed >= title.length && step !in titled) titled.add(step) }
-    val selected = answers[step].split("|").filter { it.isNotEmpty() }
-    val ready = answers[step].isNotEmpty()
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Column(Modifier.weight(1f).fillMaxWidth().leaving(stage == Stage.Reacting).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            OlenaArt(Modifier.size(120.dp).align(Alignment.CenterHorizontally), talking = stage != Stage.Ask, description = "Olena lendo um livro roxo")
-            if (step == 0 && withIntro) {
-                OlenaBubble { Text("Oi! Eu sou a Olena, sua assistente de estudos.", fontFamily = ManropeFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 23.sp, color = c.text) }
-                OlenaBubble { Text("Vou te fazer ${Questions.size} perguntas rápidas para deixar o OlenaStudy com o seu jeito.", fontFamily = ManropeFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 23.sp, color = c.text) }
-            }
-            if (stage == Stage.Ask) {
-                OlenaBubble(Modifier.semantics { heading() }) { AccentText(title.take(typed), 3, 19f) }
-                options.chunked(2).forEachIndexed { rowIndex, row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        row.forEachIndexed { column, option ->
-                            val index = rowIndex * 2 + column
-                            OnbChoice(
-                                optionLabel(step, option), option in selected || (step == 0 && answers[0] == "Ensino fundamental" && option == "Ensino médio"),
-                                Modifier.weight(1f), icon = OnboardingArt.icon(QuestionIcons[step].getOrElse(index) { "compass" }), index = index, onClick = { onChoose(option) },
-                            )
-                        }
-                        if (row.size == 1) Spacer(Modifier.weight(1f))
-                    }
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth().background(c.bar).padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (canGoBack) OnbButton("Voltar", enabled = stage != Stage.Reacting, arrow = false, onClick = onBack)
-            Spacer(Modifier.weight(1f))
-            if (stage == Stage.Ask) OnbButton("Avançar", primary = true, arrow = true, enabled = ready, onClick = onNext)
-        }
-    }
-}
+internal fun PhaseScreen(picked: String, onPick: (String) -> Unit, onNext: () -> Unit) =
+    PickScreen("Em que fase dos estudos você está?", 3, remember { phaseOptions(PhaseIds, ::phaseLabel) }, if (picked == "Ensino fundamental") "Ensino médio" else picked, onPick, onNext, movesOf(OnbStep.Phase))
 
+/** Uma das perguntas que montam o espaço. */
 @Composable
-private fun SchoolScreen(
-    step: String, university: Boolean, level: String, year: String, name: String, city: String,
-    onLevel: (String) -> Unit, onYear: (String) -> Unit, onName: (String) -> Unit, onCity: (String) -> Unit,
-    search: suspend (Boolean, String, String) -> List<Institution>, onBack: () -> Unit, onSkip: () -> Unit, onNext: () -> Unit,
-) {
-    val c = onbColors()
-    val title =
-        when (step) {
-            "level" -> "Qual modalidade você cursa?"
-            "year" -> "Em que ano você está?"
-            else -> if (university) "Em qual universidade você estuda?" else "Onde você estuda?"
-        }
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        val tiles = step != "school"
-        Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-            verticalArrangement = if (tiles) Arrangement.spacedBy(24.dp, Alignment.CenterVertically) else Arrangement.spacedBy(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(title, Modifier.semantics { heading() }.padding(top = if (tiles) 0.dp else 8.dp), fontFamily = ManropeFamily, fontWeight = FontWeight.Medium, fontSize = 28.sp, lineHeight = 34.sp, color = c.text, textAlign = TextAlign.Center)
-            if (step == "school") {
-                val label = if (university) "Nome da universidade" else "Nome da escola"
-                Column(Modifier.widthIn(max = 320.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OnbField(name, onName, label, Modifier.fillMaxWidth(), leading = { Image(painterResource(R.drawable.art_onb_icon_profile_search), null, Modifier.size(22.dp)) })
-                    OnbField(city, onCity, "Município", Modifier.fillMaxWidth(), leading = { PinIcon() })
-                }
-                val matches by produceState(emptyList<Institution>(), name, city, university) {
-                    delay(250)
-                    value = search(university, name, city)
-                }
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (name.isBlank() && city.isBlank() && matches.isNotEmpty()) Text("Recomendadas", Modifier.semantics { heading() }, fontFamily = ManropeFamily, fontWeight = FontWeight.Medium, fontSize = 22.sp, color = c.text)
-                    matches.chunked(2).forEachIndexed { rowIndex, row ->
-                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            row.forEachIndexed { column, item ->
-                                OnbChoice(
-                                    item.title, name == item.name, Modifier.weight(1f).fillMaxHeight(), sub = "${item.city} · ${item.state}", onClick = { onName(item.name) },
-                                    leading = { InstitutionIcon((rowIndex * 2 + column) % 5) },
-                                )
-                            }
-                            if (row.size == 1) Spacer(Modifier.weight(1f))
-                        }
-                    }
-                }
-            } else {
-                val options =
-                    if (step == "level") listOf("Ensino fundamental", "Ensino médio", "Bacharelado Internacional")
-                    else (if (level != "Ensino médio") listOf("6º ano", "7º ano", "8º ano", "9º ano") else emptyList()) +
-                        (if (level != "Ensino fundamental") listOf("1º ano do médio", "2º ano do médio", "3º ano do médio") else emptyList())
-                options.chunked(3).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        row.forEach { option ->
-                            val index = options.indexOf(option)
-                            val icon = if (step == "level") listOf("school", "book", "graduate")[index] else "year-${option[0]}"
-                            SchoolTile(option, option == (if (step == "level") level else year), Modifier.weight(1f), OnboardingArt.icon(icon)) { if (step == "level") onLevel(option) else onYear(option) }
-                        }
-                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-                    }
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth().background(c.bar).padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OnbButton("Voltar", arrow = false, onClick = onBack)
-            Spacer(Modifier.weight(1f))
-            if (step == "school") OnbButton("Ignorar", onClick = onSkip)
-            OnbButton(
-                "Avançar", primary = true, arrow = true,
-                enabled = when (step) { "level" -> level.isNotEmpty(); "year" -> year.isNotEmpty(); else -> name.isNotBlank() }, onClick = onNext,
-            )
-        }
-    }
-}
-
-/** Ladrilho quadrado do site (`onboarding__school-tiles`): rótulo no alto e o ícone de papel inclinado, cortado no canto de baixo. */
-@Composable
-private fun SchoolTile(label: String, selected: Boolean, modifier: Modifier, icon: Int, onClick: () -> Unit) {
-    val c = onbColors()
-    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    Box(
-        modifier.popIn(rise = 14.dp, from = .92f, tilt = 0f, duration = 400).pressable(source).aspectRatio(1f).semantics { this.selected = selected }
-            .onbPanel(if (selected) c.chipSelected else c.chip, if (selected) c.chipSelectedBase else c.chipBase, Color.Transparent, Color.Transparent, if (selected) c.chipSelectedLine else c.chipLine, RoundedCornerShape(6.dp, 18.dp, 7.dp, 14.dp), 14.dp, 0.dp, 4.dp)
-            .clip(RoundedCornerShape(6.dp, 18.dp, 7.dp, 14.dp))
-            .clickable(source, null, role = Role.Button, onClick = onClick).padding(12.dp),
-    ) {
-        Text(label, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 17.sp, color = c.text)
-        Image(painterResource(icon), null, Modifier.align(Alignment.BottomStart).offset(x = (-24).dp, y = 24.dp).size(64.dp).graphicsLayer { rotationZ = -22f })
-    }
-}
-
-private val InstitutionColors = listOf(Color(0xFF7433E0), Color(0xFFA14826), Color(0xFFB32D65), Color(0xFF235DC1), Color(0xFF16806B))
-
-/** O prédio do site (`onboarding__institution-icon`), na cor que cada posição da lista recebe. */
-@Composable
-private fun InstitutionIcon(color: Int) {
-    androidx.compose.foundation.Canvas(Modifier.size(26.dp)) {
-        val scale = size.width / 24f
-        fun path(data: String) = androidx.compose.ui.graphics.vector.PathParser().parsePathString(data).toPath().also { it.transform(androidx.compose.ui.graphics.Matrix().apply { scale(scale, scale) }) }
-        drawPath(path("m2 8 10-6 10 6v2H2zM3 20h18v3H3zM5 11h3v8H5zM10.5 11h3v8h-3zM16 11h3v8h-3z"), InstitutionColors[color])
-        drawPath(path("m2 8 10-6v3L5 9H2z"), Color(0xA6FFF9EF))
-    }
-}
-
-/** O alfinete do campo "Município", como o SVG do site. */
-@Composable
-private fun PinIcon() {
-    androidx.compose.foundation.Canvas(Modifier.size(22.dp)) {
-        val scale = size.width / 24f
-        fun path(data: String) = androidx.compose.ui.graphics.vector.PathParser().parsePathString(data).toPath().also { it.transform(androidx.compose.ui.graphics.Matrix().apply { scale(scale, scale) }) }
-        drawPath(path("m12 23-8-11 1-6 7-5 7 5 1 6Z"), Color(0xFF7433E0))
-        drawPath(path("M12 1 5 6l-1 6 8 11V1Z"), Color(0xFFB88CF9))
-        drawCircle(Color(0xFFFFF9EF), 3f * scale, androidx.compose.ui.geometry.Offset(12f * scale, 9f * scale))
-    }
-}
-
-@Composable
-private fun CalculationScreen(onDone: () -> Unit) {
-    val c = onbColors()
-    val reduced = LocalReduceMotion.current
-    var progress by rememberSaveable { mutableStateOf(if (reduced) 100 else 0) }
-    LaunchedEffect(Unit) {
-        while (progress < 100) { delay(35); progress = (progress + 2).coerceAtMost(100) }
-        delay(if (reduced) 0 else 850)
-        onDone()
-    }
-    val label = "A Olena está preparando suas preferências"
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Box(Modifier.size(200.dp).semantics { contentDescription = "$label: $progress%" }, contentAlignment = Alignment.Center) {
-            val track = Color(0xFF6B4A99)
-            val disc = if (c.isDark) Color(0xFF261F2D) else Color(0xFF261F2D)
-            Canvas(Modifier.fillMaxSize()) {
-                val stroke = 16.dp.toPx()
-                val arc = Size(size.width - stroke, size.height - stroke)
-                drawCircle(disc, size.width / 2 - stroke, center)
-                drawArc(track, 0f, 360f, false, Offset(stroke / 2, stroke / 2), arc, style = Stroke(stroke))
-                drawArc(Color(0xFFFACC15), -90f, 360f * progress / 100f, false, Offset(stroke / 2, stroke / 2), arc, style = Stroke(stroke, cap = StrokeCap.Round))
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                PaperDigits(progress.toString(), digitHeight = 46.dp, darkDigits = true)
-                Text("%", Modifier.padding(start = 4.dp), fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = Color(0xFFFACC15))
-            }
-        }
-        Spacer(Modifier.height(24.dp))
-        AccentText("$label…", 2, 24f, Modifier.fillMaxWidth().semantics { heading() }, weight = FontWeight.SemiBold, textAlign = TextAlign.Start)
-        Spacer(Modifier.height(16.dp))
-        listOf("Respostas recebidas" to true, "Configurando seu espaço de estudos" to (progress >= 40), "Abrindo o OlenaStudy" to (progress == 100)).forEach { (text, done) ->
-            OlenaBubble(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    AccentText(text, 2, 14f, Modifier.weight(1f), weight = FontWeight.Bold)
-                    if (done) Image(painterResource(R.drawable.art_onb_check), null, Modifier.size(24.dp)) else Spacer(Modifier.size(24.dp))
-                }
-            }
-        }
-    }
+internal fun QuestionScreen(step: OnbStep, picked: String, onPick: (String) -> Unit, onNext: () -> Unit) {
+    val (question, strong) = Questions.getValue(step)
+    PickScreen(question, strong, StepOptions[step.answer], picked, onPick, onNext, movesOf(step))
 }

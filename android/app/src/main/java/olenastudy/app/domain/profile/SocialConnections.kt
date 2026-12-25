@@ -12,6 +12,8 @@ data class SocialPerson(
     val followsYou: Boolean = false,
     val followed: Boolean = false,
     val frameId: String = "none",
+    /** O personagem que a pessoa publicou. Nulo: ela nunca montou um, e aparece o padrão. */
+    val avatar: AvatarComposition? = null,
 ) {
     /** Mesma validação do site (isProfile): @ de 1 a 30 caracteres válidos e nome de até 80. */
     fun isValid(): Boolean = ProfileShare.isValidHandle(username) && name.isNotBlank() && name.length <= 80

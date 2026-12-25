@@ -12,6 +12,7 @@ import kotlin.random.Random
  *
  * - [crack]: estalos de gelo, cada um um clique seco seguido do zumbido de vidro que ressoa num tom alto.
  * - [shatter]: a quebra, dezenas de cacos tilintando em tons de uma escala pentatônica que desce.
+ * - [ember]: a brasa que cai no pavio, um chiado que balança e termina num toque de madeira.
  * - [ignite]: a chama volta, um sopro grave que sobe de 55 para 220 Hz sob um chiado que abre, e estalos de brasa.
  * - [settle]: a chama assenta, três notas quentes em quinta que se apagam devagar.
  */
@@ -67,6 +68,26 @@ object StreakSounds {
             val hz = 880 * octave * scale[random.nextInt(scale.size)] * (1 - index / 90.0)
             out.ping(at, hz, .22 * (1 - index / 40.0), .03 + random.nextDouble() * .05)
         }
+    }
+
+    /** A brasa caindo no pavio: chiado fino que balança de tom enquanto desce e termina num toque seco de madeira. */
+    fun ember(): ShortArray = buffer(0.95) { out ->
+        val random = Random(19)
+        var phase = 0.0
+        var low = 0.0
+        val fall = .74
+        for (i in 0 until (fall * RATE).toInt()) {
+            val t = i.toDouble() / RATE / fall
+            val hz = 1500 - 900 * t + 160 * sin(2 * PI * 3.2 * t)
+            phase += 2 * PI * hz / RATE
+            low += .5 * ((random.nextDouble() * 2 - 1) - low)
+            val level = sin(PI * t).coerceAtLeast(0.0)
+            out[i] = level * (.1 * sin(phase) + .16 * low)
+        }
+        repeat(9) { out.click(random.nextDouble() * fall, .25, random) }
+        out.click(fall, .9, random)
+        out.ping(fall, 230.0, .5, .035)
+        out.ping(fall + .004, 520.0, .22, .02)
     }
 
     fun ignite(): ShortArray = buffer(1.6) { out ->

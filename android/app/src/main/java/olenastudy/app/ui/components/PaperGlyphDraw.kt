@@ -32,7 +32,7 @@ private val slash by lazy { ParsedGlyph(path("M40 5H58L26 89H8Z"), null, null) }
 private val colon by lazy { ParsedGlyph(path("M25 27H43L40 45H22ZM22 62H40L37 80H19Z"), null, null) }
 private val comma by lazy { ParsedGlyph(path("M25 65H43V80L30 96H20L28 80H25Z"), null, null) }
 
-// Sinais da notação do xadrez (+, -, = e #): só o xadrez os usa, então ficam fora do mapa que espelha os dígitos do site.
+// Sinais da notação do xadrez (+, -, = e #), também usados nos recortes do onboarding: o site não os tem, então ficam fora do mapa que espelha os dígitos do site.
 private val symbols: Map<Char, ParsedGlyph> by lazy {
     mapOf(
         '+' to ParsedGlyph(path("M26 16H40V42H64V56H40V82H26V56H2V42H26Z"), null, null),
@@ -41,6 +41,12 @@ private val symbols: Map<Char, ParsedGlyph> by lazy {
         '#' to ParsedGlyph(path("M18 8H29L25 31H43L47 8H58L54 31H64V42H52L49 59H61V70H47L43 92H32L36 70H18L14 92H3L7 70H0V59H9L12 42H2V31H14ZM23 42L20 59H38L41 42Z", true), null, null),
     )
 }
+
+// O ponto de exclamação do cumprimento do onboarding.
+private val bang by lazy { ParsedGlyph(path("M25 8H45L41 62H28ZM27 72H42V89H27Z"), null, null) }
+
+/** Se [text] inteiro existe no alfabeto recortado; senão quem chama escreve com a fonte comum. */
+internal fun paperCanWrite(text: String): Boolean = Normalizer.normalize(text.uppercase(), Normalizer.Form.NFD).all { it in letters || it in digits || it in " !,-\u0301\u0302\u0303\u0327" }
 
 private val acute by lazy { path("M27 -2 38 -17H53L38 -2Z") }
 private val circumflex by lazy { path("M12 -2 25 -16H40L53 -2H38L32 -8 26 -2Z") }
@@ -125,7 +131,7 @@ internal fun DrawScope.drawPaperText(text: String, centerX: Float, topY: Float, 
             val decomposed = Normalizer.normalize(character.toString(), Normalizer.Form.NFD)
             val base = decomposed.firstOrNull()
             val accent = decomposed.getOrNull(1)
-            val glyph = base?.let { letters[it] ?: digits[it] ?: symbols[it] ?: slash.takeIf { base == '/' } ?: colon.takeIf { base == ':' } ?: comma.takeIf { base == ',' } }
+            val glyph = base?.let { letters[it] ?: digits[it] ?: symbols[it] ?: slash.takeIf { base == '/' } ?: colon.takeIf { base == ':' } ?: comma.takeIf { base == ',' } ?: bang.takeIf { base == '!' } }
             withTransform({ translate(x, topY); scale(scale, scale, Offset.Zero); translate(0f, 18f) }) {
                 glyph?.let { drawLayers(it, colors) }
                 when (accent) {

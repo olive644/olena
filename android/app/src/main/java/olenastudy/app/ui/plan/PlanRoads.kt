@@ -153,7 +153,7 @@ private fun pop(k: Float): Float {
 @Composable
 internal fun PlanRoads(
     plan: StudyPlan, player: CuePlayer?, scroll: ScrollState, viewport: Float, birth: Boolean, birthAt: Float,
-    onBorn: () -> Unit, onStep: (Int, PlanStep) -> Unit, paused: Boolean = false, card: @Composable (road: Int, modifier: Modifier) -> Unit,
+    onBorn: () -> Unit, onStep: (Int, PlanStep) -> Unit, paused: Boolean = false, haptics: Boolean = true, card: @Composable (road: Int, modifier: Modifier) -> Unit,
 ) {
     val colors = OlenaTheme.colors
     val still = LocalReduceMotion.current || LocalInspectionMode.current
@@ -223,7 +223,7 @@ internal fun PlanRoads(
             if (road != roadOf(landed)) scroll.animateScrollTo((road * roadPx).toInt())
             walk.animateTo(next.toFloat(), tween(460, easing = FastOutSlowInEasing))
             landed = next
-            landingHaptic(context)
+            if (haptics) landingHaptic(context)
             player?.play("plan-level-${numberOf(next)}") { PlanSounds.level(numberOf(next)) }
             delay(90)
         }
@@ -246,7 +246,7 @@ internal fun PlanRoads(
     val pop = remember { Animatable(1f) }
     LaunchedEffect(lit) {
         if (!following || still) return@LaunchedEffect
-        landingHaptic(context)
+        if (haptics) landingHaptic(context)
         pop.snapTo(1.16f)
         pop.animateTo(1f, spring(dampingRatio = .35f, stiffness = 500f))
     }

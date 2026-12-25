@@ -49,6 +49,9 @@ object SettingFlags {
     val NotifyNews = Flag("notify_news", true)
     val NotifyXp = Flag("notify_xp", true)
 
+    // Lembrete diário de estudo com o app fechado: só para quem aceitou no onboarding ou ligou aqui.
+    val NotifyStudy = Flag("notify_study", false)
+
     // Privacidade
     val ShareActivity = Flag("share_activity", true)
 
@@ -58,7 +61,7 @@ object SettingFlags {
             SmartAdjust, ShapeHold, PredictPen, HoverPreview, PenOnly, WindowAdvance,
             AutoCorrect, AxisValues, AxisEqual,
             ScribbleErase, PenMeter, SnapObjects, AlignGuides,
-            NotifyFollowers, NotifyActivity, NotifyAgenda, NotifyNews, NotifyXp,
+            NotifyFollowers, NotifyActivity, NotifyAgenda, NotifyNews, NotifyXp, NotifyStudy,
             ShareActivity,
         )
 }

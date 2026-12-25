@@ -1,9 +1,5 @@
 package olenastudy.app.ui.screens
 
-import olenastudy.app.data.achievements.AchievementCollection
-import olenastudy.app.data.achievements.AchievementEntry
-import olenastudy.app.data.arcana.ArcanaCard
-import olenastudy.app.data.arcana.ArcanaCollection
 
 /** Fixed light-paper colors from profile-share-card.tsx LABEL_COLORS and profile-labels.css. */
 enum class ProfileShareLabel(val text: String, val face: Long, val ink: Long, val shade: Long) {
@@ -25,42 +21,10 @@ enum class ProfileShareLabel(val text: String, val face: Long, val ink: Long, va
     }
 }
 
-/**
- * Explicit account inputs shared by preview and PNG. Labels come from the caller's real role data, never
- * inferred from a display name. Catalog entries alone cannot grant cards, achievements or a level.
- */
-class ProfileShareDetails private constructor(
-    val cards: List<ArcanaCard>,
-    val achievements: List<AchievementEntry>,
-    val labels: List<ProfileShareLabel>,
-    val level: Int?,
-    val unavailableHighlights: Boolean,
-) {
-    val pngHeight: Int get() = if (cards.isEmpty()) 960 else 1160
+/** O que o cartão do perfil mostra além do nome, do personagem e do QR: as etiquetas da conta e o nível. */
+class ProfileShareDetails(labels: List<ProfileShareLabel> = emptyList(), level: Int? = null) {
+    val labels: List<ProfileShareLabel> = labels.distinct()
+    val level: Int? = level?.takeIf { it > 0 }
 
-    companion object {
-        val Empty = fromCollections()
-
-        fun fromCollections(
-            cards: ArcanaCollection = ArcanaCollection.Empty,
-            arcanaCatalog: List<ArcanaCard> = emptyList(),
-            achievements: AchievementCollection = AchievementCollection.Empty,
-            achievementCatalog: List<AchievementEntry> = emptyList(),
-            labels: List<ProfileShareLabel> = emptyList(),
-            level: Int? = null,
-        ): ProfileShareDetails {
-            val cardById = arcanaCatalog.associateBy { it.id }
-            val achievementById = achievementCatalog.associateBy { it.id }
-            val requestedCards = (cards.storedFavorites ?: if (arcanaCatalog.isEmpty()) cards.earned.keys.toList() else cards.favorites(arcanaCatalog.map { it.id }))
-                .filter(cards::owns).distinct().take(3)
-            val requestedAchievements = (achievements.storedFavorites ?: if (achievementCatalog.isEmpty()) achievements.earnedIds.toList() else achievements.favorites(achievementCatalog))
-                .filter(achievements::owns).distinct().take(3)
-            return ProfileShareDetails(
-                cards.favorites(arcanaCatalog.map { it.id }).distinct().filter(cards::owns).mapNotNull(cardById::get).take(3),
-                achievements.favorites(achievementCatalog).distinct().filter(achievements::owns).mapNotNull(achievementById::get).take(3),
-                labels.distinct().toList(), level?.takeIf { it > 0 },
-                requestedCards.any { it !in cardById } || requestedAchievements.any { it !in achievementById },
-            )
-        }
-    }
+    companion object { val Empty = ProfileShareDetails() }
 }

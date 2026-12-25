@@ -10,6 +10,7 @@ import android.provider.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
@@ -46,7 +47,36 @@ class OlenaApplication : Application() {
     internal val accountServices by lazy { olenastudy.app.data.account.AccountServices(this) }
 
     val account: olenastudy.app.data.account.AccountRuntime by lazy {
-        olenastudy.app.data.account.AccountRuntime(accountServices, appScope)
+        olenastudy.app.data.account.AccountRuntime(accountServices, appScope).also { runtime ->
+            runtime.publicLook = olenastudy.app.data.account.DevicePublicLook(this)
+            watchStudyDays(runtime)
+            runtime.onDuo = { uid, count -> olenastudy.app.data.achievements.TrailLedger(this, uid).duo(count) }
+        }
+    }
+
+    /** O estudo (e o descongelar) deste aparelho vai para a sequência da conta e sai da espera quando ela confirma. */
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    private fun watchStudyDays(runtime: olenastudy.app.data.account.AccountRuntime) {
+        val days = accountServices.studyDays
+        appScope.launch {
+            kotlinx.coroutines.flow.combine(accountServices.session.state, olenastudy.app.data.math.MathLocalStore.rewardsRevision) { state, _ -> state }
+                .debounce(1_500).collect { state ->
+                    val uid = (state as? olenastudy.app.data.auth.AccountState.SignedIn)?.uid ?: return@collect
+                    val waiting = days.pending(uid)
+                    if (waiting.days.isEmpty() && waiting.frozen.isEmpty()) return@collect
+                    val known = ((runtime.snapshot.value as? olenastudy.app.data.account.Loadable.Ready)?.value?.streaks as? olenastudy.app.data.auth.AccountResult.Ok)
+                        ?.value?.dailyFor(uid, System.currentTimeMillis())
+                    if (known != null && known + waiting == known) return@collect
+                    if (accountServices.keepStreak(uid, waiting)) runtime.refresh()
+                }
+        }
+        appScope.launch {
+            runtime.snapshot.collect { state ->
+                val snap = (state as? olenastudy.app.data.account.Loadable.Ready)?.value ?: return@collect
+                val record = (snap.streaks as? olenastudy.app.data.auth.AccountResult.Ok)?.value?.dailyFor(snap.uid, System.currentTimeMillis()) ?: return@collect
+                days.confirmed(snap.uid, record)
+            }
+        }
     }
 
     /** Pontos, Poeira cósmica e cartas da Ilha de Matemática enviados à conta: um só sincronizador por processo. */
@@ -127,6 +157,27 @@ class OlenaApplication : Application() {
         olenastudy.app.data.english.EnglishAchievementPublisher(
             olenastudy.app.ui.plan.ChessAchievementDevice(this), remote, accountServices.session.state,
         ).also { it.start(appScope, olenastudy.app.data.math.MathLocalStore.rewardsRevision) }
+    }
+
+    /** Conquistas do fogo e das estradas: mesmo caminho das de Inglês e de xadrez. */
+    val trailAchievements: olenastudy.app.data.english.EnglishAchievementPublisher by lazy {
+        val social = accountServices.social
+        val remote = object : olenastudy.app.data.english.EnglishAchievementRemote {
+            override suspend fun feed() = social.feed()
+            override suspend fun publish(self: olenastudy.app.data.account.SocialProfileData, ids: Set<String>, dates: Map<String, Long>) =
+                social.publishAchievements(self, ids, dates)
+        }
+        val runtime = account
+        val device = olenastudy.app.data.achievements.TrailAchievementDevice(this) { uid ->
+            (runtime.snapshot.value as? olenastudy.app.data.account.Loadable.Ready)?.value?.takeIf { it.uid == uid }
+                ?.let { (it.streaks as? olenastudy.app.data.auth.AccountResult.Ok)?.value?.dailyFor(uid, System.currentTimeMillis()) }
+                ?.let { it + accountServices.studyDays.pending(uid) }
+        }
+        olenastudy.app.data.english.EnglishAchievementPublisher(device, remote, accountServices.session.state).also { publisher ->
+            publisher.start(appScope, olenastudy.app.data.math.MathLocalStore.rewardsRevision)
+            // A sequência da conta chega depois do login: aí as conquistas do fogo são conferidas.
+            appScope.launch { runtime.snapshot.collect { if (it is olenastudy.app.data.account.Loadable.Ready) publisher.syncNow() } }
+        }
     }
     val identityActions by lazy { olenastudy.app.data.account.AccountIdentityActions(this, account, appScope) }
 

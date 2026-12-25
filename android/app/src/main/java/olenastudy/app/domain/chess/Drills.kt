@@ -14,11 +14,21 @@ class ChessDrill(
     val prompt: String,
     val fen: String,
     val solutions: List<String>,
-    val why: String,
+    why: String,
     val mate: Boolean = false,
     val demoFen: String? = null,
     val demo: List<DrillStep> = emptyList(),
-)
+    /** O porquê calculado do tabuleiro, só quando for preciso mostrar. */
+    whyOf: (() -> String)? = null,
+    /** Nos mates de dois lances: a resposta das pretas e o exercício que termina, contados só na hora de jogar. */
+    follow: (() -> Pair<String, ChessDrill>)? = null,
+) {
+    val why: String by lazy { whyOf?.invoke() ?: why }
+    val twoMoves: Boolean = follow != null
+    private val after: Pair<String, ChessDrill>? by lazy { follow?.invoke() }
+    val reply: String? get() = after?.first
+    val next: ChessDrill? get() = after?.second
+}
 
 object ChessDrills {
     private val all = listOf(

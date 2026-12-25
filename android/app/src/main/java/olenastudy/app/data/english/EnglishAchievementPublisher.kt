@@ -44,8 +44,15 @@ class EnglishAchievementPublisher(
     private val clock: () -> Long = System::currentTimeMillis,
     private val minGapMs: Long = 60_000,
 ) {
-    private val mutex = Mutex()
+    private companion object {
+        /** Inglês, xadrez, fogo e estradas gravam a mesma lista da conta: um lê e publica de cada vez, sem apagar o do outro. */
+        val mutex = Mutex()
+        const val RECHECK_MS = 30 * 60_000L
+    }
     private var lastAttempt = Long.MIN_VALUE
+    /** O que esta conta já confirmou e quando. Sem novidade, só confere de novo depois de [RECHECK_MS], caso outro aparelho tenha mudado a lista. */
+    private class Confirmed(val uid: String, val ids: Set<String>, val at: Long)
+    private var confirmed: Confirmed? = null
 
     @OptIn(FlowPreview::class)
     fun start(scope: CoroutineScope, changes: Flow<Long>) {
@@ -58,6 +65,7 @@ class EnglishAchievementPublisher(
         val earned = local.earned()
         if (earned.isEmpty()) return EnglishPublishStatus.Nothing
         val now = clock()
+        if (confirmed?.let { it.uid == state.uid && now - it.at < RECHECK_MS && it.ids.containsAll(earned.keys) } == true) return EnglishPublishStatus.UpToDate
         if (lastAttempt != Long.MIN_VALUE && now - lastAttempt < minGapMs) return EnglishPublishStatus.Pending
         lastAttempt = now
         val feed = when (val read = remote.feed()) {
@@ -66,11 +74,17 @@ class EnglishAchievementPublisher(
         }
         val self = feed.self
         val published = self.achievements.orEmpty().toSet()
-        if (earned.keys.all { it in published }) return EnglishPublishStatus.UpToDate
+        if (earned.keys.all { it in published }) {
+            confirmed = Confirmed(state.uid, published, now)
+            return EnglishPublishStatus.UpToDate
+        }
         val ids = published + earned.keys
         val dates = self.achievementDates + earned.filterKeys { it !in published }
         return when (remote.publish(self, ids, dates)) {
-            is AccountResult.Ok -> EnglishPublishStatus.Published
+            is AccountResult.Ok -> {
+                confirmed = Confirmed(state.uid, ids, now)
+                EnglishPublishStatus.Published
+            }
             is AccountResult.Err -> EnglishPublishStatus.Failed
         }
     }

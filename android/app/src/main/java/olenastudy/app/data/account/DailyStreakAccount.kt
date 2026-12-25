@@ -36,21 +36,24 @@ object DailyStreakJson {
  * próxima leitura recalcula pelo histórico e tenta de novo.
  */
 class DailyStreakAccount(private val remote: MathRewardsRemote) {
-    suspend fun save(uid: String, record: DailyStreak) {
+    /** Verdadeiro quando a conta já tem [record]. */
+    suspend fun save(uid: String, record: DailyStreak): Boolean {
         repeat(2) {
-            val read = (remote.read(uid, AccountStateKeys.PROFILE) as? AccountResult.Ok)?.value ?: return
-            val text = read.text ?: return
+            val read = (remote.read(uid, AccountStateKeys.PROFILE) as? AccountResult.Ok)?.value ?: return false
+            val text = read.text ?: return false
             val profile = try {
-                Json.parseToJsonElement(text) as? JsonObject ?: return
+                Json.parseToJsonElement(text) as? JsonObject ?: return false
             } catch (_: SerializationException) {
-                return
+                return false
             }
             val stored = DailyStreakJson.parse(profile["dailyStreak"])
             val merged = stored + record
-            if (merged == stored) return
+            if (merged == stored) return true
             val next = JsonObject(profile + ("dailyStreak" to DailyStreakJson.encode(merged))).toString()
             val written = remote.write(uid, AccountStateKeys.PROFILE, next, read.etag)
-            if ((written as? AccountResult.Ok)?.value != RemoteWrite.Changed) return
+            if (written !is AccountResult.Ok) return false
+            if (written.value != RemoteWrite.Changed) return true
         }
+        return false
     }
 }

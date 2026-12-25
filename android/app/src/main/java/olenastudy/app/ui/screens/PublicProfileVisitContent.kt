@@ -73,7 +73,11 @@ internal fun PublicProfileVisitContent(
         Box(Modifier.fillMaxWidth().height(260.dp).clip(VisitHeroShape).testTag("visit-hero")) {
             Image(painterResource(coverArt(person.coverId ?: "helena")), "Header de ${person.name}",
                 Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            PersonAvatar(person.username, Modifier.align(Alignment.BottomCenter).height(220.dp), "Avatar de ${person.name}", AvatarFraming.Bust)
+            PersonAvatar(person.username, Modifier.align(Alignment.BottomCenter).height(220.dp), "Avatar de ${person.name}", AvatarFraming.Bust, person.avatar)
+            // O mesmo balão do perfil de cada um, ao lado da cabeça: fogo, Elo e troféu das Olenas.
+            person.showcase?.takeIf { !person.blocked }?.let {
+                ProfileBubble(BubbleInfo(it.streak, it.streak > 0, it.elo, it.xp), Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 22.dp))
+            }
             person.level?.let { level ->
                 LevelBadge(Modifier.align(Alignment.BottomEnd).padding(12.dp), XpDisplay(level, "Nível $level", "", null, "Nível $level"))
             }

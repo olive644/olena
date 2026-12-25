@@ -23,8 +23,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // O versionCode precisa ser maior que o maior já enviado à Play Store (confira no Play Console).
-        versionCode = 12
-        versionName = "2.0.1"
+        versionCode = 13
+        versionName = "2.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Projeto Firebase da conta (chaves públicas por definição, mas fora do repositório). Sem elas a conta
         // fica "não configurada" e o app não faz nenhuma requisição de login. Ver docs/ACCOUNT_SYNC_SETUP.md.

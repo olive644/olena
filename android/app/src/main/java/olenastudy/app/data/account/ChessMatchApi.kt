@@ -19,7 +19,7 @@ import olenastudy.app.data.network.HttpRequest
 import olenastudy.app.data.network.HttpTransport
 import olenastudy.app.data.network.NetworkException
 
-data class ChessRival(val username: String, val name: String)
+data class ChessRival(val username: String, val name: String, val avatar: olenastudy.app.domain.profile.AvatarComposition? = null)
 
 /** Ready: convite aceito, faltando os dois estarem na tela para o relógio começar. */
 enum class MatchStatus { Invited, Ready, Playing, Done }
@@ -128,7 +128,7 @@ class ChessMatchApi(private val config: AccountConfig, private val transport: Ht
         private fun JsonObject.text(key: String) = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
         private fun JsonObject.num(key: String) = (this[key] as? JsonPrimitive)?.longOrNull
 
-        private fun rival(o: JsonObject?): ChessRival? = o?.let { ChessRival(it.text("username") ?: return null, it.text("name")?.take(80) ?: return null) }
+        private fun rival(o: JsonObject?): ChessRival? = o?.let { ChessRival(it.text("username") ?: return null, it.text("name")?.take(80) ?: return null, olenastudy.app.domain.profile.AvatarComposition.decode(it.text("avatar"))) }
 
         private fun clock(o: JsonObject?): MatchClock? {
             fun part(key: String, max: Long) = o?.num(key)?.takeIf { it in 0..max }

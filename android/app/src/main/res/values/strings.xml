@@ -180,6 +180,7 @@
     <string name="profile_field_username">Nome de usuário</string>
     <string name="profile_username_guest">Entre na conta para criar um @.</string>
     <string name="profile_field_bio">Bio</string>
+    <string name="profile_bio_example">Ex.: terceiro ano, apaixonada por química</string>
     <string name="profile_field_pronouns">Pronomes</string>
     <string name="profile_pronouns_none">Não informar</string>
     <string name="profile_pronouns_custom">Personalizado</string>
@@ -263,15 +264,15 @@
     <string name="share_preparing">O cartão ainda está sendo preparado. Tente de novo em um instante.</string>
     <string name="share_preparing_card">Preparando o cartão…</string>
     <string name="share_card_preview">Cartão do perfil de %1$s, igual à imagem salva</string>
-    <string name="share_qr_description">QR code do perfil</string>
+    <string name="share_qr_description">QR code do app OlenaStudy</string>
     <string name="share_tagline">Vamos estudar juntos?</string>
     <string name="share_copy">Copiar link</string>
     <string name="share_send">Compartilhar</string>
     <string name="share_copied">Link copiado.</string>
     <string name="share_copy_failed">Não foi possível copiar. Tente novamente ou use Compartilhar.</string>
-    <string name="share_send_failed">Não foi possível compartilhar. Você pode copiar o link.</string>
+    <string name="share_send_failed">Não foi possível compartilhar. Tente de novo.</string>
     <string name="share_title">%1$s no OlenaStudy</string>
-    <string name="share_no_handle">Entre na conta para criar um @. Até lá, o QR abre o OlenaStudy.</string>
+    <string name="share_no_handle">Entre na conta para criar um @ e seus amigos te acharem no app.</string>
     <!-- Menu lateral "Mais ferramentas" (mobile-more-sheet do site). -->
     <string name="loading_app">Preparando seu espaço…</string>
     <string name="loading_agenda">Preparando seu espaço…</string>

@@ -1,5 +1,6 @@
 package olenastudy.app.ui.onboarding
 
+import olenastudy.app.domain.profile.ProfileRules
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,6 +24,11 @@ import olenastudy.app.domain.onboarding.Institution
 import olenastudy.app.domain.onboarding.InstitutionSearch
 import olenastudy.app.domain.profile.AvatarComposition
 import olenastudy.app.ui.screens.LocalAccountRuntime
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import olenastudy.app.ui.LocalReduceMotion
+import olenastudy.app.ui.OlenaTheme
+import olenastudy.app.ui.components.HelenaLoading
 
 private enum class Gate { Loading, Show, Done }
 
@@ -48,6 +54,10 @@ fun OnboardingHost(
     profileName: String?,
     saveName: suspend (String) -> Boolean,
     saveAvatar: (AvatarComposition) -> Unit,
+    /** O @ gravado no perfil da conta, nulo enquanto não foi lido. */
+    profileUsername: String? = null,
+    handleDesk: olenastudy.app.data.account.HandleDesk? = null,
+    saveUsername: (String) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -60,8 +70,15 @@ fun OnboardingHost(
     val scope = rememberCoroutineScope()
     var answers by remember { mutableStateOf<OnboardingResult?>(null) }
     var nameForNewAccount by remember { mutableStateOf<Pair<String, String>?>(null) }
+    // Quem acabou de responder o nome segue para o app enquanto ele é gravado.
+    var namedNow by remember { mutableStateOf<String?>(null) }
     // Só uma entrada feita agora (e não uma sessão restaurada) traz a configuração da conta para este aparelho.
     var wasSignedOut by remember { mutableStateOf(false) }
+    // O @ já respondido (ou adiado por falta de conexão) nesta abertura do app.
+    var handledNow by remember { mutableStateOf<String?>(null) }
+    var typedName by remember { mutableStateOf("") }
+    // A conta recém-criada espera um instante o perfil chegar, para o app não piscar antes da tela do @.
+    var awaitingProfile by remember { mutableStateOf(false) }
     val avatarSaver by rememberUpdatedState(saveAvatar)
     val nameSaver by rememberUpdatedState(saveName)
 
@@ -71,7 +88,8 @@ fun OnboardingHost(
         result.avatar?.let { avatarSaver(it) }
         if (owner != null) {
             accounts.onboardingDue = null
-            result.details["name"]?.let { nameForNewAccount = owner to it }
+            result.details["name"]?.let { nameForNewAccount = owner to it; typedName = it }
+            awaitingProfile = true
             runCatching { syncAccount() }
         }
         answers = null
@@ -128,13 +146,25 @@ fun OnboardingHost(
     LaunchedEffect(uid, profileName, nameForNewAccount) {
         val (owner, name) = nameForNewAccount ?: return@LaunchedEffect
         if (owner != uid || profileName == null) return@LaunchedEffect
-        if (profileName.isBlank()) nameSaver(name)
+        if (ProfileRules.needsName(profileName)) { namedNow = uid; nameSaver(name) }
         nameForNewAccount = null
     }
 
+    LaunchedEffect(awaitingProfile) { if (awaitingProfile) { kotlinx.coroutines.delay(6_000); awaitingProfile = false } }
+
     when (gate) {
-        Gate.Loading -> Unit
-        Gate.Done -> content()
+        // Quem acabou de entrar espera a conta chegar na mesma folha clara, sem um clarão do tema do app.
+        Gate.Loading -> if (wasSignedOut) OpeningAccount()
+        // [profileName] nulo é o perfil ainda não lido: aí o app abre e a pergunta só vem se o nome faltar mesmo.
+        Gate.Done -> if (uid != null && nameForNewAccount == null && namedNow != uid && profileName != null && ProfileRules.needsName(profileName))
+            NameRequest { typed -> namedNow = uid; typedName = typed; scope.launch { nameSaver(typed) } }
+        else if (uid != null && handleDesk != null && profileUsername?.isBlank() == true && handledNow != uid)
+            HandleRequest(
+                suggest = { handleDesk.suggest(typedName.ifBlank { profileName.orEmpty() }) }, isFree = handleDesk::isFree, claim = handleDesk::claim,
+                onDone = { handle -> handledNow = uid; saveUsername(handle) }, onLater = { handledNow = uid },
+            )
+        else if (uid != null && awaitingProfile && profileUsername == null) OpeningAccount()
+        else content()
         Gate.Show ->
             OnboardingFlow(
                 signedIn = uid != null,
@@ -149,6 +179,14 @@ fun OnboardingHost(
                 },
                 remembered = remember(session) { accounts.read() },
                 onAnswersReady = { answers = it },
+                onNotify = { choice -> scope.launch { applier.applyNotify(choice) } },
             )
     }
+}
+
+@Composable
+private fun OpeningAccount() = OlenaTheme(darkTheme = false, reduceMotion = LocalReduceMotion.current) {
+    PaperSystemBars(dark = false)
+    EntryFacets(Modifier.fillMaxSize())
+    HelenaLoading("Abrindo sua conta…", Modifier.fillMaxSize())
 }

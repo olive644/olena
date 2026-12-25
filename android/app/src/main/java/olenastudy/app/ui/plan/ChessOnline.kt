@@ -109,7 +109,7 @@ internal fun matchStatusText(m: OnlineMatch): String = when (m.status) {
     MatchStatus.Ready -> "Convite aceito. Falta os dois entrarem."
     MatchStatus.Playing -> if (m.myTurn) "Sua vez. O seu relógio está correndo." else "Vez de ${m.rival.name}."
     MatchStatus.Done -> (when (m.result) { 1 -> "Você venceu"; -1 -> "Você perdeu"; else -> "Empate" }) + when (m.reason) {
-        "checkmate" -> " por xeque-mate."; "resign" -> " por desistência."; "time" -> " por tempo."; "stalemate" -> " por afogamento."; "repetition" -> " por repetição."; else -> "."
+        "checkmate" -> " por xeque-mate."; "resign" -> " por desistência."; "time" -> " por tempo."; "stalemate" -> " por afogamento."; "repetition" -> " por repetição."; "insufficient" -> " por falta de peças."; "fifty" -> " pela regra dos 50 lances."; "length" -> " pelo limite de lances."; else -> "."
     }
 }
 
@@ -221,7 +221,7 @@ internal fun OnlineLobby(
 
 @Composable
 private fun RivalAvatar(rival: ChessRival, size: androidx.compose.ui.unit.Dp) {
-    Box(Modifier.size(size)) { AvatarView(personAvatarFor(rival.username, null, null), Modifier.size(size), AvatarFraming.Bust) }
+    Box(Modifier.size(size)) { AvatarView(personAvatarFor(rival.username, null, null, rival.avatar), Modifier.size(size), AvatarFraming.Bust) }
 }
 
 @Composable
@@ -392,7 +392,7 @@ internal fun OnlineGame(initial: OnlineMatch, api: ChessMatchApi?, player: CuePl
                     else -> Spacer(Modifier.size(48.dp))
                 }
             }
-            PlayerPeek(personAvatarFor(match.rival.username, null, null), "${match.rival.name}, seu adversário", active = !done && !myTurn && !sending, captured = lostPieces(position.board, white = match.white), Modifier.weight(1f), present = !waiting) {
+            PlayerPeek(personAvatarFor(match.rival.username, null, null, match.rival.avatar), "${match.rival.name}, seu adversário", active = !done && !myTurn && !sending, captured = lostPieces(position.board, white = match.white), Modifier.weight(1f), present = !waiting) {
                 if (!waiting) ClockChip(clock.left(false, running && !match.myTurn, now), -Piece.KING, match.status == MatchStatus.Playing && !match.myTurn, if (match.white) VioletSide else YellowSide, idle, rival = "de ${match.rival.name}", icon = false)
             }
             Box {
@@ -430,6 +430,7 @@ internal fun OnlineGame(initial: OnlineMatch, api: ChessMatchApi?, player: CuePl
         }
         if (done && showEnd) EndModal(
             when (match.result) { 1 -> "você venceu"; -1 -> "fim de jogo"; else -> "empate" }, match.result == 1, matchStatusText(match), false, emptyList(), emptyList(), emptyList(), onReplay = {}, onResult = {},
+            draw = if (match.result == 0) DrawReason.of(match.reason) else null, board = position.board,
             friend = true, onAgain = { onRematch(match.rival.username) }, onLeave = onClose, onShare = { sharing = true }, shareLabel = "Compartilhar com meu amigo",
             tally = if (gained == 0) null else { @Composable { Row(verticalAlignment = Alignment.CenterVertically) { XpIcon(30.dp); Text("+$gained", color = colors.text, fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 20.sp) } } },
         )

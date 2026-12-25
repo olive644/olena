@@ -1,14 +1,13 @@
 package olenastudy.app.ui.screens
 
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import olenastudy.app.domain.profile.AvatarComposition
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.android.resources.Density
-import olenastudy.app.data.achievements.AchievementCollection
-import olenastudy.app.data.achievements.AchievementTotals
-import olenastudy.app.data.arcana.ArcanaCatalog
-import olenastudy.app.data.arcana.ArcanaCollection
 import olenastudy.app.domain.profile.ProfileLook
 import olenastudy.app.domain.profile.ProfileShare
 import olenastudy.app.ui.OlenaTheme
@@ -28,21 +27,22 @@ class ProfileShareHighlightsScreenshotTest(private val width: Int, private val d
         screenWidth = width * 2, screenHeight = 2240, density = Density.XHIGH, softButtons = false,
     ))
 
-    @Test fun real_highlights_always_use_light_paper() {
+    /** O PNG que sai do aparelho, igual nos dois temas. */
+    @Test fun cartao_do_jogador() {
+        paparazzi.snapshot {
+            val context = LocalContext.current
+            val card = remember {
+                ShareCardPng.render(context, "Ana Beatriz", "ana.beatriz", ProfileLook(), ProfileShare.APP_URL,
+                    details = ProfileShareDetails(listOf(ProfileShareLabel.BetaTester), 12), avatar = AvatarComposition(clothes = 2, hair = 5)).asImageBitmap()
+            }
+            Image(card, null)
+        }
+    }
+
+    @Test fun previa_no_aplicativo() {
         paparazzi.snapshot {
             OlenaTheme(darkTheme = dark) {
-                val context = LocalContext.current
-                val details = remember {
-                    val cards = ArcanaCatalog.load(context).also { check(it.size == 78) }
-                    val achievements = requireNotNull(AchievementTotals.load(context)).achievements
-                    ProfileShareDetails.fromCollections(
-                        ArcanaCollection(cards.take(3).associate { it.id to null }, cards.take(3).map { it.id }), cards,
-                        AchievementCollection(achievements.take(3).associate { it.id to null }, storedFavorites = achievements.take(3).map { it.id }),
-                        achievements, ProfileShareLabel.entries, level = 12,
-                    )
-                }
-                ShareCardContent("Example fixture", "example.fixture", ProfileLook(frameId = "pride"),
-                    ProfileShare.link("example.fixture"), null, {}, {}, details = details)
+                ShareCardContent("Ana Beatriz", "ana.beatriz", ProfileLook(), ProfileShare.APP_URL, null, {}, {}, details = ProfileShareDetails(ProfileShareLabel.entries, 12))
             }
         }
     }

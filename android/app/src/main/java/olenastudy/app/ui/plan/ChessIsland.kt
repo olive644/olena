@@ -104,7 +104,7 @@ internal class ChessIslandStore(context: Context) : olenastudy.app.data.account.
     val peakElo: Int get() = maxOf(prefs.getInt("peak_elo", 0), elo)
 
     /** Mates aprendidos nos treinos que contam para o Livro de mates. */
-    val matesLearned: Int get() = mateDrills().count { isLearned(it) }
+    val matesLearned: Int get() = learned().let { set -> mateDrills().count { key(it) in set } }
 
     private val factKeys = listOf("f_checkmate", "f_castle", "f_promotion", "f_fork", "f_pin", "f_defense", "f_opening", "f_endgame")
 
@@ -320,8 +320,11 @@ internal class ChessIslandStore(context: Context) : olenastudy.app.data.account.
         val arrived = kotlinx.coroutines.flow.MutableStateFlow(0L)
         private fun lineOf(it: ChessGameRecord) = "${it.result};${it.rating};${it.date};${it.eloAfter};${it.eloDelta};${it.xp};${it.moves}"
         private val MateTopics = setOf("Xeque e xeque-mate", "Mates básicos")
-        /** Os exercícios de mate: os dois assuntos de mate e qualquer outro exercício que termine em xeque-mate. */
-        fun mateDrills(): List<ChessDrill> = ChessDrills.allDrills.filter { it.mate || it.topic in MateTopics }
+        /** Os mates que a Olena ensina com a seta: os dois assuntos de mate e qualquer outro exercício que termine em xeque-mate. */
+        fun taughtMates(): List<ChessDrill> = ChessDrills.allDrills.filter { it.mate || it.topic in MateTopics }
+
+        /** Todos os mates da fila: primeiro os ensinados, depois os desafios de partidas, sem seta. */
+        fun mateDrills(): List<ChessDrill> = taughtMates() + olenastudy.app.domain.chess.MateChallenges.all
     }
 }
 
@@ -682,7 +685,10 @@ private fun MateTrainer(player: CuePlayer?, store: ChessIslandStore, onClose: ()
     val colors = OlenaTheme.colors
     val drills = remember { ChessIslandStore.mateDrills() }
     var index by remember { mutableIntStateOf(drills.indexOfFirst { !store.isLearned(it) }.let { if (it < 0) 0 else it }) }
+    val taught = remember { ChessIslandStore.taughtMates().size }
     var retry by remember { mutableIntStateOf(0) }
+    // Nos mates de dois lances: já está no lance final.
+    var ending by remember { mutableStateOf(false) }
     var lastRight by remember { mutableStateOf(false) }
     var xp by remember { mutableIntStateOf(store.xp) }
     BackHandler(onBack = onClose)
@@ -711,13 +717,13 @@ private fun MateTrainer(player: CuePlayer?, store: ChessIslandStore, onClose: ()
         } else {
             val drill = drills[index]
             // O XP é fixado antes de acertar, para o aviso não mudar quando o mate vira "aprendido".
-            val reward = remember(index) { if (store.isLearned(drill)) 3 else 10 }
-            key(index, retry) {
+            val reward = remember(index) { if (store.isLearned(drill)) 3 else if (drill.twoMoves) 20 else 10 }
+            key(index, retry, ending) {
                 BoardDrill(
-                    PracticePage.Board(drill, retry), player,
+                    PracticePage.Board(if (ending) drill.next ?: drill else drill, retry), player,
                     onAnswer = { ok -> lastRight = ok; if (ok) { store.learn(drill); store.addXp(reward); store.logDrill(reward); store.achievements(); xp = store.xp } },
-                    onNext = { if (lastRight || retry >= 2) { index++; retry = 0 } else retry++ },
-                    guided = true, reward = reward,
+                    onNext = { ending = false; if (lastRight || retry >= 2) { index++; retry = 0 } else retry++ },
+                    guided = index < taught, reward = reward, onContinue = { ending = true },
                 )
             }
         }

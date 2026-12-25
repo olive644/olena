@@ -33,6 +33,9 @@ object ProfileRules {
     private val linkedinHost = Regex("^[a-z]{2}\\.linkedin\\.com$")
     private val usernamePattern = Regex("^[a-z0-9._]{1,30}$")
 
+    /** Sem nome de verdade: vazio, ou o "Seu perfil" que versões antigas da tela de editar gravavam quando a pessoa só tocava em salvar. */
+    fun needsName(name: String): Boolean = name.isBlank() || name.trim().equals("Seu perfil", ignoreCase = true)
+
     /** Mesma regra de `recognizeSocialLink` do site: só Instagram, Facebook, LinkedIn, GitHub e TikTok, sempre em https. */
     fun recognizeSocialLink(input: String): SocialLink? {
         if (input.length > 500) return null
@@ -61,7 +64,8 @@ object ProfileRules {
 
     /** Devolve a mensagem de erro do site, ou `null` se o rascunho está válido. */
     fun validate(draft: ProfileInfo): String? {
-        if (draft.name.trim().isEmpty() || draft.name.trim().length > NAME_MAX) return "Use um nome de até 60 caracteres."
+        if (needsName(draft.name)) return "Escreva seu nome."
+        if (draft.name.trim().length > NAME_MAX) return "Use um nome de até 60 caracteres."
         if (draft.username.isNotEmpty() && !usernamePattern.matches(draft.username)) {
             return "Nome de usuário: use até 30 letras minúsculas, números, ponto ou _."
         }

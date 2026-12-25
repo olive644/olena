@@ -7,17 +7,11 @@ import org.junit.Test
 
 class ProfileShareTest {
     @Test
-    fun linkComOArrobaValido() {
-        assertEquals("https://www.olenastudy.com.br/perfil?usuario=oliver644", ProfileShare.link("oliver644"))
-        assertEquals("https://www.olenastudy.com.br/perfil?usuario=a.b_c", ProfileShare.link("a.b_c"))
-    }
-
-    @Test
-    fun semArrobaOuComArrobaInvalidoApontaSoParaOSite() {
-        assertEquals("https://www.olenastudy.com.br", ProfileShare.link(""))
-        assertEquals("https://www.olenastudy.com.br", ProfileShare.link("Nome Com Espaço"))
-        assertEquals("https://www.olenastudy.com.br", ProfileShare.link("a".repeat(31)))
-        assertEquals("http://localhost", ProfileShare.link("", "http://localhost/"))
+    fun oQueSaiDoAppLevaParaOAppENuncaParaOSite() {
+        val text = ProfileShare.shareText("Vamos estudar juntos?", "oliver644")
+        assertEquals("Vamos estudar juntos? Me procura no app: @oliver644 https://play.google.com/store/apps/details?id=olenastudy.app", text)
+        assertFalse(text.contains("olenastudy.com.br"))
+        assertEquals("Vamos estudar juntos? https://play.google.com/store/apps/details?id=olenastudy.app", ProfileShare.shareText("Vamos estudar juntos?", ""))
     }
 
     @Test
@@ -30,17 +24,11 @@ class ProfileShareTest {
     }
 
     @Test
-    fun textoDoCompartilharJuntaFraseELink() {
-        assertEquals("Vamos estudar juntos? https://www.olenastudy.com.br", ProfileShare.shareText("Vamos estudar juntos?", "https://www.olenastudy.com.br"))
-    }
-}
-
-class ProfileShareHostTest {
-    @Test
-    fun linkApontaParaOHostDoSiteQueAceitaAPIEOAppLink() {
-        // Provado em 27/11: olenastudy.app não resolve; o domínio sem www redireciona (308) e a API só aceita www.
-        val host = java.net.URI(ProfileShare.BASE_URL).host
-        assertEquals("www.olenastudy.com.br", host)
-        assertEquals("https", java.net.URI(ProfileShare.BASE_URL).scheme)
+    fun seuPerfilNaoEhNome() {
+        listOf("", "  ", "Seu perfil", " seu perfil ").forEach {
+            assertTrue(ProfileRules.needsName(it))
+            assertEquals("Escreva seu nome.", ProfileRules.validate(ProfileInfo(name = it)))
+        }
+        assertFalse(ProfileRules.needsName("Ana"))
     }
 }

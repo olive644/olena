@@ -1,5 +1,7 @@
 package olenastudy.app.ui.onboarding
 
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -60,7 +62,6 @@ import olenastudy.app.ui.components.paperPanel
 
 /** Cores do onboarding: o papel creme do site no claro, e as mesmas peças em tons escuros no escuro. */
 internal class OnbColors(
-    val isDark: Boolean,
     val page: Color,
     val bar: Color,
     val bubble: Color,
@@ -86,25 +87,19 @@ internal class OnbColors(
 )
 
 private val LightOnb = OnbColors(
-    isDark = false, page = Color(0xFFFFF9EF), bar = Color(0xFFFBF7EF), bubble = Color(0xFFFFFDF8), bubbleLine = Color(0xFFE3D5BC), bubbleFacet = Color(0xFFF6EBD6),
+    page = Color(0xFFFFF9EF), bar = Color(0xFFFBF7EF), bubble = Color(0xFFFFFDF8), bubbleLine = Color(0xFFE3D5BC), bubbleFacet = Color(0xFFF6EBD6),
     chip = Color(0xFFFFFDF8), chipLine = Color(0xFFD7CBB7), chipBase = Color(0xFFDDD2BE), chipSelected = Color(0xFFEFE5FF), chipSelectedLine = Color(0xFF7433E0),
     chipSelectedBase = Color(0xFF8A4CE5), text = Color(0xFF292432), strong = Color(0xFF7645D1), muted = Color(0xFF5D5368), button = Color.White, buttonLine = Color(0xFFD7CBB7),
     buttonBase = Color(0xFFDDD2BE), buttonFacet = Color(0xFFE9DDC6), field = Color.White, fieldLine = Color(0xFF767676),
 )
 
-private val DarkOnb = OnbColors(
-    isDark = true, page = Color(0xFF191621), bar = Color(0xFF1D1924), bubble = Color(0xFF292432), bubbleLine = Color(0xFF3D3648), bubbleFacet = Color(0xFF322C3D),
-    chip = Color(0xFF292432), chipLine = Color(0xFF433B50), chipBase = Color(0xFF14111A), chipSelected = Color(0xFF3A2A5C), chipSelectedLine = Color(0xFFA685FA),
-    chipSelectedBase = Color(0xFF6D3FC0), text = Color(0xFFFFF5DF), strong = Color(0xFFC8A7FF), muted = Color(0xFFB9B0C2), button = Color(0xFF292432), buttonLine = Color(0xFF433B50),
-    buttonBase = Color(0xFF14111A), buttonFacet = Color(0xFF322C3D), field = Color(0xFF292432), fieldLine = Color(0xFF51465D),
-)
-
-@Composable
-internal fun onbColors(): OnbColors = if (OlenaTheme.colors.isDark) DarkOnb else LightOnb
+/** As perguntas e as telas de conta são sempre claras, também com o app no tema escuro. */
+internal fun onbColors(): OnbColors = LightOnb
 
 private val BubbleShape = RoundedCornerShape(topStart = 8.dp, topEnd = 26.dp, bottomEnd = 18.dp, bottomStart = 8.dp)
 private val ChipShape = RoundedCornerShape(topStart = 6.dp, topEnd = 18.dp, bottomEnd = 14.dp, bottomStart = 7.dp)
-private val ButtonShape = RoundedCornerShape(topStart = 5.dp, topEnd = 13.dp, bottomEnd = 11.dp, bottomStart = 6.dp)
+/** O recorte original dos botões de papel: quatro cantos diferentes. */
+internal val ButtonShape = RoundedCornerShape(topStart = 5.dp, topEnd = 13.dp, bottomEnd = 11.dp, bottomStart = 6.dp)
 
 /** Fala da Olena: balão de papel creme com a faceta clara no canto de cima. */
 @Composable
@@ -113,6 +108,53 @@ internal fun OlenaBubble(modifier: Modifier = Modifier, content: @Composable () 
     Box(
         modifier.popIn().onbPanel(c.bubble, c.bubbleLine, c.bubbleFacet, Color.Transparent, c.bubbleLine, BubbleShape, 18.dp, 22.dp, 4.dp).padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 15.dp),
     ) { content() }
+}
+
+/** Quanto a ponta do balão de fala desce além do papel. */
+private val SpeechTail = 28.dp
+
+/**
+ * Balão de fala recortado em papel: contorno de cantos cortados, base grossa, dobras claras no alto e a ponta no meio, descendo até a
+ * cabeça da Olena. A frase [full] já ocupa o lugar dela e as [typed] primeiras letras vão ganhando tinta, então nada anda enquanto ela fala. A cada [key] um balão novo salta.
+ */
+@Composable
+internal fun OlenaSpeech(full: String, typed: Int, strongWords: Int, key: Any, modifier: Modifier = Modifier) {
+    val c = onbColors()
+    Box(
+        modifier.popIn(key = key, rise = 16.dp, from = .8f, tilt = -4f, duration = 520).drawBehind {
+            val w = size.width
+            val h = size.height - SpeechTail.toPx()
+            val u = 1.dp.toPx()
+            val tail = w / 2f
+            fun cut(color: Color, down: Float, vararg p: Float) = drawPath(androidx.compose.ui.graphics.Path().apply {
+                for (i in p.indices step 2) if (i == 0) moveTo(p[0], p[1] + down) else lineTo(p[i], p[i + 1] + down)
+                close()
+            }, color)
+            val sheet = floatArrayOf(
+                12 * u, 2 * u, w * .55f, 0f, w - 16 * u, 3 * u, w, 18 * u, w - 3 * u, h - 14 * u, w - 17 * u, h, tail + 20 * u, h - 1 * u,
+                tail - 3 * u, h + SpeechTail.toPx() - 5 * u, tail - 16 * u, h - 2 * u, 11 * u, h - 4 * u, 0f, h - 18 * u, 3 * u, 14 * u,
+            )
+            val outline = androidx.compose.ui.graphics.Path().apply { for (i in sheet.indices step 2) if (i == 0) moveTo(sheet[0], sheet[1]) else lineTo(sheet[i], sheet[i + 1]); close() }
+            cut(lerp(c.bubbleLine, c.text, .1f), 5 * u, *sheet)
+            cut(c.bubble, 0f, *sheet)
+            cut(lerp(c.bubbleFacet, c.bubble, .25f), 0f, 12 * u, 2 * u, w * .55f, 0f, 26 * u, 13 * u, 3 * u, 14 * u)
+            cut(lerp(c.bubbleFacet, c.bubble, .6f), 0f, 3 * u, 14 * u, 26 * u, 13 * u, 1.5f * u, h * .55f)
+            cut(lerp(c.bubbleLine, c.bubble, .62f), 0f, w - 3 * u, h - 14 * u, w - 17 * u, h, w * .72f, h, w - 1.6f * u, h * .62f)
+            cut(lerp(c.bubbleLine, c.bubble, .55f), 0f, tail + 20 * u, h - 1 * u, tail - 3 * u, h + SpeechTail.toPx() - 5 * u, tail + 3 * u, h - 1.5f * u)
+            drawPath(outline, c.bubbleLine, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5f * u, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        }.padding(start = 22.dp, end = 20.dp, top = 22.dp, bottom = 24.dp + SpeechTail),
+        contentAlignment = Alignment.Center,
+    ) {
+        val strong = full.split(" ").take(strongWords).joinToString(" ").length
+        Text(
+            buildAnnotatedString {
+                append(full)
+                addStyle(SpanStyle(color = c.strong), 0, strong)
+                addStyle(SpanStyle(color = Color.Transparent), typed.coerceIn(0, full.length), full.length)
+            },
+            Modifier.fillMaxWidth(), fontFamily = ManropeFamily, fontWeight = FontWeight.Black, fontSize = 25.sp, lineHeight = 31.sp, color = c.text, textAlign = TextAlign.Center,
+        )
+    }
 }
 
 /** Texto em que as primeiras [strongWords] palavras vêm em destaque, como o título digitado do site. */
@@ -158,8 +200,9 @@ internal fun typedLength(text: String, key: Any, delayMs: Long = 22, skip: Boole
 
 /** Botão de papel do site: o principal é roxo com base escura, o secundário é claro. */
 @Composable
-internal fun OnbButton(text: String, modifier: Modifier = Modifier, primary: Boolean = false, enabled: Boolean = true, arrow: Boolean? = null, onClick: () -> Unit) {
+internal fun OnbButton(text: String, modifier: Modifier = Modifier, primary: Boolean = false, enabled: Boolean = true, arrow: Boolean = false, onClick: () -> Unit) {
     val c = onbColors()
+    val sounds = LocalOnbSounds.current
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Row(
         modifier
@@ -178,50 +221,13 @@ internal fun OnbButton(text: String, modifier: Modifier = Modifier, primary: Boo
                 facet = 14.dp,
                 shift = 5.dp,
             )
-            .clickable(source, null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(source, null, enabled = enabled, role = Role.Button) { sounds?.button(); onClick() }
             .padding(horizontal = 14.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (arrow == false) Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.size(24.dp).graphicsLayer { rotationZ = 180f })
         Text(text, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = if (primary) Color.White else c.text, textAlign = TextAlign.Center)
-        if (arrow == true) Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.size(24.dp))
-    }
-}
-
-/** Opção de resposta: ícone de papel e texto; selecionada fica lilás com base mais forte. */
-@Composable
-internal fun OnbChoice(label: String, selected: Boolean, modifier: Modifier = Modifier, icon: Int? = null, sub: String? = null, leading: (@Composable () -> Unit)? = null, index: Int = 0, onClick: () -> Unit) {
-    val c = onbColors()
-    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    Row(
-        modifier
-            .popIn(delayMillis = 60 * index, rise = 14.dp, from = .92f, tilt = 0f, duration = 400)
-            .pressable(source)
-                .heightIn(min = 56.dp)
-            .semantics { this.selected = selected }
-            .onbPanel(
-                fill = if (selected) c.chipSelected else c.chip,
-                base = if (selected) c.chipSelectedBase else c.chipBase,
-                facetLight = Color.Transparent,
-                facetDark = Color.Transparent,
-                border = if (selected) c.chipSelectedLine else c.chipLine,
-                shape = ChipShape,
-                radius = 14.dp,
-                facet = 0.dp,
-                shift = 4.dp,
-            )
-            .clickable(source, null, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        leading?.invoke()
-        if (icon != null) Image(painterResource(icon), null, Modifier.size(28.dp))
-        Column(Modifier.weight(1f)) {
-            Text(label, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 16.sp, color = c.text)
-            if (sub != null) Text(sub, fontFamily = ManropeFamily, fontWeight = FontWeight.Medium, fontSize = 11.sp, color = c.muted)
-        }
+        if (arrow) Image(painterResource(R.drawable.ic_paper_arrow), null, Modifier.size(24.dp))
     }
 }
 
@@ -231,7 +237,7 @@ internal fun OnbField(value: String, onChange: (String) -> Unit, label: String, 
     val c = onbColors()
     Row(
         modifier.heightIn(min = 56.dp).semantics { contentDescription = label }
-            .onbPanel(c.field, c.chipBase, Color.Transparent, Color.Transparent, c.chipLine, RoundedCornerShape(18.dp), 18.dp, 0.dp, 4.dp)
+            .onbPanel(c.field, c.chipBase, c.bubbleFacet, Color.Transparent, c.chipLine, ButtonShape, 13.dp, 18.dp, 4.dp)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -254,71 +260,6 @@ internal fun OnbField(value: String, onChange: (String) -> Unit, label: String, 
         )
     }
 }
-
-/**
- * A Olena lendo, animada com o mesmo arquivo Rive da web (olena_reading.riv, máquina "Olena"). A imagem estática é o
- * primeiro quadro, o que fica com movimento reduzido e o que aparece se o Rive não carregar. A prancheta do Rive tem
- * 720 x 720 para uma arte de 640 x 640, por isso ela passa 6,25% para cada lado. Outras artes (a que espia o login)
- * ficam estáticas e só balançam de leve quando falam.
- */
-@Composable
-internal fun OlenaArt(modifier: Modifier = Modifier, talking: Boolean = false, description: String? = null, art: Int = R.drawable.art_onb_olena) {
-    val reduced = LocalReduceMotion.current
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val rive = art == R.drawable.art_onb_olena && !reduced && !androidx.compose.ui.platform.LocalInspectionMode.current &&
-        android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
-    var ready by remember(rive) { mutableStateOf(false) }
-    val bob =
-        if (talking && !reduced && !rive) {
-            val transition = rememberInfiniteTransition(label = "olena")
-            transition.animateFloat(0f, -7f, infiniteRepeatable(tween(550), RepeatMode.Reverse), label = "bob").value
-        } else 0f
-    Box(modifier.popIn(rise = 26.dp, from = .82f, tilt = -7f, duration = 700, peak = 1.25f).graphicsLayer { translationY = bob.dp.toPx() }.semantics { if (description != null) contentDescription = description }) {
-        if (!ready) Image(painterResource(art), null, Modifier.matchParentSize())
-        if (rive) {
-            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.matchParentSize()) {
-                androidx.compose.ui.viewinterop.AndroidView(
-                    modifier = Modifier.offset(x = maxWidth * -.0625f, y = maxHeight * -.0625f)
-                        .wrapContentSize(Alignment.TopStart, unbounded = true)
-                        .requiredSize(maxWidth * 1.125f, maxHeight * 1.125f),
-                    factory = { host ->
-                        android.widget.FrameLayout(host).apply {
-                            clipChildren = false
-                            try {
-                                olenastudy.app.ui.screens.FocusRiveRuntime.ensure(host)
-                                val view = app.rive.runtime.kotlin.RiveAnimationView(host).apply {
-                                    setRiveResource(R.raw.olena_reading, stateMachineName = "Olena", fit = app.rive.runtime.kotlin.core.Fit.CONTAIN)
-                                }
-                                addView(view, android.widget.FrameLayout.LayoutParams(-1, -1))
-                                var drawn = false
-                                view.registerListener(
-                                    object : app.rive.runtime.kotlin.controllers.RiveFileController.Listener {
-                                        override fun notifyPlay(animation: app.rive.runtime.kotlin.core.PlayableInstance) {}
-                                        override fun notifyPause(animation: app.rive.runtime.kotlin.core.PlayableInstance) {}
-                                        override fun notifyStop(animation: app.rive.runtime.kotlin.core.PlayableInstance) {}
-                                        override fun notifyLoop(animation: app.rive.runtime.kotlin.core.PlayableInstance) {}
-                                        override fun notifyStateChanged(stateMachineName: String, stateName: String) {}
-                                        override fun notifyAdvance(elapsed: Float) {
-                                            if (drawn) return
-                                            drawn = true
-                                            view.post { ready = true }
-                                        }
-                                    },
-                                )
-                            } catch (_: RuntimeException) {
-                                ready = false
-                            } catch (_: UnsatisfiedLinkError) {
-                                ready = false
-                            }
-                        }
-                    },
-                    onRelease = { holder -> (holder.getChildAt(0) as? app.rive.runtime.kotlin.RiveAnimationView)?.stop() },
-                )
-            }
-        }
-    }
-}
-
 
 /**
  * Painel de papel com a base deslocada DENTRO dos limites do componente: sem isso a base (desenhada para fora) era

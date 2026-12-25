@@ -19,13 +19,17 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
@@ -41,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import olenastudy.app.R
+import olenastudy.app.domain.profile.ProfileGap
 import olenastudy.app.domain.profile.ProfileInfo
 import olenastudy.app.domain.profile.ProfileRules
 import olenastudy.app.ui.ManropeFamily
@@ -56,7 +61,7 @@ private val DialogShape = RoundedCornerShape(topStart = 22.dp, topEnd = 38.dp, b
 
 private const val CUSTOM = "custom"
 
-/** "Editar perfil": nome, @, pronomes e até 5 redes, com os mesmos rótulos, limites e erros do site. */
+/** "Editar perfil": nome, @, bio e pronomes. [focus] é o campo que o balão do Perfil pediu: a tela já abre nele. */
 @Composable
 fun ProfileEditDialog(
     current: ProfileInfo,
@@ -65,17 +70,16 @@ fun ProfileEditDialog(
     authenticated: Boolean = false,
     saving: Boolean = false,
     saveError: String? = null,
+    focus: ProfileGap? = null,
 ) {
-    val defaultName = stringResource(R.string.profile_title)
-    var name by rememberSaveable { mutableStateOf(current.name.ifBlank { defaultName }) }
+    var name by rememberSaveable { mutableStateOf(if (olenastudy.app.domain.profile.ProfileRules.needsName(current.name)) "" else current.name) }
     var username by rememberSaveable { mutableStateOf(current.username) }
-    // A bio saiu da tela de editar e do perfil; o valor já salvo na conta segue igual ao salvar o resto.
-    val bio = current.bio
+    var bio by rememberSaveable { mutableStateOf(current.bio) }
     var pronouns by rememberSaveable { mutableStateOf(current.pronouns) }
     var pronounMode by rememberSaveable {
         mutableStateOf(if (current.pronouns.isEmpty() || current.pronouns in ProfileRules.PRONOUN_PRESETS) current.pronouns else CUSTOM)
     }
-    var pickerOpen by rememberSaveable { mutableStateOf(false) }
+    var pickerOpen by rememberSaveable { mutableStateOf(focus == ProfileGap.Pronouns) }
     var error by rememberSaveable { mutableStateOf("") }
     val highlights = LocalHighlightSelections.current
     val close = { if (!saving) onDismiss() }
@@ -100,7 +104,8 @@ fun ProfileEditDialog(
             Box(Modifier.fillMaxWidth().height(1.dp).background(Dlg.line))
 
             Field(stringResource(R.string.profile_field_name), name, { name = it.take(ProfileRules.NAME_MAX) })
-            Field(stringResource(R.string.profile_field_username), username, { username = it.lowercase(java.util.Locale.ROOT).take(ProfileRules.USERNAME_MAX) }, enabled = authenticated && !saving, hint = stringResource(if (authenticated) R.string.profile_username_account_hint else R.string.profile_username_guest))
+            Field(stringResource(R.string.profile_field_username), username, { username = it.lowercase(java.util.Locale.ROOT).take(ProfileRules.USERNAME_MAX) }, enabled = authenticated && !saving, hint = stringResource(if (authenticated) R.string.profile_username_account_hint else R.string.profile_username_guest), focused = focus == ProfileGap.Username)
+            Field(stringResource(R.string.profile_field_bio), bio, { bio = it.take(ProfileRules.BIO_MAX) }, hint = "${bio.length}/${ProfileRules.BIO_MAX}", placeholder = stringResource(R.string.profile_bio_example), minHeight = 88.dp, singleLine = false, focused = focus == ProfileGap.Bio)
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Label(stringResource(R.string.profile_field_pronouns))
@@ -180,7 +185,10 @@ private fun Field(
     minHeight: androidx.compose.ui.unit.Dp = 46.dp,
     singleLine: Boolean = true,
     keyboardType: KeyboardType = KeyboardType.Text,
+    focused: Boolean = false,
 ) {
+    val requester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { if (focused && enabled) runCatching { requester.requestFocus() } }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Label(label)
         Box(
@@ -199,7 +207,7 @@ private fun Field(
                 textStyle = TextStyle(fontFamily = ManropeFamily, fontSize = 14.sp, color = Dlg.inputText),
                 cursorBrush = SolidColor(Dlg.inputText),
                 keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(requester),
                 decorationBox = { inner ->
                     if (value.isEmpty() && placeholder.isNotEmpty()) Text(placeholder, fontFamily = ManropeFamily, fontSize = 14.sp, color = Color(0xFF9A93A1))
                     inner()

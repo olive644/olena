@@ -6,6 +6,8 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import olenastudy.app.data.practice.practiceStorage
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -37,17 +39,20 @@ internal fun rememberDaily(records: List<FocusRecord>): List<ProfileStreak> {
             }
         }
     }
-    // Sem conta, só o que este aparelho registrou, e nenhum gelo é gasto.
+    // O que foi estudado ou descongelado agora vale na hora, antes de a conta confirmar.
+    val context = LocalContext.current
+    val revision by olenastudy.app.data.math.MathLocalStore.rewardsRevision.collectAsStateWithLifecycle()
+    val waiting = remember(revision) { olenastudy.app.data.practice.StudyDays(olenastudy.app.data.math.MathLocalStore(context.applicationContext).practiceStorage()) }
+    // Sem conta, só o que este aparelho registrou.
     fun local(): List<ProfileStreak> {
         val zone = ZoneId.systemDefault()
         fun day(ms: Long) = java.time.Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
-        return daily(olenastudy.app.domain.profile.DailyStreak(records.filter { it.durationMinutes > 0 && it.completedAtMs <= now }.map { day(it.completedAtMs) }.toSet()), day(now))
+        return daily(olenastudy.app.domain.profile.DailyStreak(records.filter { it.durationMinutes > 0 && it.completedAtMs <= now }.map { day(it.completedAtMs) }.toSet()) + waiting.pending(null), day(now))
     }
     val runtime = LocalAccountRuntime.current ?: return local()
-    val context = LocalContext.current
     // Enquanto a conta carrega, vale a última sequência que ela mesma confirmou neste aparelho.
     fun cached(uid: String?): List<ProfileStreak> =
-        StreakCache.load(context, uid)?.let { daily(it, java.time.LocalDate.now()) }.orEmpty()
+        StreakCache.load(context, uid)?.let { daily(it + waiting.pending(uid), java.time.LocalDate.now()) }.orEmpty()
     val session by runtime.session.state.collectAsStateWithLifecycle()
     val snapshot by runtime.snapshot.collectAsStateWithLifecycle()
     return when (val account = session) {
@@ -56,7 +61,7 @@ internal fun rememberDaily(records: List<FocusRecord>): List<ProfileStreak> {
         is AccountState.SignedIn -> {
             val ready = (snapshot as? Loadable.Ready)?.value?.takeIf { it.uid == account.uid }
             val data = (ready?.streaks as? AccountResult.Ok)?.value
-            val record = data?.dailyFor(account.uid, now)
+            val record = data?.dailyFor(account.uid, now)?.let { it + waiting.pending(account.uid) }
             if (record == null) cached(account.uid)
             else {
                 SideEffect { StreakCache.save(context, account.uid, record) }
@@ -90,7 +95,7 @@ internal fun accountStreakNotice(): String? {
 }
 
 /** Cópia local da sequência da conta, só para a tela não abrir zerada. Outra conta nunca a enxerga. */
-private object StreakCache {
+internal object StreakCache {
     private fun preferences(context: Context) = context.getSharedPreferences("helena.streak.cache", Context.MODE_PRIVATE)
 
     fun save(context: Context, uid: String, record: olenastudy.app.domain.profile.DailyStreak) {

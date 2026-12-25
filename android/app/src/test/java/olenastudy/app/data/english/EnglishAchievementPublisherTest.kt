@@ -55,6 +55,20 @@ class EnglishAchievementPublisherTest {
         assertEquals(500L, dates["english-correct-1"])
     }
 
+    @Test fun nothing_new_does_not_ask_the_server_again() = runBlocking {
+        val remote = Remote(profile(null))
+        val local = Local(mapOf("english-correct-1" to 5L))
+        val sync = publisher(local, remote)
+        assertEquals(EnglishPublishStatus.Published, sync.syncNow())
+        now += 120_000
+        remote.feedFailure = AccountFailure.NotSignedIn
+        assertEquals(EnglishPublishStatus.UpToDate, sync.syncNow())
+        remote.feedFailure = null
+        local.earned = local.earned + ("english-rounds-1" to 6L)
+        assertEquals(EnglishPublishStatus.Published, sync.syncNow())
+        assertEquals(setOf("english-correct-1", "english-rounds-1"), remote.published.last().second)
+    }
+
     @Test fun never_published_list_starts_from_the_app_goals() = runBlocking {
         val remote = Remote(profile(null))
         assertEquals(EnglishPublishStatus.Published, publisher(Local(mapOf("english-correct-1" to 5L)), remote).syncNow())
@@ -100,12 +114,23 @@ class EnglishAchievementPublisherTest {
 
     @Test fun attempts_are_rate_limited() = runBlocking {
         val remote = Remote(profile(null))
-        val sync = publisher(Local(mapOf("english-correct-1" to 5L)), remote)
+        val local = Local(mapOf("english-correct-1" to 5L))
+        val sync = publisher(local, remote)
         assertEquals(EnglishPublishStatus.Published, sync.syncNow())
-        remote.self = profile(null)
+        local.earned = local.earned + ("english-rounds-1" to 6L)
         assertEquals(EnglishPublishStatus.Pending, sync.syncNow())
         assertEquals(1, remote.published.size)
         now += 61_000
         assertEquals(EnglishPublishStatus.Published, sync.syncNow())
+    }
+
+    @Test fun a_list_overwritten_elsewhere_is_restored_on_the_next_check() = runBlocking {
+        val remote = Remote(profile(null))
+        val sync = publisher(Local(mapOf("english-correct-1" to 5L)), remote)
+        assertEquals(EnglishPublishStatus.Published, sync.syncNow())
+        remote.self = profile(null)
+        now += 31 * 60_000
+        assertEquals(EnglishPublishStatus.Published, sync.syncNow())
+        assertEquals(setOf("english-correct-1"), remote.published.last().second)
     }
 }

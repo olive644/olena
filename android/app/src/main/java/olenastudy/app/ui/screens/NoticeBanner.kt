@@ -155,7 +155,7 @@ internal fun NoticeBannerCard(group: List<SocialNotice>, onOpen: () -> Unit) {
     val colors = OlenaTheme.colors
     StCard(Modifier.profileAction(role = Role.Button, onClick = onOpen).semantics { liveRegion = LiveRegionMode.Polite }) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            AvatarStack(group.map { it.person.username }, size = 44)
+            AvatarStack(group.map { it.person }, size = 44)
             Column(Modifier.weight(1f)) {
                 StEyebrow(if (group.first().kind == "like") "Nova curtida ♥" else "Novo seguidor")
                 Text(NotificationRules.groupText(group), color = colors.text, fontFamily = ManropeFamily,

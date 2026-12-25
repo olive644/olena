@@ -38,6 +38,8 @@ import olenastudy.app.ui.components.PaperButton
 import olenastudy.app.ui.components.PaperButtonStyle
 import olenastudy.app.ui.screens.LocalAccountRuntime
 import olenastudy.app.ui.screens.personAvatarFor
+import olenastudy.app.ui.screens.AccountPublicProfileDialog
+import olenastudy.app.ui.screens.profileAction
 import olenastudy.app.domain.profile.AvatarFraming
 
 /** O que a lista do ranking global mostra. */
@@ -66,6 +68,8 @@ internal fun LeaderboardSection(board: String, ownUsername: String?, ownAvatar: 
             is AccountResult.Err -> BoardState.Failed
         }
     }
+    var visiting by remember { mutableStateOf<String?>(null) }
+    visiting?.let { username -> AccountPublicProfileDialog(username, onDismiss = { visiting = null }, onBack = { visiting = null }) }
     val title = if (board == "chess") "top 10 xadrez" else "top 10 olenas"
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Lettering(title, colors.text, colors.muted.copy(alpha = .35f), 26.dp, Modifier.fillMaxWidth(), Alignment.CenterStart)
@@ -86,15 +90,16 @@ internal fun LeaderboardSection(board: String, ownUsername: String?, ownAvatar: 
                     val mine = entry.username == ownUsername
                     Row(
                         Modifier.fillMaxWidth().paperPlate(if (mine) colors.lavender else colors.soft, edge = if (mine) colors.lineStrong else colors.line)
+                            .profileAction(onClick = { visiting = entry.username })
                             .padding(start = 10.dp, end = 12.dp, top = 8.dp, bottom = 12.dp)
-                            .semantics(mergeDescendants = true) { contentDescription = "${entry.rank}º lugar, ${entry.name}, ${entry.xp} de XP${if (mine) ", você" else ""}" },
+                            .semantics(mergeDescendants = true) { contentDescription = "${entry.rank}º lugar, ${entry.name}, ${entry.xp} de XP${if (mine) ", você" else ""}. Ver perfil" },
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         if (entry.rank <= 3) PodiumMedal(entry.rank, 48.dp)
                         else Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                             Lettering(entry.rank.toString(), colors.muted, colors.muted.copy(alpha = .25f), 24.dp, Modifier.width(40.dp).height(24.dp), Alignment.Center)
                         }
-                        Box(Modifier.size(44.dp)) { AvatarView(personAvatarFor(entry.username, ownUsername, ownAvatar), Modifier.size(44.dp), AvatarFraming.Bust) }
+                        Box(Modifier.size(44.dp)) { AvatarView(personAvatarFor(entry.username, ownUsername, ownAvatar, entry.avatar), Modifier.size(44.dp), AvatarFraming.Bust) }
                         Column(Modifier.weight(1f)) {
                             Text(entry.name, color = colors.text, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1)
                             Text("@${entry.username}", color = colors.muted, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
@@ -116,11 +121,10 @@ private fun Note(text: String) {
     Text(text, color = OlenaTheme.colors.muted, fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp)
 }
 
-/** O XP de todas as práticas da conta (a soma das matérias), ou nulo sem conta ou antes de carregar. */
+/** O XP total da conta (ilhas, estradas e tudo que rende XP), ou nulo sem conta ou antes de carregar. */
 @Composable
 internal fun rememberPracticeXpTotal(): Long? {
     val runtime = LocalAccountRuntime.current ?: return null
     val snapshot = runtime.snapshot.collectAsStateWithLifecycle().value
-    val entries = (((snapshot as? olenastudy.app.data.account.Loadable.Ready)?.value)?.practiceXp as? AccountResult.Ok)?.value ?: return null
-    return entries.sumOf { it.xp }
+    return (((snapshot as? olenastudy.app.data.account.Loadable.Ready)?.value)?.xp as? AccountResult.Ok)?.value?.total
 }

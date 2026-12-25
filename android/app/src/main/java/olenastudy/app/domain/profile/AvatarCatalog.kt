@@ -132,24 +132,6 @@ object AvatarCatalog {
             ),
         )
 
-    /**
-     * Avatar novo de outra pessoa, sorteado pelo @: o mesmo @ dá sempre o mesmo avatar, em qualquer aparelho. Substitui
-     * os personagens antigos (bichos e retratos), que saíram do app; o avatar montado de cada um fica só no aparelho dela.
-     */
-    fun forPerson(username: String): AvatarComposition {
-        val random = kotlin.random.Random(username.hashCode())
-        // Sorteia no catálogo de antes das peças novas, na mesma ordem de chamadas, para o mesmo @ continuar com o mesmo avatar.
-        val drawn = draw(random, LEGACY_CLOTHES, LEGACY_HAIR, LEGACY_ACCESSORIES)
-        return drawn.copy(skin = HUMAN_SKINS[random.nextInt(HUMAN_SKINS.size)]).normalized()
-    }
-
-    private val LEGACY_CLOTHES = (0 until 6).toList()
-    private val LEGACY_HAIR = (0 until 26).toList()
-    private val LEGACY_ACCESSORIES = (0 until 2).toList()
-
-    /** Tons de pele humanos do catálogo (de Pêssego a Ébano, sem Lilás): os de fantasia ficam para quem escolhe. */
-    val HUMAN_SKINS: List<Int> = listOf(0, 1, 2, 3, 5, 6, 7, 8, 9, 10)
-
     fun expressionIndex(composition: AvatarComposition): Int =
         expressions.indexOfFirst { it.brows == composition.brows && it.nose == composition.nose && it.mouth == composition.mouth }
     val accessoryNames =

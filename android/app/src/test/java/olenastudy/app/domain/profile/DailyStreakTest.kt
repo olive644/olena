@@ -15,16 +15,29 @@ class DailyStreakTest {
         assertEquals(0, record.status(day(13)).count)
     }
 
-    @Test fun gastaOGeloSemSomarODiaCongelado() {
-        val settled = DailyStreak(days(10, 11)).settle(day(13))
-        assertEquals(days(12), settled.frozen)
-        assertEquals(DailyStreak.Status(2, false, 1), settled.status(day(13)))
-        assertEquals(settled, settled.settle(day(13)))
+    @Test fun umDiaSemEstudarZeraEOGeloSoEntraQuandoOUsuarioPede() {
+        val record = DailyStreak(days(10, 11))
+        assertEquals(DailyStreak.Status(0, false, 2), record.status(day(13)))
+        assertEquals(days(12), record.rescue(day(13)))
+        val thawed = record.thaw(day(13))
+        assertEquals(days(12), thawed.frozen)
+        assertEquals(DailyStreak.Status(2, false, 1), thawed.status(day(13)))
+        assertEquals(emptySet<LocalDate>(), thawed.rescue(day(13)))
     }
 
-    @Test fun semSaldoParaTodosNaoGastaNenhum() {
+    @Test fun quemJaEstudouHojeAindaPodeDescongelarOntem() {
+        val record = DailyStreak(days(10, 11, 13))
+        assertEquals(1, record.status(day(13)).count)
+        assertEquals(3, record.thaw(day(13)).status(day(13)).count)
+        // No dia seguinte a chance passou: o fogo novo segue sozinho.
+        assertEquals(emptySet<LocalDate>(), record.rescue(day(14)))
+    }
+
+    @Test fun semSaldoParaTodosNaoHaOQueDescongelar() {
         val record = DailyStreak(days(1))
-        assertEquals(record, record.settle(day(5)))
+        assertEquals(emptySet<LocalDate>(), record.rescue(day(5)))
+        assertEquals(record, record.thaw(day(5)))
+        assertEquals(emptySet<LocalDate>(), DailyStreak().rescue(day(5)))
     }
 
     @Test fun atividadeDeOutroAparelhoDevolveOGelo() {

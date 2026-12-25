@@ -94,13 +94,13 @@ object AccountXp {
      * XP da conta: o livro `helena.room-xp.v1` e o `xpLedger` dentro de `helena.profile.v1`, mesclados como
      * `readRoomXp` da web. Nenhum dos dois presente = a conta não tem XP registrado (0), não um erro.
      */
-    fun total(roomLedgerJson: String?, profileJson: String?): Long = ledger(roomLedgerJson, profileJson)?.total ?: 0L
+    fun total(roomLedgerJson: String?, profileJson: String?, deviceJson: String? = null): Long = ledger(roomLedgerJson, profileJson, deviceJson)?.total ?: 0L
 
     /** O livro mesclado de [total], com as recompensas por recibo; nulo quando a conta não tem XP registrado. */
-    fun ledger(roomLedgerJson: String?, profileJson: String?): XpLedger? {
-        val room = try { if (roomLedgerJson.isNullOrBlank()) null else json.parseToJsonElement(roomLedgerJson) } catch (_: SerializationException) { null }
+    fun ledger(roomLedgerJson: String?, profileJson: String?, deviceJson: String? = null): XpLedger? {
+        fun read(text: String?) = try { if (text.isNullOrBlank()) null else json.parseToJsonElement(text) } catch (_: SerializationException) { null }
         val inProfile = parseObject(profileJson)?.get("xpLedger")
-        return merge(listOfNotNull(parse(room), parse(inProfile)))
+        return merge(listOfNotNull(parse(read(roomLedgerJson)), parse(inProfile), parse(read(deviceJson))))
     }
 
     /** `profileLevel` da web: nível N custa 50 * N * (N + 3) / 2 de XP acumulado, e cada nível pede 50 a mais que o anterior. */
