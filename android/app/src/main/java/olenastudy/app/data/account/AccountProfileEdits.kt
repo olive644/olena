@@ -212,18 +212,24 @@ internal class ProfileEditCas(
             try {
                 val response = transport.execute(HttpRequest("GET", url, mapOf("X-Firebase-ETag" to "true", "Accept" to "application/json")))
                 if (response.status != 200) return@withToken httpFailure(response)
-                val root = parseObject(response.body) ?: return@withToken rejected(FavoriteEditIssue.UnknownProfile)
+                val tag = response.headers.entries.firstOrNull { it.key.equals("ETag", true) }?.value
+                // Conta que nunca gravou nada: o banco devolve null com a etiqueta própria de vazio, e só nesse caso o estado é criado.
+                val fresh = response.body.trim() == "null" && tag == EMPTY_ETAG
+                val root = if (fresh) JsonObject(mapOf("version" to JsonPrimitive(2), "updatedAt" to JsonPrimitive(0), "items" to JsonObject(emptyMap())))
+                    else parseObject(response.body) ?: return@withToken rejected(FavoriteEditIssue.UnknownProfile)
                 if (root["version"] != JsonPrimitive(2)) return@withToken rejected(FavoriteEditIssue.InvalidResponse)
                 val updated = (root["updatedAt"] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull
                     ?.takeIf { it in 0 until MAX_SAFE } ?: return@withToken rejected(FavoriteEditIssue.InvalidResponse)
                 val items = root["items"] as? JsonObject ?: return@withToken rejected(FavoriteEditIssue.UnknownProfile)
                 val key = AccountStateKeys.wire(AccountStateKeys.PROFILE)
-                val text = (items[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
-                    ?: return@withToken rejected(FavoriteEditIssue.UnknownProfile)
-                val profile = parseObject(text)?.takeIf { it.isNotEmpty() } ?: return@withToken rejected(FavoriteEditIssue.UnknownProfile)
+                // Sem o item, o perfil ainda não existe e nasce nesta gravação. Um item que existe e não dá para ler continua recusado.
+                val profile = if (key !in items) JsonObject(emptyMap()) else {
+                    val text = (items[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+                        ?: return@withToken rejected(FavoriteEditIssue.UnknownProfile)
+                    parseObject(text)?.takeIf { it.isNotEmpty() } ?: return@withToken rejected(FavoriteEditIssue.UnknownProfile)
+                }
                 if (!isOwner(uid)) return@withToken AccountResult.Err(AccountFailure.AccountChanged)
-                val etag = response.headers.entries.firstOrNull { it.key.equals("ETag", true) }?.value
-                    ?.takeIf(::validProfileEtag)
+                val etag = tag?.takeIf { fresh || validProfileEtag(it) }
                 val nextProfile = when (val decision = prepare(profile, items, etag)) {
                     is ProfilePatchDecision.Reject -> return@withToken rejected(decision.issue)
                     is ProfilePatchDecision.Failure -> return@withToken AccountResult.Err(decision.failure)
@@ -257,7 +263,11 @@ internal class ProfileEditCas(
         else -> AccountFailure.InvalidResponse
     })
 
-    private companion object { const val MAX_SAFE = 9_007_199_254_740_991L }
+    private companion object {
+        const val MAX_SAFE = 9_007_199_254_740_991L
+        /** A etiqueta do Firebase para um lugar vazio: com If-Match, só grava se ele continuar vazio. */
+        const val EMPTY_ETAG = "null_etag"
+    }
 }
 
 internal sealed interface ProfilePatchDecision {

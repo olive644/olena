@@ -142,6 +142,22 @@ class AccountProfileEditsTest {
         assertTrue(server.writes().isEmpty())
     }
 
+    @Test fun `new account without profile item creates it and keeps the other items`() = runBlocking {
+        val server = Server()
+        server.state = buildJsonObject { put("version", 2); put("updatedAt", 100); put("items", buildJsonObject { put("k_other", "keep") }) }
+        assertEquals(FavoriteEditStatus.Sent, status(server.edits(server.session()).save("A", field, listOf(card), null)))
+        assertEquals(JsonArray(listOf(JsonPrimitive(card))), stored(server.state)[field.wire])
+        assertEquals("keep", server.state.jsonObject["items"]!!.jsonObject["k_other"]!!.jsonPrimitive.content)
+    }
+
+    @Test fun `account that never saved anything is created only while still empty`() = runBlocking {
+        val server = Server().apply { state = JsonNull; etag = "null_etag" }
+        assertEquals(FavoriteEditStatus.Sent, status(server.edits(server.session()).save("A", field, listOf(card), null)))
+        assertEquals("null_etag", server.writes().single().headers["If-Match"])
+        assertEquals(JsonPrimitive(2), server.state.jsonObject["version"])
+        assertEquals(JsonArray(listOf(JsonPrimitive(card))), stored(server.state)[field.wire])
+    }
+
     @Test fun `explicit empty removes favorites without falling back to suggestions`() = runBlocking {
         val server = Server().apply { state = root(JsonObject(profile() + (field.wire to JsonArray(listOf(JsonPrimitive(card)))))) }
         assertEquals(FavoriteEditStatus.Sent, status(server.edits(server.session(), emptySet()).save("A", field, emptyList(), listOf(card))))

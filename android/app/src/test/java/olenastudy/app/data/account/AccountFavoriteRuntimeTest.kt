@@ -238,7 +238,8 @@ class AccountFavoriteRuntimeTest {
     @Test fun `baseline parser distinguishes absence explicit empty and all malformed responses`() {
         assertEquals(AccountResult.Ok(AccountFavoriteBaseline(null, null)), parseAccountFavoriteBaseline("""{"name":"Example"}"""))
         assertEquals(AccountResult.Ok(AccountFavoriteBaseline(emptyList(), emptyList())), parseAccountFavoriteBaseline("""{"cardFavorites":[],"achievementFavorites":[]}"""))
-        for (bad in listOf(null, "{}", "[]", "broken", """{"cardFavorites":null}""", """{"cardFavorites":["a","a"]}""", """{"achievementFavorites":[5]}"""))
+        assertEquals(AccountResult.Ok(AccountFavoriteBaseline(null, null)), parseAccountFavoriteBaseline(null))
+        for (bad in listOf("{}", "[]", "broken", """{"cardFavorites":null}""", """{"cardFavorites":["a","a"]}""", """{"achievementFavorites":[5]}"""))
             assertEquals(AccountResult.Err(AccountFailure.InvalidResponse), parseAccountFavoriteBaseline(bad))
     }
 }

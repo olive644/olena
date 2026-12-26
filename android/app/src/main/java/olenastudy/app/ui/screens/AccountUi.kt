@@ -85,13 +85,21 @@ internal fun rememberAccountProfileRead(): Boolean {
 
 /** O handle publicado, nunca o rascunho local, determina os rótulos da conta. */
 @Composable
-internal fun rememberConfirmedAccountUsername(): String? {
+internal fun rememberConfirmedAccountUsername(): String? = rememberConfirmedAccountProfile()?.username
+
+/** As etiquetas do próprio perfil: as fixas da conta e as que a equipe deu. */
+@Composable
+internal fun rememberAccountLabels(): List<ProfileShareLabel> =
+    rememberConfirmedAccountProfile()?.let { ProfileShareLabel.of(it.username, it.tags) }.orEmpty()
+
+@Composable
+private fun rememberConfirmedAccountProfile(): olenastudy.app.data.account.SocialProfileData? {
     val runtime = LocalAccountRuntime.current ?: return null
     val session by runtime.session.state.collectAsStateWithLifecycle()
     val snapshot by runtime.snapshot.collectAsStateWithLifecycle()
     val uid = (session as? olenastudy.app.data.auth.AccountState.SignedIn)?.uid ?: return null
     val ready = (snapshot as? Loadable.Ready)?.value?.takeIf { it.uid == uid } ?: return null
-    return (ready.profile as? AccountResult.Ok)?.value?.username
+    return (ready.profile as? AccountResult.Ok)?.value
 }
 
 /** Nível e XP do perfil como a barra do site: "Nível N" e "atual / próximo XP". [Unavailable] = sem fonte, com "?". */

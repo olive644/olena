@@ -156,6 +156,7 @@ internal fun PlanScreenContent(
 ) {
     val colors = OlenaTheme.colors
     val context = LocalContext.current
+    val suggestions = olenastudy.app.ui.screens.LocalAccountRuntime.current?.suggestions
     // Cada sessão é uma estrada; a tela rola para baixo por todas, a atual é a primeira sem terminar.
     val index = plan.currentIndex.coerceIn(0, plan.sessions.lastIndex)
     var chosenRoad by rememberSaveable(plan.id) { mutableIntStateOf(index) }
@@ -296,7 +297,7 @@ internal fun PlanScreenContent(
                     onAnswer = actions.answered, onFinished = done, onRetry = { attempt++ }, earned = earned,
                     seen = plans.filter { it.subjectId == plan.subjectId }.flatMap { it.seen }.toSet(), onRight = actions.right,
                     levels = plan.levels, hidden = plan.reported.toSet(), onReport = actions.report,
-                    onSend = { text -> share(context, "Questão reportada no OlenaStudy", text) },
+                    onSend = { draft -> suggestions?.send(draft) ?: olenastudy.app.data.auth.AccountResult.Err(olenastudy.app.data.auth.AccountFailure.NotConfigured) },
                 )
             }
         }

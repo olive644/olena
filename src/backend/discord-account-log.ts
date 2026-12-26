@@ -1,5 +1,4 @@
 import { createHmac } from "node:crypto";
-import type { KvStore } from "./kv-store.js";
 import { PRIVACY_POLICY_VERSION } from "../domain/privacy-policy.js";
 
 export type LogAccount = {
@@ -11,29 +10,29 @@ export type LogAccount = {
   name?: string;
 };
 type Dependencies = {
-  observe?: (account: LogAccount, reference: string, method: string) => Promise<void>;
+  /** Registra a visita e, se a conta for nova, avisa. */
+  observe: (account: LogAccount, reference: string, method: string) => Promise<void>;
+  farewell: (reference: string) => Promise<void>;
   identify: (request: Request, deleted: boolean) => Promise<LogAccount | undefined>;
   consume: (request: Request, uid?: string) => Promise<boolean>;
-  store: KvStore;
   allowedOrigins: readonly string[];
-  send: (event: {
-    title: string;
-    method: string;
-    reference: string;
-    nonce: string;
-    timestamp: string;
-    name: string;
-    color: number;
-  }) => Promise<void>;
   secret: string;
   now?: () => number;
 };
-const methods: Readonly<Record<string, string>> = {
+export const ACCOUNT_METHODS: Readonly<Record<string, string>> = {
   "google.com": "Google",
   password: "E-mail e senha",
   custom: "Discord",
 };
 
+/** Pseudônimo da conta: 16 caracteres que só o servidor consegue refazer. */
+export const accountReference = (secret: string, uid: string) =>
+  createHmac("sha256", secret).update(uid).digest("hex").slice(0, 16);
+
+/**
+ * Aviso vindo do site. Entrar e sair só atualizam o acompanhamento: o canal recebe conta criada, conta
+ * apagada e sete dias sem aparecer. O app não usa esta rota (ver account-notices.ts).
+ */
 export function createAccountLogHandler(deps: Dependencies) {
   const clock = deps.now ?? Date.now;
   const reply = (status: number) =>
@@ -62,53 +61,17 @@ export function createAccountLogHandler(deps: Dependencies) {
       if (
         !account ||
         account.deleted !== (body.event === "deleted") ||
-        !Object.hasOwn(methods, account.provider)
+        !Object.hasOwn(ACCOUNT_METHODS, account.provider)
       )
         return reply(401);
       const age = clock() / 1000 - account.authTime;
       if (!Number.isFinite(age) || age < 0 || (body.event === "login" && age > 900))
         return reply(401);
       if (!(await deps.consume(request, account.uid))) return reply(429);
-      const digest = (value: string) =>
-        createHmac("sha256", deps.secret).update(value).digest("hex");
-      await deps.observe?.(account, digest(account.uid).slice(0, 16), methods[account.provider]!);
-      if (body.event === "activity") return reply(204);
-      const created =
-        body.event === "login" &&
-        account.createdAt !== undefined &&
-        Math.abs(account.createdAt - account.authTime * 1000) < 15000;
-      const id = digest(
-        created
-          ? `${account.uid}:created:${account.createdAt}`
-          : `${account.uid}:${account.authTime}:${String(body.event)}`,
-      );
-      const key = `privateAccountLog/${id}`;
-      const entry = await deps.store.readVersion!(key);
-      if (entry.value) return reply(204);
-      if (!(await deps.store.compareAndSet!(key, "sending", 60, entry.version))) return reply(204);
-      try {
-        await deps.send({
-          title:
-            body.event === "deleted"
-              ? "Conta excluída"
-              : body.event === "logout"
-                ? "Saída informada pelo aplicativo"
-                : created
-                  ? "Conta criada"
-                  : "Entrada na conta",
-          method: methods[account.provider]!,
-          name: accountLogName(account.name),
-          color: body.event === "deleted" ? 0xed4245 : created ? 0x57f287 : 0x7839ee,
-          reference: digest(account.uid).slice(0, 16),
-          nonce: id.slice(0, 24),
-          timestamp: new Date(clock()).toISOString(),
-        });
-        await deps.store.set(key, "sent", 86400);
-        return reply(204);
-      } catch {
-        await deps.store.del(key);
-        return reply(503);
-      }
+      const reference = accountReference(deps.secret, account.uid);
+      if (body.event === "deleted") await deps.farewell(reference);
+      else await deps.observe(account, reference, ACCOUNT_METHODS[account.provider]!);
+      return reply(204);
     } catch {
       return reply(503);
     }

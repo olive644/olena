@@ -1,5 +1,29 @@
 # ACCOUNT: eventos privados de acesso
 
+## Situação atual, 25/12/2026
+
+Vale esta seção; as seguintes são o histórico. O canal recebe conta criada, conta apagada e sete dias sem atividade, cada um como um cartão desenhado no servidor. Não publica mais entrada nem saída.
+
+| Aviso         | De onde vem                                                                                       |
+| ------------- | ------------------------------------------------------------------------------------------------- |
+| Conta criada  | Consulta do @ ou do perfil por conta com menos de dois dias; rotina diária se a pessoa saiu antes |
+| Conta apagada | `account-auth&step=cleanup`, depois de o Firebase confirmar que a conta não existe                |
+| Sete dias     | Rotina diária `account-inactivity`, como antes                                                    |
+
+`privateAccountActivity` guarda, por referência pseudônima: nome, método, último acesso, data de criação, @ e, só com perfil público, personagem, sequência, elo e XP. O registro sai quando a conta é apagada ou após 30 dias sem atividade. Se a pessoa apagar a conta sem o app concluir a limpeza (sem conexão, por exemplo), o aviso de conta apagada não sai.
+
+A conferência do canal privado, as menções desativadas, o teto de 2.000 avisos por dia e a chave `DISCORD_ACCOUNT_LOG_ENABLED` não mudaram. O bot precisa também da permissão **Anexar arquivos** no canal de contas; sem ela, o aviso sai em texto. A equipe continua responsável por apagar os avisos em até 30 dias.
+
+## Outros canais do bot, 25/12/2026
+
+| Canal                 | Uso                                     | Código                                           |
+| --------------------- | --------------------------------------- | ------------------------------------------------ |
+| `1562664890118971412` | Conquistas ganhas, com raridade         | `profile-social-handler.ts`, `notice-cards.ts`   |
+| `1562665087490334823` | Dar e remover tags do perfil            | `profile-tag-desk.ts`, `discord-interactions.ts` |
+| `1581783344847257630` | Relatos e sugestões vindos das estradas | `suggestion-handler.ts`                          |
+
+O bot precisa de Ver canal, Enviar mensagens e Anexar arquivos nos três. Se o de sugestões for um fórum, também de Criar publicações. O cartão fixo de tags é postado uma vez, na primeira atividade de uma conta depois da publicação; `privateSupport/discordTagPanel` guarda isso. Para postar de novo, apague essa chave.
+
 ## Escopo, 31/10/2026
 
 Implementação por HTTP, sem processo permanente. Não é o login OAuth com Discord nem o atendimento por tickets. Usa o bot existente, não webhook público. Desativada até `DISCORD_ACCOUNT_LOG_ENABLED=true` no servidor. Nenhum segredo foi criado ou publicado.

@@ -28,6 +28,8 @@ export type DiscordInteractionsOptions = {
   /** IDs dos servidores atendidos. Interações de outros servidores recebem recusa. */
   allowedGuildIds: readonly string[];
   support?: (interaction: Record<string, unknown>) => unknown | undefined;
+  /** Botões e formulários do canal de tags do app. */
+  tags?: (interaction: Record<string, unknown>) => unknown | undefined;
   now?: () => number;
 };
 
@@ -107,6 +109,8 @@ export function createDiscordInteractionsHandler(options: DiscordInteractionsOpt
       return refuse("Este bot não atende este servidor.");
     const support = options.support?.(interaction as Record<string, unknown>);
     if (support !== undefined) return reply(200, support);
+    const tags = options.tags?.(interaction as Record<string, unknown>);
+    if (tags !== undefined) return reply(200, tags);
     if (type === APPLICATION_COMMAND) {
       const { data } = interaction as { data?: { type?: unknown; name?: unknown } };
       const name = data && typeof data.name === "string" ? data.name : "";

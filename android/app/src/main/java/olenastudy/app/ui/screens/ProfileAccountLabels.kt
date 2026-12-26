@@ -41,7 +41,7 @@ internal fun ProfileAccountLabels(labels: List<ProfileShareLabel>, compact: Bool
     FlowRow(horizontalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 4.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)) {
         labels.forEach { label ->
-            val creksDark = dark && label == ProfileShareLabel.Creks
+            val creksDark = dark && label.face == ProfileShareLabel.Creks.face
             Text(label.text, fontFamily = ManropeFamily, fontWeight = FontWeight.Black,
                 style = if (compact) LocalTextStyle.current.copy(
                     platformStyle = PlatformTextStyle(includeFontPadding = false),

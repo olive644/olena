@@ -89,7 +89,7 @@ internal fun PublicProfileVisitContent(
                 modifier = Modifier.semantics { heading() })
             ProfileStreakBadges(streaks)
         }
-        ProfileAccountLabels(ProfileShareLabel.forAccountUsername(person.username))
+        ProfileAccountLabels(ProfileShareLabel.of(person.username, person.tags))
         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("@${person.username}", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = .6.sp, color = p.placeholder)
             if (person.followsYou) Text("· Segue você", fontFamily = ManropeFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = .6.sp, color = p.placeholder)

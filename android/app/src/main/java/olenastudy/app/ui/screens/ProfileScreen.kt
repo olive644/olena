@@ -142,7 +142,7 @@ fun ProfileScreen(
     val identityNotice = identityRaw?.takeIf { it !in loadingTexts }
     val identityActions = LocalIdentityActions.current
     val confirmedUsername = rememberConfirmedAccountUsername()
-    val labels = confirmedUsername?.let(ProfileShareLabel::forAccountUsername).orEmpty()
+    val labels = rememberAccountLabels()
     val effectiveArcana = if (account.arcanaKnown) account.arcana else arcanaCollection
     val effectiveAchievements = if (account.achievementsPublished) account.achievements else achievementCollection
     var avatarOpen by rememberSaveable { mutableStateOf(false) }
@@ -238,7 +238,7 @@ fun ProfileScreen(
     LaunchedEffect(shareOpen) { if (shareOpen && ProfileRules.needsName(info.name)) { shareOpen = false; editOpen = true } }
     if (shareOpen && !ProfileRules.needsName(info.name)) {
         val shareDetails = ProfileShareDetails(
-            labels = confirmedUsername?.let(ProfileShareLabel::forAccountUsername).orEmpty(),
+            labels = labels,
             level = rememberXpDisplay().level,
         )
         ProfileShareDialog(
@@ -336,7 +336,7 @@ internal fun CoverCard(
     onQr: () -> Unit,
     onConnections: (ConnectionKind) -> Unit,
     xp: XpDisplay = rememberXpDisplay(),
-    labels: List<ProfileShareLabel> = rememberConfirmedAccountUsername()?.let(ProfileShareLabel::forAccountUsername).orEmpty(),
+    labels: List<ProfileShareLabel> = rememberAccountLabels(),
     practiceSubject: PracticeSubject? = null,
     onPractice: () -> Unit = {},
     statusInset: Dp = 0.dp,

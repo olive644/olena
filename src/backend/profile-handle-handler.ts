@@ -7,6 +7,9 @@ export type HandleIdentity = {
   anonymous: boolean;
   /** Quando a conta foi criada, informado pelo Firebase. */
   createdAt?: number;
+  /** Nome da conta e método desta sessão, para os avisos privados da equipe. */
+  name?: string;
+  provider?: string;
 };
 export type HandleRegistry = Record<string, { username: string }>;
 type HandleSnapshot = { value: HandleRegistry; version: string };
@@ -80,6 +83,8 @@ export function createProfileHandleHandler(options: {
   // Limite de perguntar quais @ estão livres, que lê o registro inteiro quando a cópia envelhece.
   consumeCheck?(uid: string): Promise<boolean>;
   afterDelete?(request: Request): Promise<void>;
+  /** A conta consultou o próprio @, o que o app faz ao abrir. */
+  seen?(identity: HandleIdentity, username: string): void;
 }) {
   return async (request: Request): Promise<Response> => {
     const reply = (status: number, body: unknown) =>
@@ -165,6 +170,7 @@ export function createProfileHandleHandler(options: {
       }
       if (request.method === "GET" && options.store.readOne) {
         const current = (await options.store.readOne(key))?.username || "";
+        options.seen?.(identity, current);
         return reply(200, {
           username: current,
           creks: owner && current === "oliver644",

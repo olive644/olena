@@ -64,8 +64,9 @@ class AccountRuntime(
     private val readFavoriteBaseline: (suspend (String) -> AccountResult<AccountFavoriteBaseline>)? = null,
     val support: SupportApi? = null,
     val access: AccountAccessApi? = null,
+    val suggestions: SuggestionApi? = null,
 ) {
-    constructor(services: AccountServices, scope: CoroutineScope) : this(services.session, services.social, services.data, scope, services.favoriteEdits, services::readFavoriteBaseline, services.support, services.access)
+    constructor(services: AccountServices, scope: CoroutineScope) : this(services.session, services.social, services.data, scope, services.favoriteEdits, services::readFavoriteBaseline, services.support, services.access, services.suggestions)
 
 
     private val _snapshot = MutableStateFlow<Loadable<AccountSnapshot>>(Loadable.Idle)
@@ -161,11 +162,13 @@ class AccountRuntime(
     /** O personagem e o Elo deste aparelho, para o perfil público. Nulo nas telas isoladas e nos testes. */
     var publicLook: PublicLookSource? = null
 
-    private data class Sent(val uid: String, val xp: Long, val chess: Long, val avatar: olenastudy.app.domain.profile.AvatarComposition?, val showcase: ProfileShowcase?)
+    /** [face]: nome, personagem padrão e capa, que as outras pessoas veem. */
+    private data class Sent(val uid: String, val face: List<String?>, val xp: Long, val chess: Long, val avatar: olenastudy.app.domain.profile.AvatarComposition?, val showcase: ProfileShowcase?)
 
     /** O último envio e quando, com a conta de que ele é: trocar de conta não segura o envio da outra. */
     private var xpSent: Sent? = null
     private var xpSentAt: Pair<String, Long>? = null
+    private var faceTried: List<Any?>? = null
 
     /** Trocou o personagem: as outras pessoas passam a ver o novo. */
     fun publishLook() {
@@ -179,12 +182,13 @@ class AccountRuntime(
      */
     private suspend fun publishXp(uid: String, gap: Long = 120_000L) {
         val snap = (_snapshot.value as? Loadable.Ready)?.value?.takeIf { it.uid == uid } ?: return
-        val self = (snap.profile as? AccountResult.Ok)?.value ?: return
+        val remote = (snap.profile as? AccountResult.Ok)?.value ?: return
+        val self = publicSelf(remote, (snap.identity as? AccountResult.Ok)?.value)
         val entries = (snap.practiceXp as? AccountResult.Ok)?.value ?: return
         val practice = ((snap.xp as? AccountResult.Ok)?.value ?: return).total
         val chess = (entries.firstOrNull { it.subject == olenastudy.app.data.achievements.PracticeSubject.Chess }?.xp ?: 0L).coerceAtMost(practice)
         val now = System.currentTimeMillis()
-        val look = if (self.shared) publicLook?.look(uid, self.avatar) else null
+        val look = publicLook?.look(uid, self.avatar)
         val streaks = (snap.streaks as? AccountResult.Ok)?.value
         val record = streaks?.dailyFor(uid, now)
         val showcase = if (look == null || streaks == null || record == null) null else {
@@ -193,11 +197,17 @@ class AccountRuntime(
             ProfileShowcase(count, look.elo, day = if (count == 0) today else (record.days + record.frozen).filter { it <= today }.max())
         }
         if (currentUid() != uid) return
-        val sent = Sent(uid, practice, chess, look?.avatar, showcase)
+        val face = listOf(self.name, self.avatarId, self.coverId)
+        val sent = Sent(uid, face, practice, chess, look?.avatar, showcase)
         val last = xpSentAt?.takeIf { it.first == uid }?.second
-        // Sem XP e sem personagem não há o que mostrar, então nada é enviado.
-        if (!self.shared || (practice <= 0L && look?.avatar == null) || (sent == xpSent && leagueWeek(now) == xpSentWeek) || (last != null && now - last < gap)) return
+        // Sem XP, sem personagem novo e com o perfil já igual não há o que mostrar, então nada é enviado.
+        val shown = remote.shared && face == listOf(remote.name, remote.avatarId, remote.coverId)
+        // Nome, capa ou personagem trocado agora não espera o intervalo do XP.
+        val tried = listOf(uid, face, look?.avatar)
+        val wait = if (tried != faceTried) 0L else gap
+        if ((shown && practice <= 0L && look?.avatar == null) || (sent == xpSent && leagueWeek(now) == xpSentWeek) || (last != null && now - last < wait)) return
         xpSentAt = uid to now
+        faceTried = tried
         val reply = social.publishXp(self, practice, chess, look?.avatar, showcase)
         if (reply is AccountResult.Ok) {
             xpSent = sent

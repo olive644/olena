@@ -1,4 +1,6 @@
+import { publicTags, type StoredTags } from "../domain/profile-tags.js";
 import { createHash } from "node:crypto";
+import { profileLevel } from "../domain/profile-study.js";
 import { allowXp, type PublishedXp } from "../domain/xp-allowance.js";
 import { decodeAchievements, SHARE_BODY_LIMIT } from "../domain/achievement-wire.js";
 import { publicAvatar } from "../domain/avatar.js";
@@ -78,9 +80,18 @@ type Account = StreakOwner & {
       activity?: StudyActivity;
     }
   >;
+  /** Tags dadas pela equipe no Discord (ver profile-tag-desk.ts). O app nunca as envia. */
+  tags?: StoredTags;
+  /** Data da última conquista já avisada no Discord, para um segundo aparelho não repetir o aviso. */
+  achievementsTold?: number;
   activitySince?: number;
   activitySharing?: boolean;
   activities?: Record<string, StudyActivity & { likes: Record<string, number> }>;
+};
+export type EarnedAchievements = {
+  person: { name: string; handle: string; avatar?: string };
+  ids: string[];
+  total: number;
 };
 export type SocialState = { accounts: Record<string, Account> };
 export type SocialStore = {
@@ -110,6 +121,19 @@ const keyFor = (uid: string) => createHash("sha256").update(uid).digest("hex");
 const empty = (): Account => ({ following: {}, notices: {} });
 const RETENTION = 48 * 60 * 60 * 1000;
 
+/**
+ * O nível público acompanha o XP publicado. Os detalhes só eram enviados pelo site, então o nível de quem
+ * usa o app ficava parado no último acesso ao site.
+ */
+function currentDetails(saved: unknown, practice: number): SocialProfileDetails | undefined {
+  const details = publicProfileDetails(saved);
+  const level = profileLevel(practice).level;
+  if (details) return { ...details, level: Math.max(details.level, level) };
+  return practice > 0
+    ? { level, streaks: { pomodoro: 0, timer: 0, islands: 0 }, socialLinks: [] }
+    : undefined;
+}
+
 export function createProfileSocialHandler(options: {
   store: SocialStore;
   handles(): Promise<HandleRegistry>;
@@ -117,6 +141,17 @@ export function createProfileSocialHandler(options: {
   allowedOrigins: string[];
   consume(uid: string): Promise<boolean>;
   now?: () => number;
+  /** A conta abriu ou publicou o perfil. `profile` é nulo quando ele não é público. */
+  seen?(
+    identity: HandleIdentity,
+    seen: {
+      handle: string;
+      name?: string;
+      profile: { avatar?: string; stats: { streak: number; elo: number; xp: number } } | null;
+    },
+  ): void;
+  /** Conquistas novas de quem tem perfil público e mostra as atividades. */
+  earned?(uid: string, earned: EarnedAchievements): void;
   completedActivities?(uid: string): Promise<StudyActivity[]>;
 }) {
   return async (request: Request): Promise<Response> => {
@@ -407,6 +442,7 @@ export function createProfileSocialHandler(options: {
       )
         return reply(400, { error: "Escolha outra pessoa para seguir." });
       let completed: StudyActivity[] | undefined;
+      let earned: string[] = [];
       for (let attempt = 0; attempt < 8; attempt++) {
         const snapshot = await options.store.read();
         const state: SocialState = {
@@ -451,7 +487,9 @@ export function createProfileSocialHandler(options: {
         const profile = (id: string): SocialProfile => {
           const account = state.accounts[id] ?? empty();
           const details =
-            !blocked(id) && account.display ? publicProfileDetails(account.details) : undefined;
+            !blocked(id) && account.display
+              ? currentDetails(account.details, account.xp?.practice ?? 0)
+              : undefined;
           // Redes sociais saíram do perfil: o que já está salvo não é apagado, só deixa de ser publicado.
           // A lista vazia mantém o formato que versões anteriores do app e do site esperam.
           return {
@@ -464,11 +502,16 @@ export function createProfileSocialHandler(options: {
             following: Object.keys(account.following).filter(live).length,
             followsYou: account.following[key] !== undefined,
             followed: self.following[id] !== undefined,
-            shared: !!account.display,
+            // Quem ainda não publicou nada lê o próprio perfil como público: é o sinal para o app enviar
+            // nome e personagem. Para as outras pessoas vale só o que foi publicado de verdade.
+            shared: !!account.display || id === key,
             cover: profileCover(account.display?.cover),
             ...(account.display?.avatar ? { avatar: account.display.avatar } : {}),
             ...(!blocked(id) && account.display
               ? { showcase: publicShowcase(account.showcase, account.xp?.practice ?? 0, now) }
+              : {}),
+            ...(!blocked(id) && account.tags
+              ? { tags: publicTags(account.tags).map(({ text, color }) => ({ text, color })) }
               : {}),
             blocked: self.blocked?.[id] !== undefined,
             ...(!blocked(id) && account.display && account.achievementsUpdatedAt !== undefined
@@ -680,7 +723,23 @@ export function createProfileSocialHandler(options: {
               })()
             : {}),
         });
-        if (request.method === "GET") return reply(200, feed());
+        const noticed = () => {
+          const { display, showcase, xp } = self;
+          options.seen?.(identity, {
+            handle: username ?? "",
+            ...(display ? { name: display.name } : {}),
+            profile: display
+              ? {
+                  ...(display.avatar ? { avatar: display.avatar } : {}),
+                  stats: publicShowcase(showcase, xp?.practice ?? 0, now),
+                }
+              : null,
+          });
+        };
+        if (request.method === "GET") {
+          noticed();
+          return reply(200, feed());
+        }
         if (request.method === "DELETE") {
           delete state.accounts[key];
           for (const account of Object.values(state.accounts)) {
@@ -790,6 +849,7 @@ export function createProfileSocialHandler(options: {
               delete owner.notices[noticeId];
             }
           } else if (body["action"] === "share") {
+            const before = self.achievements ?? {};
             if (body["achievements"] !== undefined) {
               self.achievements = Object.fromEntries(
                 (body["achievements"] as string[]).map((id) => [id, true as const]),
@@ -801,6 +861,19 @@ export function createProfileSocialHandler(options: {
                     ([id]) => self.achievements?.[id],
                   ),
                 );
+            }
+            earned = [];
+            if (body["achievements"] !== undefined && body["enabled"]) {
+              // Só o que tem data recente e ainda não foi avisado: abrir o perfil hoje não anuncia o passado.
+              const since = Math.max(now - RETENTION, self.achievementsTold ?? 0);
+              const fresh = Object.entries(self.achievementDates ?? {}).filter(([id, date]) => {
+                const at = Date.parse(date);
+                return self.achievements?.[id] && !before[id] && at > since && at <= now + 300_000;
+              });
+              if (fresh.length) {
+                self.achievementsTold = Math.max(...fresh.map(([, date]) => Date.parse(date)));
+                if (self.activitySharing !== false) earned = fresh.map(([id]) => id);
+              }
             }
             if (validAchievementFavorites(body["achievementFavorites"])) {
               self.achievementFavorites = Object.fromEntries(
@@ -964,8 +1037,20 @@ export function createProfileSocialHandler(options: {
           );
         if (JSON.stringify(state).length > 5_000_000)
           return reply(503, { error: "Conexões temporariamente indisponíveis." });
-        if (await options.store.write(state, snapshot.version))
+        if (await options.store.write(state, snapshot.version)) {
+          if (body["action"] === "share") noticed();
+          if (earned.length && self.display)
+            options.earned?.(identity.uid, {
+              person: {
+                name: self.display.name,
+                handle: username ?? "",
+                ...(self.display.avatar ? { avatar: self.display.avatar } : {}),
+              },
+              ids: earned,
+              total: Object.keys(self.achievements ?? {}).length,
+            });
           return reply(200, request.method === "DELETE" ? { deleted: true } : feed());
+        }
       }
       return reply(503, { error: "Muitas alterações simultâneas. Tente novamente." });
     } catch {

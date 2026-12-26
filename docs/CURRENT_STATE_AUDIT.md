@@ -4,6 +4,41 @@ A política dizia "Não pedimos localização nem acesso ao microfone", mas o ap
 
 Conferido no código: o áudio da fala fica só em memória e é reconhecido no aparelho; partida entre amigos vence 14 dias depois da última mudança e o registro sai do banco quando um dos dois abre a lista. Excluir a conta apaga as partidas para os dois lados (`chess.forget`). A política também cita a entrada com e-mail e senha e o e-mail de contato. O teste da política falha se o manifesto pedir o microfone e o texto negar.
 
+## Perfil público, nível e conta nova no app, 25/12/2026
+
+- **Personagem padrão para os amigos:** só o site ligava o perfil público. Conta criada no app nunca publicava nome nem personagem.
+  Agora o app publica nome, personagem, capa e balão ao carregar a conta, e de novo quando um deles muda. Vale o mesmo que o site
+  fazia: conta com @ tem perfil público. O servidor mostra o próprio perfil como público para quem nunca publicou, o que faz a versão
+  14 enviar também; nela o nome público fica sendo o @ até a versão nova.
+- **Nível atrasado:** o nível público vinha só dos detalhes enviados pelo site. O servidor passa a tirar o nível do XP publicado, sem
+  nunca diminuir o que já estava lá.
+- **Avisos no perfil:** conta nova sem o item de perfil era lida como resposta inválida, e a primeira gravação (nome, bio, favoritos)
+  era recusada. A ausência agora é um perfil vazio, criado na primeira gravação com If-Match. Item que existe e não pode ser lido
+  continua recusado.
+- **Pergunta do nome a cada abertura:** consequência do item anterior, porque o nome nunca ficava gravado. A regra do onboarding não
+  abria as perguntas para conta antiga. O nome já publicado também evita a pergunta.
+- **Não verificado:** os registros de produção não tinham dados, então a causa foi confirmada no código e nos testes, não na conta afetada.
+
+## Conquistas, tags e sugestões no Discord, 25/12/2026
+
+- **Conquistas** (canal 1562664890118971412): quando o app publica o perfil, o servidor compara com o que já tinha e avisa só o que foi ganho nas últimas 48 horas. Uma publicação vira um cartão, com a mais rara em destaque. `achievementsTold` guarda a data da última avisada, para outro aparelho não repetir. Fica de fora quem tem perfil fechado ou desligou o resumo de atividades. Limite de 20 por pessoa e 1.000 no total por dia. Vale já para a versão 14.
+- **Tags** (canal 1562665087490334823): o bot deixa um cartão fixo com "Dar uma tag" e "Remover uma tag". O formulário pede @, texto e cor, mostra a prévia e só grava em Confirmar. Só administradores do Discord, só nesse canal. Até quatro por pessoa, guardadas em `accounts[chave].tags` do registro social, que é apagado com a conta. Não exige regra nova no Firebase.
+- **Sugestões** (canal 1581783344847257630): o link "Reportar questão" das estradas abria o compartilhar do Android e nada chegava à equipe. Agora é "Reportar ou dar sugestão" e envia por `action=suggestion`, com conta, 3 por minuto e 15 por dia por pessoa, 500 por dia no total. Em canal de fórum, vira um tópico.
+- Mostrar as tags no perfil e enviar sugestões depende da próxima versão do app.
+- As placas das conquistas e `achievement-notice-catalog.ts` saem de `scripts/conquistas/cartoes-discord.mjs`. Rodar de novo quando uma conquista mudar; um teste acusa a falta.
+- Os três usam a chave `DISCORD_ACCOUNT_LOG_ENABLED`. Sem imagem ou sem permissão de anexar, saem em texto. Política 2026-12-25.3.
+- Conferido: testes do servidor e do app, cartões gerados nesta máquina, telas no claro e no escuro em imagem de teste. Não verificado: cliques e envio reais no Discord, que só existem depois de publicar.
+
+## Avisos de conta no Discord com o cartão da pessoa, 25/12/2026
+
+- O canal privado de contas recebe só três avisos: conta criada, conta apagada e sete dias sem aparecer. Entrada e saída deixaram de ser publicadas; continuam só atualizando o acompanhamento.
+- Antes, apenas o site chamava `account-log`; o app Android nunca avisou nada. Agora o servidor percebe sozinho, pelas rotas que o app já usa (consulta do @, perfil e limpeza da exclusão), então vale também para a versão 14 já enviada à Play.
+- O aviso é um PNG de 1080 por 374 desenhado no servidor (`account-card.ts`) com o papel do cartão "Tudo pronto" do cadastro, o personagem montado, o @, a data e o método. Fogo, elo e XP entram só com perfil público e não aparecem em conta recém-criada. Sem as artes, o aviso sai em texto.
+- Conta nova espera o @ e o personagem por até dez minutos; quem fecha o app antes sai na rotina diária. Só conta com menos de dois dias é anunciada como nova.
+- O desenho usa o `sharp`, que já era dependência do projeto. Não entra no JavaScript do cliente. As letras são contornos da Manrope em `account-card-glyphs.ts`, porque o servidor não tem fontes.
+- Custo: até uma leitura e uma gravação pequenas por conta a cada 30 minutos por instância, mais o teto existente de 2.000 avisos por dia. Política 2026-12-25.2.
+- Conferido: testes do servidor e imagem gerada nesta máquina. Não verificado: envio real ao Discord e o `sharp` rodando na Vercel, que só dá para ver depois de publicar.
+
 ## Perfil, ranking, fogo e xadrez, 23/12/2026
 
 - **Versão 2.2.0 (14) e política de 25/12/2026.** A política passa a citar as perguntas de boas-vindas (gênero, objetivo, meta de dias, escola e cidade), a bio, os pronomes e o fogo com amigo. O formulário de segurança dos dados da Play precisa refletir o mesmo antes do envio.

@@ -99,6 +99,27 @@ class AccountRuntimeTest {
         assertEquals(2, readyProfile(s.runtime)!!.followers)
     }
 
+    @Test fun `quem criou a conta no app publica nome e personagem mesmo sem XP`() = runBlocking {
+        val look = olenastudy.app.domain.profile.AvatarComposition(clothes = 1)
+        val hidden = self("eu").replace("\"shared\":true", "\"shared\":false").replace("\"name\":\"EU\"", "\"name\":\"eu\"")
+        val s = setup { request ->
+            when {
+                request.url.contains("/api/profile-social") && request.method == "GET" -> feed(hidden)
+                request.url.contains(AccountStateKeys.wire(AccountStateKeys.PROFILE)) -> ok(kotlinx.serialization.json.JsonPrimitive("""{"name":"Ana Lima"}""").toString())
+                else -> defaultAnswer(request)
+            }
+        }
+        s.runtime.publicLook = object : PublicLookSource {
+            override suspend fun look(uid: String, published: olenastudy.app.domain.profile.AvatarComposition?) = PublicLook(look, 0)
+            override suspend fun avatarSent(uid: String, avatar: olenastudy.app.domain.profile.AvatarComposition) = Unit
+        }
+        s.runtime.start()
+        fun shares() = s.transport.requests.filter { it.method == "POST" && it.url.contains("/api/profile-social") }
+        until { shares().isNotEmpty() }
+        val body = shares().first().body!!
+        assertTrue(body, body.contains("\"enabled\":true") && body.contains("Ana Lima") && body.contains(look.encode()))
+    }
+
     @Test fun `recarregar um perfil ja na tela nao volta ao loading`() = runBlocking {
         val s = setup(answer = ::defaultAnswer)
         s.runtime.start()

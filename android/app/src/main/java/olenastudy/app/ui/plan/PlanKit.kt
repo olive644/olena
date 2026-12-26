@@ -14,6 +14,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -440,7 +441,7 @@ internal fun BottomSheet(visible: Boolean, onDismiss: () -> Unit, scroll: Boolea
             Column(
                 Modifier.fillMaxWidth().offset { IntOffset(0, drag.value.roundToInt()) }.background(if (colors.isDark) Color(0xFF1B1822) else Color(0xFFFFF9EF), RoundedCornerShape(26.dp, 34.dp, 0.dp, 0.dp))
                     .clickable(remember { MutableInteractionSource() }, indication = null) {}
-                    .navigationBarsPadding().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(horizontal = 18.dp, vertical = 12.dp),
+                    .navigationBarsPadding().imePadding().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(horizontal = 18.dp, vertical = 12.dp),
             ) {
                 // A barrinha é uma alça: arrastar move a folha, soltar longe fecha, soltar perto devolve.
                 Box(

@@ -108,14 +108,14 @@ class MainActivity : ComponentActivity() {
                             applier = onboardingApplier,
                             syncAccount = { olenaApp.mathSync.syncNow() },
                             accountName = if (identity.uid != null) identity.info.name else "",
-                            profileName = identity.identity?.info?.name,
+                            profileName = olenastudy.app.data.account.knownName(identity.identity?.info?.name, identity.info.name, identity.info.username),
                             saveName = { name ->
                                 val next = identity.info.copy(name = name)
                                 if (identity.uid != null && identity.identity != null) identityActions.saveInfo(identity.uid, identity.identity.copy(info = identity.info), next)
                                 else scope.launch { settings.setInfo(next) }
                                 true
                             },
-                            saveAvatar = { look -> scope.launch { settings.setAvatar(look) } },
+                            saveAvatar = { look -> scope.launch { settings.setAvatar(look); account.publishLook() } },
                             profileUsername = identity.identity?.let { identity.info.username },
                             handleDesk = identityActions.handleDesk,
                             saveUsername = { handle -> if (identity.uid != null && identity.identity != null) identityActions.saveUsername(identity.uid, identity.identity, handle) },

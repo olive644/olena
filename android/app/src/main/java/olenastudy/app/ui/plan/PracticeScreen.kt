@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +62,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -78,7 +80,13 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
+import kotlinx.coroutines.launch
 import olenastudy.app.R
+import olenastudy.app.data.account.SuggestedQuestion
+import olenastudy.app.data.account.SuggestionDraft
+import olenastudy.app.data.account.SuggestionReason
+import olenastudy.app.data.auth.AccountFailure
+import olenastudy.app.data.auth.AccountResult
 import olenastudy.app.domain.plan.Generated
 import olenastudy.app.domain.plan.Blank
 import olenastudy.app.domain.plan.Lesson
@@ -98,9 +106,11 @@ import olenastudy.app.sound.PlanSounds
 import olenastudy.app.ui.LocalReduceMotion
 import olenastudy.app.ui.ManropeFamily
 import olenastudy.app.ui.OlenaTheme
+import olenastudy.app.ui.agenda.AgendaTextField
 import olenastudy.app.ui.components.PaperButton
 import olenastudy.app.ui.components.PaperButtonStyle
 import olenastudy.app.ui.screens.PaperLine
+import olenastudy.app.ui.screens.messageRes
 import olenastudy.app.ui.screens.profileAction
 
 internal sealed interface PracticePage {
@@ -252,7 +262,8 @@ internal fun PracticeScreen(
     lessons: List<Lesson>, step: PlanStep, player: CuePlayer?, onClose: () -> Unit, onFinished: (xp: Int) -> Unit, start: Int = 0,
     pool: List<Lesson> = lessons, misses: List<String> = emptyList(), onAnswer: (String, Boolean) -> Unit = { _, _ -> }, shown: String? = null,
     onRetry: () -> Unit = {}, earned: Boolean = false, extra: List<Question> = emptyList(), seen: Set<String> = emptySet(), onRight: (String) -> Unit = {},
-    level: Int = Level.KNOWN, hidden: Set<String> = emptySet(), levels: Map<String, Int> = emptyMap(), onReport: (String) -> Unit = {}, onSend: (String) -> Unit = {},
+    level: Int = Level.KNOWN, hidden: Set<String> = emptySet(), levels: Map<String, Int> = emptyMap(), onReport: (String) -> Unit = {},
+    onSend: suspend (SuggestionDraft) -> AccountResult<Unit> = { AccountResult.Err(AccountFailure.NotConfigured) },
 ) {
     val challenge = step == PlanStep.Exam
     val colors = OlenaTheme.colors
@@ -273,7 +284,7 @@ internal fun PracticeScreen(
         go(index + 1)
     }
     // Cada resposta conta no combo; só a primeira tentativa conta no aproveitamento e vai para a memória de erros.
-    var reporting by remember { mutableStateOf<Question?>(null) }
+    var reporting by remember { mutableStateOf<Pair<Lesson?, Question>?>(null) }
     /** Outra pergunta do mesmo assunto, que ainda não apareceu nesta rodada. */
     fun similar(page: PracticePage.Ask): PracticePage.Ask? {
         if (challenge || page.similar) return null
@@ -336,7 +347,7 @@ internal fun PracticeScreen(
                         val other = remember(at) { similar(page) }
                         Ask(page, at, challenge, player, shown, { answered(page, page.question.text, it) }, ::next,
                             onSimilar = other?.let { { pages = pages.take(at + 1) + it + pages.drop(at + 1); go(at + 1) } },
-                            onReport = { reporting = page.question })
+                            onReport = { reporting = page.lesson to page.question })
                     }
                     is PracticePage.Fill -> Fill(page, player, shown != null, { answered(page, null, it) }, ::next)
                     is PracticePage.Match -> Match(page, player, shown != null, { answered(page, null, it) }, ::next)
@@ -799,7 +810,7 @@ internal fun Feedback(right: Boolean, answer: String, why: String, seed: Int, pl
         ) {
             Canvas(Modifier.size(20.dp)) { reportFlag() }
             Spacer(Modifier.width(8.dp))
-            Text("Reportar questão", color = colors.muted, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+            Text("Reportar ou dar sugestão", color = colors.muted, fontFamily = ManropeFamily, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
         }
     }
 }
@@ -827,32 +838,76 @@ private fun DrawScope.reportFlag() {
     drawPath(Path().apply { moveTo(5f * u, 2f * u); lineTo(18f * u, 4f * u); lineTo(14f * u, 8f * u); lineTo(17f * u, 12f * u); lineTo(5f * u, 11f * u); close() }, Orange)
 }
 
-private val ReportReasons = listOf("A resposta está errada", "O texto está confuso", "Já vi esta pergunta", "Outro problema")
+/** Em que ponto está a folha de relato: escolhendo, escrevendo ou enviado. */
+internal data class ReportState(
+    val reason: SuggestionReason? = null, val text: String = "", val sending: Boolean = false, val sent: Boolean = false, val failure: AccountFailure? = null,
+)
 
-/** Reportar tira a pergunta do plano e oferece enviar o relato; nada é enviado sozinho. */
+/** Um problema tira a pergunta do plano; uma sugestão não mexe nela. O envio só acontece no botão. */
 @Composable
-private fun ReportSheet(question: Question?, onDismiss: () -> Unit, onSend: (String) -> Unit, onReport: (Question) -> Unit) {
-    var last by remember { mutableStateOf(question) }
-    var reason by remember(question?.text) { mutableStateOf<String?>(null) }
-    if (question != null) last = question
-    val shown = last ?: return
-    BottomSheet(question != null, onDismiss) {
-        val colors = OlenaTheme.colors
-        PaperHeading(if (reason == null) "Reportar" else "Anotado", Orange, OrangeDeep, 26.dp)
-        Spacer(Modifier.height(12.dp))
-        val chosen = reason
-        if (chosen == null) ReportReasons.forEach { text ->
-            PlanChoice(text, Modifier.fillMaxWidth()) { reason = text; onReport(shown) }
-            Spacer(Modifier.height(10.dp))
-        } else {
-            Text("Essa pergunta não volta neste plano. Para a gente corrigir, envie o relato.", color = colors.text, fontFamily = ManropeFamily, fontSize = 15.sp, lineHeight = 22.sp)
-            Spacer(Modifier.height(14.dp))
-            PaperButton("Enviar relato", { onSend("$chosen\n\nPergunta: ${shown.text}\nResposta marcada como certa: ${shown.right}"); onDismiss() },
-                Modifier.fillMaxWidth(), style = PaperButtonStyle.Accent)
-            Spacer(Modifier.height(10.dp))
-            PaperButton("Fechar", onDismiss, Modifier.fillMaxWidth(), style = PaperButtonStyle.Quiet)
-        }
+private fun ReportSheet(target: Pair<Lesson?, Question>?, onDismiss: () -> Unit, onSend: suspend (SuggestionDraft) -> AccountResult<Unit>, onReport: (Question) -> Unit) {
+    var last by remember { mutableStateOf(target) }
+    var state by remember(target?.second?.text) { mutableStateOf(ReportState()) }
+    val scope = rememberCoroutineScope()
+    if (target != null) last = target
+    val (lesson, question) = last ?: return
+    BottomSheet(target != null, onDismiss) {
+        ReportContent(state,
+            onReason = { state = ReportState(it); if (it != SuggestionReason.Idea) onReport(question) },
+            onText = { state = state.copy(text = it, failure = null) },
+            onSend = send@{
+                val reason = state.reason
+                if (reason == null || state.sending) return@send
+                val asked = SuggestedQuestion(lesson?.topic ?: "Questão da estrada", question.text, question.right).takeIf { reason != SuggestionReason.Idea }
+                val draft = SuggestionDraft(reason, state.text, asked)
+                if (!draft.ready) return@send
+                state = state.copy(sending = true, failure = null)
+                scope.launch {
+                    val result = onSend(draft)
+                    state = state.copy(sending = false, sent = result is AccountResult.Ok, failure = (result as? AccountResult.Err)?.failure)
+                }
+            },
+            onDismiss = onDismiss)
     }
+}
+
+@Composable
+internal fun ColumnScope.ReportContent(state: ReportState, onReason: (SuggestionReason) -> Unit, onText: (String) -> Unit, onSend: () -> Unit, onDismiss: () -> Unit) {
+    val colors = OlenaTheme.colors
+    val reason = state.reason
+    val idea = reason == SuggestionReason.Idea
+    @Composable fun Say(text: String, tone: Color = colors.text) =
+        Text(text, color = tone, fontFamily = ManropeFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 22.sp)
+    PaperHeading(when { state.sent -> "Enviado"; reason == null -> "Conte pra gente"; idea -> "Sugestão"; else -> "Anotado" }, Orange, OrangeDeep, 26.dp)
+    Spacer(Modifier.height(12.dp))
+    if (reason == null) {
+        SuggestionReason.entries.forEach {
+            PlanChoice(it.label, Modifier.fillMaxWidth()) { onReason(it) }
+            Spacer(Modifier.height(10.dp))
+        }
+        return
+    }
+    if (state.sent) {
+        Say(if (idea) "Sua sugestão chegou na equipe. Valeu por ajudar!" else "Seu relato chegou na equipe. Valeu por ajudar!")
+        Spacer(Modifier.height(14.dp))
+        PaperButton("Fechar", onDismiss, Modifier.fillMaxWidth(), style = PaperButtonStyle.Accent)
+        return
+    }
+    Say(if (idea) "Conte o que deixaria o app melhor." else "Essa pergunta não volta neste plano. Quer mandar para a equipe corrigir?")
+    Spacer(Modifier.height(12.dp))
+    AgendaTextField(state.text, onText, if (idea) "Sua sugestão" else "Quer explicar? (opcional)", Modifier.fillMaxWidth(),
+        placeholder = if (idea) "Podia ter..." else "", lines = 3, limit = SuggestionDraft.MAX_TEXT)
+    Spacer(Modifier.height(8.dp))
+    Text("Vai para o Discord da equipe com seu nome, seu @ e seu personagem.", color = colors.muted, fontFamily = ManropeFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp)
+    state.failure?.let {
+        Spacer(Modifier.height(10.dp))
+        Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { Say(stringResource(it.messageRes()), if (colors.isDark) Color(0xFFFF9A8F) else Color(0xFFB3261E)) }
+    }
+    Spacer(Modifier.height(14.dp))
+    PaperButton(if (state.sending) "Enviando..." else if (idea) "Enviar sugestão" else "Enviar relato", onSend, Modifier.fillMaxWidth(),
+        enabled = !state.sending && (!idea || state.text.trim().length >= 3), style = PaperButtonStyle.Accent)
+    Spacer(Modifier.height(10.dp))
+    PaperButton("Fechar", onDismiss, Modifier.fillMaxWidth(), style = PaperButtonStyle.Quiet)
 }
 
 // --- refazer
