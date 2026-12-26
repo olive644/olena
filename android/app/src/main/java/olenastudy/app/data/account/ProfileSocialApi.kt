@@ -342,8 +342,8 @@ internal fun parseLeaderboard(text: String): Leaderboard? = try {
 } catch (_: Exception) { null }
 
 /**
- * Publica o XP da conta (todas as práticas e só o de xadrez) para os rankings globais. Só vale com o perfil público ligado (é de lá que
- * o servidor tira o nome); o resto do `share` é repetido igual, para não mudar o perfil. O servidor limita o salto por envio. Junto vão o
+ * Publica o XP da conta (todas as práticas e só o de xadrez) para os rankings globais, com o nome, o personagem padrão e a capa de [self]
+ * (é o que liga o perfil público de quem criou a conta no app). O servidor limita o salto por envio. Junto vão o
  * personagem ([avatar], quando mudou) e o resumo do balão. Sem XP nenhum, só o personagem e o resumo são enviados. Um servidor que ainda
  * não conhece os dois recusa o pedido inteiro: nesse caso o XP segue sozinho.
  */
@@ -351,7 +351,7 @@ suspend fun ProfileSocialApi.publishXp(
     self: SocialProfileData, practice: Long, chess: Long,
     avatar: olenastudy.app.domain.profile.AvatarComposition? = null, showcase: ProfileShowcase? = null,
 ): AccountResult<SocialFeedData> {
-    if (!self.shared || practice < 0 || chess < 0 || chess > practice || practice > 10_000_000L) return AccountResult.Err(AccountFailure.InvalidResponse)
+    if (self.username.isBlank() || self.name.isBlank() || practice < 0 || chess < 0 || chess > practice || practice > 10_000_000L) return AccountResult.Err(AccountFailure.InvalidResponse)
     val photo = SocialFeedParser.avatarByFile.entries.firstOrNull { it.value == self.avatarId }?.key ?: return AccountResult.Err(AccountFailure.InvalidResponse)
     fun body(look: Boolean) = buildJsonObject {
         put("action", "share")

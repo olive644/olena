@@ -33,6 +33,24 @@ class PublicLookTest {
         assertNull(odd.showcase)
     }
 
+    @Test fun oPerfilPublicoLevaONomeEACapaGravadosNaConta() {
+        val published = SocialFeedParser.parseFeed("""{"self":{"username":"ana","name":"ana","photoUrl":"/profile-avatars/helena.webp","followers":0,"following":0,"followsYou":false,"followed":false,"shared":true}}""")!!.self
+        val own = AccountIdentity.parse("""{"name":" Ana Lima ","photoUrl":"/profile-avatars/alice.svg"}""")
+        val next = publicSelf(published, own)
+        assertEquals("Ana Lima", next.name)
+        assertEquals("alice", next.avatarId)
+        assertEquals(published.coverId, next.coverId)
+        assertEquals(published, publicSelf(published, AccountIdentity.parse(null)))
+        assertEquals(published, publicSelf(published, null))
+    }
+
+    @Test fun oNomeSoEPerguntadoAQuemNaoTemNenhum() {
+        assertNull(knownName(null, "Ana", "ana"))
+        assertEquals("Ana", knownName("", "Ana", "ana"))
+        assertEquals("", knownName("", "ana", "ana"))
+        assertEquals("Bia", knownName("Bia", "Ana", "ana"))
+    }
+
     @Test fun oXpDaEstradaGuardadoNoAparelhoEntraNoTotal() {
         val account = """{"total":100,"receipts":["math:a"],"legacy":0,"legacyReceipts":[],"rewards":{"math:a":100}}"""
         val device = """{"total":140,"receipts":["math:a","plan:cnh:1"],"legacy":0,"legacyReceipts":[],"rewards":{"math:a":100,"plan:cnh:1":40}}"""

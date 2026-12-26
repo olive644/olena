@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { waitUntil } from "@vercel/functions";
 import { decodeJwt, importPKCS8, SignJWT } from "jose";
 import { createDiscordAuthHandler } from "./discord-auth-handler.js";
 import {
@@ -503,6 +504,12 @@ export async function handleDiscordAuth(request: Request): Promise<Response> {
       signal: AbortSignal.timeout(10000),
     });
     if (!removed.ok) throw new Error("owner-delete");
+    if (process.env["DISCORD_ACCOUNT_LOG_ENABLED"] === "true")
+      waitUntil(
+        import("./discord-account-log-runtime.js")
+          .then(({ noticeAccountDeleted }) => noticeAccountDeleted(owner.uid))
+          .catch(() => undefined),
+      );
     return new Response("{}", { status: 200, headers });
   } catch {
     return new Response("{}", { status: 503, headers });

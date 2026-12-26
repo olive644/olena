@@ -105,6 +105,27 @@ describe("página da Política de Privacidade", () => {
       expect(text, `falta na política: ${trecho}`).toContain(trecho);
   });
 
+  it("explica os avisos de conta enviados à equipe no Discord", () => {
+    for (const trecho of [
+      "quando uma conta é criada, quando é apagada",
+      "sete dias sem atividade registrada",
+      "Se o seu perfil é público, o cartão também mostra o seu personagem",
+      "Entrar e sair da conta não gera aviso",
+    ])
+      expect(text, `falta na política: ${trecho}`).toContain(trecho);
+  });
+
+  it("explica as conquistas, as etiquetas e as sugestões que vão para o Discord", () => {
+    for (const trecho of [
+      "Conquistas no Discord",
+      "Só acontece com o perfil público",
+      "Etiquetas do perfil",
+      "Relatos e sugestões",
+      "Só é enviado quando você toca em enviar",
+    ])
+      expect(text, `falta na política: ${trecho}`).toContain(trecho);
+  });
+
   it("fala em linguagem simples: sem nomes de fornecedores nem termos técnicos", () => {
     const proibidos = [
       "Firebase",

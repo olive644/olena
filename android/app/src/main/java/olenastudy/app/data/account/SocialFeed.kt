@@ -47,6 +47,8 @@ data class SocialProfileData(
     val avatar: olenastudy.app.domain.profile.AvatarComposition? = null,
     /** Fogo, Elo e XP para o balão da visita. Nulo quando a pessoa ainda não publicou. */
     val showcase: ProfileShowcase? = null,
+    /** Etiquetas dadas pela equipe no Discord. */
+    val tags: List<olenastudy.app.domain.profile.ProfileTag> = emptyList(),
 ) {
     fun toPerson() = SocialPerson(username, name, avatarId, followsYou, followed, details?.frameId ?: "none", avatar)
 }
@@ -216,9 +218,18 @@ object SocialFeedParser {
         return SocialProfileData(
             username, name, avatar, followers, following, followsYou, followed, shared, blocked,
             achievements, achievementDates, achievementFavorites, cardFavorites, cardDates, details?.level, cover, details,
-            olenastudy.app.domain.profile.AvatarComposition.decode(str("avatar")), showcase(item["showcase"]),
+            olenastudy.app.domain.profile.AvatarComposition.decode(str("avatar")), showcase(item["showcase"]), tags(item["tags"]),
         )
     }
+
+    /** Uma etiqueta de cor que esta versão ainda não conhece só não aparece. */
+    private fun tags(element: JsonElement?): List<olenastudy.app.domain.profile.ProfileTag> =
+        (element as? JsonArray).orEmpty().mapNotNull { value ->
+            val item = value as? JsonObject ?: return@mapNotNull null
+            fun str(name: String) = (item[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
+            val text = str("text")?.takeIf { it.isNotBlank() && it.length <= 18 } ?: return@mapNotNull null
+            olenastudy.app.domain.profile.ProfileTag(text, olenastudy.app.domain.profile.ProfileTagColor.of(str("color")) ?: return@mapNotNull null)
+        }.take(4)
 
     /** Um resumo que o app não entende só não aparece: não derruba o perfil. */
     private fun showcase(element: JsonElement?): ProfileShowcase? {

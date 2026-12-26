@@ -1,7 +1,16 @@
-import { createAccountInactivity } from "./account-inactivity.js";
+import { renderAccountCard } from "./account-card.js";
+import {
+  createAccountInactivity,
+  type AccountEvent,
+  type SeenAccount,
+} from "./account-inactivity.js";
 import { isCronAuthorized } from "./cron-auth.js";
 import { DiscordAccountLogError } from "./discord-account-error.js";
-import { createAccountLogHandler } from "./discord-account-log.js";
+import {
+  ACCOUNT_METHODS,
+  accountReference,
+  createAccountLogHandler,
+} from "./discord-account-log.js";
 import { createFirebaseAccountIdentity } from "./firebase-account-identity.js";
 import {
   createFirebaseAccessTokenProvider,
@@ -34,8 +43,12 @@ const enabled = process.env["DISCORD_ACCOUNT_LOG_ENABLED"] === "true";
 async function discord(path: string, init?: RequestInit) {
   const response = await fetch(`https://discord.com/api/v10${path}`, {
     ...init,
-    headers: { Authorization: `Bot ${token}`, "Content-Type": "application/json" },
-    signal: AbortSignal.timeout(4000),
+    headers: {
+      Authorization: `Bot ${token}`,
+      // No envio com imagem, o próprio fetch monta o cabeçalho do formulário.
+      ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+    },
+    signal: AbortSignal.timeout(init?.body instanceof FormData ? 10_000 : 4000),
   });
   if (!response.ok)
     throw new DiscordAccountLogError(
@@ -136,7 +149,6 @@ const inactivity = createAccountInactivity(
 );
 
 export const handleAccountLog = createAccountLogHandler({
-  store,
   secret: enabled ? token : "",
   allowedOrigins: profileAllowedOrigins,
   consume: async (request, uid) =>
@@ -145,7 +157,9 @@ export const handleAccountLog = createAccountLogHandler({
         (await checkRateLimit(store, "account-log-global", "all", 2000, 86400))
       : // Sem login só o endereço é limitado. Um teto global aqui poderia ser esgotado por qualquer um.
         checkRateLimit(store, "account-log-origin", clientAddress(request) ?? "unknown", 30, 60),
-  observe: inactivity.observe,
+  observe: (account, reference, method) =>
+    inactivity.observe(account, reference, method, sendAccountEvent),
+  farewell: (reference) => inactivity.farewell(reference, sendAccountEvent),
   async identify(request, deleted) {
     const identity = await verify(request);
     if (!identity || identity.anonymous) return undefined;
@@ -178,40 +192,122 @@ export const handleAccountLog = createAccountLogHandler({
       ...(current?.createdAt ? { createdAt: Number(current.createdAt) } : {}),
     };
   },
-  send: sendAccountEvent,
 });
 
-async function sendAccountEvent(event: {
-  title: string;
-  color: number;
-  name: string;
-  method: string;
-  reference: string;
-  nonce: string;
-  timestamp: string;
-}) {
+const SITE = "https://www.olenastudy.com.br";
+const COLORS = { created: 0x57f287, deleted: 0xed4245, inactive: 0x7839ee } as const;
+const TITLES = {
+  created: "Conta criada",
+  deleted: "Conta apagada",
+  inactive: "Sem atividade registrada há 7 dias",
+} as const;
+
+/** As peças do cartão são as mesmas já publicadas no site; o caminho vem do catálogo, nunca do cliente. */
+async function publicArt(path: string) {
+  const response = await fetch(`${SITE}${path}`, { signal: AbortSignal.timeout(6000) });
+  if (!response.ok) throw new Error("account-card-art");
+  return Buffer.from(await response.arrayBuffer());
+}
+
+export async function sendAccountEvent(event: AccountEvent) {
+  if (!(await checkRateLimit(store, "account-log-global", "all", 2000, 86400)))
+    throw new Error("account-log-quota");
   await assertPrivateDiscordLogDestination();
-  await discord(`/channels/${channel}/messages`, {
-    method: "POST",
-    body: JSON.stringify({
-      allowed_mentions: { parse: [] },
-      nonce: event.nonce,
-      enforce_nonce: true,
-      embeds: [
-        {
-          title: event.title,
-          color: event.color,
-          fields: [
-            { name: "Usuário", value: event.name, inline: false },
-            { name: "Método de acesso da sessão", value: event.method, inline: true },
-            { name: "Referência privada", value: event.reference, inline: true },
+  // Sem a imagem, ou sem a permissão de anexar arquivos, o aviso continua saindo em texto.
+  const card = await renderAccountCard(event, publicArt).catch(() => undefined);
+  if (card) {
+    try {
+      return await postAccountEvent(event, card);
+    } catch (error) {
+      if (!(error instanceof DiscordAccountLogError) || error.code !== "discord-send-denied")
+        throw error;
+    }
+  }
+  await postAccountEvent(event);
+}
+
+async function postAccountEvent(event: AccountEvent, card?: Buffer) {
+  const person = event.handle ? `${event.name} (@${event.handle})` : event.name;
+  const message = {
+    allowed_mentions: { parse: [] },
+    nonce: event.nonce,
+    enforce_nonce: true,
+    embeds: [
+      {
+        color: COLORS[event.kind],
+        timestamp: event.timestamp,
+        footer: { text: `OlenaStudy • ${event.reference}` },
+        ...(card
+          ? { image: { url: "attachment://conta.png" } }
+          : {
+              title: TITLES[event.kind],
+              fields: [
+                { name: "Usuário", value: person, inline: false },
+                { name: "Acesso", value: event.method, inline: true },
+                { name: "Data", value: event.detail, inline: true },
+              ],
+            }),
+      },
+    ],
+    ...(card
+      ? {
+          attachments: [
+            {
+              id: 0,
+              filename: "conta.png",
+              description: `${TITLES[event.kind]}: ${person}. ${event.detail}. ${event.method}.`,
+            },
           ],
-          timestamp: event.timestamp,
-          footer: { text: "OlenaStudy • ACCOUNT" },
-        },
-      ],
-    }),
-  });
+        }
+      : {}),
+  };
+  let body: string | FormData = JSON.stringify(message);
+  if (card) {
+    body = new FormData();
+    body.set("payload_json", JSON.stringify(message));
+    body.set("files[0]", new Blob([new Uint8Array(card)], { type: "image/png" }), "conta.png");
+  }
+  await discord(`/channels/${channel}/messages`, { method: "POST", body });
+}
+
+/** O que esta instância já registrou há pouco. Evita ler o banco a cada consulta do app aberto. */
+const recent = new Map<string, number>();
+
+/** Avisa sobre a conta sem atrasar nem derrubar o pedido de quem está usando o app. */
+export async function noticeAccountSeen(
+  identity: { uid: string; provider?: string | undefined; name?: string; createdAt?: number },
+  seen: Pick<SeenAccount, "handle" | "profile" | "name">,
+) {
+  if (!enabled || !token || !Object.hasOwn(ACCOUNT_METHODS, identity.provider ?? "")) return;
+  const reference = accountReference(token, identity.uid);
+  const key = JSON.stringify([reference, seen.name, seen.handle, seen.profile?.avatar]);
+  const now = Date.now();
+  // Conta nova volta a ser conferida em um minuto, para o aviso sair com o @ e o personagem.
+  const wait = now - (identity.createdAt ?? 0) < 3_600_000 ? 60_000 : 1_800_000;
+  if (now - (recent.get(key) ?? 0) < wait) return;
+  if (recent.size >= 5000) recent.clear();
+  recent.set(key, now);
+  try {
+    await inactivity.observe(
+      {
+        name: seen.name || identity.name || "",
+        ...(identity.createdAt ? { createdAt: identity.createdAt } : {}),
+        ...(seen.handle ? { handle: seen.handle } : {}),
+        ...(seen.profile !== undefined ? { profile: seen.profile } : {}),
+      },
+      reference,
+      ACCOUNT_METHODS[identity.provider!]!,
+      sendAccountEvent,
+    );
+  } catch {
+    // Aviso é melhor esforço. Nada da resposta externa vai para logs.
+  }
+}
+
+/** Só chamar depois de confirmar que a conta não existe mais. */
+export async function noticeAccountDeleted(uid: string) {
+  if (!enabled || !token) return;
+  await inactivity.farewell(accountReference(token, uid), sendAccountEvent).catch(() => undefined);
 }
 
 export async function handleAccountInactivity(request: Request) {
@@ -222,13 +318,7 @@ export async function handleAccountInactivity(request: Request) {
   if (!(await checkRateLimit(store, "account-inactivity-run", "all", 1, 3600)))
     return new Response(null, { status: 429 });
   try {
-    return Response.json(
-      await inactivity.sweep(async (event) => {
-        if (!(await checkRateLimit(store, "account-log-global", "all", 2000, 86400)))
-          throw new Error("account-log-quota");
-        await sendAccountEvent(event);
-      }),
-    );
+    return Response.json(await inactivity.sweep(sendAccountEvent));
   } catch {
     return new Response(null, { status: 503 });
   }

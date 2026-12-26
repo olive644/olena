@@ -1,15 +1,17 @@
+import { waitUntil } from "@vercel/functions";
 import {
   createFirebaseAccessTokenProvider,
   createFirebaseRealtimeStore,
 } from "./firebase-realtime-store.js";
 import {
   handleRegistry,
+  noticeSeen,
   identifyProfileAccount,
   profileAllowedOrigins,
 } from "./profile-handle-runtime.js";
-import { createProfileSocialHandler, type SocialState } from "./profile-social-handler.js";
+import { createProfileSocialHandler } from "./profile-social-handler.js";
 import { checkRateLimit } from "./rate-limit.js";
-import { createRevisionCache } from "./revision-cache.js";
+import { socialRegistry } from "./social-registry.js";
 import { createChessMatchRuntime } from "./chess-match-runtime.js";
 import { createFirebaseSocialWatcher } from "./firebase-social-events.js";
 import { createProfileSocialEvents } from "./profile-social-events.js";
@@ -27,12 +29,6 @@ const token = createFirebaseAccessTokenProvider(config);
 const rateStore = createFirebaseRealtimeStore(config);
 const SOCIAL_USER_DAY = 3_000;
 const SOCIAL_GLOBAL_DAY = 200_000;
-const socialRegistry = createRevisionCache<SocialState>({
-  url: `${config.databaseUrl}/privateProfileSocial.json`,
-  revisionUrl: `${config.databaseUrl}/privateProfileSocialRevision.json`,
-  token,
-  empty: () => ({ accounts: {} }),
-});
 const chess = createChessMatchRuntime({
   databaseUrl: config.databaseUrl,
   token,
@@ -40,6 +36,15 @@ const chess = createChessMatchRuntime({
   social: async () => (await socialRegistry.read()).value,
 });
 const handleFeed = createProfileSocialHandler({
+  seen: noticeSeen,
+  earned(uid, earned) {
+    if (process.env["DISCORD_ACCOUNT_LOG_ENABLED"] !== "true") return;
+    waitUntil(
+      import("./discord-community-runtime.js")
+        .then(({ noticeEarned }) => noticeEarned(uid, earned))
+        .catch(() => undefined),
+    );
+  },
   allowedOrigins: profileAllowedOrigins,
   identify: identifyProfileAccount,
   consume: async (uid) =>

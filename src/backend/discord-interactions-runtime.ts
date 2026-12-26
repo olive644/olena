@@ -1,3 +1,4 @@
+import { handleTagInteraction } from "./discord-community-runtime.js";
 import { handleSupportDiscordInteraction } from "./support-discord-runtime.js";
 import { createDiscordInteractionsHandler } from "./discord-interactions.js";
 
@@ -10,5 +11,6 @@ const allowedGuildIds = (process.env["DISCORD_ALLOWED_GUILD_IDS"] ?? "")
 export const handleDiscordInteractions = createDiscordInteractionsHandler({
   publicKey: process.env["DISCORD_PUBLIC_KEY"],
   allowedGuildIds,
+  ...(handleTagInteraction ? { tags: handleTagInteraction } : {}),
   ...(handleSupportDiscordInteraction ? { support: handleSupportDiscordInteraction } : {}),
 });

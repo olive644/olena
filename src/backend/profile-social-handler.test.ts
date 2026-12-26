@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { createProfileSocialHandler, type SocialState } from "./profile-social-handler";
+import { profileLevel } from "../domain/profile-study";
 import type { HandleRegistry } from "./profile-handle-handler";
 import type { SocialFeed } from "../domain/profile-social";
 import { studyActivitySummary } from "./study-activity-summary";
@@ -47,6 +48,44 @@ it("conquistas de Inglês chegam ao sino e feed uma vez, respeitando leitura, pr
       (item) => item.activity?.ref === "english-part-0",
     ),
   ).toBe(false);
+});
+it("o nível público acompanha o XP publicado, mesmo parado no último acesso ao site", async () => {
+  const app = setup();
+  const share = {
+    action: "share",
+    enabled: true,
+    name: "Alice",
+    photoUrl: "/profile-avatars/alice.svg",
+  };
+  await app.request("a", {
+    ...share,
+    details: { level: 2, streaks: { pomodoro: 0, timer: 0, islands: 0 }, socialLinks: [] },
+  });
+  await app.request("a", { ...share, xp: { practice: 1000, chess: 0 } });
+  const seen = (await app.feed("b", "username=alice")).profile;
+  expect(seen?.details?.level).toBe(profileLevel(1000).level);
+  expect(seen!.details!.level).toBeGreaterThan(2);
+});
+it("sem detalhes do site, o nível sai do XP e nunca diminui o que já foi publicado", async () => {
+  const app = setup();
+  const share = {
+    action: "share",
+    enabled: true,
+    name: "Alice",
+    photoUrl: "/profile-avatars/alice.svg",
+  };
+  await app.request("a", { ...share, xp: { practice: 100, chess: 0 } });
+  expect((await app.feed("b", "username=alice")).profile?.details?.level).toBe(2);
+  await app.request("a", {
+    ...share,
+    details: { level: 9, streaks: { pomodoro: 0, timer: 0, islands: 0 }, socialLinks: [] },
+  });
+  expect((await app.feed("b", "username=alice")).profile?.details?.level).toBe(9);
+});
+it("quem nunca publicou lê o próprio perfil como público, e as outras pessoas não", async () => {
+  const app = setup();
+  expect((await app.feed("a", "")).self.shared).toBe(true);
+  expect((await app.feed("b", "username=alice")).profile?.shared).toBe(false);
 });
 it("preserva IDs, datas e três destaques de Inglês no pedido compacto e oculta após bloqueio", async () => {
   const app = setup();
@@ -396,6 +435,8 @@ it("apresentação automática aceita capa oficial e impede publicação na cont
 });
 function setup(
   completedActivities?: () => Promise<import("./study-activity-summary").StudyActivity[]>,
+  seen?: Parameters<typeof createProfileSocialHandler>[0]["seen"],
+  earned?: Parameters<typeof createProfileSocialHandler>[0]["earned"],
 ) {
   let state: SocialState = { accounts: {} };
   let version = 0;
@@ -409,6 +450,8 @@ function setup(
   };
   const handler = createProfileSocialHandler({
     ...(completedActivities ? { completedActivities } : {}),
+    ...(seen ? { seen } : {}),
+    ...(earned ? { earned } : {}),
     allowedOrigins: ["https://app.test"],
     identify: async (request) => {
       const uid = request.headers.get("x-test-uid");
@@ -1240,4 +1283,65 @@ it("XP do livro inteiro entra uma vez, sem virar vantagem na semana do ranking",
   // Só a primeira vez: depois o ritmo volta a valer.
   await share(79_000, { showcase });
   expect(app.state().accounts[key("c")]?.xp?.practice).toBeLessThanOrEqual(38_040);
+});
+it("publicar e abrir o perfil informam o que a equipe pode ver; perfil fechado não leva personagem nem números", async () => {
+  const seen = vi.fn();
+  const app = setup(undefined, seen);
+  const avatar = "av1.r0.p0.c0.o0.s0.n0.b0.a0";
+  const share = { action: "share", name: "Alice", photoUrl: "/profile-avatars/alice.svg", avatar };
+  await app.request("a", { ...share, enabled: true });
+  const open = {
+    handle: "alice",
+    name: "Alice",
+    profile: { avatar, stats: { streak: 0, elo: 0, xp: 0 } },
+  };
+  expect(seen).toHaveBeenLastCalledWith(expect.objectContaining({ uid: "a" }), open);
+  await app.feed("a");
+  expect(seen).toHaveBeenCalledTimes(2);
+  expect(seen).toHaveBeenLastCalledWith(expect.objectContaining({ uid: "a" }), open);
+  await app.request("a", { ...share, enabled: false });
+  expect(seen).toHaveBeenLastCalledWith(expect.objectContaining({ uid: "a" }), {
+    handle: "alice",
+    profile: null,
+  });
+  await app.request("a", { action: "read" });
+  expect(seen).toHaveBeenCalledTimes(3);
+});
+it("conquista nova de perfil público é avisada uma vez; antiga, repetida ou privada não", async () => {
+  const earned = vi.fn();
+  const app = setup(undefined, undefined, earned);
+  const day = 86_400_000;
+  const start = Date.parse("2026-10-17T12:00:00Z");
+  const share = (ids: Record<string, number>, enabled = true) =>
+    app.request("a", {
+      action: "share",
+      enabled,
+      name: "Alice",
+      photoUrl: "/profile-avatars/alice.svg",
+      achievements: Object.keys(ids),
+      achievementDates: Object.fromEntries(
+        Object.entries(ids).map(([id, at]) => [id, new Date(at).toISOString()]),
+      ),
+    });
+  const old = { "rounds-1": start - 30 * day };
+  await share(old);
+  expect(earned).not.toHaveBeenCalled();
+  const next = { ...old, "rounds-5": start - 1000 };
+  await share(next);
+  expect(earned).toHaveBeenCalledTimes(1);
+  expect(earned).toHaveBeenCalledWith("a", {
+    person: { name: "Alice", handle: "alice" },
+    ids: ["rounds-5"],
+    total: 2,
+  });
+  // Um segundo aparelho atrasado tira a conquista e o primeiro a devolve: sem aviso repetido.
+  await share(old);
+  await share(next);
+  expect(earned).toHaveBeenCalledTimes(1);
+  // Ganha com o perfil fechado: não sai agora.
+  await share({ ...next, "days-1": start - 500 }, false);
+  expect(earned).toHaveBeenCalledTimes(1);
+  await app.request("a", { action: "activity-privacy", enabled: false });
+  await share({ ...next, "days-1": start - 500, "correct-1": start - 100 });
+  expect(earned).toHaveBeenCalledTimes(1);
 });

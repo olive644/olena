@@ -42,7 +42,7 @@ class ProfileShareHighlightsScreenshotTest(private val width: Int, private val d
     @Test fun previa_no_aplicativo() {
         paparazzi.snapshot {
             OlenaTheme(darkTheme = dark) {
-                ShareCardContent("Ana Beatriz", "ana.beatriz", ProfileLook(), ProfileShare.APP_URL, null, {}, {}, details = ProfileShareDetails(ProfileShareLabel.entries, 12))
+                ShareCardContent("Ana Beatriz", "ana.beatriz", ProfileLook(), ProfileShare.APP_URL, null, {}, {}, details = ProfileShareDetails(ProfileShareLabel.forAccountUsername("oliver644"), 12))
             }
         }
     }

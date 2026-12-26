@@ -1,10 +1,16 @@
+import { waitUntil } from "@vercel/functions";
 import { parseAllowedOrigins } from "../domain/site-origins.js";
 import { createFirebaseAccountIdentity } from "./firebase-account-identity.js";
 import {
   createFirebaseAccessTokenProvider,
   createFirebaseRealtimeStore,
 } from "./firebase-realtime-store.js";
-import { createProfileHandleHandler, type HandleRegistry } from "./profile-handle-handler.js";
+import type { SeenAccount } from "./account-inactivity.js";
+import {
+  createProfileHandleHandler,
+  type HandleIdentity,
+  type HandleRegistry,
+} from "./profile-handle-handler.js";
 import { checkRateLimit } from "./rate-limit.js";
 import { createRevisionCache } from "./revision-cache.js";
 
@@ -46,6 +52,7 @@ export async function identifyProfileAccount(request: Request) {
       email?: string;
       emailVerified?: boolean;
       createdAt?: string;
+      displayName?: string;
     }[];
   };
   const user = payload.users?.[0];
@@ -57,7 +64,26 @@ export async function identifyProfileAccount(request: Request) {
     emailVerified: user.emailVerified === true,
     ...(user.email ? { email: user.email } : {}),
     ...(user.createdAt ? { createdAt: Number(user.createdAt) } : {}),
+    ...(user.displayName ? { name: user.displayName } : {}),
+    ...(verified.signInProvider ? { provider: verified.signInProvider } : {}),
   };
+}
+/** Avisos de conta para a equipe, depois da resposta e sem poder derrubá-la. */
+export function noticeSeen(
+  account: HandleIdentity,
+  seen: Pick<SeenAccount, "name" | "handle" | "profile">,
+) {
+  if (process.env["DISCORD_ACCOUNT_LOG_ENABLED"] !== "true") return;
+  waitUntil(
+    import("./discord-account-log-runtime.js")
+      .then(({ noticeAccountSeen }) => noticeAccountSeen(account, seen))
+      .catch(() => undefined),
+  );
+  waitUntil(
+    import("./discord-community-runtime.js")
+      .then(({ ensureTagPanel }) => ensureTagPanel())
+      .catch(() => undefined),
+  );
 }
 /** Nomes de usuário de todas as contas, com a cópia compartilhada pelas rotas de perfil e de amigos. */
 export const handleRegistry = createRevisionCache<HandleRegistry>({
@@ -81,6 +107,7 @@ export const handleProfileHandle = createProfileHandleHandler({
     const { removeAccountDevices } = await import("./account-devices-runtime.js");
     await removeAccountDevices(account.uid);
   },
+  seen: (account, handle) => noticeSeen(account, { handle }),
   consume: (uid) => checkRateLimit(rateStore, "profile-handles-minute", uid, 30, 60),
   // Reservar ou apagar baixa o registro inteiro (cerca de 1 MB com 10 mil @). Por isso há teto por
   // conta e um teto global por dia, para uma conta ou algumas poucas não gastarem o limite de

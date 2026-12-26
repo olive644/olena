@@ -33,3 +33,20 @@ fun chooseAvatar(uid: String, device: AvatarComposition?, published: AvatarCompo
     sentUid != null && (sentUid != uid || sent == device.encode()) -> AvatarChoice.Adopt(published)
     else -> AvatarChoice.Publish(device)
 }
+
+/**
+ * O perfil como as outras pessoas devem ver: o nome, o personagem padrão e a capa gravados na conta valem sobre o que já foi publicado.
+ * Só entra o que a pessoa gravou mesmo; o resto fica como está.
+ */
+internal fun publicSelf(published: SocialProfileData, own: AccountIdentity?): SocialProfileData {
+    if (own == null) return published
+    return published.copy(
+        name = own.info.name.trim().take(80).ifBlank { published.name },
+        avatarId = if ("photoUrl" in own.baseline) own.look.avatarId else published.avatarId,
+        coverId = if ("cover" in own.baseline) own.look.coverId else published.coverId,
+    )
+}
+
+/** O nome conhecido da conta para decidir se ele precisa ser perguntado: o do perfil ou, na falta, o publicado (o @ sozinho não é um nome). */
+internal fun knownName(own: String?, shown: String, username: String): String? =
+    if (own == null || own.isNotBlank()) own else shown.takeIf { it.isNotBlank() && it != username } ?: own

@@ -21,6 +21,8 @@ export type SocialProfile = {
   /** Personagem montado por peças, no texto "av1". */
   avatar?: string;
   showcase?: { streak: number; elo: number; xp: number };
+  /** Tags dadas pela equipe. A cor é um nome de TAG_COLORS. */
+  tags?: { text: string; color: string }[];
   details?: SocialProfileDetails;
 };
 export type SocialActivitySummary = {

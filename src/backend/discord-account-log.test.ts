@@ -3,9 +3,8 @@ import { createAccountLogHandler, type LogAccount } from "./discord-account-log"
 import { PRIVACY_POLICY_VERSION } from "../domain/privacy-policy";
 
 function setup() {
-  const data = new Map<string, string>();
-  const send = vi.fn(async () => {});
   const observe = vi.fn(async () => {});
+  const farewell = vi.fn(async () => {});
   const now = Date.now();
   let account: LogAccount | undefined = {
     uid: "private-uid",
@@ -20,29 +19,14 @@ function setup() {
     secret: "test-only-log-key",
     now: () => now,
     allowedOrigins: ["https://app.test"],
-    send,
     observe,
+    farewell,
     identify: async () => account,
     consume: async () => quota,
-    store: {
-      get: async (key) => data.get(key),
-      set: async (key, value) => {
-        data.set(key, value);
-      },
-      del: async (key) => {
-        data.delete(key);
-      },
-      readVersion: async (key) => ({ value: data.get(key), version: data.get(key) ?? "" }),
-      compareAndSet: async (key, value, _ttl, version) => {
-        if ((data.get(key) ?? "") !== version) return false;
-        data.set(key, value);
-        return true;
-      },
-    },
   });
   return {
-    send,
     observe,
+    farewell,
     setAccount: (value: LogAccount | undefined) => {
       account = value;
     },
@@ -60,53 +44,22 @@ function setup() {
     now,
   };
 }
-it("deriva conta e método do servidor, sem exportar UID ou campos forjados", async () => {
+it("deriva conta e método do servidor, com referência no lugar do UID", async () => {
   const s = setup();
   expect((await s.call()).status).toBe(204);
-  expect(s.send).toHaveBeenCalledWith(
-    expect.objectContaining({
-      title: "Conta criada",
-      method: "Google",
-      name: "Pessoa verificada",
-      color: 0x57f287,
-    }),
-  );
-  expect(JSON.stringify(s.send.mock.calls)).not.toContain("private-uid");
-  expect(JSON.stringify(s.send.mock.calls)).not.toContain("forged-user");
-});
-it("atividade atualiza acompanhamento sem publicar entrada ou criação", async () => {
-  const s = setup();
-  expect((await s.call("activity")).status).toBe(204);
   expect(s.observe).toHaveBeenCalledWith(
     expect.objectContaining({ name: "Pessoa verificada" }),
     expect.stringMatching(/^[a-f0-9]{16}$/),
     "Google",
   );
-  expect(s.send).not.toHaveBeenCalled();
+  expect(JSON.stringify(s.observe.mock.calls)).not.toContain("forged-user");
 });
-it("entrada de conta existente usa roxo e nome do servidor", async () => {
+it("entrar, sair e usar só atualizam o acompanhamento", async () => {
   const s = setup();
-  s.setAccount({
-    uid: "u",
-    authTime: s.now / 1000,
-    provider: "google.com",
-    deleted: false,
-    name: "Pessoa\nverificada",
-    createdAt: 0,
-  });
-  await s.call();
-  expect(s.send).toHaveBeenCalledWith(
-    expect.objectContaining({
-      title: "Entrada na conta",
-      color: 0x7839ee,
-      name: "Pessoa verificada",
-    }),
-  );
-});
-it("repetição e concorrência da mesma sessão não duplicam o evento", async () => {
-  const s = setup();
-  await Promise.all([s.call(), s.call(), s.call()]);
-  expect(s.send).toHaveBeenCalledTimes(1);
+  for (const event of ["login", "logout", "activity"])
+    expect((await s.call(event)).status).toBe(204);
+  expect(s.observe).toHaveBeenCalledTimes(3);
+  expect(s.farewell).not.toHaveBeenCalled();
 });
 it("recusa origem, aceite antigo, identidade ausente, cota e tipo desconhecido", async () => {
   const s = setup();
@@ -117,24 +70,19 @@ it("recusa origem, aceite antigo, identidade ausente, cota e tipo desconhecido",
   expect((await s.call()).status).toBe(401);
   s.noQuota();
   expect((await s.call()).status).toBe(429);
-  expect(s.send).not.toHaveBeenCalled();
+  expect(s.observe).not.toHaveBeenCalled();
 });
-it("exclusão exige conta comprovadamente ausente e saída não se apresenta como revogação", async () => {
+it("exclusão exige conta comprovadamente ausente", async () => {
   const s = setup();
   expect((await s.call("deleted")).status).toBe(401);
-  await s.call("logout");
-  expect(s.send).toHaveBeenLastCalledWith(
-    expect.objectContaining({ title: "Saída informada pelo aplicativo", color: 0x7839ee }),
-  );
+  expect(s.farewell).not.toHaveBeenCalled();
   s.setAccount({ uid: "u", authTime: s.now / 1000, provider: "password", deleted: true });
-  await s.call("deleted");
-  expect(s.send).toHaveBeenLastCalledWith(
-    expect.objectContaining({ title: "Conta excluída", method: "E-mail e senha", color: 0xed4245 }),
-  );
+  expect((await s.call("deleted")).status).toBe(204);
+  expect(s.farewell).toHaveBeenCalledWith(expect.stringMatching(/^[a-f0-9]{16}$/));
 });
-it("falha de envio não vira sucesso e permite tentar novamente", async () => {
+it("falha ao registrar não vira sucesso", async () => {
   const s = setup();
-  s.send.mockRejectedValueOnce(new Error("offline"));
+  s.observe.mockRejectedValueOnce(new Error("offline"));
   expect((await s.call()).status).toBe(503);
   expect((await s.call()).status).toBe(204);
 });

@@ -44,6 +44,7 @@ class AccountServices(
     val access = AccountAccessApi(config, transport, session, auth, PreferencesDiscordAttempts(context))
     val social = ProfileSocialApi(config, transport, session)
     val support = SupportApi(config, transport, session)
+    val suggestions = SuggestionApi(config, transport, session)
     val study = OlenaStudyApi(config, transport, session, context.applicationContext.getSharedPreferences("olena-ia", Context.MODE_PRIVATE))
     /** O que já foi baixado da conta: uma cópia só para todas as leituras e sincronizações. */
     val stateCache = AccountStateCache(java.io.File(context.applicationContext.filesDir, "account-state"))
@@ -109,10 +110,11 @@ internal suspend fun readAccountFavoriteBaseline(uid: String, session: AccountSe
     return parseAccountFavoriteBaseline((result as AccountResult.Ok).value)
 }
 
-/** Absent field and [] are different; malformed/absent profile never becomes an empty baseline. */
+/** Absent field and [] are different; a malformed profile never becomes an empty baseline. Conta nova, sem perfil gravado, não tem campos. */
 internal fun parseAccountFavoriteBaseline(text: String?): AccountResult<AccountFavoriteBaseline> {
+    if (text == null) return AccountResult.Ok(AccountFavoriteBaseline(null, null))
     return try {
-        val profile = text?.let { Json.parseToJsonElement(it) as? JsonObject }?.takeIf { it.isNotEmpty() }
+        val profile = (Json.parseToJsonElement(text) as? JsonObject)?.takeIf { it.isNotEmpty() }
             ?: return AccountResult.Err(AccountFailure.InvalidResponse)
         fun list(key: String): List<String>? {
             if (key !in profile) return null
